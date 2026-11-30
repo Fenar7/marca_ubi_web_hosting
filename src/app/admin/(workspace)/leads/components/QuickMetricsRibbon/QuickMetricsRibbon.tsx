@@ -3,8 +3,14 @@ import { formatCrmCurrency } from '@/app/admin/lib/currency';
 import styles from './QuickMetricsRibbon.module.scss';
 
 /**
+ * Interactive KPI filter identifiers matching the `/admin/leads` workspace card filters.
+ */
+export type LeadSummaryCardFilter = 'all' | 'open_leads' | 'overdue' | 'pipeline_value';
+
+/**
  * Props for the top-level lead summary strip on `/admin/leads`.
  * Financial fields may be masked by the server when `canViewFinancials` is false.
+ * When `onSelectCard` is supplied, eligible cards act as accessible toggle filter buttons.
  */
 export interface QuickMetricsRibbonProps {
   totalInquiries: number;
@@ -12,11 +18,27 @@ export interface QuickMetricsRibbonProps {
   overdueCount: number;
   totalPipelineValue: number;
   canViewFinancials?: boolean;
+  /** Currently active summary card filter, or null when custom filters diverge from card presets */
+  activeCard?: LeadSummaryCardFilter | null;
+  /** Callback fired when an interactive summary card is selected */
+  onSelectCard?: (card: LeadSummaryCardFilter) => void;
+}
+
+interface SummaryCardDescriptor {
+  id: LeadSummaryCardFilter;
+  label: string;
+  value: string;
+  subtext: string;
+  iconClassName: string;
+  isOverdue?: boolean;
+  isRestricted?: boolean;
+  icon: React.ReactNode;
 }
 
 /**
  * Displays the four summary KPIs for the leads workspace using tabular numerals
  * and soft-tinted icon badges instead of colored border stripes.
+ * Enforces button-free non-interactive rendering when financial visibility is restricted.
  */
 export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
   totalInquiries,
@@ -24,81 +46,153 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
   overdueCount,
   totalPipelineValue,
   canViewFinancials = true,
+  activeCard = null,
+  onSelectCard,
 }) => {
   const hasOverdue = overdueCount > 0;
+  const isInteractiveMode = typeof onSelectCard === 'function';
+
+  const cards: SummaryCardDescriptor[] = [
+    {
+      id: 'all',
+      label: 'All Leads',
+      value: totalInquiries.toLocaleString('en-IN'),
+      subtext: 'Total saved leads',
+      iconClassName: styles.iconIndigo,
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      ),
+    },
+    {
+      id: 'open_leads',
+      label: 'Open Leads',
+      value: activeTriageCount.toLocaleString('en-IN'),
+      subtext: isInteractiveMode && activeCard === 'open_leads'
+        ? 'Click again to clear'
+        : 'Currently in progress',
+      iconClassName: styles.iconAmber,
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+          <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+        </svg>
+      ),
+    },
+    {
+      id: 'overdue',
+      label: 'Overdue Follow-ups',
+      value: overdueCount.toLocaleString('en-IN'),
+      subtext: isInteractiveMode && activeCard === 'overdue'
+        ? 'Click again to clear'
+        : hasOverdue
+        ? 'Needs immediate follow-up'
+        : 'All follow-ups on track',
+      iconClassName: styles.iconRose,
+      isOverdue: true,
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      ),
+    },
+    {
+      id: 'pipeline_value',
+      label: 'Pipeline Value',
+      value: canViewFinancials ? formatCrmCurrency(totalPipelineValue) : 'Restricted',
+      subtext: !canViewFinancials
+        ? 'Financial values hidden by role'
+        : isInteractiveMode && activeCard === 'pipeline_value'
+        ? 'Sorted high to low — click to clear'
+        : 'Total value of open deals',
+      iconClassName: styles.iconEmerald,
+      isRestricted: !canViewFinancials,
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+        </svg>
+      ),
+    },
+  ];
 
   return (
-    <div className={styles.ribbonContainer} aria-label="Lead summary metrics">
-      <div className={styles.kpiPod}>
-        <div className={styles.kpiHeader}>
-          <span className={styles.kpiLabel}>All Leads</span>
-          <span className={`${styles.iconBadge} ${styles.iconIndigo}`} aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          </span>
-        </div>
-        <strong className={styles.kpiValue}>
-          {totalInquiries.toLocaleString('en-IN')}
-        </strong>
-        <span className={styles.kpiSub}>Total saved leads</span>
-      </div>
+    <div className={styles.ribbonContainer} role="group" aria-label="Lead summary filters">
+      {cards.map((card) => {
+        const isInteractive = isInteractiveMode && !card.isRestricted;
+        const isActive = isInteractive && activeCard === card.id;
 
-      <div className={styles.kpiPod}>
-        <div className={styles.kpiHeader}>
-          <span className={styles.kpiLabel}>Open Leads</span>
-          <span className={`${styles.iconBadge} ${styles.iconAmber}`} aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
-              <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
-            </svg>
-          </span>
-        </div>
-        <strong className={styles.kpiValue}>
-          {activeTriageCount.toLocaleString('en-IN')}
-        </strong>
-        <span className={styles.kpiSub}>Currently in progress</span>
-      </div>
+        const podClasses = [
+          styles.kpiPod,
+          isInteractive ? styles.kpiPodInteractive : '',
+          card.isRestricted ? styles.kpiPodRestricted : '',
+          isActive && !card.isOverdue ? styles.kpiPodActive : '',
+          isActive && card.isOverdue ? styles.kpiPodActiveOverdue : '',
+          !isInteractiveMode && card.isOverdue && hasOverdue ? styles.overdueActivePod : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
 
-      <div className={`${styles.kpiPod} ${hasOverdue ? styles.overdueActivePod : ''}`}>
-        <div className={styles.kpiHeader}>
-          <span className={styles.kpiLabel}>Overdue Follow-ups</span>
-          <span className={`${styles.iconBadge} ${styles.iconRose}`} aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-          </span>
-        </div>
-        <strong className={`${styles.kpiValue} ${hasOverdue ? styles.overdueText : ''}`}>
-          {overdueCount.toLocaleString('en-IN')}
-        </strong>
-        <span className={styles.kpiSub}>
-          {hasOverdue ? 'Needs immediate follow-up' : 'All follow-ups on track'}
-        </span>
-      </div>
+        const cardBody = (
+          <>
+            <div className={styles.kpiHeader}>
+              <span
+                className={`${styles.kpiLabel} ${
+                  isActive && card.isOverdue ? styles.overdueActiveLabel : ''
+                }`}
+              >
+                {card.label}
+              </span>
+              {isActive && (
+                <span
+                  className={`${styles.activeChip} ${
+                    card.isOverdue ? styles.activeChipRose : ''
+                  }`}
+                >
+                  Active
+                </span>
+              )}
+              <span className={`${styles.iconBadge} ${card.iconClassName}`} aria-hidden="true">
+                {card.icon}
+              </span>
+            </div>
+            <strong
+              className={`${styles.kpiValue} ${
+                card.isOverdue && (hasOverdue || isActive) ? styles.overdueText : ''
+              }`}
+            >
+              {card.value}
+            </strong>
+            <span className={styles.kpiSub}>{card.subtext}</span>
+          </>
+        );
 
-      <div className={styles.kpiPod}>
-        <div className={styles.kpiHeader}>
-          <span className={styles.kpiLabel}>Pipeline Value</span>
-          <span className={`${styles.iconBadge} ${styles.iconEmerald}`} aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
-              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
-            </svg>
-          </span>
-        </div>
-        <strong className={styles.kpiValue}>
-          {canViewFinancials ? formatCrmCurrency(totalPipelineValue) : 'Restricted'}
-        </strong>
-        <span className={styles.kpiSub}>
-          {canViewFinancials ? 'Total value of open deals' : 'Financial values hidden by role'}
-        </span>
-      </div>
+        if (isInteractive) {
+          return (
+            <button
+              key={card.id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => onSelectCard(card.id)}
+              className={podClasses}
+            >
+              {cardBody}
+            </button>
+          );
+        }
+
+        return (
+          <div key={card.id} className={podClasses}>
+            {cardBody}
+          </div>
+        );
+      })}
     </div>
   );
 };

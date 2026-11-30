@@ -49,6 +49,10 @@ export interface LeadsDataGridProps {
   canViewFinancials?: boolean;
   /** Optional user role for role-based authorization */
   userRole?: string;
+  /** Whether any filter or sort is currently active, enabling empty-state recovery CTA */
+  hasActiveFilters?: boolean;
+  /** Callback to clear all active filters from the empty state */
+  onClearFilters?: () => void;
   /** Optional custom class name */
   className?: string;
 }
@@ -89,6 +93,8 @@ export function LeadsDataGrid({
   onAssigneeChange,
   canViewFinancials = true,
   userRole,
+  hasActiveFilters = false,
+  onClearFilters,
   className,
 }: LeadsDataGridProps): React.ReactElement {
   const parentRef = useRef<HTMLDivElement>(null);
@@ -221,6 +227,22 @@ export function LeadsDataGrid({
         <p className={styles.emptySubtitle}>
           Adjust active search terms or clear category filters to view full pipeline records.
         </p>
+        {hasActiveFilters && onClearFilters && (
+          <button
+            type="button"
+            onClick={onClearFilters}
+            className={styles.drawerInspectBtn}
+            style={{
+              marginTop: '16px',
+              padding: '0 18px',
+              borderRadius: '8px',
+              fontSize: '0.8125rem',
+              borderColor: '#8c8c86',
+            }}
+          >
+            Clear filters
+          </button>
+        )}
       </div>
     );
   }

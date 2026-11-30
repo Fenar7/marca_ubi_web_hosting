@@ -12,10 +12,11 @@
 import React, { useState, useEffect, useRef, useTransition } from 'react';
 import styles from './FilterActionBar.module.scss';
 
-export type BucketTabId = 'all' | 'open' | 'potential' | 'converted' | 'lost' | 'overdue';
+export type BucketTabId = 'all' | 'active' | 'open' | 'potential' | 'converted' | 'lost' | 'overdue';
 
 export interface BucketCounts {
   all: number;
+  active?: number;
   open: number;
   potential: number;
   converted: number;
@@ -60,6 +61,10 @@ export interface FilterActionBarProps {
   onClearAll: () => void;
   /** Optional workspace context to dynamically label tabs ('leads' | 'deals') */
   scope?: 'leads' | 'deals';
+  /** Whether pipeline value descending sort (from KPI card) is currently active */
+  isPipelineSortActive?: boolean;
+  /** Callback to clear pipeline value descending sort */
+  onSortClear?: () => void;
   /** Optional custom class name */
   className?: string;
 }
@@ -94,6 +99,8 @@ export function FilterActionBar({
   onStageClear,
   onClearAll,
   scope = 'deals',
+  isPipelineSortActive = false,
+  onSortClear,
   className,
 }: FilterActionBarProps): React.ReactElement {
   const itemTypeLabel = scope === 'leads' ? 'inquiries' : 'deals';
@@ -106,15 +113,25 @@ export function FilterActionBar({
     { id: 'overdue', label: 'Overdue', isUrgent: true },
   ];
   const [localSearch, setLocalSearch] = useState<string>(searchQuery);
+  const [prevSearchQuery, setPrevSearchQuery] = useState<string>(searchQuery);
   const [activeDropdown, setActiveDropdown] = useState<'source' | 'assignee' | 'priority' | null>(null);
   const [, startTransition] = useTransition();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const searchDebounceRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Synchronize internal search state if parent query changes externally (e.g., deep-link or clear)
-  useEffect(() => {
+  // Synchronize internal search draft when parent URL query changes externally without effect cascades
+  if (searchQuery !== prevSearchQuery) {
+    setPrevSearchQuery(searchQuery);
     setLocalSearch(searchQuery);
+  }
+
+  // Cancel any stale pending search timer whenever the parent query resets to empty
+  useEffect(() => {
+    if (searchQuery === '' && searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
   }, [searchQuery]);
 
   // Clean up debounce timer on component unmount
@@ -122,6 +139,7 @@ export function FilterActionBar({
     return () => {
       if (searchDebounceRef.current) {
         clearTimeout(searchDebounceRef.current);
+        searchDebounceRef.current = null;
       }
     };
   }, []);
@@ -158,9 +176,11 @@ export function FilterActionBar({
 
     if (searchDebounceRef.current) {
       clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
     }
 
     searchDebounceRef.current = setTimeout(() => {
+      searchDebounceRef.current = null;
       startTransition(() => {
         onSearchChange(val);
       });
@@ -170,9 +190,23 @@ export function FilterActionBar({
   const handleClearSearch = (): void => {
     if (searchDebounceRef.current) {
       clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
     }
     setLocalSearch('');
     onSearchChange('');
+  };
+
+  /**
+   * Cancels any in-flight search debounce timer before clearing all filters
+   * so stale keystrokes never re-apply after a full reset.
+   */
+  const handleClearAllClick = (): void => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+    setLocalSearch('');
+    onClearAll();
   };
 
   const toggleDropdown = (key: 'source' | 'assignee' | 'priority'): void => {
@@ -183,13 +217,16 @@ export function FilterActionBar({
   const activeSource = availableSources.find((s) => s.id === selectedSourceId);
   const activeAssignee = availableAssignees.find((a) => a.id === selectedAssigneeId);
 
-  const hasActiveFilters =
-    Boolean(searchQuery.trim()) ||
-    Boolean(selectedSourceId) ||
-    Boolean(selectedAssigneeId) ||
-    Boolean(selectedPriority) ||
-    Boolean(selectedStageId) ||
-    selectedBucket !== 'all';
+  const activeFilterCount =
+    (selectedBucket !== 'all' ? 1 : 0) +
+    (searchQuery.trim().length > 0 ? 1 : 0) +
+    (selectedSourceId ? 1 : 0) +
+    (selectedAssigneeId ? 1 : 0) +
+    (selectedPriority ? 1 : 0) +
+    (selectedStageId ? 1 : 0) +
+    (isPipelineSortActive ? 1 : 0);
+
+  const hasActiveFilters = activeFilterCount > 0;
 
   return (
     <div
@@ -212,7 +249,9 @@ export function FilterActionBar({
                 key={tab.id}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => onBucketChange(tab.id)}
+                onClick={() =>
+                  onBucketChange(tab.id === 'all' ? 'all' : isSelected ? 'all' : tab.id)
+                }
                 className={`
                   ${styles.tabBtn}
                   ${isSelected ? styles.activeTab : ''}
@@ -319,7 +358,7 @@ export function FilterActionBar({
                       }}
                       className={`${styles.popoverItem} ${isSelected ? styles.selectedItem : ''}`}
                       role="option"
-                      aria-pressed={isSelected}
+                      aria-selected={isSelected}
                     >
                       <div className={styles.itemLeft}>
                         {s.colorCode && (
@@ -396,7 +435,7 @@ export function FilterActionBar({
                       }}
                       className={`${styles.popoverItem} ${isSelected ? styles.selectedItem : ''}`}
                       role="option"
-                      aria-pressed={isSelected}
+                      aria-selected={isSelected}
                     >
                       <div className={styles.itemLeft}>
                         <span className={styles.avatarPillSmall}>
@@ -469,7 +508,7 @@ export function FilterActionBar({
                       }}
                       className={`${styles.popoverItem} ${isSelected ? styles.selectedItem : ''}`}
                       role="option"
-                      aria-pressed={isSelected}
+                      aria-selected={isSelected}
                     >
                       <div className={styles.itemLeft}>
                         {p.colorCode && (
@@ -500,20 +539,37 @@ export function FilterActionBar({
       {/* 2. Active Filter Chips Ribbon */}
       {hasActiveFilters && (
         <div className={styles.activeFiltersRibbon} role="status" aria-live="polite">
-          <span className={styles.activeFiltersLabel}>
-            <span>Active Filters</span>
-            <span>•</span>
-          </span>
+          <span className={styles.activeFiltersLabel}>Filtered by</span>
 
           {selectedBucket !== 'all' && (
             <span className={styles.filterChip}>
-              Bucket: {bucketTabs.find((t) => t.id === selectedBucket)?.label || selectedBucket}
+              {selectedBucket === 'active'
+                ? 'View: Open & Potential'
+                : `Bucket: ${bucketTabs.find((t) => t.id === selectedBucket)?.label || selectedBucket}`}
               <button
                 type="button"
                 onClick={() => onBucketChange('all')}
                 className={styles.chipRemoveBtn}
-                title="Reset bucket"
-                aria-label="Reset bucket filter"
+                title={selectedBucket === 'active' ? 'Clear Open & Potential view' : 'Reset bucket'}
+                aria-label={selectedBucket === 'active' ? 'Remove Open & Potential view filter' : 'Reset bucket filter'}
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </span>
+          )}
+
+          {isPipelineSortActive && (
+            <span className={styles.filterChip}>
+              Sort: Pipeline value (high to low)
+              <button
+                type="button"
+                onClick={() => onSortClear?.()}
+                className={styles.chipRemoveBtn}
+                title="Clear pipeline value sort"
+                aria-label="Remove pipeline value sort"
               >
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -615,11 +671,11 @@ export function FilterActionBar({
 
           <button
             type="button"
-            onClick={onClearAll}
+            onClick={handleClearAllClick}
             className={styles.clearAllBtn}
-            aria-label="Clear all active filters"
+            aria-label={activeFilterCount <= 1 ? 'Clear active filter' : 'Clear all active filters'}
           >
-            Clear All Filters
+            {activeFilterCount <= 1 ? 'Clear filter' : 'Clear all'}
           </button>
         </div>
       )}

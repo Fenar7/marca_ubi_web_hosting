@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/ingestion/components/IngestionWorkspaceClient.tsx": {
-    "mtime": 1795462122.8384686,
-    "seen": 1795464029.0313346,
-    "ast_hash": "801c7d5373ded58e61dde26e76da49cd",
+    "mtime": 1796025350.945124,
+    "seen": 1796025885.2713888,
+    "ast_hash": "5efc58e8fce131f82cc04d77c41a14e8",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/ingestion/page.tsx": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/leads/LeadsWorkspaceClient.tsx": {
-    "mtime": 1795596401.0754526,
-    "seen": 1795596592.4760387,
-    "ast_hash": "8e9c1243aa791665b957dce89a7b4488",
+    "mtime": 1796025358.9039116,
+    "seen": 1796025885.2713888,
+    "ast_hash": "079931689a37bc0a3ae9fec8f5993a25",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/leads/NewLeadHeaderButton.tsx": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/leads/page.tsx": {
-    "mtime": 1795595136.5676384,
-    "seen": 1795596214.2524574,
-    "ast_hash": "5be3a152788ada9d2ec2949ebbbd22ce",
+    "mtime": 1796025310.9334812,
+    "seen": 1796025885.2713888,
+    "ast_hash": "fd6c169fcf9af39fe6639cb302a8c260",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/page.tsx": {
@@ -978,9 +978,9 @@
     "semantic_hash": "7ca3934f2d408d9881dd87692897cbb9"
   },
   "src/app/admin/components/FilterActionBar/FilterActionBar.tsx": {
-    "mtime": 1795425480.4400594,
-    "seen": 1795425849.7854147,
-    "ast_hash": "0baef89960ca2186dc228bc8fa2a5205",
+    "mtime": 1796025936.6997724,
+    "seen": 1796026071.1331983,
+    "ast_hash": "57ef31b365ed8f9ad398b2c410445e1e",
     "semantic_hash": ""
   },
   "src/app/admin/components/FilterActionBar/index.ts": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/LeadsTable/LeadsDataGrid.tsx": {
-    "mtime": 1795593599.7828321,
-    "seen": 1795594373.4792762,
-    "ast_hash": "86bc84274a0ae103b7e1fbcedfa6e391",
+    "mtime": 1796025452.2784224,
+    "seen": 1796025885.2713888,
+    "ast_hash": "87c9e98cb7d70b7631abcc337de11212",
     "semantic_hash": ""
   },
   "src/app/admin/components/LeadsTable/LeadsTableSkeleton.tsx": {
@@ -3648,9 +3648,9 @@
     "semantic_hash": ""
   },
   "docs/context/context.md": {
-    "mtime": 1795868693.10342,
-    "seen": 1795869237.972138,
-    "ast_hash": "491fdbd2ce396a67391077199741702a",
+    "mtime": 1796025706.2884307,
+    "seen": 1796025885.2713888,
+    "ast_hash": "4b89277696f9a46b81d21b29cd9c7ece",
     "semantic_hash": ""
   },
   "docs/dedicated_works_scroll_experience/PRD.md": {
@@ -6558,9 +6558,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/deals/DealsToolbar.tsx": {
-    "mtime": 1795595862.9066584,
-    "seen": 1795596214.2483675,
-    "ast_hash": "feebd448935e4db8fbff2a4a79833a71",
+    "mtime": 1796025332.961051,
+    "seen": 1796025885.2713888,
+    "ast_hash": "60bf4d979c9c279842d6f5bc8a00e3f3",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/deals/dealPresentation.ts": {
@@ -7092,9 +7092,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/leads/components/QuickMetricsRibbon/QuickMetricsRibbon.tsx": {
-    "mtime": 1795773138.0407627,
-    "seen": 1795775188.7569695,
-    "ast_hash": "65844706c5fc08365e8a00511c169a95",
+    "mtime": 1796025365.7339165,
+    "seen": 1796025885.2713888,
+    "ast_hash": "d20224c6113f6dfaf4ed641df3455601",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/team/components/AddMemberHeaderButton.tsx": {
@@ -7341,6 +7341,18 @@
     "mtime": 1795868690.86202,
     "seen": 1795869237.972138,
     "ast_hash": "60b7235ca6c8b4353ac6d3f26add1313",
+    "semantic_hash": ""
+  },
+  "tests/unit/leads-kpi-card-filters.test.ts": {
+    "mtime": 1796025500.7862573,
+    "seen": 1796025885.2713888,
+    "ast_hash": "10cf7926f01874439e25be38e5bcea12",
+    "semantic_hash": ""
+  },
+  "docs/context/2026-11-30_13-30-00.md": {
+    "mtime": 1796025704.468084,
+    "seen": 1796025885.2713888,
+    "ast_hash": "dabab159a69cc0a09ac418883d614bf4",
     "semantic_hash": ""
   },
   "package-lock.json": {

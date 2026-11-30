@@ -24,7 +24,10 @@ import {
   FloatingBatchActionBar,
   type InlineStatusOption,
 } from '@/app/admin/components/LeadsTable';
-import { QuickMetricsRibbon } from './components/QuickMetricsRibbon/QuickMetricsRibbon';
+import {
+  QuickMetricsRibbon,
+  type LeadSummaryCardFilter,
+} from './components/QuickMetricsRibbon/QuickMetricsRibbon';
 import { StageTransitionModal } from '@/app/admin/components/modals/StageTransitionModal';
 import {
   BatchReassignModal,
@@ -83,7 +86,7 @@ export interface LeadsWorkspaceClientProps {
   canViewFinancials?: boolean;
 }
 
-const VALID_BUCKETS: BucketTabId[] = ['all', 'open', 'potential', 'converted', 'lost', 'overdue'];
+const VALID_BUCKETS: BucketTabId[] = ['all', 'active', 'open', 'potential', 'converted', 'lost', 'overdue'];
 
 /**
  * Evaluates whether a lead has an overdue follow-up timestamp.
@@ -147,6 +150,33 @@ function LeadsWorkspaceContent({
     searchParams.get('assigned_to') || searchParams.get('assignee_id') || null;
   const selectedPriority = searchParams.get('priority') || null;
   const selectedStageId = searchParams.get('stage') || null;
+  const activeSort = searchParams.get('sort') || null;
+  const rawDir = searchParams.get('dir');
+  const activeDir: 'asc' | 'desc' | null =
+    rawDir === 'asc' || rawDir === 'desc' ? rawDir : null;
+  const isPipelineSortActive =
+    canViewFinancials &&
+    selectedBucket === 'active' &&
+    activeSort === 'expected_value' &&
+    (activeDir === 'desc' || !activeDir);
+  const activeCard: LeadSummaryCardFilter | null = isPipelineSortActive
+    ? 'pipeline_value'
+    : selectedBucket === 'overdue'
+      ? 'overdue'
+      : selectedBucket === 'active'
+        ? 'open_leads'
+        : selectedBucket === 'all' && !activeSort
+          ? 'all'
+          : null;
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() ||
+      selectedBucket !== 'all' ||
+      selectedSourceId ||
+      selectedAssigneeId ||
+      selectedPriority ||
+      selectedStageId ||
+      isPipelineSortActive
+  );
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 
@@ -200,6 +230,8 @@ function LeadsWorkspaceContent({
   /**
    * Shallow URL Synchronizer: writes active filter state into window.history in < 16ms
    * without triggering a Next.js server component re-render or layout jitter.
+   * Clears row selection and keyboard focus index whenever filters or sorts change
+   * so hidden rows never retain stale batch actions.
    */
   const updateUrlParams = useCallback(
     (updates: {
@@ -209,6 +241,8 @@ function LeadsWorkspaceContent({
       assigned_to?: string | null;
       priority?: string | null;
       stage?: string | null;
+      sort?: string | null;
+      dir?: 'asc' | 'desc' | null;
     }): void => {
       if (typeof window === 'undefined') return;
 
@@ -221,6 +255,8 @@ function LeadsWorkspaceContent({
         updates.assigned_to !== undefined ? updates.assigned_to : selectedAssigneeId;
       const nextPriority = updates.priority !== undefined ? updates.priority : selectedPriority;
       const nextStage = updates.stage !== undefined ? updates.stage : selectedStageId;
+      const nextSort = updates.sort !== undefined ? updates.sort : activeSort;
+      const nextDir = updates.dir !== undefined ? updates.dir : activeDir;
 
       if (nextBucket && nextBucket !== 'all') {
         url.searchParams.set('bucket', nextBucket);
@@ -263,7 +299,21 @@ function LeadsWorkspaceContent({
         url.searchParams.delete('stage');
       }
 
+      if (nextSort) {
+        url.searchParams.set('sort', nextSort);
+      } else {
+        url.searchParams.delete('sort');
+      }
+
+      if (nextSort && nextDir) {
+        url.searchParams.set('dir', nextDir);
+      } else {
+        url.searchParams.delete('dir');
+      }
+
       url.searchParams.delete('page');
+      setSelectedLeadIds(new Set());
+      setFocusedRowIndex(-1);
       router.replace(url.pathname + (url.search ? url.search : ''), { scroll: false });
     },
     [
@@ -273,6 +323,8 @@ function LeadsWorkspaceContent({
       selectedAssigneeId,
       selectedPriority,
       selectedStageId,
+      activeSort,
+      activeDir,
       router,
     ]
   );
@@ -587,6 +639,7 @@ function LeadsWorkspaceContent({
     if (globalBucketCounts) return globalBucketCounts;
     return {
       all: leads.length,
+      active: leads.filter((l) => l.bucket === 'open' || l.bucket === 'potential').length,
       open: leads.filter((l) => l.bucket === 'open').length,
       potential: leads.filter((l) => l.bucket === 'potential').length,
       converted: leads.filter((l) => l.bucket === 'converted').length,
@@ -618,6 +671,8 @@ function LeadsWorkspaceContent({
     return leads.filter((lead) => {
       if (selectedBucket === 'overdue') {
         if (!isLeadOverdue(lead)) return false;
+      } else if (selectedBucket === 'active') {
+        if (lead.bucket !== 'open' && lead.bucket !== 'potential') return false;
       } else if (selectedBucket !== 'all') {
         if (lead.bucket !== selectedBucket) return false;
       }
@@ -740,14 +795,20 @@ function LeadsWorkspaceContent({
   // Keyboard navigation shortcuts: J/K to traverse rows, X to select, Enter to open drawer, Esc to clear
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
+      const target = e.target;
+      if (target instanceof HTMLElement) {
+        if (
+          target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      ) {
+          target.tagName === 'BUTTON' ||
+          target.tagName === 'A' ||
+          target.isContentEditable ||
+          Boolean(target.closest('button, a, [role="button"]'))
+        ) {
+          return;
+        }
+      } else if (target instanceof Element && target.closest('button, a, [role="button"]')) {
         return;
       }
 
@@ -795,6 +856,41 @@ function LeadsWorkspaceContent({
   ]);
 
   // Action handlers updating URL query parameters directly
+  const handleSelectSummaryCard = useCallback(
+    (card: LeadSummaryCardFilter): void => {
+      if (card === 'all') {
+        updateUrlParams({ bucket: 'all', sort: null, dir: null });
+        return;
+      }
+      if (card === 'open_leads') {
+        updateUrlParams(
+          selectedBucket === 'active' && !isPipelineSortActive
+            ? { bucket: 'all', sort: null, dir: null }
+            : { bucket: 'active', sort: null, dir: null }
+        );
+        return;
+      }
+      if (card === 'overdue') {
+        updateUrlParams(
+          selectedBucket === 'overdue'
+            ? { bucket: 'all', sort: null, dir: null }
+            : { bucket: 'overdue', sort: null, dir: null }
+        );
+        return;
+      }
+      // Fail-closed guard: users without financial visibility cannot activate pipeline value sort
+      if (!canViewFinancials) {
+        return;
+      }
+      updateUrlParams(
+        isPipelineSortActive
+          ? { bucket: 'all', sort: null, dir: null }
+          : { bucket: 'active', sort: 'expected_value', dir: 'desc' }
+      );
+    },
+    [updateUrlParams, selectedBucket, isPipelineSortActive, canViewFinancials]
+  );
+
   const handleBucketChange = (bucket: BucketTabId): void => {
     updateUrlParams({ bucket });
   };
@@ -803,6 +899,11 @@ function LeadsWorkspaceContent({
     setSearchDraft({ queryKey: currentQueryKey, value: query });
     if (searchDebounceRef.current) {
       clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+    if (query.trim().length === 0) {
+      updateUrlParams({ search: '' });
+      return;
     }
     searchDebounceRef.current = setTimeout(() => {
       searchDebounceRef.current = null;
@@ -826,6 +927,10 @@ function LeadsWorkspaceContent({
     updateUrlParams({ stage: null });
   };
 
+  const handleSortClear = (): void => {
+    updateUrlParams({ sort: null, dir: null });
+  };
+
   const handleClearAll = (): void => {
     if (searchDebounceRef.current) {
       clearTimeout(searchDebounceRef.current);
@@ -839,6 +944,8 @@ function LeadsWorkspaceContent({
       assigned_to: null,
       priority: null,
       stage: null,
+      sort: null,
+      dir: null,
     });
   };
 
@@ -935,6 +1042,8 @@ function LeadsWorkspaceContent({
         overdueCount={quickTelemetry.overdueCount}
         totalPipelineValue={quickTelemetry.totalPipelineValue}
         canViewFinancials={canViewFinancials}
+        activeCard={activeCard}
+        onSelectCard={handleSelectSummaryCard}
       />
 
       <div className={styles.inboxControls}>
@@ -949,12 +1058,14 @@ function LeadsWorkspaceContent({
           selectedStageId={selectedStageId}
           availableSources={availableSources}
           availableAssignees={availableAssignees}
+          isPipelineSortActive={isPipelineSortActive}
           onBucketChange={handleBucketChange}
           onSearchChange={handleSearchChange}
           onSourceChange={handleSourceChange}
           onAssigneeChange={handleAssigneeChange}
           onPriorityChange={handlePriorityChange}
           onStageClear={handleStageClear}
+          onSortClear={handleSortClear}
           onClearAll={handleClearAll}
         />
       </div>
@@ -996,7 +1107,7 @@ function LeadsWorkspaceContent({
 
       {/* Commercial Leads Virtualized Data Grid */}
       <div className={styles.inboxRecords}>
-        {filteredLeads.length !== counts.all && (
+        {hasActiveFilters && (
           <div className={styles.inboxRecordsHeading} role="status">
             {filteredLeads.length.toLocaleString('en-IN')} matching on this page
           </div>
@@ -1013,6 +1124,8 @@ function LeadsWorkspaceContent({
           onPriorityChange={handleInlinePriorityChange}
           availableAssignees={availableAssignees}
           canViewFinancials={canViewFinancials}
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={handleClearAll}
           onAssigneeChange={(leadId, newAssigneeId, newAssigneeName) => {
             setLeads((prev) =>
               prev.map((l) =>

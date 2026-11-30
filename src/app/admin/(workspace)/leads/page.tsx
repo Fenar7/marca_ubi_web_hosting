@@ -127,12 +127,13 @@ export default async function AdminLeadsPage(
     redirect('/admin?error=unauthorized_role_access');
   }
 
+  const VALID_BUCKETS = ['all', 'active', 'open', 'potential', 'converted', 'lost', 'overdue'] as const;
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const { bucket, stage, assigned_to: assignedTo, source, priority } = resolvedSearchParams ?? {};
   const search = buildCommercialSearchFilter(resolvedSearchParams?.search ?? resolvedSearchParams?.q);
   const invalidFilter = [stage, assignedTo, source].some((value) => value && !uuid.test(value))
     || Boolean(priority && !['high', 'medium', 'low'].includes(priority.toLowerCase()))
-    || Boolean(bucket && !['all', 'open', 'potential', 'converted', 'lost', 'overdue'].includes(bucket));
+    || Boolean(bucket && !VALID_BUCKETS.includes(bucket as (typeof VALID_BUCKETS)[number]));
 
   const nowIso = new Date().toISOString();
   const requestNowMs = Date.parse(nowIso);
@@ -174,6 +175,9 @@ export default async function AdminLeadsPage(
             .not('next_follow_up', 'is', null)
             .lt('next_follow_up', nowIso);
           orGroups.push(`or(revisit_date.is.null,revisit_date.lte.${todayDate})`);
+        } else if (bucket === 'active') {
+          // 'active' corresponds 1:1 to Open Leads triage (open + potential buckets)
+          query = query.in('funnel_statuses.bucket', ['open', 'potential']);
         } else {
           query = query.eq('funnel_statuses.bucket', bucket);
         }
@@ -197,7 +201,7 @@ export default async function AdminLeadsPage(
     true
   );
 
-  const countBucketHead = async (targetBucket: 'all' | 'open' | 'potential' | 'converted' | 'lost' | 'overdue'): Promise<number | null> => {
+  const countBucketHead = async (targetBucket: (typeof VALID_BUCKETS)[number]): Promise<number | null> => {
     if (invalidFilter || hasErrorBanner) return null;
     if (targetBucket === 'overdue') {
       const orGroups = [
@@ -224,7 +228,9 @@ export default async function AdminLeadsPage(
       supabase.from('leads').select('id, funnel_statuses!inner(bucket)', { count: 'exact', head: true }) as unknown as FilterableLeadQuery<{ count: number | null; error: { code?: string; message: string } | null }>,
       false
     );
-    if (targetBucket !== 'all') {
+    if (targetBucket === 'active') {
+      q = q.in('funnel_statuses.bucket', ['open', 'potential']);
+    } else if (targetBucket !== 'all') {
       q = q.eq('funnel_statuses.bucket', targetBucket);
     }
     const res = await (q as unknown as PromiseLike<{ count: number | null; error: { code?: string; message: string } | null }>);
@@ -436,6 +442,7 @@ export default async function AdminLeadsPage(
     allBucketCount !== null
       ? {
           all: allBucketCount,
+          active: (openBucketCount ?? 0) + (potentialBucketCount ?? 0),
           open: openBucketCount ?? 0,
           potential: potentialBucketCount ?? 0,
           converted: convertedBucketCount ?? 0,

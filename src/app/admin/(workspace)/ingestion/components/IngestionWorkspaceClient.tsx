@@ -126,6 +126,57 @@ export function IngestionWorkspaceClient({
       after: null,
     });
 
+  /** Clears workload-card filters while preserving the active channel scope so metric cards toggle cleanly. */
+  const clearMetricHref = inboxHref(filters, {
+    live: null,
+    state: null,
+    owner: null,
+    window: null,
+    from: null,
+    to: null,
+    q: null,
+    inquiry: null,
+    before: null,
+    after: null,
+  });
+
+  const hasAuxiliaryFilters = Boolean(filters.q || filters.from || filters.to);
+  const metricCards = [
+    {
+      key: 'needs_review',
+      label: 'Needs review',
+      value: metrics.needsReview,
+      href: filterHref('new', null, null),
+      isActive:
+        !hasAuxiliaryFilters &&
+        filters.state === 'new' &&
+        !filters.owner &&
+        !filters.window,
+    },
+    {
+      key: 'unassigned',
+      label: 'Unassigned',
+      value: metrics.unassigned,
+      href: filterHref('open', 'unassigned', null),
+      isActive:
+        !hasAuxiliaryFilters &&
+        filters.state === 'open' &&
+        filters.owner === 'unassigned' &&
+        !filters.window,
+    },
+    {
+      key: 'received_24h',
+      label: 'Received in the last 24 hours',
+      value: metrics.received,
+      href: filterHref(null, null, 'day'),
+      isActive:
+        !hasAuxiliaryFilters &&
+        filters.window === 'day' &&
+        !filters.state &&
+        !filters.owner,
+    },
+  ] as const;
+
   return (
     <div className={styles.workspace}>
       <header className={styles.pageHeader}>
@@ -154,27 +205,22 @@ export function IngestionWorkspaceClient({
           {filters.origin && <> · {ORIGIN_LABELS[filters.origin]}</>}
         </p>
         <ul className={styles.metrics}>
-          {[
-            [
-              'Needs review',
-              metrics.needsReview,
-              filterHref('new', null, null),
-            ],
-            [
-              'Unassigned',
-              metrics.unassigned,
-              filterHref('open', 'unassigned', null),
-            ],
-            [
-              'Received in the last 24 hours',
-              metrics.received,
-              filterHref(null, null, 'day'),
-            ],
-          ].map(([label, number, href]) => (
-            <li key={String(label)}>
-              <Link href={String(href)}>
-                <strong>{number === null ? 'Unavailable' : number}</strong>
-                <span>{label}</span>
+          {metricCards.map((card) => (
+            <li key={card.key}>
+              <Link
+                href={card.isActive ? clearMetricHref : card.href}
+                aria-current={card.isActive ? 'page' : undefined}
+                className={card.isActive ? styles.metricActive : undefined}
+              >
+                <div className={styles.metricTop}>
+                  <strong>
+                    {card.value === null ? 'Unavailable' : card.value}
+                  </strong>
+                  {card.isActive && (
+                    <span className={styles.metricBadge}>Active</span>
+                  )}
+                </div>
+                <span>{card.label}</span>
               </Link>
             </li>
           ))}
