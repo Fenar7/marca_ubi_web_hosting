@@ -633,6 +633,7 @@
   border-radius: 8px;
   background: #ffffff;
   color: #111111;
+  font-family: var(--font-admin-primary);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -791,6 +792,7 @@
   border-radius: 8px;
   background: #ffffff;
   color: #111111;
+  font-family: var(--font-admin-primary);
   font-size: 13px;
 }
 
@@ -804,6 +806,7 @@
   border: 1px solid var(--queue-control-border);
   background: #ffffff;
   color: #111111;
+  font-family: var(--font-admin-primary);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -840,6 +843,7 @@
   border: 1px solid var(--queue-control-border);
   background: #ffffff;
   color: var(--queue-ink);
+  font-family: var(--font-admin-primary);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -852,6 +856,7 @@
   border: 1px solid #047857;
   background: #047857;
   color: #ffffff;
+  font-family: var(--font-admin-primary);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -898,7 +903,7 @@
   display: inline-block;
   margin-top: 10px;
   color: var(--queue-muted);
-  font: 12px var(--font-admin-mono, monospace);
+  font: 12px var(--font-admin-code);
 }
 
 .pagination {

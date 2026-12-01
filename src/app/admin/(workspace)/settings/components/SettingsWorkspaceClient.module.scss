@@ -25,7 +25,7 @@
   align-items: flex-start;
   gap: 1.5rem;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--admin-border-default, #e2e5ea);
+  border-bottom: 1px solid var(--admin-border-default, #e7e7e4);
 
   @media (max-width: 768px) {
     flex-direction: column;
@@ -38,13 +38,13 @@
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--admin-text-primary, #1f242f);
+  color: var(--admin-text-primary, #111111);
   margin: 0 0 0.35rem;
 }
 
 .sectionSubtitle {
   font-size: 0.88rem;
-  color: var(--admin-text-secondary, #525965);
+  color: var(--admin-text-secondary, #454542);
   margin: 0;
   line-height: 1.5;
 }
@@ -64,21 +64,21 @@
   min-height: 44px;
   padding: 0 1.25rem;
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
+  border: 1px solid var(--admin-border-default, #e7e7e4);
   border-radius: 6px;
-  color: var(--admin-text-primary, #1f242f);
+  color: var(--admin-text-primary, #111111);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: var(--admin-surface-hover, #f4f6f9);
-    border-color: var(--admin-border-strong, #1f242f);
+    background: var(--admin-surface-hover, #f7f7f5);
+    border-color: var(--admin-border-strong, #111111);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--admin-border-strong, #1f242f);
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
     outline-offset: 2px;
   }
 
@@ -101,26 +101,22 @@
   padding: 0 1.5rem;
   background: var(--admin-btn-primary-bg, #ea002a);
   border: 1px solid var(--admin-btn-primary-bg, #ea002a);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--admin-btn-primary-text, #ffffff);
-  font-family: var(--font-admin-btn, 'MessinaSansBook', sans-serif);
-  font-size: 0.82rem;
+  font-family: var(--font-admin-primary);
+  font-size: 0.875rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.08);
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
   &:hover:not(:disabled) {
     background: var(--admin-btn-primary-hover, #c40023);
     border-color: var(--admin-btn-primary-hover, #c40023);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(31, 36, 47, 0.12);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--admin-border-strong, #1f242f);
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
     outline-offset: 2px;
   }
 
@@ -204,7 +200,7 @@
 
 .configCard {
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
+  border: 1px solid var(--admin-border-default, #e7e7e4);
   border-radius: 8px;
   padding: 1.1rem 1.2rem;
   display: flex;
@@ -213,7 +209,7 @@
   box-shadow: none;
 
   &:hover {
-    border-color: var(--admin-border-strong, #1f242f);
+    border-color: var(--admin-border-strong, #111111);
     box-shadow: none;
   }
 }
@@ -236,7 +232,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--admin-text-secondary, #525965);
+  color: var(--admin-text-secondary, #454542);
 }
 
 .cardTag {
@@ -245,21 +241,21 @@
   padding: 0.15rem 0.5rem;
   border-radius: 4px;
   background: var(--admin-surface-muted, #f0f2f5);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
-  color: var(--admin-text-primary, #1f242f);
+  border: 1px solid var(--admin-border-default, #e7e7e4);
+  color: var(--admin-text-primary, #111111);
 }
 
 .configLabel {
   font-family: var(--font-admin-primary, 'MessinaSans', sans-serif);
   font-size: 0.94rem;
   font-weight: 700;
-  color: var(--admin-text-primary, #1f242f);
+  color: var(--admin-text-primary, #111111);
   cursor: pointer;
 }
 
 .configHelp {
   font-size: 0.8rem;
-  color: var(--admin-text-secondary, #525965);
+  color: var(--admin-text-secondary, #454542);
   line-height: 1.45;
   margin: 0;
   min-height: 2.4rem;
@@ -278,17 +274,17 @@
   min-height: 44px;
   padding: 0.65rem 0.85rem;
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
+  border: 1px solid var(--admin-border-default, #e7e7e4);
   border-radius: 8px;
-  color: var(--admin-text-primary, #1f242f);
+  color: var(--admin-text-primary, #111111);
   font-size: 0.9rem;
   font-weight: 600;
   transition: all 0.15s ease;
 
   &:focus {
     outline: none;
-    border-color: var(--admin-border-strong, #1f242f);
-    box-shadow: 0 0 0 1px var(--admin-border-strong, #1f242f);
+    border-color: var(--admin-border-strong, #111111);
+    box-shadow: 0 0 0 1px var(--admin-border-strong, #111111);
   }
 
   &:disabled {
@@ -310,14 +306,14 @@
   font-size: 0.78rem;
   font-weight: 600;
   font-family: var(--font-admin-code, 'MessinaSansMono', monospace);
-  color: var(--admin-text-secondary, #525965);
+  color: var(--admin-text-secondary, #454542);
   pointer-events: none;
 }
 
 /* Audit Log Table Section */
 .auditSection {
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
+  border: 1px solid var(--admin-border-default, #e7e7e4);
   border-radius: 12px;
   padding: 1.75rem;
   box-shadow: 0 2px 8px rgba(31, 36, 47, 0.04);
@@ -347,7 +343,7 @@
   svg {
     position: absolute;
     left: 0.85rem;
-    color: var(--admin-text-muted, #525965);
+    color: var(--admin-text-muted, #454542);
     pointer-events: none;
   }
 
@@ -361,20 +357,20 @@
   min-height: 44px;
   padding: 0 0.85rem 0 2.25rem;
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
+  border: 1px solid var(--admin-border-default, #e7e7e4);
   border-radius: 9999px;
-  color: var(--admin-text-primary, #1f242f);
+  color: var(--admin-text-primary, #111111);
   font-size: 0.82rem;
   transition: all 0.15s ease;
 
   &::placeholder {
-    color: var(--admin-text-muted, #525965);
+    color: var(--admin-text-muted, #454542);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--admin-border-strong, #1f242f);
-    box-shadow: 0 0 0 1px var(--admin-border-strong, #1f242f);
+    border-color: var(--admin-border-strong, #111111);
+    box-shadow: 0 0 0 1px var(--admin-border-strong, #111111);
   }
 }
 
@@ -391,7 +387,7 @@
 
 .tableHead {
   background: var(--admin-surface-muted, #f0f2f5);
-  border-bottom: 1px solid var(--admin-border-default, #e2e5ea);
+  border-bottom: 1px solid var(--admin-border-default, #e7e7e4);
 
   th {
     padding: 0.75rem 1rem;
@@ -399,7 +395,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--admin-text-secondary, #525965);
+    color: var(--admin-text-secondary, #454542);
   }
 }
 
@@ -407,13 +403,13 @@
   border-bottom: 1px solid var(--admin-border-subtle, #eef0f3);
 
   &:hover {
-    background-color: var(--admin-surface-hover, #f4f6f9);
+    background-color: var(--admin-surface-hover, #f7f7f5);
   }
 
   td {
     padding: 0.85rem 1rem;
     font-size: 0.82rem;
-    color: var(--admin-text-primary, #1f242f);
+    color: var(--admin-text-primary, #111111);
   }
 }
 
@@ -424,21 +420,21 @@
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
   background: var(--admin-surface-muted, #f0f2f5);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
-  color: var(--admin-text-primary, #1f242f);
+  border: 1px solid var(--admin-border-default, #e7e7e4);
+  color: var(--admin-text-primary, #111111);
   display: inline-block;
 }
 
 .targetEmail {
   font-family: var(--font-admin-code, 'MessinaSansMono', monospace);
   font-size: 0.8rem;
-  color: var(--admin-text-secondary, #525965);
+  color: var(--admin-text-secondary, #454542);
 }
 
 .timestamp {
   font-family: var(--font-admin-code, 'MessinaSansMono', monospace);
   font-size: 0.78rem;
-  color: var(--admin-text-secondary, #525965);
+  color: var(--admin-text-secondary, #454542);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -446,6 +442,6 @@
 .emptyState {
   text-align: center;
   padding: 3rem 1rem;
-  color: var(--admin-text-secondary, #525965);
+  color: var(--admin-text-secondary, #454542);
   font-size: 0.85rem;
 }

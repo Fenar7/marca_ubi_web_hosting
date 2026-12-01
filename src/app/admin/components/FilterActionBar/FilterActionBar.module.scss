@@ -130,7 +130,7 @@
 }
 
 .tabCount {
-  font-family: var(--font-admin-mono, 'SF Mono', 'Fira Code', Menlo, monospace);
+  font-family: var(--font-admin-code);
   font-size: 0.65rem;
   font-weight: 700;
   padding: 0.12rem 0.4rem;
@@ -190,7 +190,7 @@
   background: transparent;
   border: none;
   color: var(--admin-text-primary, #1f242f);
-  font-family: var(--font-admin-sans, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.82rem;
   width: 100%;
   outline: none;
@@ -321,7 +321,7 @@
 }
 
 .popoverHeader {
-  font-family: var(--font-admin-sans, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -343,7 +343,7 @@
   background: transparent;
   border: none;
   color: var(--admin-text-primary, #1f242f);
-  font-family: var(--font-admin-sans, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.78rem;
   cursor: pointer;
   text-align: left;

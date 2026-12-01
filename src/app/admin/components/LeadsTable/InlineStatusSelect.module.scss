@@ -127,7 +127,7 @@
 }
 
 .popoverHeader {
-  font-family: var(--font-admin-sans, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -149,7 +149,7 @@
   background: transparent;
   border: none;
   color: var(--admin-text-primary, #1f242f);
-  font-family: var(--font-admin-sans, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.76rem;
   cursor: pointer;
   text-align: left;
