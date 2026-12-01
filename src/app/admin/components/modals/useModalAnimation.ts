@@ -29,7 +29,18 @@ export function useModalAnimation({
 }: UseModalAnimationOptions): ModalAnimationState {
   const [shouldRender, setShouldRender] = useState<boolean>(isOpen);
   const [isClosing, setIsClosing] = useState<boolean>(false);
-  const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setShouldRender(true);
+      setIsClosing(false);
+    } else if (shouldRender) {
+      setIsClosing(true);
+    }
+  }
 
   useEffect(() => {
     if (isOpen) {
@@ -37,8 +48,6 @@ export function useModalAnimation({
         clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
       }
-      setShouldRender(true);
-      setIsClosing(false);
 
       // Lock body scroll and compensate for scrollbar width to prevent layout shift
       const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
@@ -46,9 +55,7 @@ export function useModalAnimation({
       if (scrollbarWidth > 0) {
         document.body.style.paddingRight = `${scrollbarWidth}px`;
       }
-    } else if (shouldRender && !isClosing) {
-      // Trigger exit animation phase
-      setIsClosing(true);
+    } else if (isClosing) {
       closeTimerRef.current = setTimeout(() => {
         setShouldRender(false);
         setIsClosing(false);
@@ -56,7 +63,7 @@ export function useModalAnimation({
         document.body.style.paddingRight = '';
       }, exitDurationMs);
     }
-  }, [isOpen, shouldRender, isClosing, exitDurationMs]);
+  }, [isOpen, isClosing, exitDurationMs]);
 
   // Clean up body scroll lock on unmount
   useEffect(() => {

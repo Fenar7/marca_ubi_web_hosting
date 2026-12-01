@@ -54,7 +54,21 @@ export function StageTransitionModal({
   currentExpectedValue = 0,
   onSuccess,
 }: StageTransitionModalProps): React.ReactElement | null {
-  if (!isOpen) return null;
+  const { shouldRender, isClosing, handleAnimationEnd } = useModalAnimation({
+    isOpen,
+    exitDurationMs: 160,
+  });
+
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
+
+  if (!isOpen && !shouldRender) return null;
 
   if (targetStatus.bucket === 'lost' || targetStatus.name.toLowerCase() === 'lost') {
     return (
@@ -108,9 +122,14 @@ export function StageTransitionModal({
     );
   }
 
+  if (!shouldRender) return null;
+
   return (
     <NegotiationModalInner
+      key={`${openSession}-${leadId}`}
       isOpen={isOpen}
+      isClosing={isClosing}
+      handleAnimationEnd={handleAnimationEnd}
       onClose={onClose}
       leadId={leadId}
       targetStatus={targetStatus}
@@ -122,7 +141,10 @@ export function StageTransitionModal({
   );
 }
 
-type NegotiationModalInnerProps = StageTransitionModalProps;
+interface NegotiationModalInnerProps extends StageTransitionModalProps {
+  isClosing: boolean;
+  handleAnimationEnd: (e: React.AnimationEvent) => void;
+}
 
 function computeDefaultCloseDate(): string {
   return new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -130,6 +152,8 @@ function computeDefaultCloseDate(): string {
 
 function NegotiationModalInner({
   isOpen,
+  isClosing,
+  handleAnimationEnd,
   onClose,
   leadId,
   targetStatus,
@@ -137,12 +161,7 @@ function NegotiationModalInner({
   dealName,
   currentExpectedValue = 0,
   onSuccess,
-}: NegotiationModalInnerProps): React.ReactElement | null {
-  const { shouldRender, isClosing, handleAnimationEnd } = useModalAnimation({
-    isOpen,
-    exitDurationMs: 160,
-  });
-
+}: NegotiationModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const [expectedValue, setExpectedValue] = useState<number | ''>(
     currentExpectedValue > 0 ? currentExpectedValue : 500000
@@ -158,17 +177,12 @@ function NegotiationModalInner({
   const valueInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      setExpectedValue(currentExpectedValue > 0 ? currentExpectedValue : 500000);
-      setAnticipatedCloseDate(computeDefaultCloseDate());
-      setNotes('');
-      setErrorMessage(null);
-
-      setTimeout(() => {
-        valueInputRef.current?.focus();
-      }, 50);
-    }
-  }, [isOpen, currentExpectedValue]);
+    if (!isOpen) return undefined;
+    const focusTimer = setTimeout(() => {
+      valueInputRef.current?.focus();
+    }, 50);
+    return () => clearTimeout(focusTimer);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -268,8 +282,6 @@ function NegotiationModalInner({
     },
     [leadId, expectedValue, anticipatedCloseDate, notes, onSuccess, onClose]
   );
-
-  if (!shouldRender) return null;
 
   const numVal = typeof expectedValue === 'number' ? expectedValue : parseFloat(expectedValue) || 0;
 

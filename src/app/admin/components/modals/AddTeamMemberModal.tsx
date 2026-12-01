@@ -36,6 +36,43 @@ export function AddTeamMemberModal({
     exitDurationMs: 180,
   });
 
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
+
+  if (!shouldRender) {
+    return null;
+  }
+
+  return (
+    <AddTeamMemberModalInner
+      key={openSession}
+      isOpen={isOpen}
+      isClosing={isClosing}
+      handleAnimationEnd={handleAnimationEnd}
+      onClose={onClose}
+      onUserCreated={onUserCreated}
+    />
+  );
+}
+
+interface AddTeamMemberModalInnerProps extends AddTeamMemberModalProps {
+  isClosing: boolean;
+  handleAnimationEnd: (e: React.AnimationEvent) => void;
+}
+
+function AddTeamMemberModalInner({
+  isOpen,
+  isClosing,
+  handleAnimationEnd,
+  onClose,
+  onUserCreated,
+}: AddTeamMemberModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const modalRef = useRef<HTMLDivElement>(null);
   const promptKeepBtnRef = useRef<HTMLButtonElement>(null);
@@ -46,29 +83,13 @@ export function AddTeamMemberModal({
   const [role, setRole] = useState<CrmUserRole>('sales_executive');
   const [jobTitle, setJobTitle] = useState('');
   const [phone, setPhone] = useState('');
-  const [tempPassword, setTempPassword] = useState('');
+  const [tempPassword, setTempPassword] = useState(() => generateHighEntropyPassword());
   const [showPassword, setShowPassword] = useState(false);
   const [allowedTabs, setAllowedTabs] = useState<CrmTabKey[]>(getInitialAllowedTabs('sales_executive'));
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [showDiscardPrompt, setShowDiscardPrompt] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setFullName('');
-      setEmail('');
-      setRole('sales_executive');
-      setJobTitle('');
-      setPhone('');
-      setTempPassword(generateHighEntropyPassword());
-      setShowPassword(false);
-      setAllowedTabs(getInitialAllowedTabs('sales_executive'));
-      setFormErrors({});
-      setGeneralError(null);
-      setShowDiscardPrompt(false);
-    }
-  }, [isOpen]);
 
   const handleRoleChange = (newRole: CrmUserRole) => {
     setRole(newRole);
@@ -184,10 +205,6 @@ export function AddTeamMemberModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isPending, showDiscardPrompt, requestClose]);
-
-  if (!shouldRender) {
-    return null;
-  }
 
   const handleRegeneratePassword = () => {
     setTempPassword(generateHighEntropyPassword());

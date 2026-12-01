@@ -54,6 +54,48 @@ export function ConvertLeadToDealModal({
     exitDurationMs: 180,
   });
 
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
+
+  if (!shouldRender || !lead) return null;
+
+  return (
+    <ConvertLeadToDealModalInner
+      key={`${openSession}-${lead.id}`}
+      isOpen={isOpen}
+      isClosing={isClosing}
+      handleAnimationEnd={handleAnimationEnd}
+      onClose={onClose}
+      lead={lead}
+      availableAssignees={availableAssignees}
+      availableStatuses={availableStatuses}
+      onSuccess={onSuccess}
+    />
+  );
+}
+
+interface ConvertLeadToDealModalInnerProps extends Omit<ConvertLeadToDealModalProps, 'lead'> {
+  lead: NonNullable<ConvertLeadToDealModalProps['lead']>;
+  isClosing: boolean;
+  handleAnimationEnd: (e: React.AnimationEvent) => void;
+}
+
+function ConvertLeadToDealModalInner({
+  isOpen,
+  isClosing,
+  handleAnimationEnd,
+  onClose,
+  lead,
+  availableAssignees = [],
+  availableStatuses = [],
+  onSuccess,
+}: ConvertLeadToDealModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const valueInputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -61,24 +103,24 @@ export function ConvertLeadToDealModal({
   const promptDiscardBtnRef = useRef<HTMLButtonElement>(null);
   const promptFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [expectedValue, setExpectedValue] = useState<number>(lead?.expected_value || 500000);
-  const [targetStatusId, setTargetStatusId] = useState<string>('');
-  const [assignedTo, setAssignedTo] = useState<string>(lead?.assigned_to || '');
-  const [priority, setPriority] = useState<LeadPriority>('High');
-  const [notes, setNotes] = useState<string>('');
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [showDiscardPrompt, setShowDiscardPrompt] = useState<boolean>(false);
-
   const defaultTargetStatusId = useMemo(() => {
     const firstPotential = availableStatuses.find((s) => s.bucket === 'potential');
     return firstPotential?.id || availableStatuses[0]?.id || '';
   }, [availableStatuses]);
 
+  const [expectedValue, setExpectedValue] = useState<number>(lead.expected_value || 500000);
+  const [targetStatusId, setTargetStatusId] = useState<string>(defaultTargetStatusId);
+  const [assignedTo, setAssignedTo] = useState<string>(lead.assigned_to || '');
+  const [priority, setPriority] = useState<LeadPriority>((lead.priority as LeadPriority) || 'High');
+  const [notes, setNotes] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showDiscardPrompt, setShowDiscardPrompt] = useState<boolean>(false);
+
   const isDirty =
     notes.trim().length > 0 ||
-    expectedValue !== (lead?.expected_value || 500000) ||
-    assignedTo !== (lead?.assigned_to || '') ||
-    priority !== ((lead?.priority as LeadPriority) || 'High') ||
+    expectedValue !== (lead.expected_value || 500000) ||
+    assignedTo !== (lead.assigned_to || '') ||
+    priority !== ((lead.priority as LeadPriority) || 'High') ||
     (targetStatusId !== '' && targetStatusId !== defaultTargetStatusId);
 
   const handleSafeClose = useCallback((): void => {
@@ -97,28 +139,17 @@ export function ConvertLeadToDealModal({
   }, [isPending, isDirty, onClose]);
 
   useEffect(() => {
-    if (isOpen && lead) {
-      setExpectedValue(lead.expected_value || 500000);
-      setAssignedTo(lead.assigned_to || '');
-      setPriority((lead.priority as LeadPriority) || 'High');
-      setNotes('');
-      setErrorMsg(null);
-      setShowDiscardPrompt(false);
-      setTargetStatusId(defaultTargetStatusId);
-
-      const timer = setTimeout(() => {
-        valueInputRef.current?.focus();
-      }, 50);
-
-      return () => {
-        clearTimeout(timer);
-        if (promptFocusTimerRef.current) {
-          clearTimeout(promptFocusTimerRef.current);
-        }
-      };
-    }
-    return undefined;
-  }, [isOpen, lead, defaultTargetStatusId]);
+    if (!isOpen) return undefined;
+    const focusTimer = setTimeout(() => {
+      valueInputRef.current?.focus();
+    }, 50);
+    return () => {
+      clearTimeout(focusTimer);
+      if (promptFocusTimerRef.current) {
+        clearTimeout(promptFocusTimerRef.current);
+      }
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
@@ -172,8 +203,6 @@ export function ConvertLeadToDealModal({
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, showDiscardPrompt, handleSafeClose]);
-
-  if (!shouldRender || !lead) return null;
 
   const handleSubmit = (e: React.FormEvent): void => {
     e.preventDefault();

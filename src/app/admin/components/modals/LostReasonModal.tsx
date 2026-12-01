@@ -41,6 +41,47 @@ export function LostReasonModal({
     exitDurationMs: 160,
   });
 
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
+
+  if (!shouldRender) return null;
+
+  return (
+    <LostReasonModalInner
+      key={`${openSession}-${leadId}`}
+      isOpen={isOpen}
+      isClosing={isClosing}
+      handleAnimationEnd={handleAnimationEnd}
+      onClose={onClose}
+      leadId={leadId}
+      dealIdCode={dealIdCode}
+      dealName={dealName}
+      onSuccess={onSuccess}
+    />
+  );
+}
+
+interface LostReasonModalInnerProps extends LostReasonModalProps {
+  isClosing: boolean;
+  handleAnimationEnd: (e: React.AnimationEvent) => void;
+}
+
+function LostReasonModalInner({
+  isOpen,
+  isClosing,
+  handleAnimationEnd,
+  onClose,
+  leadId,
+  dealIdCode,
+  dealName,
+  onSuccess,
+}: LostReasonModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const [lostReason, setLostReason] = useState<LostReasonEnum>('Budget Incompatible');
   const [lostNotes, setLostNotes] = useState<string>('');
@@ -50,14 +91,11 @@ export function LostReasonModal({
   const selectRef = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      setLostReason('Budget Incompatible');
-      setLostNotes('');
-      setErrorMessage(null);
-      setTimeout(() => {
-        selectRef.current?.focus();
-      }, 50);
-    }
+    if (!isOpen) return undefined;
+    const focusTimer = setTimeout(() => {
+      selectRef.current?.focus();
+    }, 50);
+    return () => clearTimeout(focusTimer);
   }, [isOpen]);
 
   useEffect(() => {
@@ -151,8 +189,6 @@ export function LostReasonModal({
     },
     [leadId, lostReason, lostNotes, onSuccess, onClose]
   );
-
-  if (!shouldRender) return null;
 
   const requiresNotes = lostReason === 'Other';
   const charCountValid = lostNotes.trim().length >= 10;
