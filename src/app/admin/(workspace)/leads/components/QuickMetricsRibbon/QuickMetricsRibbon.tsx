@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { formatCrmCurrency } from '@/app/admin/lib/currency';
 import styles from './QuickMetricsRibbon.module.scss';
 
@@ -51,6 +51,8 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
 }) => {
   const hasOverdue = overdueCount > 0;
   const isInteractiveMode = typeof onSelectCard === 'function';
+  // Preserve focus on the originating card button when the sibling Clear button unmounts.
+  const cardButtonRefs = useRef<Partial<Record<LeadSummaryCardFilter, HTMLButtonElement | null>>>({});
 
   const cards: SummaryCardDescriptor[] = [
     {
@@ -72,9 +74,7 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
       id: 'open_leads',
       label: 'Open Leads',
       value: activeTriageCount.toLocaleString('en-IN'),
-      subtext: isInteractiveMode && activeCard === 'open_leads'
-        ? 'Click again to clear'
-        : 'Currently in progress',
+      subtext: 'Currently in progress',
       iconClassName: styles.iconAmber,
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
@@ -87,11 +87,7 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
       id: 'overdue',
       label: 'Overdue Follow-ups',
       value: overdueCount.toLocaleString('en-IN'),
-      subtext: isInteractiveMode && activeCard === 'overdue'
-        ? 'Click again to clear'
-        : hasOverdue
-        ? 'Needs immediate follow-up'
-        : 'All follow-ups on track',
+      subtext: hasOverdue ? 'Needs immediate follow-up' : 'All follow-ups on track',
       iconClassName: styles.iconRose,
       isOverdue: true,
       icon: (
@@ -109,7 +105,7 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
       subtext: !canViewFinancials
         ? 'Financial values hidden by role'
         : isInteractiveMode && activeCard === 'pipeline_value'
-        ? 'Sorted high to low — click to clear'
+        ? 'Sorted high to low'
         : 'Total value of open deals',
       iconClassName: styles.iconEmerald,
       isRestricted: !canViewFinancials,
@@ -127,6 +123,7 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
       {cards.map((card) => {
         const isInteractive = isInteractiveMode && !card.isRestricted;
         const isActive = isInteractive && activeCard === card.id;
+        const showClearButton = isActive && card.id !== 'all';
 
         const podClasses = [
           styles.kpiPod,
@@ -141,7 +138,7 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
 
         const cardBody = (
           <>
-            <div className={styles.kpiHeader}>
+            <div className={`${styles.kpiHeader} ${showClearButton ? styles.kpiHeaderWithClear : ''}`}>
               <span
                 className={`${styles.kpiLabel} ${
                   isActive && card.isOverdue ? styles.overdueActiveLabel : ''
@@ -158,7 +155,12 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
                   Active
                 </span>
               )}
-              <span className={`${styles.iconBadge} ${card.iconClassName}`} aria-hidden="true">
+              <span
+                className={`${styles.iconBadge} ${card.iconClassName} ${
+                  showClearButton ? styles.iconBadgeHidden : ''
+                }`}
+                aria-hidden="true"
+              >
                 {card.icon}
               </span>
             </div>
@@ -175,15 +177,47 @@ export const QuickMetricsRibbon: React.FC<QuickMetricsRibbonProps> = ({
 
         if (isInteractive) {
           return (
-            <button
-              key={card.id}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onSelectCard(card.id)}
-              className={podClasses}
-            >
-              {cardBody}
-            </button>
+            <div key={card.id} className={styles.kpiPodWrapper}>
+              <button
+                ref={(node) => {
+                  cardButtonRefs.current[card.id] = node;
+                }}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onSelectCard(card.id)}
+                className={podClasses}
+              >
+                {cardBody}
+              </button>
+
+              {showClearButton && (
+                <button
+                  type="button"
+                  className={`${styles.clearBtn} ${card.isOverdue ? styles.clearBtnRose : ''}`}
+                  aria-label={`Clear ${card.label} filter`}
+                  onClick={() => {
+                    onSelectCard(card.id);
+                    cardButtonRefs.current[card.id]?.focus();
+                  }}
+                >
+                  <span>Clear</span>
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              )}
+            </div>
           );
         }
 

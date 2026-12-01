@@ -15,6 +15,12 @@
   }
 }
 
+.kpiPodWrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+}
+
 .kpiPod {
   box-sizing: border-box;
   width: 100%;
@@ -94,6 +100,15 @@
   align-items: center;
   gap: 8px;
   width: 100%;
+  min-height: 36px;
+
+  @media (max-width: 600px) {
+    min-height: 32px;
+  }
+}
+
+.kpiHeaderWithClear {
+  padding-right: 40px;
 }
 
 .kpiLabel {
@@ -146,6 +161,67 @@
   }
 }
 
+.iconBadgeHidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.clearBtn {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background-color: #ffffff;
+  border: 1px solid #8c8c86;
+  color: #111111;
+  font-family: var(--font-graphik), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -8px -6px;
+  }
+
+  &:hover {
+    background-color: #111111;
+    border-color: #111111;
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 600px) {
+    top: 14px;
+    right: 16px;
+  }
+}
+
+.clearBtnRose {
+  border-color: #9c001e;
+  color: #9c001e;
+
+  &:hover {
+    background-color: #ffe4e6;
+    border-color: #9c001e;
+    color: #9c001e;
+  }
+}
+
 .iconIndigo {
   background-color: #eef2ff;
   color: #3730a3;
@@ -191,7 +267,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kpiPod {
+  .kpiPod,
+  .clearBtn {
     transition: none;
   }
 }

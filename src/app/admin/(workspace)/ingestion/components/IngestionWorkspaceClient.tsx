@@ -206,13 +206,13 @@ export function IngestionWorkspaceClient({
         </p>
         <ul className={styles.metrics}>
           {metricCards.map((card) => (
-            <li key={card.key}>
+            <li key={card.key} className={styles.metricItem}>
               <Link
                 href={card.isActive ? clearMetricHref : card.href}
                 aria-current={card.isActive ? 'page' : undefined}
                 className={card.isActive ? styles.metricActive : undefined}
               >
-                <div className={styles.metricTop}>
+                <div className={`${styles.metricTop} ${card.isActive ? styles.metricTopWithClear : ''}`}>
                   <strong>
                     {card.value === null ? 'Unavailable' : card.value}
                   </strong>
@@ -222,6 +222,29 @@ export function IngestionWorkspaceClient({
                 </div>
                 <span>{card.label}</span>
               </Link>
+              {card.isActive && (
+                <Link
+                  href={clearMetricHref}
+                  className={styles.metricClearLink}
+                  aria-label={`Clear ${card.label} filter`}
+                >
+                  <span>Clear</span>
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </Link>
+              )}
             </li>
           ))}
         </ul>

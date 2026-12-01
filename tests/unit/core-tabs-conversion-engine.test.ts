@@ -448,4 +448,37 @@ describe('Round 2 Server Action Financial & Converted Lock Guards', { concurrenc
     assert.ok(!ingestionTsx.includes('<main'), 'ingestion/[id]/not-found must not nest <main> inside AdminWorkspaceShell');
     assert.ok(ingestionTsx.includes('href="/admin/ingestion"') && ingestionTsx.includes('Back to Inquiries'));
   });
+
+  it('QuickMetricsRibbon and IngestionWorkspaceClient render accessible on-card Clear controls without nested interactive elements', () => {
+    const ribbonTsx = read('src/app/admin/(workspace)/leads/components/QuickMetricsRibbon/QuickMetricsRibbon.tsx');
+    const ribbonScss = read('src/app/admin/(workspace)/leads/components/QuickMetricsRibbon/QuickMetricsRibbon.module.scss');
+    const ingestionTsx = read('src/app/admin/(workspace)/ingestion/components/IngestionWorkspaceClient.tsx');
+    const ingestionScss = read('src/app/admin/(workspace)/ingestion/components/IngestionWorkspaceClient.module.scss');
+
+    assert.ok(
+      ribbonTsx.includes("showClearButton = isActive && card.id !== 'all'") &&
+        ribbonTsx.includes('className={styles.kpiPodWrapper}') &&
+        ribbonTsx.includes('aria-label={`Clear ${card.label} filter`}') &&
+        ribbonTsx.includes('cardButtonRefs.current[card.id]?.focus()') &&
+        !ribbonTsx.includes('Click again to clear'),
+      'QuickMetricsRibbon must render a sibling on-card Clear button on active filter cards and preserve focus',
+    );
+    assert.ok(
+      ribbonScss.includes('.kpiPodWrapper') &&
+        ribbonScss.includes('.clearBtn') &&
+        ribbonScss.includes('.clearBtnRose') &&
+        ribbonScss.includes('inset: -8px -6px'),
+      'QuickMetricsRibbon.module.scss must style the sibling Clear button with 44px touch expansion',
+    );
+    assert.ok(
+      ingestionTsx.includes('styles.metricItem') &&
+        ingestionTsx.includes('styles.metricClearLink') &&
+        ingestionTsx.includes('aria-label={`Clear ${card.label} filter`}'),
+      'IngestionWorkspaceClient must render a sibling on-card Clear link when a metric filter card is active',
+    );
+    assert.ok(
+      ingestionScss.includes('a.metricClearLink') && ingestionScss.includes('.metricTopWithClear'),
+      'IngestionWorkspaceClient.module.scss must style the sibling metricClearLink without layout overlap',
+    );
+  });
 });

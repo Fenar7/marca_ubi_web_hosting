@@ -1,7 +1,7 @@
-# Graph Report - marca_ubi_web_hosting  (2026-11-30)
+# Graph Report - marca_ubi_web_hosting  (2026-12-01)
 
 ## Corpus Check
-- 1070 files · ~1,095,089 words
+- 1070 files · ~1,095,344 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 232 file(s) not represented in the graph (top: .scss 168, .ttf 42, .otf 10)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fab7b700`
+- Built from commit: `d19ffe8d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2600,7 +2600,7 @@ Cohesion: 0.50
 Nodes (3): 1. Executive Summary & Remediation Overview, 3. Verification Gates & Execution Results, Production Implementation Report: Conyest V2 Luxury Visual & Architectural Remediation
 
 ## Knowledge Gaps
-- **18 isolated node(s):** `RFC-4180`, `RFC-3966`, `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp` (+13 more)
+- **18 isolated node(s):** `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp`, `RFC-3986`, `RFC-3966` (+13 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4813 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -2608,16 +2608,16 @@ Nodes (3): 1. Executive Summary & Remediation Overview, 3. Verification Gates & 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `timeframeUtils.ts`, `AnalyticsWorkspaceClient.tsx`, `StageTransitionModal.tsx`, `FunnelVisualizer.tsx`, `slots.ts`, `LeadsWorkspaceClient.tsx`, `WorksWorkspaceClient.tsx`, `context.ts`, `Dashboard/index.ts`, `LeadsWorkspaceClient.tsx`, `content.ts`, `AnalyticsMasthead.tsx`, `ClientHomeExperience.tsx`, `zod`, `package.json`, `workloadActions.ts`, `chartGeometry.ts`, `FilterActionBar.tsx`, `blog/[slug]/page.tsx`, `AdminAuthShell.tsx`, `ChatPod.tsx`, `PersonnelProfileWorkspaceClient.tsx`, `collect.ts`, `kpi/KpiRibbon.tsx`, `FollowUpScheduler.tsx`, `CompanyProfileModal`, `ActivityTimeline.tsx`, `NavigationOverlay.tsx`, `lib/client.ts`, `currency.ts`, `tasks/page.tsx`, `ShortcutHint.tsx`, `inquiryView.ts`, `TaskCard.tsx`, `getCachedCallerProfile`, `settings.ts`, `next`, `AdminRootClientProvider`, `AddTeamMemberModal.tsx`, `InquiryActions.tsx`, `LeadDossierWorkspaceClient.tsx`, `ClientHeader`, `logLeadActivityAction`, `ExecutiveSlaVelocityGauge.tsx`, `StatementCurtain`, `crm.ts`, `contact/page.tsx`, `admin/layout.tsx`, `auth.ts`, `DealsWorkspaceClient.tsx`, `leads/page.tsx`, `FunnelBucket`, `CrmUserRole`, `app/layout.tsx`, `createClient`, `dependencies`, `overlayScrollLock.ts`, `avatarActions.ts`, `shouldUseMobileMotion`, `app/not-found.tsx`, `resolveTrendSemanticType`, `RevenueDynamicsCard`, `dossierUtils.ts`, `analytics/page.tsx`, `chatpod-ingest-payload-parity.test.ts`, `ref_node_assert`, `signupAction`, `CountryPhoneInput`, `InitialLoader.tsx`?**
-  _High betweenness centrality (0.181) - this node is a cross-community bridge._
+  _High betweenness centrality (0.176) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `formatCrmCurrency()` (e.g. with `2. Invariants & Rules Preserved` and `2. Invariants & Guardrails`) actually correct?**
   _`formatCrmCurrency()` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-4180`, `RFC-3966`, `FIGMA_PERSONAL_ACCESS_TOKEN` to the rest of the system?**
+- **What connects `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp` to the rest of the system?**
   _18 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `⚡ UI UX Pro Max — Design Intelligence & Reference Engine` be split into smaller, more focused modules?**
   _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
 - **Why does `next` connect `next` to `timeframeUtils.ts`, `team-schemas.ts`, `StageTransitionModal.tsx`, `AnalyticsWorkspaceClient.tsx`, `FunnelVisualizer.tsx`, `slots.ts`, `LeadsWorkspaceClient.tsx`, `WorksWorkspaceClient.tsx`, `server.ts`, `Dashboard/index.ts`, `LeadsWorkspaceClient.tsx`, `content.ts`, `zod`, `ClientHomeExperience.tsx`, `react`, `package.json`, `workloadActions.ts`, `blog/[slug]/page.tsx`, `ChatPod.tsx`, `chatpod-ingest-payload-parity.test.ts`, `AdminAuthShell.tsx`, `middleware_and_login.test.ts`, `PersonnelProfileWorkspaceClient.tsx`, `CompanyProfileModal`, `FollowUpScheduler.tsx`, `kpi/KpiRibbon.tsx`, `collect.ts`, `NavigationOverlay.tsx`, `lib/client.ts`, `currency.ts`, `tasks/page.tsx`, `inquiryView.ts`, `TaskCard.tsx`, `getCachedCallerProfile`, `settings.ts`, `AddTeamMemberModal.tsx`, `InquiryActions.tsx`, `LeadDossierWorkspaceClient.tsx`, `ClientHeader`, `ExecutiveSlaVelocityGauge.tsx`, `contact/page.tsx`, `crm.ts`, `admin/layout.tsx`, `auth.ts`, `leads/page.tsx`, `DealsWorkspaceClient.tsx`, `admin.ts`, `FunnelBucket`, `CrmUserRole`, `app/layout.tsx`, `createClient`, `ingest/route.ts`, `dependencies`, `overlayScrollLock.ts`, `avatarActions.ts`, `shouldUseMobileMotion`, `app/not-found.tsx`, `analytics/page.tsx`, `signupAction`?**
-  _High betweenness centrality (0.137) - this node is a cross-community bridge._
+  _High betweenness centrality (0.140) - this node is a cross-community bridge._
 - **Should `StageTransitionModal.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.062003968253968256 - nodes in this community are weakly interconnected._
-- **Why does `ClientHeader()` connect `ClientHeader` to `1. Motion spec`, `Chat Pod — one column, one lock, and one typed message (Part D)`, `content.ts`, `Dedicated Works Showcase: 3D Stacking Card Scroll Experience PRD`, `ClientHomeExperience.tsx`, `react`, `blog/[slug]/page.tsx`, `collect.ts`, `NavigationOverlay.tsx`, `Master Implementation Plan: 3-Line Rounded Pill Hamburger Icon`, `4. 5-Phase Implementation Strategy`, `lib/client.ts`, `next`, `00 — Chat Pod Master Plan`, `contact/page.tsx`, `1. Deep Technical Audit by Criteria`, `Full Engineering Context Register — Phase 14 Blog Redesign (branch `feature/blog-redesign`)`, `Pass 2 (Part D) — One Column, One Lock, and the Typed Message`, `Master PRD & UI/UX Design Architecture: Contact Page (`/contact`)`, `Minimalist Clean Aesthetic & Clutter Eradication PRD`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `createTeamUser()` connect `createTeamUser` to `2.4 Team Management Dashboard (`/admin/team`) Specification`, `team-schemas.ts`, `updateUserPermissions`, `2.4 Team Management Dashboard (`/admin/team`) Specification`, `CrmUserRole`, `11. Comprehensive 10-Phase Production Engineering Delivery Blueprint`, `AddTeamMemberModal.tsx`, `PersonnelProfileWorkspaceClient.tsx`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
