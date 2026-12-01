@@ -238,11 +238,12 @@ function NewProjectModalDialog({
         </header>
 
         <form className={styles.modalForm} onSubmit={handleSubmit}>
-          {errorMsg && (
-            <div className={styles.drawerAlertError} role="alert">
-              {errorMsg}
-            </div>
-          )}
+          <div className={styles.modalBody}>
+            {errorMsg && (
+              <div className={styles.drawerAlertError} role="alert">
+                {errorMsg}
+              </div>
+            )}
 
           {availableLeads.length > 0 && (
             <label className={styles.fieldLabel}>
@@ -472,6 +473,7 @@ function NewProjectModalDialog({
                 Add
               </button>
             </div>
+          </div>
           </div>
 
           <footer className={styles.modalFooter}>

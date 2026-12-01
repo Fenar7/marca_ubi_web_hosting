@@ -3,13 +3,13 @@
 /**
  * @file WorksWorkspaceClient.tsx
  * @description Production Client Works workspace coordinating URL-driven filtering,
- *              interactive KPI ribbon, Table/Board/Accounts views, New Project creation,
- *              and the 4-tab Project Command Drawer (?workId=...).
+ *              interactive KPI ribbon, Table/Board/Accounts views, and New Project creation.
+ *              Project detail command routes live at /admin/works/[id].
  * @module app/admin/(workspace)/works/WorksWorkspaceClient
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useCallback, useMemo, useRef, useState, useTransition } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type {
   ClientWorkDeliveryStage,
@@ -23,7 +23,6 @@ import { WorksToolbar } from './components/WorksToolbar';
 import { WorksTableView } from './components/WorksTableView';
 import { WorksBoardView } from './components/WorksBoardView';
 import { WorksAccountsView } from './components/WorksAccountsView';
-import { WorkCommandDrawer } from './components/WorkCommandDrawer';
 import { NewProjectModal } from './components/NewProjectModal';
 import {
   canEditWorkItem,
@@ -39,8 +38,7 @@ import styles from './WorksWorkspaceClient.module.scss';
 export interface WorksWorkspaceClientProps {
   initialWorks: ClientWorkItem[];
   summary: WorksWorkspaceSummary | null;
-  initialDeepLinkedWork?: ClientWorkItem | null;
-  initialWorkId?: string;
+  initialOpenNewModal?: boolean;
   renderedAtIso?: string;
   totalMatchingCount?: number;
   userRole?: string;
@@ -60,8 +58,7 @@ export interface WorksWorkspaceClientProps {
 export function WorksWorkspaceClient({
   initialWorks,
   summary,
-  initialDeepLinkedWork = null,
-  initialWorkId,
+  initialOpenNewModal = false,
   renderedAtIso,
   totalMatchingCount = 0,
   userRole,
@@ -95,24 +92,25 @@ export function WorksWorkspaceClient({
     [initialWorks]
   );
 
-  const [extraWorkState, setExtraWorkState] = useState<{
-    base: ClientWorkItem | null;
-    item: ClientWorkItem | null;
-  }>(() => ({ base: initialDeepLinkedWork, item: initialDeepLinkedWork }));
+  const canCreateProject = userRole === 'admin' || userRole === 'sales_manager';
+  const actionParam = searchParams.get('action');
+  const [prevActionParam, setPrevActionParam] = useState<string | null>(actionParam);
+  const [newModalOpen, setNewModalOpen] = useState<boolean>(initialOpenNewModal);
+  if (actionParam !== prevActionParam) {
+    setPrevActionParam(actionParam);
+    if (actionParam === 'new' && canCreateProject) {
+      setNewModalOpen(true);
+    }
+  }
 
-  const extraWork =
-    extraWorkState.base === initialDeepLinkedWork
-      ? extraWorkState.item
-      : initialDeepLinkedWork;
+  useEffect(() => {
+    if (actionParam !== 'new') return;
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('action');
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [actionParam, pathname, router, searchParams]);
 
-  const setExtraWork = useCallback(
-    (nextItem: ClientWorkItem | null) => {
-      setExtraWorkState({ base: initialDeepLinkedWork, item: nextItem });
-    },
-    [initialDeepLinkedWork]
-  );
-
-  const [newModalOpen, setNewModalOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [pendingWorkIds, setPendingWorkIds] = useState<Set<string>>(new Set());
@@ -141,16 +139,6 @@ export function WorksWorkspaceClient({
     (rawSort === 'value_desc' && canViewFinancials)
       ? rawSort
       : 'updated_desc';
-
-  const activeWorkId = searchParams.get('workId') || initialWorkId || null;
-
-  const activeWork = useMemo(() => {
-    if (!activeWorkId) return null;
-    return (
-      works.find((w) => w.id === activeWorkId) ??
-      (extraWork && extraWork.id === activeWorkId ? extraWork : null)
-    );
-  }, [activeWorkId, works, extraWork]);
 
   const activeCard: WorksKpiFilter | null = useMemo(() => {
     const hasUnrelatedFilters = Boolean(
@@ -198,7 +186,7 @@ export function WorksWorkspaceClient({
           next.set(key, value);
         }
       }
-      if (resetPage && !('workId' in updates && Object.keys(updates).length === 1)) {
+      if (resetPage) {
         next.delete('page');
       }
       const query = next.toString();
@@ -258,18 +246,6 @@ export function WorksWorkspaceClient({
       updateQueryParams,
     ]
   );
-
-  const handleOpenWork = useCallback(
-    (workId: string): void => {
-      setActionError(null);
-      updateQueryParams({ workId }, false);
-    },
-    [updateQueryParams]
-  );
-
-  const handleCloseDrawer = useCallback((): void => {
-    updateQueryParams({ workId: null }, false);
-  }, [updateQueryParams]);
 
   const handleInlineStageChange = useCallback(
     async (workId: string, nextStage: ClientWorkDeliveryStage): Promise<void> => {
@@ -340,17 +316,6 @@ export function WorksWorkspaceClient({
     [router, setWorks, userId, userRole, works]
   );
 
-  const handleWorkUpdated = useCallback(
-    (updated: ClientWorkItem): void => {
-      setWorks((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
-      if (extraWork && extraWork.id === updated.id) {
-        setExtraWork(updated);
-      }
-      router.refresh();
-    },
-    [extraWork, router, setExtraWork, setWorks]
-  );
-
   const handleWorkCreated = useCallback(
     (created: ClientWorkItem): void => {
       setWorks((prev) => [created, ...prev]);
@@ -360,19 +325,6 @@ export function WorksWorkspaceClient({
     [router, setWorks]
   );
 
-  const handleWorkDeleted = useCallback(
-    (deletedId: string): void => {
-      setWorks((prev) => prev.filter((w) => w.id !== deletedId));
-      if (extraWork && extraWork.id === deletedId) {
-        setExtraWork(null);
-      }
-      setActionNotice('Project deleted.');
-      router.refresh();
-    },
-    [extraWork, router, setExtraWork, setWorks]
-  );
-
-  const canCreateProject = userRole === 'admin' || userRole === 'sales_manager';
   const canCreateUpsell = Boolean(userRole && userRole !== 'viewer' && canOpenLeads);
   const hasActiveFilters = Boolean(
     searchQuery.trim() ||
@@ -533,7 +485,6 @@ export function WorksWorkspaceClient({
               canViewFinancials={canViewFinancials}
               pendingWorkIds={pendingWorkIds}
               referenceNowMs={referenceNowMs}
-              onOpenWork={handleOpenWork}
               onStageChange={handleInlineStageChange}
             />
           )}
@@ -549,7 +500,6 @@ export function WorksWorkspaceClient({
               canViewFinancials={canViewFinancials}
               pendingWorkIds={pendingWorkIds}
               referenceNowMs={referenceNowMs}
-              onOpenWork={handleOpenWork}
               onStageChange={handleInlineStageChange}
             />
           )}
@@ -560,7 +510,6 @@ export function WorksWorkspaceClient({
               totalMatchingCount={totalMatchingCount}
               canViewFinancials={canViewFinancials}
               canCreateUpsell={canCreateUpsell}
-              onOpenWork={handleOpenWork}
               onFilterByAccount={(accountName) =>
                 updateQueryParams({ account: accountName, view: null })
               }
@@ -570,20 +519,6 @@ export function WorksWorkspaceClient({
       )}
 
       {pagination}
-
-      <WorkCommandDrawer
-        work={activeWork}
-        userRole={userRole}
-        userId={userId}
-        canOpenDeals={canOpenDeals}
-        canOpenLeads={canOpenLeads}
-        canViewFinancials={canViewFinancials}
-        canCreateUpsell={canCreateUpsell}
-        staffMembers={staffMembers}
-        onClose={handleCloseDrawer}
-        onWorkUpdated={handleWorkUpdated}
-        onWorkDeleted={handleWorkDeleted}
-      />
 
       {canCreateProject && (
         <NewProjectModal

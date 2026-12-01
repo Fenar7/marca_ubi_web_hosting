@@ -59,6 +59,7 @@ interface AdminWorksPageProps {
     archived?: string | string[];
     page?: string | string[];
     workId?: string | string[];
+    action?: string | string[];
     sort?: string | string[];
   }>;
 }
@@ -196,6 +197,11 @@ export default async function AdminWorksPage({
     redirect('/admin?error=unauthorized_role_access');
   }
 
+  const rawWorkId = pickParam(resolvedParams.workId);
+  if (UUID_REGEX.test(rawWorkId)) {
+    redirect(`/admin/works/${rawWorkId}`);
+  }
+
   const canOpenDeals =
     role === 'admin' ||
     (Array.isArray(allowedTabs) && allowedTabs.length > 0
@@ -222,7 +228,6 @@ export default async function AdminWorksPage({
   const rawAccount = pickParam(resolvedParams.account);
   const includeArchived = pickParam(resolvedParams.archived) === '1';
   const rawSort = pickParam(resolvedParams.sort);
-  const rawWorkId = pickParam(resolvedParams.workId);
   const rawPage = Number(pickParam(resolvedParams.page) || '1');
 
   const page =
@@ -241,7 +246,6 @@ export default async function AdminWorksPage({
   const isAttentionFilter = rawHealth === 'attention';
   const isDueSoonFilter = rawDue === 'soon';
   const memberFilter = UUID_REGEX.test(rawMember) ? rawMember : null;
-  const initialWorkId = UUID_REGEX.test(rawWorkId) ? rawWorkId : undefined;
   const searchOrClause = buildWorksSearchOrClause(rawSearch);
 
   const worksSelect = [
@@ -321,6 +325,8 @@ export default async function AdminWorksPage({
   }
 
   const canCreateProject = role === 'admin' || role === 'sales_manager';
+  const initialOpenNewModal =
+    canCreateProject && pickParam(resolvedParams.action) === 'new';
   const leadsSelect = [
     'id',
     'lead_id',
@@ -337,7 +343,6 @@ export default async function AdminWorksPage({
     summaryResult,
     worksResult,
     directoryResult,
-    deepLinkResult,
     recentLeadsResult,
     statusesResult,
   ] = await Promise.all([
@@ -352,14 +357,6 @@ export default async function AdminWorksPage({
     }),
     worksQuery.range(from, to),
     getCrmDirectoryListWithMeta(supabase, ASSIGNABLE_STAFF_ROLES, role),
-    initialWorkId
-      ? supabase
-          .from('client_works')
-          .select(worksSelect)
-          .eq('id', initialWorkId)
-          .eq('is_sample', false)
-          .maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
     canCreateProject
       ? supabase
           .from('leads')
@@ -402,12 +399,7 @@ export default async function AdminWorksPage({
     );
   }
 
-  const allRawRows = [
-    ...((rawWorks || []) as Array<Record<string, unknown>>),
-    ...(deepLinkResult.data
-      ? [deepLinkResult.data as unknown as Record<string, unknown>]
-      : []),
-  ];
+  const allRawRows = (rawWorks || []) as Array<Record<string, unknown>>;
 
   const staffNameById = new Map<string, string>(
     directoryResult.members.map((m) => [m.id, m.full_name])
@@ -472,19 +464,6 @@ export default async function AdminWorksPage({
     (row) => mapRawWorkRow(row, canViewFinancials, staffNameById, leadById)
   );
 
-  const initialDeepLinkedWork =
-    deepLinkResult.data &&
-    !clientWorks.some(
-      (w) => w.id === (deepLinkResult.data as unknown as Record<string, unknown>).id
-    )
-      ? mapRawWorkRow(
-          deepLinkResult.data as unknown as Record<string, unknown>,
-          canViewFinancials,
-          staffNameById,
-          leadById
-        )
-      : null;
-
   const linkedLeadIdSet = new Set(
     ((linkedLeadRowsResult.data || []) as Array<{ lead_id: string | null }>)
       .map((r) => r.lead_id)
@@ -531,8 +510,7 @@ export default async function AdminWorksPage({
       <WorksWorkspaceClient
         initialWorks={clientWorks}
         summary={summary}
-        initialDeepLinkedWork={initialDeepLinkedWork}
-        initialWorkId={initialWorkId}
+        initialOpenNewModal={initialOpenNewModal}
         renderedAtIso={new Date().toISOString()}
         totalMatchingCount={totalMatchingCount ?? 0}
         userRole={role}

@@ -26,12 +26,11 @@ export interface WorksTableViewProps {
   canViewFinancials: boolean;
   pendingWorkIds: Set<string>;
   referenceNowMs: number | null;
-  onOpenWork: (workId: string) => void;
   onStageChange: (workId: string, nextStage: ClientWorkDeliveryStage) => void;
 }
 
 /**
- * Responsive Client Works directory: crisp editorial table on desktop (>= 760px)
+ * Responsive Client Works directory: compact 6-column editorial table on desktop (>= 760px)
  * and structured operational cards on mobile (< 760px).
  */
 export function WorksTableView({
@@ -43,7 +42,6 @@ export function WorksTableView({
   canViewFinancials,
   pendingWorkIds,
   referenceNowMs,
-  onOpenWork,
   onStageChange,
 }: WorksTableViewProps): React.ReactElement {
   return (
@@ -53,14 +51,11 @@ export function WorksTableView({
           <thead>
             <tr>
               <th scope="col">Project</th>
-              <th scope="col">Scope &amp; Linked Deal</th>
+              <th scope="col">Team &amp; Lead</th>
               <th scope="col">Contract Value</th>
-              <th scope="col">Account &amp; Delivery Team</th>
-              <th scope="col">Stage</th>
-              <th scope="col">Health</th>
-              <th scope="col">Milestones</th>
-              <th scope="col">Target Delivery</th>
-              <th scope="col" className={styles.actionsColHeader}>Actions</th>
+              <th scope="col">Stage &amp; Health</th>
+              <th scope="col">Progress &amp; Target</th>
+              <th scope="col" className={styles.actionsColHeader}>Open</th>
             </tr>
           </thead>
           <tbody>
@@ -69,6 +64,7 @@ export function WorksTableView({
               const isPending = pendingWorkIds.has(work.id);
               const stats = getMilestoneStats(work);
               const overdue = isOverdueWork(work, referenceNowMs);
+              const detailHref = `/admin/works/${work.id}`;
 
               return (
                 <tr
@@ -77,19 +73,16 @@ export function WorksTableView({
                 >
                   <td>
                     <div className={styles.projectIdentityCell}>
-                      <button
-                        type="button"
-                        className={styles.projectTriggerBtn}
-                        onClick={() => onOpenWork(work.id)}
-                      >
+                      <Link href={detailHref} className={styles.projectTriggerLink}>
                         <span className={styles.projectCode}>{work.project_code}</span>
                         <span className={styles.clientName}>
-                          {work.company ? `${work.company}` : work.client_name}
+                          {work.company ? work.company : work.client_name}
                         </span>
-                      </button>
+                      </Link>
                       <span className={styles.clientContactSub}>
                         {work.company ? work.client_name : 'Direct account'}
                       </span>
+                      <span className={styles.scopeText}>{work.service_scope}</span>
                       {work.archived_at && (
                         <span className={styles.archivedTag}>Archived</span>
                       )}
@@ -97,8 +90,19 @@ export function WorksTableView({
                   </td>
 
                   <td>
-                    <div className={styles.scopeCell}>
-                      <span className={styles.scopeText}>{work.service_scope}</span>
+                    <div className={styles.teamCell}>
+                      <span className={styles.teamRow}>
+                        <span className={styles.teamRoleLabel}>Account:</span>{' '}
+                        {work.account_lead?.full_name ?? 'Unassigned'}
+                      </span>
+                      <span className={styles.teamRow}>
+                        <span className={styles.teamRoleLabel}>Creative:</span>{' '}
+                        {work.creative_lead?.full_name ?? 'Unassigned'}
+                      </span>
+                      <span className={styles.teamRow}>
+                        <span className={styles.teamRoleLabel}>Tech:</span>{' '}
+                        {work.tech_lead?.full_name ?? 'Unassigned'}
+                      </span>
                       {work.lead_id && (canOpenDeals || canOpenLeads) ? (
                         <Link
                           href={
@@ -106,24 +110,22 @@ export function WorksTableView({
                               ? `/admin/deals/${encodeURIComponent(work.lead_id)}`
                               : `/admin/leads/${encodeURIComponent(work.lead_id)}`
                           }
-                          className={styles.dealLink}
+                          className={styles.compactDealLink}
                         >
                           <span>
                             {work.linked_lead?.lead_id
                               ? `${canOpenDeals ? 'Deal' : 'Lead'} ${work.linked_lead.lead_id}`
                               : canOpenDeals
-                              ? 'Lead / Deal'
-                              : 'Linked Lead'}
+                              ? 'Deal'
+                              : 'Lead'}
                           </span>
-                          <WorksIcon name="external" size={12} />
+                          <WorksIcon name="external" size={11} />
                         </Link>
                       ) : work.lead_id ? (
                         <span className={styles.mutedMeta}>
                           {work.linked_lead?.lead_id || 'Linked deal'}
                         </span>
-                      ) : (
-                        <span className={styles.mutedMeta}>Direct project</span>
-                      )}
+                      ) : null}
                     </div>
                   </td>
 
@@ -138,58 +140,40 @@ export function WorksTableView({
                   </td>
 
                   <td>
-                    <div className={styles.teamCell}>
-                      <span>
-                        <strong>Acct:</strong>{' '}
-                        {work.account_lead?.full_name ?? 'Unassigned'}
-                      </span>
-                      <span className={styles.teamSubRow}>
-                        <span>
-                          CR: {work.creative_lead?.full_name ?? 'Unassigned'}
+                    <div className={styles.stageHealthCell}>
+                      {editable ? (
+                        <select
+                          aria-label={`Delivery stage for ${work.project_code}`}
+                          className={styles.inlineStageSelect}
+                          value={work.delivery_stage}
+                          disabled={isPending}
+                          onChange={(e) =>
+                            onStageChange(
+                              work.id,
+                              e.target.value as ClientWorkDeliveryStage
+                            )
+                          }
+                        >
+                          {WORK_STAGES.map((stage) => (
+                            <option key={stage.key} value={stage.key}>
+                              {stage.label}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className={styles.readOnlyStage}>
+                          {getStageLabel(work.delivery_stage)}
                         </span>
-                        <span>
-                          Tech: {work.tech_lead?.full_name ?? 'Unassigned'}
-                        </span>
+                      )}
+                      <span
+                        className={`${styles.healthBadge} ${
+                          HEALTH_CLASS_MAP[work.health_status]
+                        }`}
+                      >
+                        <span className={styles.healthDot} aria-hidden="true" />
+                        <span>{HEALTH_LABELS[work.health_status]}</span>
                       </span>
                     </div>
-                  </td>
-
-                  <td>
-                    {editable ? (
-                      <select
-                        aria-label={`Delivery stage for ${work.project_code}`}
-                        className={styles.inlineStageSelect}
-                        value={work.delivery_stage}
-                        disabled={isPending}
-                        onChange={(e) =>
-                          onStageChange(
-                            work.id,
-                            e.target.value as ClientWorkDeliveryStage
-                          )
-                        }
-                      >
-                        {WORK_STAGES.map((stage) => (
-                          <option key={stage.key} value={stage.key}>
-                            {stage.label}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <span className={styles.readOnlyStage}>
-                        {getStageLabel(work.delivery_stage)}
-                      </span>
-                    )}
-                  </td>
-
-                  <td>
-                    <span
-                      className={`${styles.healthBadge} ${
-                        HEALTH_CLASS_MAP[work.health_status]
-                      }`}
-                    >
-                      <span className={styles.healthDot} aria-hidden="true" />
-                      <span>{HEALTH_LABELS[work.health_status]}</span>
-                    </span>
                   </td>
 
                   <td>
@@ -213,26 +197,21 @@ export function WorksTableView({
                           style={{ width: `${stats.percent}%` }}
                         />
                       </div>
+                      <div className={styles.targetDateMeta}>
+                        <span className={overdue ? styles.overdueDate : styles.mutedMeta}>
+                          {formatWorkDate(work.target_delivery_date, 'Not recorded')}
+                        </span>
+                        {overdue && (
+                          <span className={styles.overdueTag}>Overdue</span>
+                        )}
+                      </div>
                     </div>
                   </td>
 
-                  <td className={styles.dateCell}>
-                    <span className={overdue ? styles.overdueDate : undefined}>
-                      {formatWorkDate(work.target_delivery_date, 'Not recorded')}
-                    </span>
-                    {overdue && (
-                      <span className={styles.overdueTag}>Overdue</span>
-                    )}
-                  </td>
-
                   <td className={styles.actionsCell}>
-                    <button
-                      type="button"
-                      className={styles.manageBtn}
-                      onClick={() => onOpenWork(work.id)}
-                    >
-                      Manage
-                    </button>
+                    <Link href={detailHref} className={styles.openPillBtn}>
+                      Open
+                    </Link>
                   </td>
                 </tr>
               );
@@ -247,6 +226,7 @@ export function WorksTableView({
           const isPending = pendingWorkIds.has(work.id);
           const stats = getMilestoneStats(work);
           const overdue = isOverdueWork(work, referenceNowMs);
+          const detailHref = `/admin/works/${work.id}`;
 
           return (
             <article
@@ -257,16 +237,12 @@ export function WorksTableView({
             >
               <div className={styles.mobileCardTop}>
                 <div>
-                  <button
-                    type="button"
-                    className={styles.projectTriggerBtn}
-                    onClick={() => onOpenWork(work.id)}
-                  >
+                  <Link href={detailHref} className={styles.projectTriggerLink}>
                     <span className={styles.projectCode}>{work.project_code}</span>
                     <span className={styles.clientName}>
                       {work.company || work.client_name}
                     </span>
-                  </button>
+                  </Link>
                   <div className={styles.clientContactSub}>
                     {work.company ? work.client_name : 'Direct account'}
                     {work.archived_at && (
@@ -382,13 +358,9 @@ export function WorksTableView({
                   </Link>
                 )}
 
-                <button
-                  type="button"
-                  className={styles.manageBtn}
-                  onClick={() => onOpenWork(work.id)}
-                >
-                  Manage
-                </button>
+                <Link href={detailHref} className={styles.openPillBtn}>
+                  Open
+                </Link>
               </div>
             </article>
           );

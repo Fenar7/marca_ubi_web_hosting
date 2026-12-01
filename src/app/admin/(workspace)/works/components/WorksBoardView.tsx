@@ -30,7 +30,6 @@ export interface WorksBoardViewProps {
   canViewFinancials: boolean;
   pendingWorkIds: Set<string>;
   referenceNowMs: number | null;
-  onOpenWork: (workId: string) => void;
   onStageChange: (workId: string, nextStage: ClientWorkDeliveryStage) => void;
 }
 
@@ -47,7 +46,6 @@ export function WorksBoardView({
   canViewFinancials,
   pendingWorkIds,
   referenceNowMs,
-  onOpenWork,
   onStageChange,
 }: WorksBoardViewProps): React.ReactElement {
   return (
@@ -82,13 +80,12 @@ export function WorksBoardView({
                   return (
                     <article key={work.id} className={styles.boardCard}>
                       <div className={styles.boardCardTop}>
-                        <button
-                          type="button"
-                          className={styles.projectCodeBtn}
-                          onClick={() => onOpenWork(work.id)}
+                        <Link
+                          href={`/admin/works/${work.id}`}
+                          className={styles.projectCodeLink}
                         >
                           {work.project_code}
-                        </button>
+                        </Link>
                         <span
                           className={`${styles.healthBadge} ${
                             HEALTH_CLASS_MAP[work.health_status]
@@ -99,13 +96,12 @@ export function WorksBoardView({
                         </span>
                       </div>
 
-                      <button
-                        type="button"
-                        className={styles.boardTitleBtn}
-                        onClick={() => onOpenWork(work.id)}
+                      <Link
+                        href={`/admin/works/${work.id}`}
+                        className={styles.boardTitleLink}
                       >
                         {work.company || work.client_name}
-                      </button>
+                      </Link>
 
                       <p className={styles.boardScope}>{work.service_scope}</p>
 
