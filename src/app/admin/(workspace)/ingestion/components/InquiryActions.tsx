@@ -1,7 +1,15 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   addInquiryAction,
@@ -182,6 +190,40 @@ interface AddInquiryProps {
   onSaved: (id: string) => void;
 }
 
+/** Auto-opens the Add Inquiry dialog when launched via /admin/ingestion?action=add and clears the query flag. */
+function AddInquiryUrlSync({
+  onOpenRequested,
+}: {
+  onOpenRequested: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const handledRef = useRef(false);
+
+  useEffect(() => {
+    if (searchParams.get('action') !== 'add') {
+      handledRef.current = false;
+      return;
+    }
+    if (handledRef.current) return;
+    handledRef.current = true;
+
+    const frame = requestAnimationFrame(() => {
+      onOpenRequested();
+    });
+
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete('action');
+    const query = nextParams.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+
+    return () => cancelAnimationFrame(frame);
+  }, [searchParams, pathname, router, onOpenRequested]);
+
+  return null;
+}
+
 /** Native dialog provides modal focus containment and returns focus to the invoking button when closed. */
 export function AddInquiry({
   owners,
@@ -193,18 +235,26 @@ export function AddInquiry({
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
+
+  const openDialog = useCallback(() => {
+    setOpen(true);
+    if (dialog.current && !dialog.current.open) {
+      dialog.current.showModal();
+    }
+    requestAnimationFrame(() =>
+      dialog.current?.querySelector('input')?.focus(),
+    );
+  }, []);
+
   return (
     <>
+      <Suspense fallback={null}>
+        <AddInquiryUrlSync onOpenRequested={openDialog} />
+      </Suspense>
       <button
         type="button"
         className={styles.primaryHeaderBtn}
-        onClick={() => {
-          setOpen(true);
-          dialog.current?.showModal();
-          requestAnimationFrame(() =>
-            dialog.current?.querySelector('input')?.focus(),
-          );
-        }}
+        onClick={openDialog}
       >
         <svg
           width="16"

@@ -9,6 +9,7 @@ import type {
 import { DealActionsMenu } from "./DealActionsMenu";
 import { DealIcon } from "./DealIcon";
 import {
+  allowedMoveDestinations,
   canMoveDeal,
   dealIdentity,
   followUpPresentation,
@@ -44,6 +45,7 @@ export function DealsTable({
   movingId,
   nowMs,
 }: DealsTableProps): React.ReactElement {
+  const destinations = allowedMoveDestinations(stages);
   const columns: { field: DealSortField; label: string }[] = [
     { field: "identity", label: "Deal" },
     { field: "status_name", label: "Stage" },
@@ -61,6 +63,10 @@ export function DealsTable({
     const identity = dealIdentity(deal);
     const owner = ownerIdentity(deal);
     const schedule = followUpPresentation(deal, nowMs);
+    const canMove = canMoveDeal(deal, userRole);
+    const hasCurrentStage = destinations.some(
+      (stage) => stage.id === deal.status_id,
+    );
     const title = (
       <div className={styles.identity}>
         <Link
@@ -73,11 +79,45 @@ export function DealsTable({
         {identity.contact && <small>{deal.lead_id}</small>}
       </div>
     );
+    const stageControl =
+      canMove && destinations.length > 0 ? (
+        <select
+          className={styles.stageSelect}
+          value={deal.status_id}
+          disabled={movingId !== null}
+          aria-label={`Stage for ${identity.title}`}
+          onClick={(event) => event.stopPropagation()}
+          onPointerDown={(event) => event.stopPropagation()}
+          onChange={(event) => {
+            event.stopPropagation();
+            const targetStage = destinations.find(
+              (stage) => stage.id === event.target.value,
+            );
+            if (targetStage && targetStage.id !== deal.status_id) {
+              onMove(deal, targetStage);
+            }
+          }}
+        >
+          {!hasCurrentStage && (
+            <option value={deal.status_id}>{deal.status_name}</option>
+          )}
+          {destinations.map((stage) => (
+            <option key={stage.id} value={stage.id}>
+              {stage.name}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <span className={styles.stageTag}>
+          {!mobile && <DealIcon name="stage" />}
+          {deal.status_name}
+        </span>
+      );
     const actions = (
       <DealActionsMenu
         deal={deal}
         stages={stages}
-        canMove={canMoveDeal(deal, userRole)}
+        canMove={canMove}
         moving={movingId === deal.id}
         disabled={movingId !== null}
         onMove={onMove}
@@ -107,7 +147,7 @@ export function DealsTable({
             {actions}
           </div>
           <div className={styles.mobileSummary}>
-            <span className={styles.stageTag}>{deal.status_name}</span>
+            {stageControl}
             {financial && (
               <strong>
                 {deal.expected_value === null
@@ -131,12 +171,7 @@ export function DealsTable({
     return (
       <>
         <td>{title}</td>
-        <td>
-          <span className={styles.stageTag}>
-            <DealIcon name="stage" />
-            {deal.status_name}
-          </span>
-        </td>
+        <td>{stageControl}</td>
         {financial && (
           <td className={styles.amount}>
             {deal.expected_value === null
