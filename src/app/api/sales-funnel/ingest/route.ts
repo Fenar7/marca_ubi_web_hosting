@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
   collectPublicBrief,
@@ -7,11 +8,7 @@ import {
   resolvePublicOrigin,
 } from "@/app/lib/intake/publicInquiry";
 import { ingestLeadSchema } from "@/app/lib/validations/ingest";
-import {
-  normalizeEmail,
-  normalizePhone,
-  sanitizeHtml,
-} from "@/app/lib/normalization";
+import { normalizeEmail, normalizePhone } from "@/app/lib/normalization";
 import { checkRateLimit, extractClientIp } from "@/app/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -64,6 +61,25 @@ function errorResponse(
   );
 }
 
+/**
+ * Strips NUL bytes and ASCII control characters without pre-encoding HTML entities,
+ * preserving raw punctuation (`&`, `'`, `"`) for safe React rendering.
+ */
+function cleanText(
+  value?: string | null,
+  preserveNewlines = false,
+): string | null {
+  if (!value) return null;
+  const pattern = preserveNewlines
+    ? /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g
+    : /[\u0000-\u001F\u007F]/g;
+  const cleaned = value
+    .replaceAll("\0", "")
+    .replace(pattern, preserveNewlines ? "" : " ")
+    .trim();
+  return cleaned || null;
+}
+
 /** Public capture returns an inquiry receipt without revealing whether CRM matches already exist. */
 export async function POST(request: Request) {
   const rate = checkRateLimit(extractClientIp(request));
@@ -91,14 +107,19 @@ export async function POST(request: Request) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
       return errorResponse(400, "A JSON object is required.", headers);
     }
+    // Return identical response keys on honeypot traps so bots cannot fingerprint interception.
     if (
       "_hp_company_url_confirm" in raw &&
       typeof raw._hp_company_url_confirm === "string" &&
       raw._hp_company_url_confirm.trim()
     ) {
       return NextResponse.json(
-        { success: true, lead_id: "LD-CONFIRMED", simulated: true },
-        { headers },
+        {
+          success: true,
+          receiptId: randomUUID(),
+          message: "Your inquiry has been received.",
+        },
+        { status: 201, headers },
       );
     }
     const parsed = ingestLeadSchema.safeParse(raw);
@@ -127,8 +148,26 @@ export async function POST(request: Request) {
         { status: 400, headers },
       );
     }
-    const name = clean(input.name);
+    const name = cleanText(input.name);
     if (!name) return errorResponse(400, "Enter your name.", headers);
+
+    const companyWebsite = cleanText(input.company_website);
+    if (
+      companyWebsite &&
+      /^(?:javascript|data|vbscript):/i.test(companyWebsite)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Check your inquiry and try again.",
+          details: {
+            company_website: ["Enter a valid website URL."],
+          },
+        },
+        { status: 400, headers },
+      );
+    }
+
     const source = resolvePublicOrigin(input.source_name, input.source_detail);
     const brief = collectPublicBrief(input.brief_payload, source.origin);
     const receipt = await persistPublicInquiry({
@@ -140,17 +179,20 @@ export async function POST(request: Request) {
       name,
       email,
       phone: phone && /^\+?[0-9]{7,15}$/.test(phone) ? phone : null,
-      company: clean(input.company),
-      company_website: clean(input.company_website),
-      industry: clean(input.industry),
+      company: cleanText(input.company),
+      company_website: companyWebsite,
+      industry: cleanText(input.industry),
       service_category: input.service_category,
       preferred_channel: input.preferred_channel,
       // The Start Project wizard's legacy wire field contains duration, not budget.
       budget_bracket:
-        source.origin === "start_project" ? null : clean(input.budget_bracket),
+        source.origin === "start_project"
+          ? null
+          : cleanText(input.budget_bracket),
       expected_value: input.expected_value,
       summary:
-        clean(input.notes) || "Service requested: " + input.service_category,
+        cleanText(input.notes, true) ||
+        "Service requested: " + input.service_category,
       brief,
     });
 
@@ -173,8 +215,4 @@ export async function POST(request: Request) {
       headers,
     );
   }
-}
-
-function clean(value?: string | null): string | null {
-  return sanitizeHtml(value?.replaceAll("\0", "").trim());
 }
