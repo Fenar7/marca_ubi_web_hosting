@@ -16,8 +16,23 @@
 
 3. **Client Works (`/admin/works`) Production Rebuild**
    - Parallel SSR (`Promise.all`) with `get_works_workspace_summary`, paginated `.range()` queries (`25/page`, eliminating 1,000-row limits), non-viewer staff filtering, and strict `canViewFinancials` column omission.
-   - Rebuilt from scratch with **`[Table | Board | Accounts]`** views, 4 interactive KPI cards with on-card `Clear ×`, `+ New Project` creation modal, 4-tab `WorkCommandDrawer` (`Overview & Edit`, `Milestones & Deliverables` full CRUD, `Team Assignment`, `Activity History`), and **`+ New Offer / Upsell`** deep-link prefill into `/admin/leads`.
+   - Rebuilt from scratch with **`[Table | Board | Accounts]`** views, 4 interactive KPI cards with on-card `Clear ×`, `+ New Project` creation modal, **6-column unclipped desktop table** linking directly to the dedicated **`/admin/works/[id]`** full-page command workspace (replacing `WorkCommandDrawer`, with `?workId=` legacy redirect), and **`+ New Offer / Upsell`** deep-link prefill into `/admin/leads`.
 
 4. **Funnel Navigation & IA**
    - Ordered sidebar `Work` group: `Overview -> Follow-ups -> Inquiries -> Leads -> Deals -> Client works`.
    - Unified `Inquiries` labels across breadcrumbs & permission config, aligned mobile drawer brand header, and wired originating-inquiry traceability into `LeadDossierWorkspaceClient`.
+
+## Follow-Up Remediation (`redesign/works-detail-and-unified-ui`)
+
+1. **Dedicated `/admin/works/[id]` Command Page & Streamlined `/admin/works` Table**
+   - Replaced cramped `WorkCommandDrawer` with dedicated full-page route (`page.tsx`, `WorkDetailWorkspaceClient.tsx`, `WorkDetail.module.scss`, `loading.tsx`, `error.tsx`, `not-found.tsx`) using an asymmetric 7/5 layout for milestones CRUD, scope/schedule/brief editing, stage & health governance, leadership assignment, archive/delete controls, and immutable `work_activities` timeline.
+   - Streamlined `WorksTableView.tsx` to 6 unclipped columns fitting standard admin viewports and added `?workId=` redirect in `/admin/works/page.tsx`.
+   - Fixed `NewProjectModal` z-index (`--admin-z-modal`) and sticky footer containment.
+
+2. **Global Typography, Form Control Inheritance & Canonical Z-Index Tiers**
+   - Applied `fontVariables` classes directly onto `document.body` in `AdminRootClientProvider.tsx` and enforced `[data-admin-root="true"] :where(button, input, select, textarea) { font-family: inherit; }` in `src/app/admin/styles/tokens.scss`.
+   - Standardized canonical `--admin-z-*` tiers (`header: 100`, `sidebar: 120`, `drawer: 200`, `dropdown: 300`, `modal: 1000`, `modal-nested: 1100`, `toast: 99999`) and purged legacy `--font-admin-sans`, `MessinaSansBook`, `Arial`, undefined `--font-mono`, and cold-slate hex tokens across CRM stylesheets.
+
+3. **Unified Editorial Luxury Modal Suite & Quick-Access CRM Polish**
+   - Unified all 8 CRM modals (`NewLeadModal`, `EditLeadModal`, `AddTeamMemberModal`, `ConvertLeadToDealModal`, `StageTransitionModal`/`LostReasonModal`/`ConvertedCelebrationModal`, `OnHoldModal`, `BatchReassignModal`, `BatchStageModal`) around `UnifiedModal.module.scss` Editorial Luxury surfaces, `44px` hit targets, `defaultCountry="IN"`, and plain copy.
+   - Upgraded `WorkspaceLauncher` (`⌘K`) with role-gated Quick-Create actions (`New Lead`, `Add Inquiry`, `Add Team Member`, `New Client Project`), unified `#ea002a` header CTAs (`⌘L`, `⌘M`), added 1-click inline stage movement on `/admin/deals` (`DealCard`, `DealsTable`), and linked `/admin/works/[id]` from Lead Dossier and Won celebration modal.
