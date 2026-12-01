@@ -158,18 +158,28 @@ export function extractBriefEntries(
 
 /**
  * Formats an ISO timestamp into a concise, human-readable relative duration.
+ * Accepts an explicit Date, ISO string, or epoch timestamp as referenceDate so SSR
+ * and CSR hydration share an identical anchor without timezone or clock drift.
  * @param isoString ISO date string
- * @param referenceDate Optional current reference date (defaults to Date.now())
+ * @param referenceDate Optional reference date (defaults to current time)
  */
 export function formatRelativeTime(
   isoString: string | null | undefined,
-  referenceDate: Date = new Date()
+  referenceDate?: Date | string | number
 ): string {
   if (!isoString) return 'Pending';
   const target = new Date(isoString);
   if (isNaN(target.getTime())) return 'Invalid Date';
 
-  const diffMs = referenceDate.getTime() - target.getTime();
+  const parsedRef =
+    referenceDate instanceof Date
+      ? referenceDate
+      : referenceDate !== undefined
+        ? new Date(referenceDate)
+        : new Date();
+  const ref = isNaN(parsedRef.getTime()) ? new Date() : parsedRef;
+
+  const diffMs = ref.getTime() - target.getTime();
   if (diffMs < 0) {
     const futureDiffMin = Math.round(Math.abs(diffMs) / 60000);
     if (futureDiffMin < 60) return `in ${futureDiffMin}m`;
@@ -192,10 +202,17 @@ export function formatRelativeTime(
   if (diffDays === 1) return 'Yesterday';
   if (diffDays < 7) return `${diffDays}d ago`;
 
+  const istYearFormatter = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+  const sameYear = istYearFormatter.format(target) === istYearFormatter.format(ref);
+
   return target.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    year: target.getFullYear() === referenceDate.getFullYear() ? undefined : 'numeric',
+    year: sameYear ? undefined : 'numeric',
+    timeZone: 'Asia/Kolkata',
   });
 }
 
@@ -335,6 +352,7 @@ export function formatAuditDeltaNarrative(
             month: 'short',
             day: 'numeric',
             year: 'numeric',
+            timeZone: 'Asia/Kolkata',
           });
       parts.push(`Follow-up committed for ${formattedDate}`);
       deltaPills.push(`Follow-up: ${formattedDate}`);

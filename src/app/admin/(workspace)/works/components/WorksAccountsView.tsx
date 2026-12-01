@@ -5,11 +5,17 @@ import Link from 'next/link';
 import type { ClientWorkItem } from '@/types/crm';
 import { formatCrmCurrency } from '@/app/admin/lib/currency';
 import { WorksIcon } from './WorksIcons';
-import { getMilestoneStats, getStageLabel, HEALTH_LABELS } from './worksModels';
+import {
+  getMilestoneStats,
+  getStageLabel,
+  getUpsellHref,
+  HEALTH_LABELS,
+} from './worksModels';
 import styles from '../WorksWorkspaceClient.module.scss';
 
 export interface WorksAccountsViewProps {
   works: ClientWorkItem[];
+  totalMatchingCount?: number;
   canViewFinancials: boolean;
   canCreateUpsell: boolean;
   onOpenWork: (workId: string) => void;
@@ -31,6 +37,7 @@ interface AccountRollup {
  */
 export function WorksAccountsView({
   works,
+  totalMatchingCount,
   canViewFinancials,
   canCreateUpsell,
   onOpenWork,
@@ -76,29 +83,37 @@ export function WorksAccountsView({
     );
   }, [works, canViewFinancials]);
 
-  return (
-    <div className={styles.accountsGrid}>
-      {accounts.map((account) => {
-        const upsellHref = `/admin/leads?action=new&company=${encodeURIComponent(
-          account.accountName
-        )}`;
+  const showPageScopeNote =
+    typeof totalMatchingCount === 'number' && totalMatchingCount > works.length;
 
-        return (
-          <article key={account.accountName} className={styles.accountCard}>
-            <div className={styles.accountHeader}>
-              <div>
-                <h3 className={styles.accountName}>{account.accountName}</h3>
-                <p className={styles.accountMeta}>
-                  Contacts: {account.contactNames.join(', ')}
-                </p>
+  return (
+    <div className={styles.accountsSection}>
+      {showPageScopeNote && (
+        <p className={styles.accountsScopeNote}>
+          Showing accounts from current page ({works.length} of{' '}
+          {totalMatchingCount.toLocaleString('en-IN')} matching projects).
+        </p>
+      )}
+      <div className={styles.accountsGrid}>
+        {accounts.map((account) => {
+          const upsellHref = getUpsellHref(account.accountName);
+
+          return (
+            <article key={account.accountName} className={styles.accountCard}>
+              <div className={styles.accountHeader}>
+                <div>
+                  <h3 className={styles.accountName}>{account.accountName}</h3>
+                  <p className={styles.accountMeta}>
+                    Contacts: {account.contactNames.join(', ')}
+                  </p>
+                </div>
+                {canCreateUpsell && (
+                  <Link href={upsellHref} className={`${styles.secondaryBtn} ${styles.upsellLink}`}>
+                    <WorksIcon name="plus" size={14} />
+                    <span>New Offer / Upsell</span>
+                  </Link>
+                )}
               </div>
-              {canCreateUpsell && (
-                <Link href={upsellHref} className={styles.upsellLink}>
-                  <WorksIcon name="plus" size={14} />
-                  <span>New Offer / Upsell</span>
-                </Link>
-              )}
-            </div>
 
             <dl className={styles.accountStatsRow}>
               <div>
@@ -172,6 +187,7 @@ export function WorksAccountsView({
           </article>
         );
       })}
+      </div>
     </div>
   );
 }

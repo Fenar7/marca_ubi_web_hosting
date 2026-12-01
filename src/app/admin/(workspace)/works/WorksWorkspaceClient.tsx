@@ -9,7 +9,7 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import React, { useCallback, useMemo, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type {
   ClientWorkDeliveryStage,
@@ -41,6 +41,8 @@ export interface WorksWorkspaceClientProps {
   summary: WorksWorkspaceSummary | null;
   initialDeepLinkedWork?: ClientWorkItem | null;
   initialWorkId?: string;
+  renderedAtIso?: string;
+  totalMatchingCount?: number;
   userRole?: string;
   userId?: string;
   canOpenDeals?: boolean;
@@ -60,6 +62,8 @@ export function WorksWorkspaceClient({
   summary,
   initialDeepLinkedWork = null,
   initialWorkId,
+  renderedAtIso,
+  totalMatchingCount = 0,
   userRole,
   userId,
   canOpenDeals = false,
@@ -91,18 +95,34 @@ export function WorksWorkspaceClient({
     [initialWorks]
   );
 
-  const [extraWork, setExtraWork] = useState<ClientWorkItem | null>(initialDeepLinkedWork);
+  const [extraWorkState, setExtraWorkState] = useState<{
+    base: ClientWorkItem | null;
+    item: ClientWorkItem | null;
+  }>(() => ({ base: initialDeepLinkedWork, item: initialDeepLinkedWork }));
+
+  const extraWork =
+    extraWorkState.base === initialDeepLinkedWork
+      ? extraWorkState.item
+      : initialDeepLinkedWork;
+
+  const setExtraWork = useCallback(
+    (nextItem: ClientWorkItem | null) => {
+      setExtraWorkState({ base: initialDeepLinkedWork, item: nextItem });
+    },
+    [initialDeepLinkedWork]
+  );
+
   const [newModalOpen, setNewModalOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [pendingWorkIds, setPendingWorkIds] = useState<Set<string>>(new Set());
   const pendingRef = useRef<Set<string>>(new Set());
-  const [referenceNowMs, setReferenceNowMs] = useState<number | null>(null);
 
-  useEffect(() => {
-    const t = window.setTimeout(() => setReferenceNowMs(Date.now()), 0);
-    return () => window.clearTimeout(t);
-  }, []);
+  const referenceNowMs = useMemo(() => {
+    if (!renderedAtIso) return null;
+    const parsed = Date.parse(renderedAtIso);
+    return Number.isFinite(parsed) ? parsed : null;
+  }, [renderedAtIso]);
 
   const rawView = searchParams.get('view');
   const viewMode: WorksViewMode =
@@ -133,16 +153,27 @@ export function WorksWorkspaceClient({
   }, [activeWorkId, works, extraWork]);
 
   const activeCard: WorksKpiFilter | null = useMemo(() => {
-    if (selectedDue === 'soon') return 'due_soon';
-    if (selectedHealth === 'attention') return 'attention';
-    if (sortMode === 'value_desc' && canViewFinancials) return 'value';
-    const isUnfilteredActive =
-      !searchQuery.trim() &&
-      selectedStage === 'all' &&
+    const hasUnrelatedFilters = Boolean(
+      searchQuery.trim() ||
+        selectedStage !== 'all' ||
+        selectedMemberId ||
+        selectedAccount ||
+        includeArchived
+    );
+    if (hasUnrelatedFilters) return null;
+    if (selectedDue === 'soon' && selectedHealth === 'all') return 'due_soon';
+    if (selectedHealth === 'attention' && selectedDue !== 'soon') return 'attention';
+    if (
+      sortMode === 'value_desc' &&
+      canViewFinancials &&
       selectedHealth === 'all' &&
-      !selectedMemberId &&
-      !selectedAccount &&
-      !includeArchived &&
+      selectedDue !== 'soon'
+    ) {
+      return 'value';
+    }
+    const isUnfilteredActive =
+      selectedHealth === 'all' &&
+      selectedDue !== 'soon' &&
       sortMode === 'updated_desc';
     return isUnfilteredActive ? 'all' : null;
   }, [
@@ -254,7 +285,11 @@ export function WorksWorkspaceClient({
       const previousStage = target.delivery_stage;
       const previousHealth = target.health_status;
       const optimisticHealth =
-        nextStage === 'delivered' ? 'completed' : previousHealth;
+        nextStage === 'delivered'
+          ? 'completed'
+          : previousStage === 'delivered'
+          ? 'on_track'
+          : previousHealth;
 
       setWorks((prev) =>
         prev.map((w) =>
@@ -313,7 +348,7 @@ export function WorksWorkspaceClient({
       }
       router.refresh();
     },
-    [extraWork, router, setWorks]
+    [extraWork, router, setExtraWork, setWorks]
   );
 
   const handleWorkCreated = useCallback(
@@ -334,7 +369,7 @@ export function WorksWorkspaceClient({
       setActionNotice('Project deleted.');
       router.refresh();
     },
-    [extraWork, router, setWorks]
+    [extraWork, router, setExtraWork, setWorks]
   );
 
   const canCreateProject = userRole === 'admin' || userRole === 'sales_manager';
@@ -435,39 +470,57 @@ export function WorksWorkspaceClient({
       )}
 
       {works.length === 0 ? (
-        <section className={styles.emptyState}>
-          <h2>
-            {hasActiveFilters
-              ? 'No projects match these filters'
-              : 'No active client projects yet'}
-          </h2>
-          <p>
-            {hasActiveFilters
-              ? 'Adjust your stage, health, or search filters to view other client engagements.'
-              : 'Convert a deal to Won or create a direct client project to begin tracking deliverables.'}
-          </p>
-          <div className={styles.emptyStateActions}>
-            {hasActiveFilters && (
+        totalMatchingCount > 0 ? (
+          <section className={styles.emptyState}>
+            <h2>No projects on this page</h2>
+            <p>
+              This page exceeds the current result set. Return to the first page to view matching engagements.
+            </p>
+            <div className={styles.emptyStateActions}>
               <button
                 type="button"
                 className={styles.secondaryBtn}
-                onClick={handleClearAllFilters}
+                onClick={() => updateQueryParams({ page: null }, false)}
               >
-                Clear all filters
+                Return to page 1
               </button>
-            )}
-            {canCreateProject && (
-              <button
-                type="button"
-                className={styles.primaryCta}
-                onClick={() => setNewModalOpen(true)}
-              >
-                <WorksIcon name="plus" size={16} />
-                <span>New Project</span>
-              </button>
-            )}
-          </div>
-        </section>
+            </div>
+          </section>
+        ) : (
+          <section className={styles.emptyState}>
+            <h2>
+              {hasActiveFilters
+                ? 'No projects match these filters'
+                : 'No active client projects yet'}
+            </h2>
+            <p>
+              {hasActiveFilters
+                ? 'Adjust your stage, health, or search filters to view other client engagements.'
+                : 'Convert a deal to Won or create a direct client project to begin tracking deliverables.'}
+            </p>
+            <div className={styles.emptyStateActions}>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={handleClearAllFilters}
+                >
+                  Clear all filters
+                </button>
+              )}
+              {canCreateProject && (
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={() => setNewModalOpen(true)}
+                >
+                  <WorksIcon name="plus" size={16} />
+                  <span>New Project</span>
+                </button>
+              )}
+            </div>
+          </section>
+        )
       ) : (
         <>
           {viewMode === 'table' && (
@@ -476,6 +529,7 @@ export function WorksWorkspaceClient({
               userRole={userRole}
               userId={userId}
               canOpenDeals={canOpenDeals}
+              canOpenLeads={canOpenLeads}
               canViewFinancials={canViewFinancials}
               pendingWorkIds={pendingWorkIds}
               referenceNowMs={referenceNowMs}
@@ -491,6 +545,7 @@ export function WorksWorkspaceClient({
               userRole={userRole}
               userId={userId}
               canOpenDeals={canOpenDeals}
+              canOpenLeads={canOpenLeads}
               canViewFinancials={canViewFinancials}
               pendingWorkIds={pendingWorkIds}
               referenceNowMs={referenceNowMs}
@@ -502,6 +557,7 @@ export function WorksWorkspaceClient({
           {viewMode === 'accounts' && (
             <WorksAccountsView
               works={works}
+              totalMatchingCount={totalMatchingCount}
               canViewFinancials={canViewFinancials}
               canCreateUpsell={canCreateUpsell}
               onOpenWork={handleOpenWork}
@@ -520,6 +576,7 @@ export function WorksWorkspaceClient({
         userRole={userRole}
         userId={userId}
         canOpenDeals={canOpenDeals}
+        canOpenLeads={canOpenLeads}
         canViewFinancials={canViewFinancials}
         canCreateUpsell={canCreateUpsell}
         staffMembers={staffMembers}

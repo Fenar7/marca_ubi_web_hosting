@@ -68,6 +68,10 @@ export interface LeadDossierWorkspaceClientProps {
   linkedWork?: LeadDetailPayload['linkedWork'];
   /** Whether caller holds permission to inspect commercial valuations */
   canViewFinancials?: boolean;
+  /** Whether caller holds tab authorization for Stage 0 ingestion inquiries */
+  canOpenIngestion?: boolean;
+  /** Server-captured ISO timestamp anchoring relative time calculations across SSR/CSR hydration */
+  renderedAtIso?: string;
 }
 
 /**
@@ -238,8 +242,17 @@ export function LeadDossierWorkspaceClient({
   workspaceMode,
   linkedWork = null,
   canViewFinancials = true,
+  canOpenIngestion = false,
+  renderedAtIso,
 }: LeadDossierWorkspaceClientProps): React.ReactElement {
   const router = useRouter();
+  const referenceDate = useMemo(() => {
+    if (renderedAtIso) {
+      const parsed = new Date(renderedAtIso);
+      if (!isNaN(parsed.getTime())) return parsed;
+    }
+    return new Date();
+  }, [renderedAtIso]);
   // 1. Normalized State Model synced cleanly when server props refresh
   const [prevInitialLeadInput, setPrevInitialLeadInput] = useState(initialLeadInput);
   const [currentLead, setCurrentLead] = useState<LeadDossierData>(() =>
@@ -418,7 +431,11 @@ export function LeadDossierWorkspaceClient({
         const eventDate = new Date(latestEvent.created_at);
         const dateLabel = isNaN(eventDate.getTime())
           ? 'Recent'
-          : eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          : eventDate.toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              timeZone: 'Asia/Kolkata',
+            });
 
         const decodedEvents = currentSystemCluster.map((act) => {
           const decoded = formatAuditDeltaNarrative(
@@ -599,7 +616,7 @@ export function LeadDossierWorkspaceClient({
       lead_id: currentLead.id,
       actor_id: null,
       activity_type: 'follow_up_scheduled',
-      description: `Follow-up touchpoint scheduled for ${new Date(newFollowUpIso).toLocaleString('en-IN')}.`,
+      description: `Follow-up touchpoint scheduled for ${new Date(newFollowUpIso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}.`,
       metadata: { scheduled_for: newFollowUpIso },
       created_at: new Date().toISOString(),
       actor_name: 'You',
@@ -956,7 +973,7 @@ export function LeadDossierWorkspaceClient({
                 <div className={styles.notionCalloutMeta}>
                   <span>Confidential Internal Intelligence</span>
                   <span>•</span>
-                  <span>Updated {formatRelativeTime(currentLead.updated_at)}</span>
+                  <span>Updated {formatRelativeTime(currentLead.updated_at, referenceDate)}</span>
                 </div>
               </div>
             ) : (
@@ -1016,7 +1033,7 @@ export function LeadDossierWorkspaceClient({
                             </div>
 
                             <time className={styles.timelineTimestamp} dateTime={act.created_at}>
-                              {formatRelativeTime(act.created_at)}
+                              {formatRelativeTime(act.created_at, referenceDate)}
                             </time>
                           </div>
 
@@ -1140,7 +1157,7 @@ export function LeadDossierWorkspaceClient({
                                   )}
                                 </div>
                                 <time className={styles.systemDeltaTime} dateTime={ev.activity.created_at}>
-                                  {formatRelativeTime(ev.activity.created_at)}
+                                  {formatRelativeTime(ev.activity.created_at, referenceDate)}
                                 </time>
                               </div>
                             ))}
@@ -1231,6 +1248,7 @@ export function LeadDossierWorkspaceClient({
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',
+                    timeZone: 'Asia/Kolkata',
                   })}
                 </span>
               </div>
@@ -1242,19 +1260,25 @@ export function LeadDossierWorkspaceClient({
                     {originatingInquiry.originLabel && (
                       <span className={styles.badgePill}>{originatingInquiry.originLabel}</span>
                     )}
-                    <Link
-                      href={originatingInquiry.href}
-                      className={styles.coordinateDeepLink}
-                      title="Open originating Stage 0 inquiry"
-                    >
+                    {canOpenIngestion ? (
+                      <Link
+                        href={originatingInquiry.href}
+                        className={styles.coordinateDeepLink}
+                        title="Open originating Stage 0 inquiry"
+                      >
+                        <span className={styles.timelineTimestamp}>
+                          {originatingInquiry.inquiryRef || 'View inquiry'}
+                        </span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                          <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                      </Link>
+                    ) : (
                       <span className={styles.timelineTimestamp}>
-                        {originatingInquiry.inquiryRef || 'View inquiry'}
+                        {originatingInquiry.inquiryRef || 'Inquiry linked'}
                       </span>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
-                    </Link>
+                    )}
                   </div>
                 </div>
               )}
@@ -1282,10 +1306,11 @@ export function LeadDossierWorkspaceClient({
                       day: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
+                      timeZone: 'Asia/Kolkata',
                     })}
                   </span>
                   <span className={styles.followUpRelativeBadge}>
-                    Due {formatRelativeTime(currentLead.next_follow_up)}
+                    Due {formatRelativeTime(currentLead.next_follow_up, referenceDate)}
                   </span>
                 </div>
                 {userRole !== 'viewer' && (

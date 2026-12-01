@@ -249,7 +249,7 @@ async function logWorkActivityAndMirrorLead(params: {
   eventType: WorkActivityEventType;
   metadata: Record<string, unknown>;
   leadId?: string | null;
-  leadActivityType?: 'note_added' | 'stage_change';
+  leadActivityType?: 'note_added' | 'status_change';
   leadDescription?: string;
 }): Promise<{ auditError: string | null }> {
   const {
@@ -512,9 +512,16 @@ export async function createClientWorkAction(
   });
 
   if (auditError) {
+    const { error: rollbackError } = await supabase
+      .from('client_works')
+      .delete()
+      .eq('id', createdId);
+    if (rollbackError) {
+      console.error('[works] Compensating delete rollback failed:', rollbackError.message);
+    }
     return {
       success: false,
-      error: `Project created, but audit log failed: ${auditError}`,
+      error: `Project creation aborted because audit log failed: ${auditError}`,
     };
   }
 
@@ -561,18 +568,46 @@ export async function updateClientWorkDetailsAction(
 
   const { data: currentWork, error: fetchError } = await supabase
     .from('client_works')
-    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id')
+    .select(
+      [
+        'id',
+        'lead_id',
+        'project_code',
+        'account_lead_id',
+        'creative_lead_id',
+        'tech_lead_id',
+        'archived_at',
+        'client_name',
+        'company',
+        'service_scope',
+        ...(canViewFinancials ? ['contract_value'] : []),
+        'kickoff_date',
+        'target_delivery_date',
+        'deliverables_url',
+        'notes',
+        'updated_at',
+      ].join(', ')
+    )
     .eq('id', data.workId)
     .maybeSingle();
 
-  if (fetchError || !currentWork) {
+  const currentWorkRecord = currentWork as unknown as Record<string, unknown> | null;
+
+  if (fetchError || !currentWorkRecord) {
     return {
       success: false,
       error: 'Client work project not found or inaccessible under security boundaries.',
     };
   }
 
-  if (!canMutateWork(callerProfile, currentWork)) {
+  if (currentWorkRecord.archived_at) {
+    return {
+      success: false,
+      error: 'Archived projects cannot be edited. Restore the project first.',
+    };
+  }
+
+  if (!canMutateWork(callerProfile, currentWorkRecord)) {
     return {
       success: false,
       error: 'Forbidden: Only administrators, sales managers, or assigned project leads can edit project details.',
@@ -650,14 +685,34 @@ export async function updateClientWorkDetailsAction(
       deliverables_url: data.deliverablesUrl ?? null,
       contract_value_updated: data.contractValue !== undefined && canViewFinancials,
     },
-    leadId: currentWork.lead_id as string | null,
-    leadDescription: `Project ${currentWork.project_code} details updated by ${callerProfile.full_name}.`,
+    leadId: currentWorkRecord.lead_id as string | null,
+    leadDescription: `Project ${String(currentWorkRecord.project_code)} details updated by ${callerProfile.full_name}.`,
   });
 
   if (auditError) {
+    const rollbackPayload: Record<string, unknown> = {
+      client_name: currentWorkRecord.client_name,
+      company: currentWorkRecord.company ?? null,
+      service_scope: currentWorkRecord.service_scope,
+      kickoff_date: currentWorkRecord.kickoff_date,
+      target_delivery_date: currentWorkRecord.target_delivery_date ?? null,
+      deliverables_url: currentWorkRecord.deliverables_url ?? null,
+      notes: currentWorkRecord.notes ?? null,
+      updated_at: currentWorkRecord.updated_at,
+    };
+    if (canViewFinancials && 'contract_value' in currentWorkRecord) {
+      rollbackPayload.contract_value = currentWorkRecord.contract_value;
+    }
+    const { error: rollbackError } = await supabase
+      .from('client_works')
+      .update(rollbackPayload)
+      .eq('id', data.workId);
+    if (rollbackError) {
+      console.error('[works] Compensating detail rollback failed:', rollbackError.message);
+    }
     return {
       success: false,
-      error: `Project details saved, but audit log failed: ${auditError}`,
+      error: `Project details update aborted because audit log failed: ${auditError}`,
     };
   }
 
@@ -696,7 +751,7 @@ export async function upsertWorkMilestonesAction(
 
   const { data: currentWork, error: fetchError } = await supabase
     .from('client_works')
-    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id, milestones')
+    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id, archived_at, milestones, updated_at')
     .eq('id', workId)
     .maybeSingle();
 
@@ -704,6 +759,13 @@ export async function upsertWorkMilestonesAction(
     return {
       success: false,
       error: 'Client work project not found or inaccessible under security boundaries.',
+    };
+  }
+
+  if (currentWork.archived_at) {
+    return {
+      success: false,
+      error: 'Archived projects cannot be edited. Restore the project first.',
     };
   }
 
@@ -782,9 +844,19 @@ export async function upsertWorkMilestonesAction(
   });
 
   if (auditError) {
+    const { error: rollbackError } = await supabase
+      .from('client_works')
+      .update({
+        milestones: currentWork.milestones ?? [],
+        updated_at: currentWork.updated_at,
+      })
+      .eq('id', workId);
+    if (rollbackError) {
+      console.error('[works] Compensating milestones rollback failed:', rollbackError.message);
+    }
     return {
       success: false,
-      error: `Milestones saved, but audit log failed: ${auditError}`,
+      error: `Milestones update aborted because audit log failed: ${auditError}`,
     };
   }
 
@@ -820,7 +892,7 @@ export async function updateClientWorkMilestoneAction(
 
   const { data: currentWork, error: fetchError } = await supabase
     .from('client_works')
-    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id, milestones')
+    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id, archived_at, milestones, updated_at')
     .eq('id', workId)
     .maybeSingle();
 
@@ -828,6 +900,13 @@ export async function updateClientWorkMilestoneAction(
     return {
       success: false,
       error: 'Client work project not found or inaccessible under security boundaries.',
+    };
+  }
+
+  if (currentWork.archived_at) {
+    return {
+      success: false,
+      error: 'Archived projects cannot be edited. Restore the project first.',
     };
   }
 
@@ -895,9 +974,19 @@ export async function updateClientWorkMilestoneAction(
   });
 
   if (auditError) {
+    const { error: rollbackError } = await supabase
+      .from('client_works')
+      .update({
+        milestones: rawMilestones,
+        updated_at: currentWork.updated_at,
+      })
+      .eq('id', workId);
+    if (rollbackError) {
+      console.error('[works] Compensating milestone rollback failed:', rollbackError.message);
+    }
     return {
       success: false,
-      error: `Milestone updated, but audit log failed: ${auditError}`,
+      error: `Milestone update aborted because audit log failed: ${auditError}`,
     };
   }
 
@@ -936,7 +1025,7 @@ export async function updateClientWorkStageAction(
 
   const { data: currentWork, error: fetchError } = await supabase
     .from('client_works')
-    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id, delivery_stage, health_status')
+    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id, archived_at, delivery_stage, health_status, updated_at')
     .eq('id', workId)
     .maybeSingle();
 
@@ -947,6 +1036,13 @@ export async function updateClientWorkStageAction(
     };
   }
 
+  if (currentWork.archived_at) {
+    return {
+      success: false,
+      error: 'Archived projects cannot be edited. Restore the project first.',
+    };
+  }
+
   if (!canMutateWork(callerProfile, currentWork)) {
     return {
       success: false,
@@ -954,16 +1050,22 @@ export async function updateClientWorkStageAction(
     };
   }
 
+  const previousStage = currentWork.delivery_stage as string;
+  const previousHealth = currentWork.health_status as string;
   const nextHealth =
-    stage === 'delivered' ? 'completed' : (currentWork.health_status as string);
+    stage === 'delivered'
+      ? 'completed'
+      : previousStage === 'delivered'
+      ? 'on_track'
+      : previousHealth;
 
   const updatePayload: Record<string, unknown> = {
     delivery_stage: stage,
     updated_at: new Date().toISOString(),
   };
 
-  if (stage === 'delivered') {
-    updatePayload.health_status = 'completed';
+  if (nextHealth !== previousHealth) {
+    updatePayload.health_status = nextHealth;
   }
 
   const { data: updatedRows, error: updateError } = await supabase
@@ -992,14 +1094,25 @@ export async function updateClientWorkStageAction(
       notes: notes ?? null,
     },
     leadId: currentWork.lead_id as string | null,
-    leadActivityType: 'stage_change',
+    leadActivityType: 'status_change',
     leadDescription: `Production delivery stage transitioned from ${currentWork.delivery_stage} to ${stage} by ${callerProfile.full_name}.${notes ? ` Note: ${notes}` : ''}`,
   });
 
   if (auditError) {
+    const { error: rollbackError } = await supabase
+      .from('client_works')
+      .update({
+        delivery_stage: previousStage,
+        health_status: previousHealth,
+        updated_at: currentWork.updated_at,
+      })
+      .eq('id', workId);
+    if (rollbackError) {
+      console.error('[works] Compensating stage rollback failed:', rollbackError.message);
+    }
     return {
       success: false,
-      error: `Stage updated, but audit log failed: ${auditError}`,
+      error: `Stage transition aborted because audit log failed: ${auditError}`,
     };
   }
 
@@ -1041,7 +1154,7 @@ export async function updateClientWorkHealthAction(
 
   const { data: currentWork, error: fetchError } = await supabase
     .from('client_works')
-    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id, health_status')
+    .select('id, lead_id, project_code, account_lead_id, creative_lead_id, tech_lead_id, archived_at, health_status, updated_at')
     .eq('id', workId)
     .maybeSingle();
 
@@ -1049,6 +1162,13 @@ export async function updateClientWorkHealthAction(
     return {
       success: false,
       error: 'Client work project not found or inaccessible under security boundaries.',
+    };
+  }
+
+  if (currentWork.archived_at) {
+    return {
+      success: false,
+      error: 'Archived projects cannot be edited. Restore the project first.',
     };
   }
 
@@ -1092,9 +1212,19 @@ export async function updateClientWorkHealthAction(
   });
 
   if (auditError) {
+    const { error: rollbackError } = await supabase
+      .from('client_works')
+      .update({
+        health_status: currentWork.health_status,
+        updated_at: currentWork.updated_at,
+      })
+      .eq('id', workId);
+    if (rollbackError) {
+      console.error('[works] Compensating health rollback failed:', rollbackError.message);
+    }
     return {
       success: false,
-      error: `Health status updated, but audit log failed: ${auditError}`,
+      error: `Health status update aborted because audit log failed: ${auditError}`,
     };
   }
 
@@ -1146,7 +1276,7 @@ export async function assignClientWorkDirectorsAction(
 
   const { data: currentWork, error: fetchError } = await supabase
     .from('client_works')
-    .select('id, lead_id, project_code')
+    .select('id, lead_id, project_code, archived_at, account_lead_id, creative_lead_id, tech_lead_id, updated_at')
     .eq('id', workId)
     .maybeSingle();
 
@@ -1154,6 +1284,13 @@ export async function assignClientWorkDirectorsAction(
     return {
       success: false,
       error: 'Client work project not found or inaccessible.',
+    };
+  }
+
+  if (currentWork.archived_at) {
+    return {
+      success: false,
+      error: 'Archived projects cannot be edited. Restore the project first.',
     };
   }
 
@@ -1223,9 +1360,21 @@ export async function assignClientWorkDirectorsAction(
   });
 
   if (auditError) {
+    const { error: rollbackError } = await supabase
+      .from('client_works')
+      .update({
+        account_lead_id: currentWork.account_lead_id ?? null,
+        creative_lead_id: currentWork.creative_lead_id ?? null,
+        tech_lead_id: currentWork.tech_lead_id ?? null,
+        updated_at: currentWork.updated_at,
+      })
+      .eq('id', workId);
+    if (rollbackError) {
+      console.error('[works] Compensating team assignment rollback failed:', rollbackError.message);
+    }
     return {
       success: false,
-      error: `Project team updated, but audit log failed: ${auditError}`,
+      error: `Project team update aborted because audit log failed: ${auditError}`,
     };
   }
 
@@ -1268,7 +1417,7 @@ export async function archiveClientWorkAction(
   const { workId, archived } = parsed.data;
   const { data: currentWork, error: fetchError } = await supabase
     .from('client_works')
-    .select('id, lead_id, project_code')
+    .select('id, lead_id, project_code, archived_at, updated_at')
     .eq('id', workId)
     .maybeSingle();
 
@@ -1313,9 +1462,19 @@ export async function archiveClientWorkAction(
   });
 
   if (auditError) {
+    const { error: rollbackError } = await supabase
+      .from('client_works')
+      .update({
+        archived_at: currentWork.archived_at ?? null,
+        updated_at: currentWork.updated_at,
+      })
+      .eq('id', workId);
+    if (rollbackError) {
+      console.error('[works] Compensating archive rollback failed:', rollbackError.message);
+    }
     return {
       success: false,
-      error: `Project ${archived ? 'archived' : 'restored'}, but audit log failed: ${auditError}`,
+      error: `Project ${archived ? 'archive' : 'restore'} aborted because audit log failed: ${auditError}`,
     };
   }
 
@@ -1349,6 +1508,45 @@ export async function deleteClientWorkAction(
       success: false,
       error: 'Forbidden: Only administrators may permanently delete client projects.',
     };
+  }
+
+  const { data: currentWork, error: fetchError } = await supabase
+    .from('client_works')
+    .select('id, lead_id, project_code, client_name, company')
+    .eq('id', parsed.data.workId)
+    .maybeSingle();
+
+  if (fetchError || !currentWork) {
+    return {
+      success: false,
+      error: 'Client work project not found or inaccessible.',
+    };
+  }
+
+  if (currentWork.lead_id) {
+    try {
+      const { error: leadActError } = await supabase.from('lead_activities').insert({
+        lead_id: currentWork.lead_id,
+        actor_id: callerProfile.id,
+        activity_type: 'system_event',
+        description: `Client project ${currentWork.project_code} permanently deleted by ${callerProfile.full_name}.`,
+        metadata: {
+          work_id: currentWork.id,
+          project_code: currentWork.project_code,
+          client_name: currentWork.client_name,
+          company: currentWork.company ?? null,
+          event_type: 'deleted',
+        },
+      });
+      if (leadActError) {
+        console.warn('[works] Best-effort lead_activities delete log skipped:', leadActError.message);
+      }
+    } catch (err: unknown) {
+      console.warn(
+        '[works] Best-effort lead_activities delete log threw:',
+        err instanceof Error ? err.message : String(err)
+      );
+    }
   }
 
   const { data: deletedRows, error: deleteError } = await supabase

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { WorksWorkspaceSummary } from '@/types/crm';
 import { WorksIcon } from './WorksIcons';
 import {
@@ -33,10 +33,9 @@ export interface WorksToolbarProps {
 }
 
 interface FilterChip {
-  key: string;
+  key: 'q' | 'stage' | 'health' | 'due' | 'member' | 'account' | 'archived' | 'sort';
   label: string;
   valueLabel: string;
-  onRemove: () => void;
 }
 
 /**
@@ -64,19 +63,18 @@ export function WorksToolbar({
 }: WorksToolbarProps): React.ReactElement {
   const [localSearch, setLocalSearch] = useState(searchQuery);
   const [prevSearch, setPrevSearch] = useState(searchQuery);
+  const [pendingSubmitted, setPendingSubmitted] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (searchQuery !== prevSearch) {
     setPrevSearch(searchQuery);
-    setLocalSearch(searchQuery);
-  }
-
-  useEffect(() => {
-    if (searchQuery === '' && debounceRef.current) {
-      clearTimeout(debounceRef.current);
-      debounceRef.current = null;
+    if (pendingSubmitted !== null && searchQuery === pendingSubmitted) {
+      setPendingSubmitted(null);
+    } else {
+      setPendingSubmitted(null);
+      setLocalSearch(searchQuery);
     }
-  }, [searchQuery]);
+  }
 
   useEffect(() => {
     return () => {
@@ -86,11 +84,35 @@ export function WorksToolbar({
     };
   }, []);
 
+  const cancelSearchDebounce = useCallback((): void => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+  }, []);
+
+  const applyFilterChange = useCallback(
+    (updates: Record<string, string | null>): void => {
+      cancelSearchDebounce();
+      onFilterChange(updates);
+    },
+    [cancelSearchDebounce, onFilterChange]
+  );
+
+  const applyViewChange = useCallback(
+    (view: WorksViewMode): void => {
+      cancelSearchDebounce();
+      onViewChange(view);
+    },
+    [cancelSearchDebounce, onViewChange]
+  );
+
   const handleSearchInput = (value: string): void => {
     setLocalSearch(value);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
+    cancelSearchDebounce();
     debounceRef.current = setTimeout(() => {
       debounceRef.current = null;
+      setPendingSubmitted(value.trim());
       onSearchChange(value);
     }, 260);
   };
@@ -99,16 +121,23 @@ export function WorksToolbar({
     ? Object.values(summary.stage_counts).reduce((sum, count) => sum + count, 0)
     : null;
 
+  const handleRemoveChip = (key: FilterChip['key']): void => {
+    if (key === 'q') {
+      cancelSearchDebounce();
+      setPendingSubmitted(null);
+      setLocalSearch('');
+      onSearchChange('');
+      return;
+    }
+    applyFilterChange({ [key]: null });
+  };
+
   const activeChips: FilterChip[] = [];
   if (searchQuery.trim()) {
     activeChips.push({
       key: 'q',
       label: 'Search',
       valueLabel: searchQuery.trim(),
-      onRemove: () => {
-        setLocalSearch('');
-        onSearchChange('');
-      },
     });
   }
   if (selectedStage !== 'all') {
@@ -117,7 +146,6 @@ export function WorksToolbar({
       key: 'stage',
       label: 'Stage',
       valueLabel: stageObj?.label ?? selectedStage,
-      onRemove: () => onFilterChange({ stage: null }),
     });
   }
   if (selectedHealth !== 'all') {
@@ -126,7 +154,6 @@ export function WorksToolbar({
       key: 'health',
       label: 'Health',
       valueLabel: healthObj?.label ?? selectedHealth,
-      onRemove: () => onFilterChange({ health: null }),
     });
   }
   if (selectedDue === 'soon') {
@@ -134,7 +161,6 @@ export function WorksToolbar({
       key: 'due',
       label: 'Timeline',
       valueLabel: 'Due within 14 days or overdue',
-      onRemove: () => onFilterChange({ due: null }),
     });
   }
   if (selectedMemberId) {
@@ -143,7 +169,6 @@ export function WorksToolbar({
       key: 'member',
       label: 'Team Lead',
       valueLabel: member?.full_name ?? 'Assigned staff',
-      onRemove: () => onFilterChange({ member: null }),
     });
   }
   if (selectedAccount) {
@@ -151,7 +176,6 @@ export function WorksToolbar({
       key: 'account',
       label: 'Account',
       valueLabel: selectedAccount,
-      onRemove: () => onFilterChange({ account: null }),
     });
   }
   if (includeArchived) {
@@ -159,7 +183,6 @@ export function WorksToolbar({
       key: 'archived',
       label: 'Scope',
       valueLabel: 'Including archived',
-      onRemove: () => onFilterChange({ archived: null }),
     });
   }
   if (sortMode !== 'updated_desc') {
@@ -173,7 +196,6 @@ export function WorksToolbar({
       key: 'sort',
       label: 'Sort',
       valueLabel: sortLabels[sortMode],
-      onRemove: () => onFilterChange({ sort: null }),
     });
   }
 
@@ -184,7 +206,7 @@ export function WorksToolbar({
           type="button"
           className={styles.stagePill}
           aria-pressed={selectedStage === 'all'}
-          onClick={() => onFilterChange({ stage: null })}
+          onClick={() => applyFilterChange({ stage: null })}
         >
           <span>All stages</span>
           {totalAllStages !== null && (
@@ -202,7 +224,7 @@ export function WorksToolbar({
               className={styles.stagePill}
               aria-pressed={isSelected}
               onClick={() =>
-                onFilterChange({ stage: isSelected ? null : stage.key })
+                applyFilterChange({ stage: isSelected ? null : stage.key })
               }
             >
               <span>{stage.label}</span>
@@ -219,7 +241,7 @@ export function WorksToolbar({
           <button
             type="button"
             aria-pressed={viewMode === 'table'}
-            onClick={() => onViewChange('table')}
+            onClick={() => applyViewChange('table')}
           >
             <WorksIcon name="table" size={16} />
             <span>Table</span>
@@ -227,7 +249,7 @@ export function WorksToolbar({
           <button
             type="button"
             aria-pressed={viewMode === 'board'}
-            onClick={() => onViewChange('board')}
+            onClick={() => applyViewChange('board')}
           >
             <WorksIcon name="board" size={16} />
             <span>Board</span>
@@ -235,7 +257,7 @@ export function WorksToolbar({
           <button
             type="button"
             aria-pressed={viewMode === 'accounts'}
-            onClick={() => onViewChange('accounts')}
+            onClick={() => applyViewChange('accounts')}
           >
             <WorksIcon name="accounts" size={16} />
             <span>Accounts</span>
@@ -261,7 +283,7 @@ export function WorksToolbar({
               aria-label="Filter by health status"
               value={selectedHealth}
               onChange={(e) =>
-                onFilterChange({ health: e.target.value === 'all' ? null : e.target.value })
+                applyFilterChange({ health: e.target.value === 'all' ? null : e.target.value })
               }
             >
               {HEALTH_FILTER_OPTIONS.map((opt) => (
@@ -278,7 +300,7 @@ export function WorksToolbar({
               aria-label="Filter by team lead"
               value={selectedMemberId}
               onChange={(e) =>
-                onFilterChange({ member: e.target.value || null })
+                applyFilterChange({ member: e.target.value || null })
               }
             >
               <option value="">All team leads</option>
@@ -296,7 +318,7 @@ export function WorksToolbar({
               aria-label="Sort projects"
               value={sortMode}
               onChange={(e) =>
-                onFilterChange({
+                applyFilterChange({
                   sort: e.target.value === 'updated_desc' ? null : e.target.value,
                 })
               }
@@ -315,7 +337,7 @@ export function WorksToolbar({
             className={styles.archiveToggle}
             aria-pressed={includeArchived}
             onClick={() =>
-              onFilterChange({ archived: includeArchived ? null : '1' })
+              applyFilterChange({ archived: includeArchived ? null : '1' })
             }
           >
             <WorksIcon name="archive" size={15} />
@@ -336,7 +358,7 @@ export function WorksToolbar({
               key={chip.key}
               type="button"
               className={styles.filterChip}
-              onClick={chip.onRemove}
+              onClick={() => handleRemoveChip(chip.key)}
               aria-label={`Remove ${chip.label} filter`}
             >
               <span className={styles.chipLabel}>{chip.label}:</span>
@@ -349,10 +371,8 @@ export function WorksToolbar({
               type="button"
               className={styles.clearAllBtn}
               onClick={() => {
-                if (debounceRef.current) {
-                  clearTimeout(debounceRef.current);
-                  debounceRef.current = null;
-                }
+                cancelSearchDebounce();
+                setPendingSubmitted(null);
                 setLocalSearch('');
                 onClearAll();
               }}

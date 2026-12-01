@@ -31,6 +31,26 @@ const UUID_PATTERN =
 
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * Validates calendar dates strictly so impossible dates such as 2026-02-31 are rejected
+ * instead of silently rolling over in Date constructors.
+ */
+function isValidCalendarDate(val: string): boolean {
+  if (DATE_ONLY_PATTERN.test(val)) {
+    const [yearStr, monthStr, dayStr] = val.split('-');
+    const year = Number(yearStr);
+    const month = Number(monthStr);
+    const day = Number(dayStr);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    return (
+      parsed.getUTCFullYear() === year &&
+      parsed.getUTCMonth() === month - 1 &&
+      parsed.getUTCDate() === day
+    );
+  }
+  return !Number.isNaN(Date.parse(val));
+}
+
 /** Normalizes empty/whitespace-only strings to null so optional inputs from forms validate cleanly. */
 function emptyToNull(value: unknown): unknown {
   if (typeof value === 'string') {
@@ -68,10 +88,9 @@ const optionalDateSchema = (label: string) =>
     emptyToNull,
     z
       .string()
-      .refine(
-        (val) => DATE_ONLY_PATTERN.test(val) || !Number.isNaN(Date.parse(val)),
-        { message: `${label} must be a valid date.` }
-      )
+      .refine(isValidCalendarDate, {
+        message: `${label} must be a valid calendar date.`,
+      })
       .nullable()
       .optional()
   );
@@ -203,40 +222,61 @@ export type AssignClientWorkLeadsFormData = z.infer<
 >;
 
 /**
+ * Enforces chronological consistency between kickoffDate and targetDeliveryDate when both are supplied.
+ */
+function validateKickoffDeliveryOrder(
+  data: { kickoffDate?: string | null; targetDeliveryDate?: string | null },
+  ctx: z.RefinementCtx
+): void {
+  if (!data.kickoffDate || !data.targetDeliveryDate) return;
+  const kickoffMs = Date.parse(data.kickoffDate);
+  const deliveryMs = Date.parse(data.targetDeliveryDate);
+  if (Number.isFinite(kickoffMs) && Number.isFinite(deliveryMs) && deliveryMs < kickoffMs) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['targetDeliveryDate'],
+      message: 'Target delivery date must be on or after the kickoff date.',
+    });
+  }
+}
+
+/**
  * Validation schema for creating a new Client Work project (direct or linked to an existing lead).
  */
-export const createClientWorkSchema = z.object({
-  clientName: z
-    .string({ message: 'Client contact name is required.' })
-    .trim()
-    .min(2, 'Client name must be at least 2 characters.')
-    .max(120, 'Client name must not exceed 120 characters.'),
-  company: optionalNullableString(120, 'Company name'),
-  leadId: nullableUuidSchema,
-  serviceScope: z
-    .string({ message: 'Service scope is required.' })
-    .trim()
-    .min(2, 'Service scope must be at least 2 characters.')
-    .max(200, 'Service scope must not exceed 200 characters.'),
-  contractValue: z.coerce
-    .number({ message: 'Contract value must be a valid number.' })
-    .min(0, 'Contract value cannot be negative.')
-    .max(100_000_000_000, 'Contract value exceeds maximum limit.')
-    .optional(),
-  deliveryStage: clientWorkStageEnum.default('kickoff'),
-  healthStatus: clientWorkHealthEnum.default('on_track'),
-  accountLeadId: nullableUuidSchema,
-  creativeLeadId: nullableUuidSchema,
-  techLeadId: nullableUuidSchema,
-  kickoffDate: optionalDateSchema('Kickoff date'),
-  targetDeliveryDate: optionalDateSchema('Target delivery date'),
-  deliverablesUrl: optionalHttpUrlSchema('Deliverables URL'),
-  notes: optionalNullableString(4000, 'Project notes'),
-  milestones: z
-    .array(workMilestoneItemSchema)
-    .max(40, 'Starter milestones cannot exceed 40 items.')
-    .optional(),
-});
+export const createClientWorkSchema = z
+  .object({
+    clientName: z
+      .string({ message: 'Client contact name is required.' })
+      .trim()
+      .min(2, 'Client name must be at least 2 characters.')
+      .max(120, 'Client name must not exceed 120 characters.'),
+    company: optionalNullableString(120, 'Company name'),
+    leadId: nullableUuidSchema,
+    serviceScope: z
+      .string({ message: 'Service scope is required.' })
+      .trim()
+      .min(2, 'Service scope must be at least 2 characters.')
+      .max(200, 'Service scope must not exceed 200 characters.'),
+    contractValue: z.coerce
+      .number({ message: 'Contract value must be a valid number.' })
+      .min(0, 'Contract value cannot be negative.')
+      .max(100_000_000_000, 'Contract value exceeds maximum limit.')
+      .optional(),
+    deliveryStage: clientWorkStageEnum.default('kickoff'),
+    healthStatus: clientWorkHealthEnum.default('on_track'),
+    accountLeadId: nullableUuidSchema,
+    creativeLeadId: nullableUuidSchema,
+    techLeadId: nullableUuidSchema,
+    kickoffDate: optionalDateSchema('Kickoff date'),
+    targetDeliveryDate: optionalDateSchema('Target delivery date'),
+    deliverablesUrl: optionalHttpUrlSchema('Deliverables URL'),
+    notes: optionalNullableString(4000, 'Project notes'),
+    milestones: z
+      .array(workMilestoneItemSchema)
+      .max(40, 'Starter milestones cannot exceed 40 items.')
+      .optional(),
+  })
+  .superRefine(validateKickoffDeliveryOrder);
 
 export type CreateClientWorkFormData = z.infer<typeof createClientWorkSchema>;
 
@@ -244,29 +284,31 @@ export type CreateClientWorkFormData = z.infer<typeof createClientWorkSchema>;
  * Validation schema for editing core project parameters.
  * `contractValue` is optional so non-financial staff can update scope, dates, and notes without altering revenue.
  */
-export const updateClientWorkDetailsSchema = z.object({
-  workId: workIdSchema,
-  clientName: z
-    .string({ message: 'Client contact name is required.' })
-    .trim()
-    .min(2, 'Client name must be at least 2 characters.')
-    .max(120, 'Client name must not exceed 120 characters.'),
-  company: optionalNullableString(120, 'Company name'),
-  serviceScope: z
-    .string({ message: 'Service scope is required.' })
-    .trim()
-    .min(2, 'Service scope must be at least 2 characters.')
-    .max(200, 'Service scope must not exceed 200 characters.'),
-  contractValue: z.coerce
-    .number({ message: 'Contract value must be a valid number.' })
-    .min(0, 'Contract value cannot be negative.')
-    .max(100_000_000_000, 'Contract value exceeds maximum limit.')
-    .optional(),
-  kickoffDate: optionalDateSchema('Kickoff date'),
-  targetDeliveryDate: optionalDateSchema('Target delivery date'),
-  deliverablesUrl: optionalHttpUrlSchema('Deliverables URL'),
-  notes: optionalNullableString(4000, 'Project notes'),
-});
+export const updateClientWorkDetailsSchema = z
+  .object({
+    workId: workIdSchema,
+    clientName: z
+      .string({ message: 'Client contact name is required.' })
+      .trim()
+      .min(2, 'Client name must be at least 2 characters.')
+      .max(120, 'Client name must not exceed 120 characters.'),
+    company: optionalNullableString(120, 'Company name'),
+    serviceScope: z
+      .string({ message: 'Service scope is required.' })
+      .trim()
+      .min(2, 'Service scope must be at least 2 characters.')
+      .max(200, 'Service scope must not exceed 200 characters.'),
+    contractValue: z.coerce
+      .number({ message: 'Contract value must be a valid number.' })
+      .min(0, 'Contract value cannot be negative.')
+      .max(100_000_000_000, 'Contract value exceeds maximum limit.')
+      .optional(),
+    kickoffDate: optionalDateSchema('Kickoff date'),
+    targetDeliveryDate: optionalDateSchema('Target delivery date'),
+    deliverablesUrl: optionalHttpUrlSchema('Deliverables URL'),
+    notes: optionalNullableString(4000, 'Project notes'),
+  })
+  .superRefine(validateKickoffDeliveryOrder);
 
 export type UpdateClientWorkDetailsFormData = z.infer<
   typeof updateClientWorkDetailsSchema

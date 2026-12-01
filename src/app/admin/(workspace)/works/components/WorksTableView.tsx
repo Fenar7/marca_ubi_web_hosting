@@ -10,6 +10,7 @@ import {
   formatWorkDate,
   getMilestoneStats,
   getStageLabel,
+  HEALTH_CLASS_MAP,
   HEALTH_LABELS,
   isOverdueWork,
   WORK_STAGES,
@@ -21,19 +22,13 @@ export interface WorksTableViewProps {
   userRole?: string;
   userId?: string;
   canOpenDeals: boolean;
+  canOpenLeads: boolean;
   canViewFinancials: boolean;
   pendingWorkIds: Set<string>;
   referenceNowMs: number | null;
   onOpenWork: (workId: string) => void;
   onStageChange: (workId: string, nextStage: ClientWorkDeliveryStage) => void;
 }
-
-const HEALTH_CLASS_MAP: Record<ClientWorkItem['health_status'], string> = {
-  on_track: styles.healthOnTrack,
-  at_risk: styles.healthAtRisk,
-  blocked: styles.healthBlocked,
-  completed: styles.healthCompleted,
-};
 
 /**
  * Responsive Client Works directory: crisp editorial table on desktop (>= 760px)
@@ -44,6 +39,7 @@ export function WorksTableView({
   userRole,
   userId,
   canOpenDeals,
+  canOpenLeads,
   canViewFinancials,
   pendingWorkIds,
   referenceNowMs,
@@ -93,23 +89,31 @@ export function WorksTableView({
                       </button>
                       <span className={styles.clientContactSub}>
                         {work.company ? work.client_name : 'Direct account'}
-                        {work.archived_at ? ' (Archived)' : ''}
                       </span>
+                      {work.archived_at && (
+                        <span className={styles.archivedTag}>Archived</span>
+                      )}
                     </div>
                   </td>
 
                   <td>
                     <div className={styles.scopeCell}>
                       <span className={styles.scopeText}>{work.service_scope}</span>
-                      {work.lead_id && canOpenDeals ? (
+                      {work.lead_id && (canOpenDeals || canOpenLeads) ? (
                         <Link
-                          href={`/admin/deals/${encodeURIComponent(work.lead_id)}`}
+                          href={
+                            canOpenDeals
+                              ? `/admin/deals/${encodeURIComponent(work.lead_id)}`
+                              : `/admin/leads/${encodeURIComponent(work.lead_id)}`
+                          }
                           className={styles.dealLink}
                         >
                           <span>
                             {work.linked_lead?.lead_id
-                              ? `Deal ${work.linked_lead.lead_id}`
-                              : 'Lead / Deal'}
+                              ? `${canOpenDeals ? 'Deal' : 'Lead'} ${work.linked_lead.lead_id}`
+                              : canOpenDeals
+                              ? 'Lead / Deal'
+                              : 'Linked Lead'}
                           </span>
                           <WorksIcon name="external" size={12} />
                         </Link>
@@ -265,7 +269,9 @@ export function WorksTableView({
                   </button>
                   <div className={styles.clientContactSub}>
                     {work.company ? work.client_name : 'Direct account'}
-                    {work.archived_at ? ' (Archived)' : ''}
+                    {work.archived_at && (
+                      <span className={styles.archivedTag}>Archived</span>
+                    )}
                   </div>
                 </div>
                 <span
@@ -298,11 +304,20 @@ export function WorksTableView({
                   >
                     {formatWorkDate(work.target_delivery_date, 'Not recorded')}
                   </strong>
+                  {overdue && (
+                    <span className={styles.overdueTag}>Overdue</span>
+                  )}
                 </div>
                 <div>
-                  <span className={styles.mobileMetaLabel}>Account Lead</span>
+                  <span className={styles.mobileMetaLabel}>Team Leads</span>
                   <span className={styles.mobileMetaText}>
-                    {work.account_lead?.full_name ?? 'Unassigned'}
+                    Account: {work.account_lead?.full_name ?? 'Unassigned'}
+                  </span>
+                  <span className={styles.mobileMetaText}>
+                    Creative: {work.creative_lead?.full_name ?? 'Unassigned'}
+                  </span>
+                  <span className={styles.mobileMetaText}>
+                    Tech: {work.tech_lead?.full_name ?? 'Unassigned'}
                   </span>
                 </div>
                 <div>
@@ -313,7 +328,14 @@ export function WorksTableView({
                 </div>
               </div>
 
-              <div className={styles.progressTrack}>
+              <div
+                className={styles.progressTrack}
+                role="progressbar"
+                aria-valuenow={stats.percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`${work.project_code} milestone completion`}
+              >
                 <div
                   className={styles.progressFill}
                   style={{ width: `${stats.percent}%` }}
@@ -346,12 +368,16 @@ export function WorksTableView({
                   </span>
                 )}
 
-                {work.lead_id && canOpenDeals && (
+                {work.lead_id && (canOpenDeals || canOpenLeads) && (
                   <Link
-                    href={`/admin/deals/${encodeURIComponent(work.lead_id)}`}
+                    href={
+                      canOpenDeals
+                        ? `/admin/deals/${encodeURIComponent(work.lead_id)}`
+                        : `/admin/leads/${encodeURIComponent(work.lead_id)}`
+                    }
                     className={styles.dealLink}
                   >
-                    <span>Lead / Deal</span>
+                    <span>{canOpenDeals ? 'Lead / Deal' : 'Linked Lead'}</span>
                     <WorksIcon name="external" size={12} />
                   </Link>
                 )}

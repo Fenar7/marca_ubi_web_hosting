@@ -38,9 +38,19 @@ const requiredText = (max: number, message: string, preserveNewlines = false) =>
     .transform((value) => stripControlChars(value.replaceAll("\0", ""), preserveNewlines))
     .pipe(z.string().min(1, message).max(max));
 
+/** Enforces an explicit HTTP/HTTPS scheme so `javascript:`, `data:`, and schemaless strings are rejected. */
+function isSafeHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 const optionalSafeUrl = (max: number) =>
   plainText(max).refine(
-    (value) => !value || !/^(?:javascript|data|vbscript):/i.test(value),
+    (value) => !value || isSafeHttpUrl(value),
     "Enter a valid website URL.",
   );
 
@@ -67,7 +77,7 @@ const uuid = z.uuid();
 const state = z.enum(["new", "reviewed", "closed"]);
 const datetime = z.iso.datetime({ offset: true });
 
-export const INQUIRY_PREFERRED_CHANNELS = ["Email", "Phone", "WhatsApp", "Any"] as const;
+export const INQUIRY_PREFERRED_CHANNELS = ["Email", "Phone", "WhatsApp", "Meeting", "Any"] as const;
 export const INQUIRY_PRIORITIES = ["Low", "Medium", "High", "Critical"] as const;
 export const INQUIRY_TOUCHPOINT_CHANNELS = ["call", "email", "whatsapp", "meeting", "note"] as const;
 export const INQUIRY_BULK_ACTIONS = ["mark_reviewed", "assign", "close", "archive_test"] as const;
@@ -222,6 +232,13 @@ export const bulkTriageInquiriesSchema = z
     closeReason: plainText(500),
   })
   .superRefine((value, context) => {
+    if (value.action === "assign" && !value.assignedTo) {
+      context.addIssue({
+        code: "custom",
+        path: ["assignedTo"],
+        message: "Select an owner to assign the selected inquiries.",
+      });
+    }
     if (value.action === "close" && !value.closeReason) {
       context.addIssue({
         code: "custom",

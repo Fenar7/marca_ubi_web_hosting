@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { createClient } from '@/app/lib/supabase/server';
+import { getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { getCrmDirectoryListWithMeta } from '@/app/admin/lib/crmDirectory';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
 import { formatCrmCurrency } from '@/app/admin/lib/currency';
@@ -170,11 +170,8 @@ function formatEventEntry(
  * Reads detail and audit timeline through the caller's RLS scope; missing/restricted IDs return 404.
  */
 export default async function InquiryDetailPage({ params, searchParams }: Props) {
-  const [{ id }, query, supabase] = await Promise.all([
-    params,
-    searchParams,
-    createClient(),
-  ]);
+  const [{ id }, query, { supabase, user, profile, error: profileError }] =
+    await Promise.all([params, searchParams, getCachedCallerProfile()]);
   if (!isInquiryId(id)) notFound();
 
   const back = backHref(query.returnTo, id);
@@ -186,26 +183,10 @@ export default async function InquiryDetailPage({ params, searchParams }: Props)
       ? '?returnTo=' + encodeURIComponent(back.split('#')[0])
       : '');
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   if (!user) redirect('/admin/login?next=' + encodeURIComponent(detailHref));
 
-  const [profileResult, settingsResult] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('role,status,allowed_tabs,feature_permissions')
-      .eq('id', user.id)
-      .maybeSingle(),
-    supabase
-      .from('agency_settings')
-      .select('lead_response_sla_minutes')
-      .limit(1)
-      .maybeSingle(),
-  ]);
-
-  if (profileResult.error) {
-    console.error('[inquiries] Profile lookup failed', profileResult.error.code);
+  if (profileError) {
+    console.error('[inquiries] Profile lookup failed', profileError.code);
     return (
       <div className={styles.detail}>
         <Link className={styles.back} href={back}>
@@ -240,7 +221,6 @@ export default async function InquiryDetailPage({ params, searchParams }: Props)
     );
   }
 
-  const profile = profileResult.data;
   if (!profile || profile.status !== 'active') {
     redirect('/admin/login?error=account_suspended');
   }
@@ -266,7 +246,7 @@ export default async function InquiryDetailPage({ params, searchParams }: Props)
     ? `${BASE_DETAIL_FIELDS},expected_value`
     : BASE_DETAIL_FIELDS;
 
-  const [record, activity, directoryResult, eligibility, stagesResult] =
+  const [record, activity, directoryResult, eligibility, stagesResult, settingsResult] =
     await Promise.all([
       supabase.from('inquiries').select(detailFields).eq('id', id).maybeSingle(),
       supabase
@@ -295,6 +275,11 @@ export default async function InquiryDetailPage({ params, searchParams }: Props)
             .in('bucket', ['open', 'potential'])
             .order('sort_order', { ascending: true })
         : null,
+      supabase
+        .from('agency_settings')
+        .select('lead_response_sla_minutes')
+        .limit(1)
+        .maybeSingle(),
     ]);
 
   if (record.error) {

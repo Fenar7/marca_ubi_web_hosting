@@ -80,6 +80,16 @@ function cleanText(
   return cleaned || null;
 }
 
+/** Enforces an explicit HTTP/HTTPS scheme so `javascript:`, `data:`, and schemaless strings are rejected. */
+function isSafeHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /** Public capture returns an inquiry receipt without revealing whether CRM matches already exist. */
 export async function POST(request: Request) {
   const rate = checkRateLimit(extractClientIp(request));
@@ -152,10 +162,7 @@ export async function POST(request: Request) {
     if (!name) return errorResponse(400, "Enter your name.", headers);
 
     const companyWebsite = cleanText(input.company_website);
-    if (
-      companyWebsite &&
-      /^(?:javascript|data|vbscript):/i.test(companyWebsite)
-    ) {
+    if (companyWebsite && !isSafeHttpUrl(companyWebsite)) {
       return NextResponse.json(
         {
           success: false,

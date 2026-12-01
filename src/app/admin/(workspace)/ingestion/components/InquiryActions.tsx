@@ -398,8 +398,8 @@ function AddInquiryForm({
               }}
             />
           </label>
-          <label htmlFor="add-inquiry-phone">
-            Phone
+          <div className={styles.fieldGroup}>
+            <label htmlFor="add-inquiry-phone">Phone</label>
             <CountryPhoneInput
               id="add-inquiry-phone"
               name="phone"
@@ -412,7 +412,7 @@ function AddInquiryForm({
               variant="admin"
               disabled={pending}
             />
-          </label>
+          </div>
           <label>
             Received via
             <select name="originalChannel" required defaultValue="">
@@ -751,7 +751,7 @@ export function ResolveInquiry({
         aria-label="Linked lead management"
         aria-busy={pending}
       >
-        <h3>Linked CRM lead</h3>
+        <h3 id="lead-match-heading">Linked CRM lead</h3>
         {detail.lead_id ? (
           <Link href={`/admin/leads/${detail.lead_id}`} className={styles.leadLinkBtn}>
             <span>Open {detail.linked_lead_ref ?? 'Lead Record'}</span>
@@ -824,7 +824,7 @@ export function ResolveInquiry({
       aria-label="Match or link existing lead"
       aria-busy={pending}
     >
-      <h3>Existing lead match</h3>
+      <h3 id="lead-match-heading">Existing lead match</h3>
       <MatchPicker
         email={detail.email ?? ''}
         phone={detail.phone ?? ''}
@@ -877,6 +877,7 @@ interface QualifyPromoteFormProps {
   canViewFinancials: boolean;
   onSuccess?: (leadId: string | null) => void;
   onCancel?: () => void;
+  onPending?: (pending: boolean) => void;
 }
 
 /**
@@ -890,6 +891,7 @@ export function QualifyPromoteForm({
   canViewFinancials,
   onSuccess,
   onCancel,
+  onPending,
 }: QualifyPromoteFormProps) {
   const router = useRouter();
   const lock = useRef(false);
@@ -905,6 +907,10 @@ export function QualifyPromoteForm({
           { id: 'proposal', name: 'Proposal Sent', bucket: 'potential' },
           { id: 'negotiation', name: 'Negotiation', bucket: 'potential' },
         ];
+
+  const hasOwnerOption = owners.some(
+    (owner) => owner.id === inquiry.assigned_to,
+  );
 
   async function handlePromote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -926,6 +932,7 @@ export function QualifyPromoteForm({
 
     lock.current = true;
     setPending(true);
+    onPending?.(true);
     setError('');
     try {
       const result = await promoteInquiryAction({
@@ -956,6 +963,7 @@ export function QualifyPromoteForm({
     } finally {
       lock.current = false;
       setPending(false);
+      onPending?.(false);
     }
   }
 
@@ -1003,6 +1011,9 @@ export function QualifyPromoteForm({
             Assigned owner
             <select name="assignedTo" defaultValue={inquiry.assigned_to ?? ''}>
               <option value="">Unassigned</option>
+              {inquiry.assigned_to && !hasOwnerOption && (
+                <option value={inquiry.assigned_to}>Current owner</option>
+              )}
               {owners.map((owner) => (
                 <option key={owner.id} value={owner.id}>
                   {owner.name}
@@ -1020,7 +1031,7 @@ export function QualifyPromoteForm({
               name="budgetBracket"
               maxLength={100}
               defaultValue={inquiry.budget ?? ''}
-              placeholder="e.g. INR 15L - 30L"
+              placeholder="e.g. INR 15,00,000 - 30,00,000"
             />
           </label>
           <label>
@@ -1098,6 +1109,7 @@ export function QualifyPromoteModal({
 }) {
   const headingId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -1114,7 +1126,13 @@ export function QualifyPromoteModal({
       ref={dialogRef}
       aria-labelledby={headingId}
       className={styles.dialog}
-      onClose={onClose}
+      onClose={() => {
+        setPending(false);
+        onClose();
+      }}
+      onCancel={(event) => {
+        if (pending) event.preventDefault();
+      }}
     >
       <header className={styles.dialogHeader}>
         <div>
@@ -1131,7 +1149,10 @@ export function QualifyPromoteModal({
         <button
           type="button"
           className={styles.close}
-          onClick={onClose}
+          disabled={pending}
+          onClick={() => {
+            if (!pending) onClose();
+          }}
           aria-label="Close qualification dialog"
         >
           <svg
@@ -1157,7 +1178,10 @@ export function QualifyPromoteModal({
             owners={owners}
             stages={stages}
             canViewFinancials={canViewFinancials}
-            onCancel={onClose}
+            onPending={setPending}
+            onCancel={() => {
+              if (!pending) onClose();
+            }}
             onSuccess={(leadId) => {
               onClose();
               onPromoted(leadId);

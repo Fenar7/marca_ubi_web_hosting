@@ -62,7 +62,7 @@
   place-items: center;
   color: var(--admin-text-primary, #111);
   background: #fff;
-  border: 1px solid var(--admin-border-default, #d8d8d4);
+  border: 1px solid #8c8c86;
   border-radius: 7px;
   cursor: pointer;
   &:hover {
@@ -118,7 +118,7 @@
 .navItemActive {
   color: var(--admin-text-primary, #111);
   background: var(--admin-surface-muted, #efefed);
-  font-weight: 650;
+  font-weight: 600;
 }
 .iconWrapper {
   display: grid;
@@ -137,7 +137,7 @@
 }
 .itemLabel {
   font-size: 14px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .badge {
   display: inline-flex;
@@ -145,8 +145,8 @@
   align-items: center;
   padding: 0 6px;
   color: var(--admin-status-rose-text, #9c001e);
-  background: var(--admin-status-rose-bg, #fff0f2);
-  border: 1px solid var(--admin-status-rose-border, #f5b7c0);
+  background: #ffffff;
+  border: 1px solid #9c001e;
   border-radius: 4px;
   font-family: var(--font-admin-code, monospace);
   font-size: 10px;
@@ -162,10 +162,10 @@
   background: var(--admin-status-amber-bg, #fffbeb);
   border-color: var(--admin-status-amber-border, #fde68a);
 }
-.badgeOrange {
-  color: var(--admin-status-rose-text, #9c001e);
-  background: var(--admin-status-rose-bg, #fff0f2);
-  border-color: var(--admin-status-rose-border, #f5b7c0);
+.badgeUrgent {
+  color: #9c001e;
+  background: #ffffff;
+  border-color: #9c001e;
 }
 .drawerFooter {
   padding: 12px;

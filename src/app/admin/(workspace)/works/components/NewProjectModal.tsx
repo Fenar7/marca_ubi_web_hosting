@@ -36,6 +36,7 @@ const STARTER_MILESTONES: ReadonlyArray<string> = [
 
 /**
  * Accessible modal dialog for creating a direct project or attaching to an existing lead.
+ * Thin wrapper unmounts the inner form when closed so all draft state and errors reset cleanly.
  */
 export function NewProjectModal({
   isOpen,
@@ -45,6 +46,26 @@ export function NewProjectModal({
   onClose,
   onCreated,
 }: NewProjectModalProps): React.ReactElement | null {
+  if (!isOpen) return null;
+
+  return (
+    <NewProjectModalDialog
+      canViewFinancials={canViewFinancials}
+      staffMembers={staffMembers}
+      availableLeads={availableLeads}
+      onClose={onClose}
+      onCreated={onCreated}
+    />
+  );
+}
+
+function NewProjectModalDialog({
+  canViewFinancials,
+  staffMembers,
+  availableLeads,
+  onClose,
+  onCreated,
+}: Omit<NewProjectModalProps, 'isOpen'>): React.ReactElement {
   const [selectedLeadId, setSelectedLeadId] = useState('');
   const [clientName, setClientName] = useState('');
   const [company, setCompany] = useState('');
@@ -65,24 +86,53 @@ export function NewProjectModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const modalRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    if (!isOpen) return;
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const focusTimer = window.setTimeout(() => {
       modalRef.current?.focus();
     }, 10);
 
     const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusable = Array.from(
+          modalRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === modalRef.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       window.clearTimeout(focusTimer);
       document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus?.();
     };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, []);
 
   const handleLeadPick = (leadId: string): void => {
     setSelectedLeadId(leadId);
@@ -220,7 +270,7 @@ export function NewProjectModal({
                 required
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                placeholder="e.g. Priya Sharma"
+                placeholder="Client contact name"
                 maxLength={120}
               />
             </label>
@@ -230,7 +280,7 @@ export function NewProjectModal({
                 type="text"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder="e.g. Studio North"
+                placeholder="Company name"
                 maxLength={120}
               />
             </label>
@@ -435,7 +485,7 @@ export function NewProjectModal({
             </button>
             <button
               type="submit"
-              className={styles.primaryBtn}
+              className={styles.primaryCta}
               disabled={isSubmitting}
             >
               {isSubmitting ? 'Creating...' : 'Create Project'}

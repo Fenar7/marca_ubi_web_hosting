@@ -266,6 +266,7 @@ function AdminWorkspaceShellState({
           currentUser.role !== "viewer" &&
           isTabAuthorized("leads", currentUser)
         ) {
+          setNewLeadDefaults(undefined);
           setIsNewLeadModalOpen(true);
         }
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "m") {
@@ -332,7 +333,6 @@ function AdminWorkspaceShellState({
             isOpen={isNewLeadModalOpen}
             onClose={() => {
               setIsNewLeadModalOpen(false);
-              setNewLeadDefaults(undefined);
             }}
             currentUser={currentUser}
             initialDefaults={newLeadDefaults}

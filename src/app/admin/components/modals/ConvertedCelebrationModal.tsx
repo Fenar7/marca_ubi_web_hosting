@@ -59,11 +59,21 @@ export function ConvertedCelebrationModal({
     exitDurationMs: 160,
   });
 
+  // Monotonic session counter incremented only on false -> true open transitions so closing preserves key during exit animation
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
+
   if (!shouldRender) return null;
 
   return (
     <ConvertedCelebrationModalInner
-      key={`${leadId}-${isOpen ? 'open' : 'closing'}`}
+      key={`${leadId}-${openSession}`}
       isOpen={isOpen}
       isClosing={isClosing}
       handleAnimationEnd={handleAnimationEnd}

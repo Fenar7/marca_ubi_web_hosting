@@ -170,7 +170,10 @@ function mapRawWorkRow(
 export default async function AdminWorksPage({
   searchParams,
 }: AdminWorksPageProps): Promise<React.ReactElement> {
-  const { supabase, user, profile } = await getCachedCallerProfile();
+  const [{ supabase, user, profile }, resolvedParams] = await Promise.all([
+    getCachedCallerProfile(),
+    searchParams,
+  ]);
 
   if (!user) {
     redirect('/admin/login?next=%2Fadmin%2Fworks');
@@ -211,7 +214,6 @@ export default async function AdminWorksPage({
     'can_view_financials'
   );
 
-  const resolvedParams = await searchParams;
   const rawSearch = pickParam(resolvedParams.q);
   const rawStage = pickParam(resolvedParams.stage);
   const rawHealth = pickParam(resolvedParams.health);
@@ -295,9 +297,9 @@ export default async function AdminWorksPage({
     );
   }
   if (rawAccount) {
-    const escapedAccount = rawAccount.replace(/"/g, '\\"');
+    const escapedAccount = rawAccount.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     worksQuery = worksQuery.or(
-      `company.eq."${escapedAccount}",and(company.is.null,client_name.eq."${escapedAccount}")`
+      `company.eq."${escapedAccount}",and(company.is.null,client_name.eq."${escapedAccount}"),and(company.eq."",client_name.eq."${escapedAccount}")`
     );
   }
   if (searchOrClause) {
@@ -337,16 +339,16 @@ export default async function AdminWorksPage({
     directoryResult,
     deepLinkResult,
     recentLeadsResult,
-    linkedLeadRowsResult,
     statusesResult,
   ] = await Promise.all([
     supabase.rpc('get_works_workspace_summary', {
       p_search: rawSearch || null,
-      p_health: singleHealthFilter,
+      p_health: isAttentionFilter ? 'attention' : singleHealthFilter,
       p_stage: stageFilter,
       p_lead_member_id: memberFilter,
       p_account: rawAccount || null,
       p_include_archived: includeArchived,
+      p_due_soon: isDueSoonFilter,
     }),
     worksQuery.range(from, to),
     getCrmDirectoryListWithMeta(supabase, ASSIGNABLE_STAFF_ROLES, role),
@@ -366,9 +368,6 @@ export default async function AdminWorksPage({
           .order('converted_at', { ascending: false, nullsFirst: false })
           .order('created_at', { ascending: false })
           .limit(50)
-      : Promise.resolve({ data: null, error: null }),
-    canCreateProject
-      ? supabase.from('client_works').select('lead_id').not('lead_id', 'is', null)
       : Promise.resolve({ data: null, error: null }),
     canCreateProject
       ? supabase.from('funnel_statuses').select('id, name, bucket')
@@ -438,12 +437,23 @@ export default async function AdminWorksPage({
     ),
   ];
 
-  const [extraStaffMap, leadCodesResult] = await Promise.all([
+  const recentLeadIds = [
+    ...new Set(
+      ((recentLeadsResult.data || []) as unknown as Array<{ id?: unknown }>)
+        .map((row) => row.id)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    ),
+  ];
+
+  const [extraStaffMap, leadCodesResult, linkedLeadRowsResult] = await Promise.all([
     missingStaffIds.length > 0
       ? getCrmDirectoryMap(supabase, missingStaffIds)
       : Promise.resolve(new Map<string, string>()),
     leadIds.length > 0
       ? supabase.from('leads').select('id, lead_id').in('id', leadIds)
+      : Promise.resolve({ data: null, error: null }),
+    canCreateProject && recentLeadIds.length > 0
+      ? supabase.from('client_works').select('lead_id').in('lead_id', recentLeadIds)
       : Promise.resolve({ data: null, error: null }),
   ]);
 
@@ -523,6 +533,8 @@ export default async function AdminWorksPage({
         summary={summary}
         initialDeepLinkedWork={initialDeepLinkedWork}
         initialWorkId={initialWorkId}
+        renderedAtIso={new Date().toISOString()}
+        totalMatchingCount={totalMatchingCount ?? 0}
         userRole={role}
         userId={user.id}
         canOpenDeals={canOpenDeals}

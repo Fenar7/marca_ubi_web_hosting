@@ -9,7 +9,7 @@ export interface NavigationItem {
   icon: (props: { active: boolean }) => React.ReactNode;
   getBadge?: (counts?: {
     dueTasksCount?: number;
-  }) => { text: string; variant: "orange" | "emerald" | "amber" } | null;
+  }) => { text: string; variant: "urgent" | "emerald" | "amber" } | null;
 }
 
 export interface NavigationGroup {
@@ -74,7 +74,7 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
           counts?.dueTasksCount && counts.dueTasksCount > 0
             ? {
                 text: counts.dueTasksCount.toLocaleString("en-IN"),
-                variant: "orange",
+                variant: "urgent",
               }
             : null,
       },

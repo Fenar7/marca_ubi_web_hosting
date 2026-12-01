@@ -27,6 +27,8 @@ import {
   formatWorkDateTime,
   getMilestoneStats,
   getStageLabel,
+  getUpsellHref,
+  HEALTH_CLASS_MAP,
   HEALTH_LABELS,
   toDateInputValue,
   WORK_STAGES,
@@ -41,6 +43,7 @@ export interface WorkCommandDrawerProps {
   userRole?: string;
   userId?: string;
   canOpenDeals: boolean;
+  canOpenLeads: boolean;
   canViewFinancials: boolean;
   canCreateUpsell: boolean;
   staffMembers: WorksStaffMember[];
@@ -61,13 +64,6 @@ const EVENT_LABELS: Record<WorkActivityItem['event_type'], string> = {
   upsell_linked: 'Upsell Linked',
 };
 
-const HEALTH_CLASS_MAP: Record<ClientWorkHealthStatus, string> = {
-  on_track: styles.healthOnTrack,
-  at_risk: styles.healthAtRisk,
-  blocked: styles.healthBlocked,
-  completed: styles.healthCompleted,
-};
-
 /**
  * Slide-over Project Command Drawer synced with ?workId=... URL deep links.
  * Implements 4 operational tabs: Overview & Edit, Milestones & Deliverables, Team Assignment, and Activity History.
@@ -77,6 +73,7 @@ export function WorkCommandDrawer({
   userRole,
   userId,
   canOpenDeals,
+  canOpenLeads,
   canViewFinancials,
   canCreateUpsell,
   staffMembers,
@@ -90,7 +87,6 @@ export function WorkCommandDrawer({
   const [drawerSuccess, setDrawerSuccess] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Overview & Edit form state
   const [clientName, setClientName] = useState('');
   const [company, setCompany] = useState('');
   const [serviceScope, setServiceScope] = useState('');
@@ -100,33 +96,37 @@ export function WorkCommandDrawer({
   const [deliverablesUrl, setDeliverablesUrl] = useState('');
   const [notes, setNotes] = useState('');
 
-  // Stage & Health controls
   const [stageDraft, setStageDraft] = useState<ClientWorkDeliveryStage>('kickoff');
   const [stageNote, setStageNote] = useState('');
   const [healthDraft, setHealthDraft] = useState<ClientWorkHealthStatus>('on_track');
   const [healthReason, setHealthReason] = useState('');
 
-  // Milestones draft state
   const [milestonesDraft, setMilestonesDraft] = useState<ClientWorkMilestone[]>([]);
   const [newMilestoneTitle, setNewMilestoneTitle] = useState('');
 
-  // Team assignment state
   const [accountLeadDraft, setAccountLeadDraft] = useState('');
   const [creativeLeadDraft, setCreativeLeadDraft] = useState('');
   const [techLeadDraft, setTechLeadDraft] = useState('');
 
-  // Delete 2-step confirmation
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // Activity History state
   const [activities, setActivities] = useState<WorkActivityItem[]>([]);
   const [activitiesLoading, setActivitiesLoading] = useState(false);
   const [activitiesError, setActivitiesError] = useState<string | null>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const activeWorkIdRef = useRef<string | null>(work?.id ?? null);
 
-  // Synchronize draft state whenever a different work record is opened
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    activeWorkIdRef.current = work?.id ?? null;
+  }, [work?.id]);
+
   if (work && work.id !== trackedWorkId) {
     setTrackedWorkId(work.id);
     setActiveTab('overview');
@@ -160,6 +160,7 @@ export function WorkCommandDrawer({
     setActivitiesLoading(true);
     setActivitiesError(null);
     const res = await getWorkActivitiesAction(workId);
+    if (activeWorkIdRef.current !== workId) return;
     setActivitiesLoading(false);
     if (!res.success || !res.data) {
       setActivitiesError(res.error || 'Could not load activity history.');
@@ -168,16 +169,39 @@ export function WorkCommandDrawer({
     setActivities(res.data);
   }, []);
 
+  const currentWorkId = work?.id ?? null;
+
   useEffect(() => {
-    if (!work) return;
+    if (!currentWorkId) return;
     previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const focusTimer = window.setTimeout(() => {
       panelRef.current?.focus();
     }, 10);
 
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusable = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener('keydown', handleKeyDown);
@@ -185,18 +209,19 @@ export function WorkCommandDrawer({
     return () => {
       window.clearTimeout(focusTimer);
       document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus?.();
     };
-  }, [work, onClose]);
+  }, [currentWorkId]);
 
   if (!work) return null;
 
-  const editable = canEditWorkItem(work, userRole, userId);
+  const editable = canEditWorkItem(work, userRole, userId) && !work.archived_at;
   const canManageGovernance = userRole === 'admin' || userRole === 'sales_manager';
   const canDelete = userRole === 'admin';
   const stats = getMilestoneStats(work);
   const accountLabel = (work.company || '').trim() || work.client_name.trim();
-  const upsellHref = `/admin/leads?action=new&company=${encodeURIComponent(accountLabel)}`;
+  const upsellHref = getUpsellHref(accountLabel);
 
   const handleSaveDetails = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
@@ -333,10 +358,27 @@ export function WorkCommandDrawer({
     setIsSaving(false);
     if (!res.success || !res.data) {
       setDrawerError(res.error || 'Failed to toggle milestone.');
-      setMilestonesDraft(work.milestones);
+      setMilestonesDraft((prev) =>
+        prev.map((m) =>
+          m.id === milestone.id ? { ...m, status: milestone.status } : m
+        )
+      );
       return;
     }
-    setMilestonesDraft(res.data);
+    const serverToggled = res.data.find((m) => m.id === milestone.id);
+    setMilestonesDraft((prev) =>
+      prev.map((m) =>
+        m.id === milestone.id
+          ? {
+              ...m,
+              status: nextStatus,
+              completed_at:
+                serverToggled?.completed_at ??
+                (nextStatus === 'completed' ? new Date().toISOString() : null),
+            }
+          : m
+      )
+    );
     onWorkUpdated({
       ...work,
       milestones: res.data,
@@ -494,12 +536,16 @@ export function WorkCommandDrawer({
           </p>
 
           <div className={styles.drawerQuickLinks}>
-            {work.lead_id && canOpenDeals && (
+            {work.lead_id && (canOpenDeals || canOpenLeads) && (
               <Link
-                href={`/admin/deals/${encodeURIComponent(work.lead_id)}`}
+                href={
+                  canOpenDeals
+                    ? `/admin/deals/${encodeURIComponent(work.lead_id)}`
+                    : `/admin/leads/${encodeURIComponent(work.lead_id)}`
+                }
                 className={styles.drawerActionLink}
               >
-                <span>Open Linked Lead / Deal</span>
+                <span>{canOpenDeals ? 'Open Linked Lead / Deal' : 'Open Linked Lead'}</span>
                 <WorksIcon name="external" size={14} />
               </Link>
             )}
@@ -509,7 +555,7 @@ export function WorkCommandDrawer({
                 <span>New Offer / Upsell</span>
               </Link>
             )}
-            {work.deliverables_url && (
+            {work.deliverables_url && /^https?:\/\//i.test(work.deliverables_url) && (
               <a
                 href={work.deliverables_url}
                 target="_blank"
@@ -745,7 +791,7 @@ export function WorkCommandDrawer({
                   <div className={styles.drawerFormActions}>
                     <button
                       type="submit"
-                      className={styles.primaryBtn}
+                      className={styles.primaryCta}
                       disabled={isSaving}
                     >
                       {isSaving ? 'Saving...' : 'Save Project Details'}
@@ -1014,7 +1060,7 @@ export function WorkCommandDrawer({
                 <div className={styles.drawerFormActions}>
                   <button
                     type="button"
-                    className={styles.primaryBtn}
+                    className={styles.primaryCta}
                     disabled={isSaving}
                     onClick={handleSaveMilestones}
                   >
@@ -1029,13 +1075,13 @@ export function WorkCommandDrawer({
             <form className={styles.drawerCard} onSubmit={handleSaveTeam}>
               <h3 className={styles.drawerCardTitle}>Project Leadership &amp; Delivery Team</h3>
               <p className={styles.drawerHint}>
-                Only active CRM staff (Admin, Sales Manager, Sales Executive) may be assigned as project leads. Viewer seats are excluded.
+                Only eligible team members with active CRM access may be assigned as project leads.
               </p>
 
               <label className={styles.fieldLabel}>
                 <span>Account Lead</span>
                 <select
-                  disabled={!canManageGovernance || isSaving}
+                  disabled={!canManageGovernance || Boolean(work.archived_at) || isSaving}
                   value={accountLeadDraft}
                   onChange={(e) => setAccountLeadDraft(e.target.value)}
                 >
@@ -1051,7 +1097,7 @@ export function WorkCommandDrawer({
               <label className={styles.fieldLabel}>
                 <span>Creative Lead</span>
                 <select
-                  disabled={!canManageGovernance || isSaving}
+                  disabled={!canManageGovernance || Boolean(work.archived_at) || isSaving}
                   value={creativeLeadDraft}
                   onChange={(e) => setCreativeLeadDraft(e.target.value)}
                 >
@@ -1067,7 +1113,7 @@ export function WorkCommandDrawer({
               <label className={styles.fieldLabel}>
                 <span>Tech Lead</span>
                 <select
-                  disabled={!canManageGovernance || isSaving}
+                  disabled={!canManageGovernance || Boolean(work.archived_at) || isSaving}
                   value={techLeadDraft}
                   onChange={(e) => setTechLeadDraft(e.target.value)}
                 >
@@ -1080,11 +1126,11 @@ export function WorkCommandDrawer({
                 </select>
               </label>
 
-              {canManageGovernance ? (
+              {canManageGovernance && !work.archived_at ? (
                 <div className={styles.drawerFormActions}>
                   <button
                     type="submit"
-                    className={styles.primaryBtn}
+                    className={styles.primaryCta}
                     disabled={isSaving}
                   >
                     {isSaving ? 'Saving...' : 'Save Team Assignment'}
@@ -1092,7 +1138,9 @@ export function WorkCommandDrawer({
                 </div>
               ) : (
                 <p className={styles.drawerHint}>
-                  Contact an administrator or sales manager to reassign project leads.
+                  {work.archived_at
+                    ? 'Restore this project from archive before reassigning project leads.'
+                    : 'Contact an administrator or sales manager to reassign project leads.'}
                 </p>
               )}
             </form>

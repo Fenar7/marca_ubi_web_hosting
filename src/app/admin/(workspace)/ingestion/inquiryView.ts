@@ -33,6 +33,7 @@ export const PREFERRED_CHANNEL_LABELS = {
   Email: 'Email',
   Phone: 'Phone',
   WhatsApp: 'WhatsApp',
+  Meeting: 'Meeting',
   Any: 'Any',
 } as const;
 

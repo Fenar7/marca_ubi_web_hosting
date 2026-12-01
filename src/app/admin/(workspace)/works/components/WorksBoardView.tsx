@@ -13,6 +13,7 @@ import {
   canEditWorkItem,
   formatWorkDate,
   getMilestoneStats,
+  HEALTH_CLASS_MAP,
   HEALTH_LABELS,
   isOverdueWork,
   WORK_STAGES,
@@ -25,19 +26,13 @@ export interface WorksBoardViewProps {
   userRole?: string;
   userId?: string;
   canOpenDeals: boolean;
+  canOpenLeads: boolean;
   canViewFinancials: boolean;
   pendingWorkIds: Set<string>;
   referenceNowMs: number | null;
   onOpenWork: (workId: string) => void;
   onStageChange: (workId: string, nextStage: ClientWorkDeliveryStage) => void;
 }
-
-const HEALTH_CLASS_MAP: Record<ClientWorkItem['health_status'], string> = {
-  on_track: styles.healthOnTrack,
-  at_risk: styles.healthAtRisk,
-  blocked: styles.healthBlocked,
-  completed: styles.healthCompleted,
-};
 
 /**
  * Six-column flat Kanban delivery board grouped by production stage.
@@ -48,6 +43,7 @@ export function WorksBoardView({
   userRole,
   userId,
   canOpenDeals,
+  canOpenLeads,
   canViewFinancials,
   pendingWorkIds,
   referenceNowMs,
@@ -120,7 +116,14 @@ export function WorksBoardView({
                             {stats.completed}/{stats.total}
                           </span>
                         </div>
-                        <div className={styles.progressTrack}>
+                        <div
+                          className={styles.progressTrack}
+                          role="progressbar"
+                          aria-valuenow={stats.percent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`${work.project_code} milestone completion`}
+                        >
                           <div
                             className={styles.progressFill}
                             style={{ width: `${stats.percent}%` }}
@@ -167,13 +170,17 @@ export function WorksBoardView({
                           <span className={styles.mutedMeta}>{stage.label}</span>
                         )}
 
-                        {work.lead_id && canOpenDeals && (
+                        {work.lead_id && (canOpenDeals || canOpenLeads) && (
                           <Link
-                            href={`/admin/deals/${encodeURIComponent(work.lead_id)}`}
+                            href={
+                              canOpenDeals
+                                ? `/admin/deals/${encodeURIComponent(work.lead_id)}`
+                                : `/admin/leads/${encodeURIComponent(work.lead_id)}`
+                            }
                             className={styles.dealLink}
-                            aria-label={`Open linked deal for ${work.project_code}`}
+                            aria-label={`Open linked ${canOpenDeals ? 'deal' : 'lead'} for ${work.project_code}`}
                           >
-                            <span>Deal</span>
+                            <span>{canOpenDeals ? 'Deal' : 'Lead'}</span>
                             <WorksIcon name="external" size={12} />
                           </Link>
                         )}

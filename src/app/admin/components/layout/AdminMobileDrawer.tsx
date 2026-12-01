@@ -35,6 +35,7 @@ export function AdminMobileDrawer({
   const pathname = usePathname() || "/admin";
   const drawerRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const prevPathnameRef = useRef<string>(pathname);
 
   /** Keep focus inside the navigation while it is open, and return it to the trigger on close. */
   useEffect(() => {
@@ -56,9 +57,9 @@ export function AdminMobileDrawer({
         } else if (e.key === "Tab" && drawerRef.current) {
           const controls = Array.from(
             drawerRef.current.querySelectorAll<HTMLElement>(
-              "a[href], button:not([disabled])",
+              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
             ),
-          );
+          ).filter((el) => el.getClientRects().length > 0);
           const first = controls[0];
           const last = controls[controls.length - 1];
           if (!first || !last) return;
@@ -88,10 +89,15 @@ export function AdminMobileDrawer({
     }
   }, [isOpen, onClose]);
 
-  // Automatically dismiss drawer when pathname changes
+  // Automatically dismiss drawer when pathname changes while open
   useEffect(() => {
-    onClose();
-  }, [pathname, onClose]);
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      if (isOpen) {
+        onClose();
+      }
+    }
+  }, [pathname, isOpen, onClose]);
 
   const isRouteActive = (href: string): boolean => {
     if (href === "/admin") {
@@ -183,7 +189,7 @@ export function AdminMobileDrawer({
                         ? styles.badgeEmerald
                         : badgeInfo?.variant === "amber"
                           ? styles.badgeAmber
-                          : styles.badgeOrange;
+                          : styles.badgeUrgent;
 
                     return (
                       <li key={item.href}>

@@ -3,6 +3,7 @@ import type {
   ClientWorkHealthStatus,
   ClientWorkItem,
 } from '@/types/crm';
+import styles from '../WorksWorkspaceClient.module.scss';
 
 export type WorksViewMode = 'table' | 'board' | 'accounts';
 
@@ -48,6 +49,17 @@ export const HEALTH_LABELS: Record<ClientWorkHealthStatus, string> = {
   completed: 'Completed',
 };
 
+export const HEALTH_CLASS_MAP: Record<ClientWorkHealthStatus, string> = {
+  on_track: styles.healthOnTrack,
+  at_risk: styles.healthAtRisk,
+  blocked: styles.healthBlocked,
+  completed: styles.healthCompleted,
+};
+
+export function getUpsellHref(accountName: string): string {
+  return `/admin/leads?action=new&company=${encodeURIComponent(accountName)}`;
+}
+
 export const HEALTH_FILTER_OPTIONS: ReadonlyArray<{
   key: string;
   label: string;
@@ -73,6 +85,7 @@ const DATETIME_FORMAT = new Intl.DateTimeFormat('en-IN', {
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
+  timeZone: 'Asia/Kolkata',
 });
 
 /** Formats YYYY-MM-DD or ISO timestamps in UTC so date-only deadlines do not shift across timezones. */

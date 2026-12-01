@@ -62,7 +62,7 @@
 
   p,
   dd {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 
@@ -181,14 +181,14 @@
 
 .openBtn {
   padding: 0 12px;
-  border-color: #d4d4ce;
+  border-color: #8c8c86;
 }
 
 .close {
   flex: 0 0 auto;
   width: 44px;
   padding: 0;
-  border: 1px solid #d4d4ce;
+  border: 1px solid #8c8c86;
   background: var(--paper);
   color: var(--ink);
 
@@ -225,8 +225,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -299,7 +299,7 @@
   strong {
     font-family: var(--font-circular, Arial, sans-serif);
     font-size: 1.75rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.15;
     font-variant-numeric: tabular-nums lining-nums;
@@ -361,12 +361,12 @@
 }
 
 .iconSlate {
-  background-color: #eef2ff;
-  color: #3730a3;
+  background-color: #efefed;
+  color: #454542;
 }
 
 .iconRose {
-  background-color: #fff1f2;
+  background-color: #fef2f2;
   color: #9c001e;
 }
 
@@ -461,7 +461,7 @@ a.metricClearLink {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 38px;
+    min-height: 44px;
     padding: 0 12px;
     border-radius: 6px;
     color: var(--secondary);
@@ -497,8 +497,8 @@ a.metricClearLink {
   input {
     width: 100%;
     min-height: 44px;
-    padding: 8px 38px 8px 36px;
-    border: 1px solid #d4d4ce;
+    padding: 8px 48px 8px 36px;
+    border: 1px solid #8c8c86;
     border-radius: 8px;
     background: var(--wash);
     color: #111111;
@@ -520,12 +520,12 @@ a.metricClearLink {
 
 .clearSearchBtn {
   position: absolute;
-  right: 4px;
+  right: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -547,7 +547,7 @@ a.metricClearLink {
   gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #d4d4ce;
+  border: 1px solid #8c8c86;
   border-radius: 8px;
   background: var(--paper);
   color: #111111;
@@ -582,7 +582,7 @@ a.metricClearLink {
   z-index: 30;
   width: min(460px, calc(100vw - 32px));
   padding: 16px;
-  border: 1px solid #d4d4ce;
+  border: 1px solid #8c8c86;
   border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 16px 36px rgba(17, 17, 17, 0.1);
@@ -607,7 +607,7 @@ a.metricClearLink {
     min-width: 0;
     min-height: 44px;
     padding: 8px 10px;
-    border: 1px solid #d4d4ce;
+    border: 1px solid #8c8c86;
     border-radius: 8px;
     background: var(--paper);
     color: #111111;
@@ -652,18 +652,25 @@ a.metricClearLink {
 }
 
 .filterChip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 32px;
   padding: 0 10px;
-  border: 1px solid #d4d4ce;
+  border: 1px solid #8c8c86;
   border-radius: 6px;
   background: #ffffff;
   color: #111111;
   font-size: 0.75rem;
   font-weight: 500;
   text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
 
   &:hover {
     border-color: #111111;
@@ -674,7 +681,7 @@ a.metricClearLink {
 .clearAllLink {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 8px;
   color: #111111;
   font-weight: 600;
@@ -813,6 +820,7 @@ a.metricClearLink {
 }
 
 .copyChip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -823,6 +831,12 @@ a.metricClearLink {
   background: transparent;
   color: var(--secondary);
   font-size: 0.75rem;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
 
   &:hover {
     background: var(--wash);
@@ -901,10 +915,17 @@ a.metricClearLink {
 }
 
 .linkedLeadBadge {
-  border: 1px solid #d4d4ce;
+  position: relative;
+  border: 1px solid #8c8c86;
   background: #ffffff;
   color: #111111;
   text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
 
   &:hover {
     border-color: #111111;
@@ -936,7 +957,7 @@ a.metricClearLink {
   max-width: 190px;
   min-height: 44px;
   padding: 6px 10px;
-  border: 1px solid #d4d4ce;
+  border: 1px solid #8c8c86;
   border-radius: 8px;
   background: var(--paper);
   color: #111111;
@@ -1083,6 +1104,11 @@ a.metricClearLink {
   background: #111111;
   color: #ffffff;
   box-shadow: 0 16px 36px rgba(17, 17, 17, 0.22);
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
 }
 
 .bulkCount {
@@ -1099,9 +1125,9 @@ a.metricClearLink {
 }
 
 .bulkClearBtn {
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 6px;
   background: transparent;
   color: #ffffff;
@@ -1125,7 +1151,7 @@ a.metricClearLink {
 .bulkCloseGroup input {
   min-height: 44px;
   padding: 6px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 8px;
   background: #222222;
   color: #ffffff;
@@ -1143,7 +1169,7 @@ a.metricClearLink {
 }
 
 .bulkBtn {
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   background: #ffffff;
   color: #111111;
 
@@ -1153,13 +1179,14 @@ a.metricClearLink {
 }
 
 .bulkDangerBtn {
-  border: 1px solid var(--accent);
-  background: var(--accent);
+  border: 1px solid #991b1b;
+  background: #991b1b;
   color: #ffffff;
   font-weight: 600;
 
   &:hover:not(:disabled) {
-    background: var(--accent-hover);
+    background: #7f1d1d;
+    border-color: #7f1d1d;
   }
 }
 
@@ -1170,7 +1197,7 @@ a.metricClearLink {
   padding: 0;
   overflow: auto;
   background: var(--paper);
-  border: 1px solid #d4d4ce;
+  border: 1px solid #8c8c86;
   border-radius: 14px;
 
   &::backdrop {
@@ -1254,7 +1281,7 @@ a.metricClearLink {
     min-width: 0;
     min-height: 44px;
     padding: 8px 11px;
-    border: 1px solid #d4d4ce;
+    border: 1px solid #8c8c86;
     border-radius: 8px;
     background: var(--paper);
     color: #111111;
@@ -1264,6 +1291,12 @@ a.metricClearLink {
   textarea {
     resize: vertical;
   }
+}
+
+.fieldGroup {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
 }
 
 .formGrid {
@@ -1346,7 +1379,7 @@ a.metricClearLink {
 }
 
 .channelChip {
-  border: 1px solid #d4d4ce;
+  border: 1px solid #8c8c86;
   background: #ffffff;
   color: var(--secondary);
 
@@ -1408,6 +1441,20 @@ a.metricClearLink {
     width: 100%;
   }
 
+  .toolbarRight {
+    position: relative;
+  }
+
+  .popoverAnchor {
+    position: static;
+  }
+
+  .filterPopover {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+
   .searchForm {
     flex: 1 1 100%;
   }
@@ -1451,6 +1498,8 @@ a.metricClearLink {
   .dangerButton,
   .qualifyBtn,
   .openBtn,
+  .leadLinkBtn,
+  .close,
   .table tbody tr {
     transition: none;
   }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { createClient } from '@/app/lib/supabase/server';
+import { getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { getCrmDirectoryListWithMeta } from '@/app/admin/lib/crmDirectory';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
 import { duplicateSummarySchema } from '@/app/lib/inquiry-schemas';
@@ -56,28 +56,13 @@ interface InboxPageProps {
 export default async function AdminIngestionPage({
   searchParams,
 }: InboxPageProps) {
-  const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [{ supabase, user, profile, error: profileError }, query] =
+    await Promise.all([getCachedCallerProfile(), searchParams]);
 
   if (!user) redirect('/admin/login?next=%2Fadmin%2Fingestion');
 
-  const [profileResult, settingsResult] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('role,status,allowed_tabs,feature_permissions')
-      .eq('id', user.id)
-      .maybeSingle(),
-    supabase
-      .from('agency_settings')
-      .select('lead_response_sla_minutes')
-      .limit(1)
-      .maybeSingle(),
-  ]);
-
-  if (profileResult.error) {
-    console.error('[inquiries] Profile lookup failed', profileResult.error.code);
+  if (profileError) {
+    console.error('[inquiries] Profile lookup failed', profileError.code);
     return (
       <section className={styles.errorBanner} role="alert">
         <h1>Inquiries unavailable</h1>
@@ -97,7 +82,6 @@ export default async function AdminIngestionPage({
     );
   }
 
-  const profile = profileResult.data;
   if (!profile || profile.status !== 'active') {
     redirect('/admin/login?error=account_suspended');
   }
@@ -130,6 +114,12 @@ export default async function AdminIngestionPage({
         encodeURIComponent(inboxHref(filters, { inquiry: null })),
     );
   }
+
+  const settingsResult = await supabase
+    .from('agency_settings')
+    .select('lead_response_sla_minutes')
+    .limit(1)
+    .maybeSingle();
 
   const includeTest = filters.scope === 'all';
   const slaMinutes = Math.max(
@@ -367,6 +357,22 @@ export default async function AdminIngestionPage({
       .map(({ id, role: ownerRole }) => [id, ownerRole]),
   );
 
+  // Include the caller's own OwnerOption when a sales_executive has ingestion + leads access
+  // so QualifyPromoteForm displays their name instead of falling back to "Unassigned".
+  const selfOwnerOption =
+    !canManageAll && role === 'sales_executive' && canResolve
+      ? owners.find(({ id }) => id === user.id) ?? {
+          id: user.id,
+          name: profile.full_name ?? user.email ?? 'Me',
+        }
+      : null;
+
+  const assignmentOwners = canManageAll
+    ? owners.filter(({ id }) => eligibleOwnerRoles.has(id))
+    : selfOwnerOption
+      ? [selfOwnerOption]
+      : [];
+
   const funnelStages: FunnelStageOption[] = (stagesResult?.data ?? []).map(
     (stage) => ({
       id: stage.id,
@@ -378,6 +384,7 @@ export default async function AdminIngestionPage({
   const listUnavailable = Boolean(rowsResult.error) || rowsResult.data === null;
   return (
     <IngestionWorkspaceClient
+      currentUserId={user.id}
       canWrite={canWrite}
       canManageAll={canManageAll}
       canResolve={canResolve}
@@ -394,7 +401,7 @@ export default async function AdminIngestionPage({
         slaAttention: slaAttention.error ? null : slaAttention.count,
       }}
       owners={owners}
-      assignmentOwners={owners.filter(({ id }) => eligibleOwnerRoles.has(id))}
+      assignmentOwners={assignmentOwners}
       funnelStages={funnelStages}
       previous={previous}
       next={next}

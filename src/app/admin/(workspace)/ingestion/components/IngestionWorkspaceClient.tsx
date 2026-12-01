@@ -27,6 +27,7 @@ import { AddInquiry, QualifyPromoteModal } from './InquiryActions';
 import styles from './IngestionWorkspaceClient.module.scss';
 
 interface InboxProps {
+  currentUserId: string;
   canWrite: boolean;
   canManageAll: boolean;
   canResolve: boolean;
@@ -126,6 +127,7 @@ function ExternalArrowIcon() {
  * Keeps filter/scope URL-owned so server queries, KPI counts, and pagination stay unified.
  */
 export function IngestionWorkspaceClient({
+  currentUserId,
   canManageAll,
   canResolve,
   canViewFinancials,
@@ -145,7 +147,12 @@ export function IngestionWorkspaceClient({
   const [isPendingNav, startNavTransition] = useTransition();
   const [notice, setNotice] = useState('');
   const [actionError, setActionError] = useState('');
-  const [searchInput, setSearchInput] = useState(filters.q);
+  const [searchDraft, setSearchDraft] = useState<{
+    syncedQuery: string;
+    value: string;
+  }>({ syncedQuery: filters.q, value: filters.q });
+  const searchInput =
+    searchDraft.syncedQuery === filters.q ? searchDraft.value : filters.q;
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -158,14 +165,47 @@ export function IngestionWorkspaceClient({
 
   const popoverRef = useRef<HTMLDivElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const kpiLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const chipLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const clearAllRef = useRef<HTMLAnchorElement>(null);
+  const pendingFocusRef = useRef<
+    | { type: 'kpi'; key: string }
+    | { type: 'chip'; index: number }
+    | { type: 'clearAll' }
+    | null
+  >(null);
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const nowMs = Date.parse(renderedAtIso);
 
+  const cancelPendingSearch = () => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+  };
+
+  // Restore focus after client-side filter/KPI/chip transitions unmount or update targets.
   useEffect(() => {
-    setSearchInput(filters.q);
-  }, [filters.q]);
+    const pending = pendingFocusRef.current;
+    if (!pending) return;
+    pendingFocusRef.current = null;
+    requestAnimationFrame(() => {
+      if (pending.type === 'kpi') {
+        kpiLinkRefs.current[pending.key]?.focus();
+      } else if (pending.type === 'chip') {
+        const target =
+          chipLinkRefs.current[pending.index] ??
+          chipLinkRefs.current[pending.index - 1] ??
+          clearAllRef.current ??
+          filterTriggerRef.current;
+        target?.focus();
+      } else if (pending.type === 'clearAll') {
+        filterTriggerRef.current?.focus();
+      }
+    });
+  }, [filters]);
 
   // Clear selection when visible rows change.
   useEffect(() => {
@@ -174,13 +214,44 @@ export function IngestionWorkspaceClient({
     setBulkCloseReason('');
   }, [rows]);
 
-  // Close multi-filter popover on Escape or outside click.
+  // Trap keyboard focus inside the multi-filter popover and close on Escape or outside click.
   useEffect(() => {
     if (!popoverOpen) return;
+    const focusTimer = requestAnimationFrame(() => {
+      const firstFocusable = popoverRef.current?.querySelector<HTMLElement>(
+        'a[href], button:not(:disabled), select:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      );
+      firstFocusable?.focus();
+    });
     function handleKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setPopoverOpen(false);
         filterTriggerRef.current?.focus();
+        return;
+      }
+      if (event.key === 'Tab' && popoverRef.current) {
+        const focusables = Array.from(
+          popoverRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not(:disabled), select:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (event.shiftKey) {
+          if (active === first || !popoverRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !popoverRef.current.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     }
     function handlePointer(event: MouseEvent) {
@@ -195,6 +266,7 @@ export function IngestionWorkspaceClient({
     document.addEventListener('keydown', handleKey);
     document.addEventListener('mousedown', handlePointer);
     return () => {
+      cancelAnimationFrame(focusTimer);
       document.removeEventListener('keydown', handleKey);
       document.removeEventListener('mousedown', handlePointer);
     };
@@ -211,6 +283,7 @@ export function IngestionWorkspaceClient({
     overrides: Parameters<typeof inboxHref>[1],
     replace = false,
   ) => {
+    cancelPendingSearch();
     const href = inboxHref(filters, {
       ...overrides,
       inquiry: null,
@@ -224,8 +297,8 @@ export function IngestionWorkspaceClient({
   };
 
   const handleSearchChange = (value: string) => {
-    setSearchInput(value);
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    setSearchDraft({ syncedQuery: filters.q, value });
+    cancelPendingSearch();
     searchTimerRef.current = setTimeout(() => {
       navigateWithFilters({ q: value.trim() || null }, true);
     }, 280);
@@ -618,6 +691,10 @@ export function IngestionWorkspaceClient({
     action: 'mark_reviewed' | 'assign' | 'close' | 'archive_test',
   ) => {
     if (selectedIds.size === 0 || bulkBusy) return;
+    if (action === 'assign' && !bulkOwnerId) {
+      setActionError('Select an owner before assigning selected inquiries.');
+      return;
+    }
     if (action === 'close' && !bulkCloseReason.trim()) {
       setActionError('Enter a reason before closing selected inquiries.');
       return;
@@ -698,9 +775,16 @@ export function IngestionWorkspaceClient({
             return (
               <li key={card.key} className={styles.metricItem}>
                 <Link
+                  ref={(el) => {
+                    kpiLinkRefs.current[card.key] = el;
+                  }}
                   href={card.isActive ? clearMetricHref : card.href}
                   aria-current={card.isActive ? 'page' : undefined}
                   className={card.isActive ? styles.metricActive : undefined}
+                  onClick={() => {
+                    cancelPendingSearch();
+                    pendingFocusRef.current = { type: 'kpi', key: card.key };
+                  }}
                 >
                   <div
                     className={`${styles.metricTop} ${showClear ? styles.metricTopWithClear : ''}`}
@@ -725,6 +809,10 @@ export function IngestionWorkspaceClient({
                     href={clearMetricHref}
                     className={styles.metricClearLink}
                     aria-label={`Clear ${card.label} filter`}
+                    onClick={() => {
+                      cancelPendingSearch();
+                      pendingFocusRef.current = { type: 'kpi', key: 'all' };
+                    }}
                   >
                     <span>Clear</span>
                     <CloseIcon size={12} />
@@ -754,6 +842,7 @@ export function IngestionWorkspaceClient({
                     after: null,
                   })}
                   aria-current={filters.channel === value ? 'page' : undefined}
+                  onClick={cancelPendingSearch}
                 >
                   {label}
                 </Link>
@@ -769,6 +858,7 @@ export function IngestionWorkspaceClient({
                   after: null,
                 })}
                 aria-current={filters.scope !== 'all' ? 'page' : undefined}
+                onClick={cancelPendingSearch}
               >
                 Live only
               </Link>
@@ -780,6 +870,7 @@ export function IngestionWorkspaceClient({
                   after: null,
                 })}
                 aria-current={filters.scope === 'all' ? 'page' : undefined}
+                onClick={cancelPendingSearch}
               >
                 Include Test
               </Link>
@@ -828,7 +919,8 @@ export function IngestionWorkspaceClient({
                     type="button"
                     className={styles.clearSearchBtn}
                     onClick={() => {
-                      setSearchInput('');
+                      cancelPendingSearch();
+                      setSearchDraft({ syncedQuery: filters.q, value: '' });
                       navigateWithFilters({ q: null }, true);
                     }}
                     aria-label="Clear search"
@@ -891,6 +983,7 @@ export function IngestionWorkspaceClient({
                         from: get('from'),
                         to: get('to'),
                       });
+                      requestAnimationFrame(() => filterTriggerRef.current?.focus());
                     }}
                   >
                     <label>
@@ -977,7 +1070,13 @@ export function IngestionWorkspaceClient({
                       <Link
                         href={resetHref}
                         className={styles.secondary}
-                        onClick={() => setPopoverOpen(false)}
+                        onClick={() => {
+                          cancelPendingSearch();
+                          setPopoverOpen(false);
+                          requestAnimationFrame(() =>
+                            filterTriggerRef.current?.focus(),
+                          );
+                        }}
                       >
                         Reset
                       </Link>
@@ -1003,17 +1102,32 @@ export function IngestionWorkspaceClient({
             </span>
             {removableChips.length > 0 && (
               <div className={styles.activeChips} aria-label="Applied filters">
-                {removableChips.map((chip) => (
+                {removableChips.map((chip, index) => (
                   <Link
                     key={chip.label}
+                    ref={(el) => {
+                      chipLinkRefs.current[index] = el;
+                    }}
                     href={chip.removeHref}
                     className={styles.filterChip}
+                    onClick={() => {
+                      cancelPendingSearch();
+                      pendingFocusRef.current = { type: 'chip', index };
+                    }}
                   >
                     <span>{chip.label}</span>
                     <CloseIcon size={11} />
                   </Link>
                 ))}
-                <Link href={resetHref} className={styles.clearAllLink}>
+                <Link
+                  ref={clearAllRef}
+                  href={resetHref}
+                  className={styles.clearAllLink}
+                  onClick={() => {
+                    cancelPendingSearch();
+                    pendingFocusRef.current = { type: 'clearAll' };
+                  }}
+                >
                   Clear all
                 </Link>
               </div>
@@ -1045,7 +1159,11 @@ export function IngestionWorkspaceClient({
             </p>
             <div className={styles.emptyActions}>
               {activeFilters && (
-                <Link href={resetHref} className={styles.secondary}>
+                <Link
+                  href={resetHref}
+                  className={styles.secondary}
+                  onClick={cancelPendingSearch}
+                >
                   Clear filters
                 </Link>
               )}
@@ -1053,6 +1171,7 @@ export function IngestionWorkspaceClient({
                 <Link
                   href={inboxHref(filters, { before: null, after: null })}
                   className={styles.secondary}
+                  onClick={cancelPendingSearch}
                 >
                   Return to first page
                 </Link>
@@ -1298,7 +1417,8 @@ export function IngestionWorkspaceClient({
                             {!row.lead_id &&
                               !row.test_batch &&
                               row.state !== 'closed' &&
-                              canResolve && (
+                              canResolve &&
+                              (canManageAll || row.assigned_to === currentUserId) && (
                                 <button
                                   type="button"
                                   className={styles.qualifyBtn}
@@ -1367,6 +1487,7 @@ export function IngestionWorkspaceClient({
                     <div className={styles.mobileBadges}>
                       <span className={styles.slaBadge} data-sla={sla.state}>
                         {sla.label}
+                        {sla.detail ? ` (${sla.detail})` : ''}
                       </span>
                       {row.test_batch && (
                         <span className={styles.testBadge}>Test</span>
@@ -1395,8 +1516,68 @@ export function IngestionWorkspaceClient({
                       <p className={styles.mobileSummary}>{row.summary}</p>
                     )}
 
+                    {(row.service_category || row.email || row.phone) && (
+                      <div className={styles.metaStrip}>
+                        {row.service_category && (
+                          <span>{row.service_category}</span>
+                        )}
+                        {row.email && (
+                          <button
+                            type="button"
+                            className={styles.copyChip}
+                            onClick={() =>
+                              void handleCopy(
+                                `${row.id}-email`,
+                                row.email ?? '',
+                                'Email',
+                              )
+                            }
+                            title={`Copy ${row.email}`}
+                          >
+                            <CopyIcon />
+                            <span>
+                              {copiedKey === `${row.id}-email`
+                                ? 'Copied'
+                                : row.email}
+                            </span>
+                          </button>
+                        )}
+                        {row.phone && (
+                          <button
+                            type="button"
+                            className={styles.copyChip}
+                            onClick={() =>
+                              void handleCopy(
+                                `${row.id}-phone`,
+                                row.phone ?? '',
+                                'Phone',
+                              )
+                            }
+                            title={`Copy ${row.phone}`}
+                          >
+                            <CopyIcon />
+                            <span>
+                              {copiedKey === `${row.id}-phone`
+                                ? 'Copied'
+                                : row.phone}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+
                     <div className={styles.mobileMeta}>
-                      <span>{ORIGIN_LABELS[row.origin]}</span>
+                      <span>
+                        {ORIGIN_LABELS[row.origin]}
+                        {row.original_channel &&
+                        Object.hasOwn(CHANNEL_LABELS, row.original_channel)
+                          ? ` · ${
+                              CHANNEL_LABELS[
+                                row.original_channel as keyof typeof CHANNEL_LABELS
+                              ]
+                            }`
+                          : ''}
+                      </span>
                       <time
                         dateTime={row.received_at}
                         title={receivedLabel(row.received_at)}
@@ -1418,6 +1599,14 @@ export function IngestionWorkspaceClient({
                           }
                         >
                           <option value="">Unassigned</option>
+                          {row.assigned_to &&
+                            !assignmentOwners.some(
+                              (o) => o.id === row.assigned_to,
+                            ) && (
+                              <option value={row.assigned_to}>
+                                {ownerLabel(row.assigned_to, owners)}
+                              </option>
+                            )}
                           {assignmentOwners.map((owner) => (
                             <option key={owner.id} value={owner.id}>
                               {owner.name}
@@ -1433,7 +1622,8 @@ export function IngestionWorkspaceClient({
                         {!row.lead_id &&
                           !row.test_batch &&
                           row.state !== 'closed' &&
-                          canResolve && (
+                          canResolve &&
+                          (canManageAll || row.assigned_to === currentUserId) && (
                             <button
                               type="button"
                               className={styles.qualifyBtn}
@@ -1455,12 +1645,20 @@ export function IngestionWorkspaceClient({
             {(previous || next) && (
               <nav className={styles.paging} aria-label="Inbox pages">
                 {previous && (
-                  <Link href={previous} className={styles.secondary}>
+                  <Link
+                    href={previous}
+                    className={styles.secondary}
+                    onClick={cancelPendingSearch}
+                  >
                     Previous page
                   </Link>
                 )}
                 {next && (
-                  <Link href={next} className={styles.secondary}>
+                  <Link
+                    href={next}
+                    className={styles.secondary}
+                    onClick={cancelPendingSearch}
+                  >
                     Next page
                   </Link>
                 )}
@@ -1498,7 +1696,7 @@ export function IngestionWorkspaceClient({
                 onChange={(event) => setBulkOwnerId(event.target.value)}
                 disabled={bulkBusy}
               >
-                <option value="">Unassigned</option>
+                <option value="">Select owner...</option>
                 {assignmentOwners.map((owner) => (
                   <option key={owner.id} value={owner.id}>
                     {owner.name}
@@ -1508,7 +1706,7 @@ export function IngestionWorkspaceClient({
               <button
                 type="button"
                 className={styles.bulkBtn}
-                disabled={bulkBusy}
+                disabled={bulkBusy || !bulkOwnerId}
                 onClick={() => void runBulkAction('assign')}
               >
                 Assign Owner
