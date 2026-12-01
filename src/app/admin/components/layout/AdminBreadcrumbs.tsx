@@ -25,7 +25,7 @@ const ROUTE_NAME_MAP: Record<string, string> = {
   users: 'User Management',
   'user-management': 'User Management',
   analytics: 'Executive Analytics',
-  ingestion: 'Website Inquiries',
+  ingestion: 'Inquiries',
   settings: 'Workspace Settings',
 };
 

@@ -301,6 +301,71 @@ export function LeadDossierWorkspaceClient({
     return raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`;
   }, [currentLead.company_website]);
 
+  /**
+   * Resolves Stage 0 inquiry traceability from brief_payload (written on promotion/capture)
+   * or falls back to inquiry_id/origin recorded in the activity ledger metadata.
+   */
+  const originatingInquiry = useMemo(() => {
+    const payload = currentLead.brief_payload as Record<string, unknown> | null | undefined;
+    const inquiryRef =
+      payload && typeof payload.inquiry_ref === 'string' && payload.inquiry_ref.trim()
+        ? payload.inquiry_ref.trim()
+        : null;
+    const rawPayloadId =
+      payload && typeof payload.inquiryId === 'string' && payload.inquiryId.trim()
+        ? payload.inquiryId.trim()
+        : payload && typeof payload.inquiry_id === 'string' && payload.inquiry_id.trim()
+          ? payload.inquiry_id.trim()
+          : null;
+    const rawOrigin =
+      payload && typeof payload.inquiry_origin === 'string' && payload.inquiry_origin.trim()
+        ? payload.inquiry_origin.trim()
+        : payload && typeof payload.origin === 'string' && payload.origin.trim()
+          ? payload.origin.trim()
+          : null;
+
+    const activityWithInquiry = activities.find((act) => {
+      const meta = act.metadata as Record<string, unknown> | null | undefined;
+      return meta && typeof meta.inquiry_id === 'string' && meta.inquiry_id.trim().length > 0;
+    });
+    const activityMeta = activityWithInquiry?.metadata as Record<string, unknown> | undefined;
+    const activityInquiryId =
+      activityMeta && typeof activityMeta.inquiry_id === 'string'
+        ? activityMeta.inquiry_id.trim()
+        : null;
+    const activityOrigin =
+      activityMeta && typeof activityMeta.origin === 'string'
+        ? activityMeta.origin.trim()
+        : null;
+
+    const inquiryId = rawPayloadId || activityInquiryId;
+    const origin = rawOrigin || activityOrigin;
+
+    if (!inquiryRef && !inquiryId) {
+      return null;
+    }
+
+    const href = inquiryId
+      ? `/admin/ingestion/${encodeURIComponent(inquiryId)}`
+      : `/admin/ingestion?q=${encodeURIComponent(inquiryRef!)}`;
+
+    const originLabelMap: Record<string, string> = {
+      contact: 'Contact form',
+      start_project: 'Start Project',
+      chat_pod: 'Chat Pod',
+      manual: 'Manual',
+      website: 'Website form',
+    };
+    const originLabel = origin ? originLabelMap[origin] || origin.replace(/_/g, ' ') : null;
+
+    return {
+      inquiryRef,
+      inquiryId,
+      originLabel,
+      href,
+    };
+  }, [currentLead.brief_payload, activities]);
+
   const currentStatusObject = useMemo(() => {
     return (
       funnelStatuses.find((s) => s.id === currentLead.status_id) || {
@@ -1169,6 +1234,30 @@ export function LeadDossierWorkspaceClient({
                   })}
                 </span>
               </div>
+
+              {originatingInquiry && (
+                <div className={styles.metaCardRow}>
+                  <span className={styles.fieldLabel}>Originating Inquiry</span>
+                  <div className={styles.contactCoordinateRow}>
+                    {originatingInquiry.originLabel && (
+                      <span className={styles.badgePill}>{originatingInquiry.originLabel}</span>
+                    )}
+                    <Link
+                      href={originatingInquiry.href}
+                      className={styles.coordinateDeepLink}
+                      title="Open originating Stage 0 inquiry"
+                    >
+                      <span className={styles.timelineTimestamp}>
+                        {originatingInquiry.inquiryRef || 'View inquiry'}
+                      </span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </Link>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 

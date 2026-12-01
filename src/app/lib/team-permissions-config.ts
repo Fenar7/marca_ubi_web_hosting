@@ -44,7 +44,7 @@ export const PERMISSION_ENCLAVES: PermissionEnclave[] = [
     tabs: [
       { key: 'users', label: 'User Governance', route: '/admin/team', hint: 'Directory, roles & permissions' },
       { key: 'analytics', label: 'Commercial Analytics', route: '/admin/analytics', hint: 'Financial reporting & conversion metrics' },
-      { key: 'ingestion', label: 'Website Inquiries', route: '/admin/ingestion', hint: 'Form webhooks & live payload inspection' },
+      { key: 'ingestion', label: 'Inquiries', route: '/admin/ingestion', hint: 'Form webhooks & live payload inspection' },
     ],
   },
   {

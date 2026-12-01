@@ -10,8 +10,8 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { MarcaUbiLogo } from "@/app/components/ui/MarcaUbiLogo/MarcaUbiLogo";
 import {
   UserProfileDropdown,
   type CurrentUserSession,
@@ -113,22 +113,27 @@ export function AdminMobileDrawer({
       <aside
         ref={drawerRef}
         className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ""}`}
-        aria-label="CRM navigation"
+        aria-label="Commercial Desk navigation"
         aria-hidden={!isOpen}
         aria-modal={isOpen ? true : undefined}
         role="dialog"
         inert={!isOpen}
       >
         <div className={styles.drawerHeader}>
-          <Link href="/admin" onClick={onClose} className={styles.brandLink}>
-            <Image
-              src="/images/marca-ubi-dark.svg"
-              alt="Marca Ubi."
-              width={158}
-              height={34}
-              className={styles.brandLogo}
+          <Link
+            href="/admin"
+            onClick={onClose}
+            className={styles.brandLink}
+            aria-label="Marca Ubi Commercial Desk"
+          >
+            <MarcaUbiLogo
+              variant="full"
+              width={128}
+              height={26}
+              color="#111111"
+              accentColor="#ea002a"
             />
-            <span className={styles.systemTag}>CRM WORKSPACE</span>
+            <span className={styles.systemTag}>Commercial Desk</span>
           </Link>
           <button
             ref={closeRef}

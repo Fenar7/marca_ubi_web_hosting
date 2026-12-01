@@ -31,16 +31,24 @@ import { formatBudgetTierLabel } from '@/app/admin/lib/currency';
 import { CountryPhoneInput } from '@/app/components/ui/CountryPhoneInput';
 import styles from './NewLeadModal.module.scss';
 
+export interface NewLeadInitialDefaults {
+  company?: string;
+  name?: string;
+  notes?: string;
+}
+
 export interface NewLeadModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentUser: CurrentUserSession;
+  initialDefaults?: NewLeadInitialDefaults;
 }
 
 export function NewLeadModal({
   isOpen,
   onClose,
   currentUser,
+  initialDefaults,
 }: NewLeadModalProps): React.ReactElement | null {
   const { shouldRender, isClosing, handleAnimationEnd } = useModalAnimation({
     isOpen,
@@ -53,12 +61,13 @@ export function NewLeadModal({
 
   return (
     <NewLeadModalInner
-      key={isOpen ? 'open' : 'closing'}
+      key={`${isOpen ? 'open' : 'closing'}:${initialDefaults?.company ?? ''}`}
       isOpen={isOpen}
       isClosing={isClosing}
       handleAnimationEnd={handleAnimationEnd}
       onClose={onClose}
       currentUser={currentUser}
+      initialDefaults={initialDefaults}
     />
   );
 }
@@ -74,6 +83,7 @@ function NewLeadModalInner({
   handleAnimationEnd,
   onClose,
   currentUser,
+  initialDefaults,
 }: NewLeadModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -82,9 +92,9 @@ function NewLeadModalInner({
   const promptDiscardBtnRef = useRef<HTMLButtonElement>(null);
   const promptFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Form Field State
-  const [name, setName] = useState('');
-  const [company, setCompany] = useState('');
+  // Form Field State (pre-populated when launched via upsell/account deep link)
+  const [name, setName] = useState(initialDefaults?.name ?? '');
+  const [company, setCompany] = useState(initialDefaults?.company ?? '');
   const [companyWebsite, setCompanyWebsite] = useState('');
   const [industry, setIndustry] = useState('');
   const [leadSourceId, setLeadSourceId] = useState('');
@@ -96,7 +106,7 @@ function NewLeadModalInner({
   const [expectedValue, setExpectedValue] = useState<number | ''>(500000);
   const [priority, setPriority] = useState<LeadPriority>('Medium');
   const [assignedTo, setAssignedTo] = useState<string>(currentUser.id);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(initialDefaults?.notes ?? '');
 
   // Assignee & source options loaded from database
   const [assigneeOptions, setAssigneeOptions] = useState<AssigneeOption[]>([]);

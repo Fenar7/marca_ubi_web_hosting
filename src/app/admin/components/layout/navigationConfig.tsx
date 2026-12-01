@@ -52,7 +52,7 @@ function icon(path: string): NavigationItem["icon"] {
 
 /**
  * Clean 2-Tier Navigation Hierarchy meeting canonical test contracts:
- * - Work: Overview, Follow-ups (with task badge), Leads, Deals, Client Works, Inquiries
+ * - Work: Overview, Follow-ups (with task badge), Inquiries, Leads, Deals, Client works
  * - Workspace: Analytics, Team, Settings
  */
 export const NAVIGATION_GROUPS: NavigationGroup[] = [
@@ -79,6 +79,12 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
             : null,
       },
       {
+        key: "ingestion",
+        label: "Inquiries",
+        href: "/admin/ingestion",
+        icon: icon("M4 5h16v14H4z M4 6l8 7 8-7"),
+      },
+      {
         key: "leads",
         label: "Leads",
         href: "/admin/leads",
@@ -95,12 +101,6 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
         label: "Client works",
         href: "/admin/works",
         icon: icon("M3 7V4h6l2 3h10v13H3z"),
-      },
-      {
-        key: "ingestion",
-        label: "Inquiries",
-        href: "/admin/ingestion",
-        icon: icon("M4 5h16v14H4z M4 6l8 7 8-7"),
       },
     ],
   },
@@ -137,6 +137,18 @@ export interface NavigationSearchResult {
   kind: "destination" | "search";
 }
 
+const QUICK_SEARCH_TARGETS: ReadonlyArray<{
+  key: CrmTabKey;
+  label: string;
+  href: string;
+  param: "q" | "search";
+}> = [
+  { key: "ingestion", label: "inquiries", href: "/admin/ingestion", param: "q" },
+  { key: "leads", label: "leads", href: "/admin/leads", param: "search" },
+  { key: "deals", label: "deals", href: "/admin/deals", param: "search" },
+  { key: "works", label: "works", href: "/admin/works", param: "q" },
+];
+
 /** Records are searched by existing authorized lists rather than a fabricated global index. */
 export function getNavigationSearchResults(
   query: string,
@@ -157,11 +169,11 @@ export function getNavigationSearchResults(
       kind: "destination",
     }));
   if (clean)
-    for (const key of ["leads", "deals"] as const) {
-      if (isTabAuthorized(key, user))
+    for (const target of QUICK_SEARCH_TARGETS) {
+      if (isTabAuthorized(target.key, user))
         results.push({
-          label: `Search ${key} for “${clean}”`,
-          href: `/admin/${key}?${new URLSearchParams({ search: clean })}`,
+          label: `Search ${target.label} for “${clean}”`,
+          href: `${target.href}?${new URLSearchParams({ [target.param]: clean })}`,
           kind: "search",
         });
     }
