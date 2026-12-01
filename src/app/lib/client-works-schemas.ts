@@ -1,7 +1,8 @@
 /**
  * @file client-works-schemas.ts
  * @description Zod validation schemas and type inferences for post-conversion Client Works,
- *              milestone tracking, production stage state machines, and lead assignments.
+ *              project creation, detail editing, milestone CRUD, production stage state machines,
+ *              archiving, and lead assignments.
  *              Separated from 'use server' modules to comply with Next.js Server Action boundary invariants.
  * @module lib/client-works-schemas
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
@@ -25,6 +26,77 @@ export const clientWorkHealthStatuses = [
   'completed',
 ] as const;
 
+const UUID_PATTERN =
+  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Normalizes empty/whitespace-only strings to null so optional inputs from forms validate cleanly. */
+function emptyToNull(value: unknown): unknown {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length === 0 ? null : trimmed;
+  }
+  return value;
+}
+
+const workIdSchema = z
+  .string({ message: 'Client work ID is required.' })
+  .regex(UUID_PATTERN, 'Client work ID must be a valid UUID.');
+
+const nullableUuidSchema = z.preprocess(
+  emptyToNull,
+  z
+    .string()
+    .regex(UUID_PATTERN, 'Assigned user ID must be a valid UUID.')
+    .nullable()
+    .optional()
+);
+
+const optionalNullableString = (maxLen: number, label: string) =>
+  z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .max(maxLen, `${label} must not exceed ${maxLen} characters.`)
+      .nullable()
+      .optional()
+  );
+
+const optionalDateSchema = (label: string) =>
+  z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .refine(
+        (val) => DATE_ONLY_PATTERN.test(val) || !Number.isNaN(Date.parse(val)),
+        { message: `${label} must be a valid date.` }
+      )
+      .nullable()
+      .optional()
+  );
+
+const optionalHttpUrlSchema = (label: string) =>
+  z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .max(500, `${label} must not exceed 500 characters.`)
+      .refine(
+        (val) => {
+          try {
+            const parsed = new URL(val);
+            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+          } catch {
+            return false;
+          }
+        },
+        { message: `${label} must be a valid http:// or https:// URL.` }
+      )
+      .nullable()
+      .optional()
+  );
+
 export const clientWorkStageEnum = z.enum(clientWorkDeliveryStages, {
   message: 'Invalid delivery stage.',
 });
@@ -33,78 +105,188 @@ export const clientWorkHealthEnum = z.enum(clientWorkHealthStatuses, {
   message: 'Invalid health status.',
 });
 
-export const clientWorkMilestoneStatusEnum = z.enum(['pending', 'in_progress', 'completed'], {
-  message: 'Milestone status must be pending, in_progress, or completed.',
+export const clientWorkMilestoneStatusEnum = z.enum(
+  ['pending', 'in_progress', 'completed'],
+  {
+    message: 'Milestone status must be pending, in_progress, or completed.',
+  }
+);
+
+/**
+ * Validation schema for individual milestone records stored in client_works.milestones JSONB.
+ */
+export const workMilestoneItemSchema = z.object({
+  id: z
+    .string({ message: 'Milestone identifier is required.' })
+    .trim()
+    .min(1, 'Milestone identifier is required.')
+    .max(64, 'Milestone identifier must not exceed 64 characters.'),
+  title: z
+    .string({ message: 'Milestone title is required.' })
+    .trim()
+    .min(1, 'Milestone title is required.')
+    .max(160, 'Milestone title must not exceed 160 characters.'),
+  status: clientWorkMilestoneStatusEnum,
+  completed_at: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  due_date: optionalDateSchema('Milestone due date'),
+  assignee_id: nullableUuidSchema,
+  deliverable_url: optionalHttpUrlSchema('Deliverable link'),
 });
+
+export type WorkMilestoneItemFormData = z.infer<typeof workMilestoneItemSchema>;
 
 /**
  * Validation schema for transitioning a client project across production delivery stages.
  */
 export const updateClientWorkStageSchema = z.object({
-  workId: z
-    .string({ message: 'Client work ID is required.' })
-    .regex(
-      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
-      'Client work ID must be a valid UUID.'
-    ),
+  workId: workIdSchema,
   stage: clientWorkStageEnum,
-  notes: z.string().trim().max(1000, 'Stage transition note must not exceed 1000 characters.').optional().nullable(),
+  notes: optionalNullableString(1000, 'Stage transition note'),
 });
 
-export type UpdateClientWorkStageFormData = z.infer<typeof updateClientWorkStageSchema>;
+export type UpdateClientWorkStageFormData = z.infer<
+  typeof updateClientWorkStageSchema
+>;
 
 /**
  * Validation schema for updating operational delivery health status.
  */
 export const updateClientWorkHealthSchema = z.object({
-  workId: z
-    .string({ message: 'Client work ID is required.' })
-    .regex(
-      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
-      'Client work ID must be a valid UUID.'
-    ),
+  workId: workIdSchema,
   healthStatus: clientWorkHealthEnum,
-  reason: z.string().trim().max(500, 'Health status explanation must not exceed 500 characters.').optional().nullable(),
+  reason: optionalNullableString(500, 'Health status explanation'),
 });
 
-export type UpdateClientWorkHealthFormData = z.infer<typeof updateClientWorkHealthSchema>;
+export type UpdateClientWorkHealthFormData = z.infer<
+  typeof updateClientWorkHealthSchema
+>;
 
 /**
- * Validation schema for updating individual milestone progress.
+ * Validation schema for toggling or updating a single milestone's status.
  */
 export const updateClientWorkMilestoneSchema = z.object({
-  workId: z
-    .string({ message: 'Client work ID is required.' })
-    .regex(
-      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
-      'Client work ID must be a valid UUID.'
-    ),
+  workId: workIdSchema,
   milestoneId: z.string().trim().min(1, 'Milestone identifier is required.'),
   status: clientWorkMilestoneStatusEnum,
 });
 
-export type UpdateClientWorkMilestoneFormData = z.infer<typeof updateClientWorkMilestoneSchema>;
+export type UpdateClientWorkMilestoneFormData = z.infer<
+  typeof updateClientWorkMilestoneSchema
+>;
 
 /**
- * Validation schema for assigning creative and technical directors to a client work.
+ * Validation schema for full milestone list CRUD (create, rename, reorder, assign, remove).
  */
-export const assignClientWorkLeadsSchema = z.object({
-  workId: z
-    .string({ message: 'Client work ID is required.' })
-    .regex(
-      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
-      'Client work ID must be a valid UUID.'
-    ),
-  creativeLeadId: z
-    .string()
-    .regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, 'Creative lead must be a valid UUID.')
-    .optional()
-    .nullable(),
-  techLeadId: z
-    .string()
-    .regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, 'Tech lead must be a valid UUID.')
-    .optional()
-    .nullable(),
+export const upsertWorkMilestonesSchema = z.object({
+  workId: workIdSchema,
+  milestones: z
+    .array(workMilestoneItemSchema)
+    .max(40, 'Projects may contain at most 40 milestones.'),
 });
 
-export type AssignClientWorkLeadsFormData = z.infer<typeof assignClientWorkLeadsSchema>;
+export type UpsertWorkMilestonesFormData = z.infer<
+  typeof upsertWorkMilestonesSchema
+>;
+
+/**
+ * Validation schema for assigning Account, Creative, and Technical Leads to a client project.
+ */
+export const assignClientWorkLeadsSchema = z.object({
+  workId: workIdSchema,
+  accountLeadId: nullableUuidSchema,
+  creativeLeadId: nullableUuidSchema,
+  techLeadId: nullableUuidSchema,
+});
+
+export type AssignClientWorkLeadsFormData = z.infer<
+  typeof assignClientWorkLeadsSchema
+>;
+
+/**
+ * Validation schema for creating a new Client Work project (direct or linked to an existing lead).
+ */
+export const createClientWorkSchema = z.object({
+  clientName: z
+    .string({ message: 'Client contact name is required.' })
+    .trim()
+    .min(2, 'Client name must be at least 2 characters.')
+    .max(120, 'Client name must not exceed 120 characters.'),
+  company: optionalNullableString(120, 'Company name'),
+  leadId: nullableUuidSchema,
+  serviceScope: z
+    .string({ message: 'Service scope is required.' })
+    .trim()
+    .min(2, 'Service scope must be at least 2 characters.')
+    .max(200, 'Service scope must not exceed 200 characters.'),
+  contractValue: z.coerce
+    .number({ message: 'Contract value must be a valid number.' })
+    .min(0, 'Contract value cannot be negative.')
+    .max(100_000_000_000, 'Contract value exceeds maximum limit.')
+    .optional(),
+  deliveryStage: clientWorkStageEnum.default('kickoff'),
+  healthStatus: clientWorkHealthEnum.default('on_track'),
+  accountLeadId: nullableUuidSchema,
+  creativeLeadId: nullableUuidSchema,
+  techLeadId: nullableUuidSchema,
+  kickoffDate: optionalDateSchema('Kickoff date'),
+  targetDeliveryDate: optionalDateSchema('Target delivery date'),
+  deliverablesUrl: optionalHttpUrlSchema('Deliverables URL'),
+  notes: optionalNullableString(4000, 'Project notes'),
+  milestones: z
+    .array(workMilestoneItemSchema)
+    .max(40, 'Starter milestones cannot exceed 40 items.')
+    .optional(),
+});
+
+export type CreateClientWorkFormData = z.infer<typeof createClientWorkSchema>;
+
+/**
+ * Validation schema for editing core project parameters.
+ * `contractValue` is optional so non-financial staff can update scope, dates, and notes without altering revenue.
+ */
+export const updateClientWorkDetailsSchema = z.object({
+  workId: workIdSchema,
+  clientName: z
+    .string({ message: 'Client contact name is required.' })
+    .trim()
+    .min(2, 'Client name must be at least 2 characters.')
+    .max(120, 'Client name must not exceed 120 characters.'),
+  company: optionalNullableString(120, 'Company name'),
+  serviceScope: z
+    .string({ message: 'Service scope is required.' })
+    .trim()
+    .min(2, 'Service scope must be at least 2 characters.')
+    .max(200, 'Service scope must not exceed 200 characters.'),
+  contractValue: z.coerce
+    .number({ message: 'Contract value must be a valid number.' })
+    .min(0, 'Contract value cannot be negative.')
+    .max(100_000_000_000, 'Contract value exceeds maximum limit.')
+    .optional(),
+  kickoffDate: optionalDateSchema('Kickoff date'),
+  targetDeliveryDate: optionalDateSchema('Target delivery date'),
+  deliverablesUrl: optionalHttpUrlSchema('Deliverables URL'),
+  notes: optionalNullableString(4000, 'Project notes'),
+});
+
+export type UpdateClientWorkDetailsFormData = z.infer<
+  typeof updateClientWorkDetailsSchema
+>;
+
+/**
+ * Validation schema for archiving or restoring a client project.
+ */
+export const archiveClientWorkSchema = z.object({
+  workId: workIdSchema,
+  archived: z.boolean(),
+});
+
+export type ArchiveClientWorkFormData = z.infer<typeof archiveClientWorkSchema>;
+
+/**
+ * Validation schema for permanently deleting a client project (admin-only).
+ */
+export const deleteClientWorkSchema = z.object({
+  workId: workIdSchema,
+});
+
+export type DeleteClientWorkFormData = z.infer<typeof deleteClientWorkSchema>;
