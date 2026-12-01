@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
+import { getCrmDirectoryMapWithMeta } from "@/app/admin/lib/crmDirectory";
 import type { CrmUserRole, FunnelBucket } from "@/types/crm";
 import {
   resolveTimeframeBounds,
@@ -69,10 +70,6 @@ interface PreviewRow {
 interface StageActivityRow {
   lead_id: string;
   created_at: string;
-}
-interface DirectoryRow {
-  id: string;
-  full_name: string | null;
 }
 const SYNTHETIC_EXCLUSION =
   "brief_payload->synthetic_benchmark.is.null,brief_payload->>synthetic_benchmark.neq.true";
@@ -495,40 +492,7 @@ export default async function AdminDashboardPage({
       preview.flatMap((row) => (row.assigned_to ? [row.assigned_to] : [])),
     ),
   ];
-  const directoryTask = ownerIds.length
-    ? (async (): Promise<{
-        directory: DirectoryRow[];
-        directoryFailed: boolean;
-      }> => {
-        const primary = await supabase
-          .from("crm_team_directory")
-          .select("id, full_name")
-          .in("id", ownerIds);
-        if (!primary.error && primary.data)
-          return {
-            directory: primary.data as DirectoryRow[],
-            directoryFailed: false,
-          };
-        console.warn(
-          "[dashboard] Directory view unavailable, using profiles",
-          primary.error?.message,
-        );
-        const fallback = await supabase
-          .from("profiles")
-          .select("id, full_name")
-          .in("id", ownerIds);
-        if (!fallback.error && fallback.data)
-          return {
-            directory: fallback.data as DirectoryRow[],
-            directoryFailed: false,
-          };
-        console.error(
-          "[dashboard] Directory fallback failed",
-          fallback.error?.message,
-        );
-        return { directory: [], directoryFailed: true };
-      })()
-    : Promise.resolve({ directory: [] as DirectoryRow[], directoryFailed: false });
+  const directoryTask = getCrmDirectoryMapWithMeta(supabase, ownerIds, role);
 
   const stageActivityTask = previewIds.length
     ? (async (): Promise<Map<string, string>> => {
@@ -556,10 +520,9 @@ export default async function AdminDashboardPage({
       })()
     : Promise.resolve(new Map<string, string>());
 
-  const [{ directory, directoryFailed }, stageEnteredByLeadId] =
+  const [{ map: ownerById }, stageEnteredByLeadId] =
     await Promise.all([directoryTask, stageActivityTask]);
 
-  const ownerById = new Map(directory.map((row) => [row.id, row.full_name]));
   const records: OverviewRecord[] = preview.map((row) => ({
     id: row.id,
     leadId: row.lead_id,
@@ -579,8 +542,7 @@ export default async function AdminDashboardPage({
     expectedValue: canFinancial ? dashboardAmount(row.expected_value) : null,
     owner: !row.assigned_to
       ? "Unassigned"
-      : (ownerById.get(row.assigned_to) ??
-        (directoryFailed ? "Owner unavailable" : "Name unavailable")),
+      : (ownerById.get(row.assigned_to) ?? "Owner unavailable"),
     assignedToId: row.assigned_to,
     href: recordRoute ? `${recordRoute}/${encodeURIComponent(row.id)}` : null,
   }));

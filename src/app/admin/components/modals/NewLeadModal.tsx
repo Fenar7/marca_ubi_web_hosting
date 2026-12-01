@@ -113,23 +113,23 @@ function NewLeadModalInner({
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
+    const currentUserFallback: AssigneeOption = {
+      id: currentUser.id,
+      fullName: currentUser.name || 'Current User',
+      role: currentUser.role,
+      email: currentUser.email || '',
+    };
+
     Promise.all([getActiveTeamAssignees(), getActiveLeadSourcesAction()])
       .then(([options, sources]) => {
         if (!active) return;
-        setAssigneeOptions(options);
+        setAssigneeOptions(options.length > 0 ? options : [currentUserFallback]);
         setSourceOptions(sources);
       })
       .catch((err) => {
         if (!active) return;
         console.error('[ASSIGN_FETCH_ERROR] Failed to load form options:', err);
-        setAssigneeOptions([
-          {
-            id: currentUser.id,
-            fullName: currentUser.name || 'Current User',
-            role: currentUser.role,
-            email: currentUser.email || '',
-          },
-        ]);
+        setAssigneeOptions([currentUserFallback]);
       });
 
     const timer = setTimeout(() => {

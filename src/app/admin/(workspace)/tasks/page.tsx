@@ -372,7 +372,9 @@ export default async function AdminTasksPage({
     revisit_date: lead.revisit_date,
     assigned_to: lead.assigned_to,
     created_at: lead.created_at,
-    assignee_name: (lead.assigned_to && ownerNameById.get(lead.assigned_to)) || 'Unassigned',
+    assignee_name: lead.assigned_to
+      ? ownerNameById.get(lead.assigned_to) || 'Owner unavailable'
+      : 'Unassigned',
     status_name: lead.funnel_statuses?.name || 'New Lead',
     status_bucket: lead.funnel_statuses?.bucket || 'open',
   }));

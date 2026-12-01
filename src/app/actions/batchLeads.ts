@@ -336,7 +336,9 @@ export async function exportLeadsCsvAction(
     for (const row of rows) {
       const statusData = row.funnel_statuses;
       const sourceData = row.lead_sources;
-      const ownerName = row.assigned_to ? ownerNameById.get(row.assigned_to) : null;
+      const ownerName = row.assigned_to
+        ? ownerNameById.get(row.assigned_to) || 'Owner unavailable'
+        : 'Unassigned';
 
       const cells = [
         dashboardCsvCell(row.lead_id || ''),
@@ -348,7 +350,7 @@ export async function exportLeadsCsvAction(
         dashboardCsvCell(row.service_category || ''),
         dashboardCsvCell(statusData?.name || ''),
         dashboardCsvCell(statusData?.bucket || ''),
-        dashboardCsvCell(ownerName || 'Unassigned'),
+        dashboardCsvCell(ownerName),
         dashboardCsvCell(sourceData?.name || 'Direct / Organic'),
         dashboardCsvCell(row.priority || ''),
         dashboardCsvCell(

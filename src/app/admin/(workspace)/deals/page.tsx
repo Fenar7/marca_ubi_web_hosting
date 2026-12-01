@@ -12,6 +12,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
+import { getCrmDirectoryListWithMeta } from "@/app/admin/lib/crmDirectory";
 import { ROLE_DEFAULT_TABS, type CrmUserRole } from "@/types/crm";
 import {
   dashboardAmount,
@@ -64,32 +65,6 @@ interface AdminDealsPageProps {
     bucket?: string;
     page?: string;
   }>;
-}
-
-/** Keep the fallback inside the caller's profile RLS when the directory view is unavailable. */
-async function loadDealOwners(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-) {
-  const directory = await supabase
-    .from("crm_team_directory")
-    .select("id, full_name")
-    .order("full_name");
-  if (!directory.error)
-    return { rows: directory.data ?? [], incomplete: false };
-
-  console.warn("[deals-workspace] Owner directory unavailable:", {
-    code: directory.error.code,
-  });
-  const profiles = await supabase
-    .from("profiles")
-    .select("id, full_name")
-    .eq("status", "active")
-    .order("full_name");
-  if (profiles.error)
-    console.error("[deals-workspace] Owner fallback unavailable:", {
-      code: profiles.error.code,
-    });
-  return { rows: profiles.data ?? [], incomplete: true, error: profiles.error };
 }
 
 export default async function AdminDealsPage(
@@ -276,7 +251,7 @@ export default async function AdminDealsPage(
       .from("funnel_statuses")
       .select("id, name, sort_order, bucket, color_code, is_active")
       .order("sort_order"),
-    loadDealOwners(supabase),
+    getCrmDirectoryListWithMeta(supabase, undefined, role),
     dealsQuery
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
@@ -332,7 +307,7 @@ export default async function AdminDealsPage(
   const sources = sourcesRes.data || [];
   const statuses = statusesRes.data || [];
   const ownerNameById = new Map(
-    owners.rows.map((member) => [member.id, member.full_name]),
+    owners.members.map((member) => [member.id, member.full_name]),
   );
   const sourceNameById = new Map(
     (sourcesRes.data || []).map((source) => [source.id, source.name]),
@@ -387,8 +362,8 @@ export default async function AdminDealsPage(
   });
 
   const missingOwnerDetails =
-    owners.error ||
-    (owners.incomplete &&
+    owners.incomplete &&
+    (owners.members.length === 0 ||
       deals.some(
         (deal) => deal.assigned_to && !ownerNameById.has(deal.assigned_to),
       ));
@@ -431,9 +406,9 @@ export default async function AdminDealsPage(
               canViewFinancials={canViewFinancials}
               canCreate={canCreate}
               laneTotals={laneTotals}
-              owners={owners.rows.map((owner) => ({
+              owners={owners.members.map((owner) => ({
                 id: owner.id,
-                name: owner.full_name || "Name unavailable",
+                name: owner.full_name || "Owner unavailable",
               }))}
               lookupNotice={lookupNotice}
               pagination={

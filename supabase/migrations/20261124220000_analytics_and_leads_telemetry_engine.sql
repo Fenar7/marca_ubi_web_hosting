@@ -674,18 +674,18 @@ END;
 $$;
 
 -- Explicit RPC Permissions: Revoke execution from PUBLIC and grant only to authenticated roles
-REVOKE EXECUTE ON FUNCTION public.get_funnel_conversion_dropoff(timestamp with time zone, timestamp with time zone) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_funnel_conversion_dropoff(timestamp with time zone, timestamp with time zone, uuid, uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.get_stage_dwell_time_metrics(integer) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.get_timeframe_revenue_spline(integer, text) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.get_service_category_distribution() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_timeframe_revenue_spline(text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_service_category_distribution(integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.get_cohort_win_rates(integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.batch_update_lead_status(uuid[], uuid, uuid, text, text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.batch_reassign_leads(uuid[], uuid, uuid, text) FROM PUBLIC;
 
-GRANT EXECUTE ON FUNCTION public.get_funnel_conversion_dropoff(timestamp with time zone, timestamp with time zone) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_funnel_conversion_dropoff(timestamp with time zone, timestamp with time zone, uuid, uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_stage_dwell_time_metrics(integer) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.get_timeframe_revenue_spline(integer, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.get_service_category_distribution() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_timeframe_revenue_spline(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_service_category_distribution(integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_cohort_win_rates(integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.batch_update_lead_status(uuid[], uuid, uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.batch_reassign_leads(uuid[], uuid, uuid, text) TO authenticated;

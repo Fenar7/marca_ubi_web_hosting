@@ -1125,12 +1125,22 @@ export function LeadDossierWorkspaceClient({
                     onChange={(e) => handleAssigneeChange(e.target.value)}
                     className={`${styles.composerSelect} ${styles.ownerSelectCompact}`}
                   >
-                    <option value="" disabled>Unassigned</option>
-                    {teamAssignees.map((member) => (
-                      <option key={member.id} value={member.id}>
-                        {member.full_name}
+                    {teamAssignees.length === 0 ? (
+                      <option value={currentLead.assigned_to || ''} disabled>
+                        {currentLead.assigned_to
+                          ? 'Owner unavailable (directory degraded)'
+                          : 'Unassigned'}
                       </option>
-                    ))}
+                    ) : (
+                      <>
+                        <option value="" disabled>Unassigned</option>
+                        {teamAssignees.map((member) => (
+                          <option key={member.id} value={member.id}>
+                            {member.full_name}
+                          </option>
+                        ))}
+                      </>
+                    )}
                   </select>
                 ) : (
                   <span className={styles.badgePill}>

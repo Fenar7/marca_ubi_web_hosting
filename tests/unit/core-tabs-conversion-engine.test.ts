@@ -74,7 +74,7 @@ describe('Core Tabs Conversion Engine & Multi-Color Luxury Remediation', () => {
     assert.ok(res.filter?.includes('email.ilike.') && res.filter?.includes('phone.ilike.'), 'search must query email and phone');
     const leadsPage = read('src/app/admin/(workspace)/leads/page.tsx');
     const dealsPage = read('src/app/admin/(workspace)/deals/page.tsx');
-    assert.ok(leadsPage.includes('countBucketHead') && leadsPage.includes('globalBucketCounts'));
+    assert.ok(leadsPage.includes('get_leads_workspace_counts') && leadsPage.includes('globalBucketCounts'));
     assert.ok(dealsPage.includes('laneTotals') && dealsPage.includes('foldDashboardPages'));
   });
 
