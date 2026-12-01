@@ -10,7 +10,7 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import type { FunnelBucket } from '@/types/crm';
 import {
@@ -24,8 +24,10 @@ import {
   FloatingBatchActionBar,
   type InlineStatusOption,
 } from '@/app/admin/components/LeadsTable';
-import { QuickMetricsRibbon } from './components/QuickMetricsRibbon/QuickMetricsRibbon';
-import { ClientDossierDrawer } from '@/app/admin/components/DossierDrawer';
+import {
+  QuickMetricsRibbon,
+  type LeadSummaryCardFilter,
+} from './components/QuickMetricsRibbon/QuickMetricsRibbon';
 import { StageTransitionModal } from '@/app/admin/components/modals/StageTransitionModal';
 import {
   BatchReassignModal,
@@ -80,9 +82,11 @@ export interface LeadsWorkspaceClientProps {
     overdueCount: number;
     totalPipelineValue: number;
   };
+  globalBucketCounts?: BucketCounts;
+  canViewFinancials?: boolean;
 }
 
-const VALID_BUCKETS: BucketTabId[] = ['all', 'open', 'potential', 'converted', 'lost', 'overdue'];
+const VALID_BUCKETS: BucketTabId[] = ['all', 'active', 'open', 'potential', 'converted', 'lost', 'overdue'];
 
 /**
  * Evaluates whether a lead has an overdue follow-up timestamp.
@@ -106,8 +110,10 @@ function LeadsWorkspaceContent({
   availableSources: initialSources,
   availableAssignees: initialAssignees,
   availableStatuses: initialStatuses,
-  userRole,
+  userRole = 'viewer',
   telemetryMetrics,
+  globalBucketCounts,
+  canViewFinancials = true,
 }: LeadsWorkspaceClientProps): React.ReactElement {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -121,38 +127,59 @@ function LeadsWorkspaceContent({
     return () => window.removeEventListener('lead-created', handleLeadCreated);
   }, [router]);
 
-  // Local state initialized with server-hydrated leads for optimistic in-memory reconciliation
+  // Local state synchronized cleanly when server-hydrated leads change via router.refresh()
+  const [prevInitialLeads, setPrevInitialLeads] = useState<HydratedLeadItem[]>(initialLeads);
   const [leads, setLeads] = useState<HydratedLeadItem[]>(initialLeads);
-
-  useEffect(() => {
+  if (initialLeads !== prevInitialLeads) {
+    setPrevInitialLeads(initialLeads);
     setLeads(initialLeads);
-  }, [initialLeads]);
+  }
 
-  // Read initial filter values from URL search parameters
+  // Derive active filter values directly from URL search parameters
+  const currentQueryKey = searchParams.toString();
   const bucketParam = searchParams.get('bucket');
-  const searchParam = searchParams.get('search') || searchParams.get('q') || '';
-  const sourceParam = searchParams.get('source');
-  const assigneeParam = searchParams.get('assigned_to');
-  const priorityParam = searchParams.get('priority');
-  const stageParam = searchParams.get('stage');
-
-  // Deep-link query param resolution: supports both canonical ?id=<uuid> and legacy ?leadId=<uuid>
-  const leadIdParam = searchParams.get('id') || searchParams.get('leadId');
-
-  const initialBucket: BucketTabId = VALID_BUCKETS.includes(bucketParam as BucketTabId)
+  const selectedBucket: BucketTabId = VALID_BUCKETS.includes(bucketParam as BucketTabId)
     ? (bucketParam as BucketTabId)
     : 'all';
+  const urlSearchParam = searchParams.get('search') || searchParams.get('q') || '';
+  const [searchDraft, setSearchDraft] = useState<{ queryKey: string; value: string } | null>(null);
+  const searchQuery =
+    searchDraft && searchDraft.queryKey === currentQueryKey ? searchDraft.value : urlSearchParam;
+  const selectedSourceId = searchParams.get('source_id') || searchParams.get('source') || null;
+  const selectedAssigneeId =
+    searchParams.get('assigned_to') || searchParams.get('assignee_id') || null;
+  const selectedPriority = searchParams.get('priority') || null;
+  const selectedStageId = searchParams.get('stage') || null;
+  const activeSort = searchParams.get('sort') || null;
+  const rawDir = searchParams.get('dir');
+  const activeDir: 'asc' | 'desc' | null =
+    rawDir === 'asc' || rawDir === 'desc' ? rawDir : null;
+  const isPipelineSortActive =
+    canViewFinancials &&
+    selectedBucket === 'active' &&
+    activeSort === 'expected_value' &&
+    (activeDir === 'desc' || !activeDir);
+  const activeCard: LeadSummaryCardFilter | null = isPipelineSortActive
+    ? 'pipeline_value'
+    : selectedBucket === 'overdue'
+      ? 'overdue'
+      : selectedBucket === 'active'
+        ? 'open_leads'
+        : selectedBucket === 'all' && !activeSort
+          ? 'all'
+          : null;
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() ||
+      selectedBucket !== 'all' ||
+      selectedSourceId ||
+      selectedAssigneeId ||
+      selectedPriority ||
+      selectedStageId ||
+      isPipelineSortActive
+  );
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [selectedBucket, setSelectedBucket] = useState<BucketTabId>(initialBucket);
-  const [searchQuery, setSearchQuery] = useState<string>(searchParam);
-  const [selectedSourceId, setSelectedSourceId] = useState<string | null>(sourceParam);
-  const [selectedAssigneeId, setSelectedAssigneeId] = useState<string | null>(assigneeParam);
-  const [selectedPriority, setSelectedPriority] = useState<string | null>(priorityParam);
-  const [selectedStageId, setSelectedStageId] = useState<string | null>(stageParam);
 
-  // Client 360 Slide-over Drawer State: hydrated from URL search parameter upon deep-link navigation
-  const [activeDrawerLeadId, setActiveDrawerLeadId] = useState<string | null>(leadIdParam);
-  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(Boolean(leadIdParam));
 
   // Multi-select batch operations state
   const [selectedLeadIds, setSelectedLeadIds] = useState<Set<string>>(new Set());
@@ -198,63 +225,13 @@ function LeadsWorkspaceContent({
     lead: null,
   });
 
-  // Shallow URL Synchronizer for Client 360 drawer: preserves ?id=<uuid> for bookmarking & persistence
-  const handleOpenDrawer = useCallback((id: string) => {
-    setActiveDrawerLeadId(id);
-    setIsDrawerOpen(true);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (url.searchParams.get('id') !== id && url.searchParams.get('leadId') !== id) {
-        url.searchParams.set('id', id);
-        url.searchParams.delete('leadId');
-        window.history.replaceState({}, '', url.pathname + url.search);
-      }
-    }
-  }, []);
 
-  const handleCloseDrawer = useCallback(() => {
-    setIsDrawerOpen(false);
-    setActiveDrawerLeadId(null);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      let changed = false;
-      if (url.searchParams.has('leadId')) {
-        url.searchParams.delete('leadId');
-        changed = true;
-      }
-      if (url.searchParams.has('id')) {
-        url.searchParams.delete('id');
-        changed = true;
-      }
-      if (url.searchParams.has('action')) {
-        url.searchParams.delete('action');
-        changed = true;
-      }
-      if (changed) {
-        window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleOpenDrawerEvent = (e: Event): void => {
-      const customEvt = e as CustomEvent<{ leadId?: string; id?: string } | string>;
-      const id =
-        typeof customEvt.detail === 'string'
-          ? customEvt.detail
-          : customEvt.detail?.id || customEvt.detail?.leadId;
-      if (id) {
-        handleOpenDrawer(id);
-      }
-    };
-
-    window.addEventListener('open-lead-drawer', handleOpenDrawerEvent);
-    return () => window.removeEventListener('open-lead-drawer', handleOpenDrawerEvent);
-  }, [handleOpenDrawer]);
 
   /**
    * Shallow URL Synchronizer: writes active filter state into window.history in < 16ms
    * without triggering a Next.js server component re-render or layout jitter.
+   * Clears row selection and keyboard focus index whenever filters or sorts change
+   * so hidden rows never retain stale batch actions.
    */
   const updateUrlParams = useCallback(
     (updates: {
@@ -264,6 +241,8 @@ function LeadsWorkspaceContent({
       assigned_to?: string | null;
       priority?: string | null;
       stage?: string | null;
+      sort?: string | null;
+      dir?: 'asc' | 'desc' | null;
     }): void => {
       if (typeof window === 'undefined') return;
 
@@ -276,6 +255,8 @@ function LeadsWorkspaceContent({
         updates.assigned_to !== undefined ? updates.assigned_to : selectedAssigneeId;
       const nextPriority = updates.priority !== undefined ? updates.priority : selectedPriority;
       const nextStage = updates.stage !== undefined ? updates.stage : selectedStageId;
+      const nextSort = updates.sort !== undefined ? updates.sort : activeSort;
+      const nextDir = updates.dir !== undefined ? updates.dir : activeDir;
 
       if (nextBucket && nextBucket !== 'all') {
         url.searchParams.set('bucket', nextBucket);
@@ -318,7 +299,21 @@ function LeadsWorkspaceContent({
         url.searchParams.delete('stage');
       }
 
+      if (nextSort) {
+        url.searchParams.set('sort', nextSort);
+      } else {
+        url.searchParams.delete('sort');
+      }
+
+      if (nextSort && nextDir) {
+        url.searchParams.set('dir', nextDir);
+      } else {
+        url.searchParams.delete('dir');
+      }
+
       url.searchParams.delete('page');
+      setSelectedLeadIds(new Set());
+      setFocusedRowIndex(-1);
       router.replace(url.pathname + (url.search ? url.search : ''), { scroll: false });
     },
     [
@@ -328,33 +323,19 @@ function LeadsWorkspaceContent({
       selectedAssigneeId,
       selectedPriority,
       selectedStageId,
+      activeSort,
+      activeDir,
       router,
     ]
   );
 
-  // Sync state if URL changes externally
   useEffect(() => {
-    const rawBucket = searchParams.get('bucket');
-    if (VALID_BUCKETS.includes(rawBucket as BucketTabId)) {
-      setSelectedBucket(rawBucket as BucketTabId);
-    } else {
-      setSelectedBucket('all');
-    }
-
-    setSearchQuery(searchParams.get('search') || searchParams.get('q') || '');
-    setSelectedSourceId(searchParams.get('source_id') || searchParams.get('source') || null);
-    setSelectedAssigneeId(
-      searchParams.get('assigned_to') || searchParams.get('assignee_id') || null
-    );
-    setSelectedPriority(searchParams.get('priority') || null);
-    setSelectedStageId(searchParams.get('stage') || null);
-
-    const currentParamId = searchParams.get('id') || searchParams.get('leadId');
-    if (currentParamId && currentParamId !== activeDrawerLeadId) {
-      setActiveDrawerLeadId(currentParamId);
-      setIsDrawerOpen(true);
-    }
-  }, [searchParams, activeDrawerLeadId]);
+    return () => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+      }
+    };
+  }, []);
 
   // Available sources list
   const availableSources = useMemo<FilterDropdownOption[]>(() => {
@@ -649,21 +630,23 @@ function LeadsWorkspaceContent({
     }
     setSelectedLeadIds(new Set());
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('popstate'));
+      router.refresh();
     }
   };
 
-  // Real-time record counts per bucket
+  // Use exact server-computed workspace bucket counts whenever available
   const counts = useMemo<BucketCounts>(() => {
+    if (globalBucketCounts) return globalBucketCounts;
     return {
       all: leads.length,
+      active: leads.filter((l) => l.bucket === 'open' || l.bucket === 'potential').length,
       open: leads.filter((l) => l.bucket === 'open').length,
       potential: leads.filter((l) => l.bucket === 'potential').length,
       converted: leads.filter((l) => l.bucket === 'converted').length,
       lost: leads.filter((l) => l.bucket === 'lost').length,
       overdue: leads.filter(isLeadOverdue).length,
     };
-  }, [leads]);
+  }, [globalBucketCounts, leads]);
 
   // Quick Telemetry KPIs for the header ribbon
   const quickTelemetry = useMemo(() => {
@@ -688,6 +671,8 @@ function LeadsWorkspaceContent({
     return leads.filter((lead) => {
       if (selectedBucket === 'overdue') {
         if (!isLeadOverdue(lead)) return false;
+      } else if (selectedBucket === 'active') {
+        if (lead.bucket !== 'open' && lead.bucket !== 'potential') return false;
       } else if (selectedBucket !== 'all') {
         if (lead.bucket !== selectedBucket) return false;
       }
@@ -764,10 +749,10 @@ function LeadsWorkspaceContent({
       );
       setSelectedLeadIds(new Set());
       if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('popstate'));
+        router.refresh();
       }
     },
-    [resolvedStatuses, selectedLeadIds]
+    [resolvedStatuses, selectedLeadIds, router]
   );
 
   // Batch CSV Export Callback
@@ -789,8 +774,16 @@ function LeadsWorkspaceContent({
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-      } else {
-        alert(result.error || 'Failed to export selected leads.');
+      } else if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('crm-toast', {
+            detail: {
+              type: 'error',
+              title: 'Export Failed',
+              description: result.error || 'Failed to export selected leads.',
+            },
+          })
+        );
       }
     } catch (err: unknown) {
       console.error('[leads-workspace] CSV export error:', err);
@@ -802,14 +795,20 @@ function LeadsWorkspaceContent({
   // Keyboard navigation shortcuts: J/K to traverse rows, X to select, Enter to open drawer, Esc to clear
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
+      const target = e.target;
+      if (target instanceof HTMLElement) {
+        if (
+          target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      ) {
+          target.tagName === 'BUTTON' ||
+          target.tagName === 'A' ||
+          target.isContentEditable ||
+          Boolean(target.closest('button, a, [role="button"]'))
+        ) {
+          return;
+        }
+      } else if (target instanceof Element && target.closest('button, a, [role="button"]')) {
         return;
       }
 
@@ -835,7 +834,7 @@ function LeadsWorkspaceContent({
       } else if (e.key === 'Enter') {
         if (focusedRowIndex >= 0 && focusedRowIndex < filteredLeads.length) {
           e.preventDefault();
-          handleOpenDrawer(filteredLeads[focusedRowIndex].id);
+          router.push(`/admin/leads/${filteredLeads[focusedRowIndex].id}`);
         }
       } else if (e.key === 'Escape') {
         if (selectedLeadIds.size > 0) {
@@ -851,49 +850,93 @@ function LeadsWorkspaceContent({
     filteredLeads,
     focusedRowIndex,
     handleToggleSelect,
-    handleOpenDrawer,
+    router,
     selectedLeadIds.size,
     handleClearSelection,
   ]);
 
-  // Action handlers updating local state and URL parameters
+  // Action handlers updating URL query parameters directly
+  const handleSelectSummaryCard = useCallback(
+    (card: LeadSummaryCardFilter): void => {
+      if (card === 'all') {
+        updateUrlParams({ bucket: 'all', sort: null, dir: null });
+        return;
+      }
+      if (card === 'open_leads') {
+        updateUrlParams(
+          selectedBucket === 'active' && !isPipelineSortActive
+            ? { bucket: 'all', sort: null, dir: null }
+            : { bucket: 'active', sort: null, dir: null }
+        );
+        return;
+      }
+      if (card === 'overdue') {
+        updateUrlParams(
+          selectedBucket === 'overdue'
+            ? { bucket: 'all', sort: null, dir: null }
+            : { bucket: 'overdue', sort: null, dir: null }
+        );
+        return;
+      }
+      // Fail-closed guard: users without financial visibility cannot activate pipeline value sort
+      if (!canViewFinancials) {
+        return;
+      }
+      updateUrlParams(
+        isPipelineSortActive
+          ? { bucket: 'all', sort: null, dir: null }
+          : { bucket: 'active', sort: 'expected_value', dir: 'desc' }
+      );
+    },
+    [updateUrlParams, selectedBucket, isPipelineSortActive, canViewFinancials]
+  );
+
   const handleBucketChange = (bucket: BucketTabId): void => {
-    setSelectedBucket(bucket);
     updateUrlParams({ bucket });
   };
 
   const handleSearchChange = (query: string): void => {
-    setSearchQuery(query);
-    updateUrlParams({ search: query });
+    setSearchDraft({ queryKey: currentQueryKey, value: query });
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+    if (query.trim().length === 0) {
+      updateUrlParams({ search: '' });
+      return;
+    }
+    searchDebounceRef.current = setTimeout(() => {
+      searchDebounceRef.current = null;
+      updateUrlParams({ search: query });
+    }, 300);
   };
 
   const handleSourceChange = (sourceId: string | null): void => {
-    setSelectedSourceId(sourceId);
     updateUrlParams({ source: sourceId });
   };
 
   const handleAssigneeChange = (assigneeId: string | null): void => {
-    setSelectedAssigneeId(assigneeId);
     updateUrlParams({ assigned_to: assigneeId });
   };
 
   const handlePriorityChange = (priority: string | null): void => {
-    setSelectedPriority(priority);
     updateUrlParams({ priority });
   };
 
   const handleStageClear = (): void => {
-    setSelectedStageId(null);
     updateUrlParams({ stage: null });
   };
 
+  const handleSortClear = (): void => {
+    updateUrlParams({ sort: null, dir: null });
+  };
+
   const handleClearAll = (): void => {
-    setSelectedBucket('all');
-    setSearchQuery('');
-    setSelectedSourceId(null);
-    setSelectedAssigneeId(null);
-    setSelectedPriority(null);
-    setSelectedStageId(null);
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+    setSearchDraft({ queryKey: currentQueryKey, value: '' });
     updateUrlParams({
       bucket: 'all',
       search: '',
@@ -901,6 +944,8 @@ function LeadsWorkspaceContent({
       assigned_to: null,
       priority: null,
       stage: null,
+      sort: null,
+      dir: null,
     });
   };
 
@@ -996,6 +1041,9 @@ function LeadsWorkspaceContent({
         activeTriageCount={quickTelemetry.activeTriageCount}
         overdueCount={quickTelemetry.overdueCount}
         totalPipelineValue={quickTelemetry.totalPipelineValue}
+        canViewFinancials={canViewFinancials}
+        activeCard={activeCard}
+        onSelectCard={handleSelectSummaryCard}
       />
 
       <div className={styles.inboxControls}>
@@ -1010,12 +1058,14 @@ function LeadsWorkspaceContent({
           selectedStageId={selectedStageId}
           availableSources={availableSources}
           availableAssignees={availableAssignees}
+          isPipelineSortActive={isPipelineSortActive}
           onBucketChange={handleBucketChange}
           onSearchChange={handleSearchChange}
           onSourceChange={handleSourceChange}
           onAssigneeChange={handleAssigneeChange}
           onPriorityChange={handlePriorityChange}
           onStageClear={handleStageClear}
+          onSortClear={handleSortClear}
           onClearAll={handleClearAll}
         />
       </div>
@@ -1057,7 +1107,7 @@ function LeadsWorkspaceContent({
 
       {/* Commercial Leads Virtualized Data Grid */}
       <div className={styles.inboxRecords}>
-        {filteredLeads.length !== counts.all && (
+        {hasActiveFilters && (
           <div className={styles.inboxRecordsHeading} role="status">
             {filteredLeads.length.toLocaleString('en-IN')} matching on this page
           </div>
@@ -1072,6 +1122,20 @@ function LeadsWorkspaceContent({
           focusedRowIndex={focusedRowIndex}
           onStatusChange={handleInlineStatusChange}
           onPriorityChange={handleInlinePriorityChange}
+          availableAssignees={availableAssignees}
+          canViewFinancials={canViewFinancials}
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={handleClearAll}
+          onAssigneeChange={(leadId, newAssigneeId, newAssigneeName) => {
+            setLeads((prev) =>
+              prev.map((l) =>
+                l.id === leadId
+                  ? { ...l, assigned_to: newAssigneeId, assigned_to_name: newAssigneeName }
+                  : l
+              )
+            );
+            router.refresh();
+          }}
           userRole={userRole}
         />
       </div>
@@ -1097,17 +1161,7 @@ function LeadsWorkspaceContent({
         onSuccess={handleBatchStageSuccess}
       />
 
-      {/* Slide-over Client 360 Degree Dossier Drawer */}
-      <ClientDossierDrawer
-        leadId={activeDrawerLeadId}
-        isOpen={isDrawerOpen}
-        onClose={handleCloseDrawer}
-        onLeadUpdated={() => {
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new Event('popstate'));
-          }
-        }}
-      />
+
 
       {/* Guarded Pipeline Stage Transition Modal (Negotiation, Lost, Converted, On Hold) */}
       {stageModalState.isOpen && stageModalState.leadId && stageModalState.targetStatus && (
@@ -1177,7 +1231,7 @@ function LeadsWorkspaceContent({
           onSuccess={() => {
             setConvertModalState({ isOpen: false, lead: null });
             if (typeof window !== 'undefined') {
-              window.dispatchEvent(new Event('popstate'));
+              router.refresh();
             }
           }}
         />

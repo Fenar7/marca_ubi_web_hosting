@@ -52,6 +52,7 @@ export function KpiCard({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={`${styles.kpiCard} ${isAlert ? styles.alertActive : ''}`}
       title={cardTitle}
       aria-label={accessibleLabel}

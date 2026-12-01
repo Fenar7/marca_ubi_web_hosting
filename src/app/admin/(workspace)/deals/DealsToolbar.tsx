@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { SERVICE_CATEGORIES } from "@/app/lib/lead-schemas";
 import type { FunnelStatusItem } from "./DealsWorkspaceClient";
 import { DealIcon } from "./DealIcon";
 import styles from "./DealsWorkspaceClient.module.scss";
@@ -9,6 +10,23 @@ interface Option {
   id: string;
   name: string;
 }
+
+const BUCKET_OPTIONS = [
+  { key: "all", name: "All stages" },
+  { key: "open", name: "Open" },
+  { key: "potential", name: "Potential" },
+  { key: "converted", name: "Converted" },
+  { key: "lost", name: "Lost" },
+] as const;
+
+interface ActiveFilterChip {
+  key: string;
+  label: string;
+  valueLabel: string;
+  ariaLabel: string;
+  onClear: () => void;
+}
+
 interface DealsToolbarProps {
   view: "kanban" | "table";
   search: string;
@@ -21,7 +39,11 @@ interface DealsToolbarProps {
   onChange: (changes: Record<string, string | null>) => void;
 }
 
-/** Filters use one explicit submission; keyboard exploration never changes the server query by itself. */
+/**
+ * Filters use one explicit submission; keyboard exploration never changes the server query by itself.
+ * Active bucket tabs and search terms surface alongside modal filters in the removable chips strip
+ * so "Clear filters" remains accessible whenever any scope narrows the deals workspace.
+ */
 export function DealsToolbar({
   view,
   search,
@@ -54,8 +76,56 @@ export function DealsToolbar({
         name,
       })),
     },
+    {
+      key: "service_category",
+      label: "Practice",
+      values: SERVICE_CATEGORIES.map((name) => ({ id: name, name })),
+    },
   ];
-  const selected = options.filter((option) => current.has(option.key));
+  const modalSelected = options.filter((option) => current.has(option.key));
+  const activeBucket = current.get("bucket") || "all";
+  const activeSearch =
+    search.trim() ||
+    current.get("search")?.trim() ||
+    current.get("q")?.trim() ||
+    "";
+  const activeChips: ActiveFilterChip[] = [
+    ...(activeBucket !== "all"
+      ? [
+          {
+            key: "bucket",
+            label: "Bucket",
+            valueLabel:
+              BUCKET_OPTIONS.find((bucket) => bucket.key === activeBucket)
+                ?.name || activeBucket,
+            ariaLabel: "Remove Bucket filter",
+            onClear: () => onChange({ bucket: null }),
+          },
+        ]
+      : []),
+    ...(activeSearch
+      ? [
+          {
+            key: "search",
+            label: "Search",
+            valueLabel: activeSearch,
+            ariaLabel: "Remove Search filter",
+            onClear: () => onChange({ search: null }),
+          },
+        ]
+      : []),
+    ...modalSelected.map((option) => ({
+      key: option.key,
+      label: option.label,
+      valueLabel:
+        option.values.find(
+          (value) =>
+            value.id.toLowerCase() === current.get(option.key)?.toLowerCase(),
+        )?.name || "Selected value",
+      ariaLabel: `Remove ${option.label} filter`,
+      onClear: () => onChange({ [option.key]: null }),
+    })),
+  ];
   function apply(event: React.FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -143,7 +213,7 @@ export function DealsToolbar({
             >
               <path d="M4 7h16M7 12h10M10 17h4" />
             </svg>{" "}
-            Filters{selected.length > 0 && <span>{selected.length}</span>}
+            Filters{modalSelected.length > 0 && <span>{modalSelected.length}</span>}
           </button>
         </div>
       </div>
@@ -152,18 +222,19 @@ export function DealsToolbar({
         role="group"
         aria-label="Pipeline buckets"
       >
-        {[
-          { key: "all", name: "All stages" },
-          { key: "open", name: "Open" },
-          { key: "potential", name: "Potential" },
-          { key: "converted", name: "Converted" },
-          { key: "lost", name: "Lost" },
-        ].map((bucket) => (
+        {BUCKET_OPTIONS.map((bucket) => (
           <button
             key={bucket.key}
             type="button"
-            aria-pressed={(current.get("bucket") || "all") === bucket.key}
-            onClick={() => onChange({ bucket: bucket.key })}
+            aria-pressed={activeBucket === bucket.key}
+            onClick={() =>
+              onChange({
+                bucket:
+                  activeBucket === bucket.key && bucket.key !== "all"
+                    ? null
+                    : bucket.key,
+              })
+            }
           >
             {bucket.name}
           </button>
@@ -174,34 +245,29 @@ export function DealsToolbar({
             : "Counts and sorting apply to this result page"}
         </span>
       </div>
-      {selected.length > 0 && (
+      {activeChips.length > 0 && (
         <div className={styles.chips}>
-          {selected.map((option) => (
+          {activeChips.map((chip) => (
             <button
-              key={option.key}
+              key={chip.key}
               type="button"
-              onClick={() => onChange({ [option.key]: null })}
-              aria-label={`Remove ${option.label} filter`}
+              onClick={chip.onClear}
+              aria-label={chip.ariaLabel}
             >
-              {option.label}:{" "}
-              {option.values.find(
-                (value) =>
-                  value.id.toLowerCase() ===
-                  current.get(option.key)?.toLowerCase(),
-              )?.name || "Selected value"}{" "}
-              <span aria-hidden="true">×</span>
+              {chip.label}: {chip.valueLabel} <span aria-hidden="true">×</span>
             </button>
           ))}
           <button
             type="button"
             onClick={() =>
               onChange({
+                bucket: null,
+                search: null,
                 stage: null,
                 assigned_to: null,
                 source: null,
                 priority: null,
-                bucket: null,
-                search: null,
+                service_category: null,
               })
             }
           >
@@ -258,6 +324,7 @@ export function DealsToolbar({
                   assigned_to: null,
                   source: null,
                   priority: null,
+                  service_category: null,
                 });
                 dialog.current?.close();
               }}

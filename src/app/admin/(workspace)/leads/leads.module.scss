@@ -54,7 +54,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #ea002a;
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
     outline-offset: 2px;
   }
 }

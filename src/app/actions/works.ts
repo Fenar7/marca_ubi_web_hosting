@@ -13,6 +13,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
+import { getCrmDirectoryMap } from '@/app/admin/lib/crmDirectory';
 import {
   updateClientWorkStageSchema,
   updateClientWorkHealthSchema,
@@ -476,40 +477,33 @@ export async function assignClientWorkDirectorsAction(
     };
   }
 
-  // Validate active profile for Creative Director
+  const targetIds = [creativeLeadId, techLeadId].filter(
+    (id): id is string => Boolean(id)
+  );
+  const directoryMap = await getCrmDirectoryMap(supabase, targetIds);
+
   let creativeDirectorName: string | null = null;
   if (creativeLeadId) {
-    const { data: creativeProfile } = await supabase
-      .from('crm_team_directory')
-      .select('id, full_name')
-      .eq('id', creativeLeadId)
-      .maybeSingle();
-
-    if (!creativeProfile) {
+    const resolvedCreativeName = directoryMap.get(creativeLeadId);
+    if (!resolvedCreativeName) {
       return {
         success: false,
         error: 'Invalid Creative Director: User profile not found or inactive.',
       };
     }
-    creativeDirectorName = creativeProfile.full_name;
+    creativeDirectorName = resolvedCreativeName;
   }
 
-  // Validate active profile for Technical Director
   let techDirectorName: string | null = null;
   if (techLeadId) {
-    const { data: techProfile } = await supabase
-      .from('crm_team_directory')
-      .select('id, full_name')
-      .eq('id', techLeadId)
-      .maybeSingle();
-
-    if (!techProfile) {
+    const resolvedTechName = directoryMap.get(techLeadId);
+    if (!resolvedTechName) {
       return {
         success: false,
         error: 'Invalid Technical Director: User profile not found or inactive.',
       };
     }
-    techDirectorName = techProfile.full_name;
+    techDirectorName = resolvedTechName;
   }
 
   const updatePayload: Record<string, unknown> = {

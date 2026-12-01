@@ -12,10 +12,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
+import { getCrmDirectoryListWithMeta } from "@/app/admin/lib/crmDirectory";
 import { ROLE_DEFAULT_TABS, type CrmUserRole } from "@/types/crm";
 import {
+  dashboardAmount,
   dashboardFeature,
   dashboardTab,
+  foldDashboardPages,
 } from "@/app/admin/lib/dashboardContracts";
 import {
   dealSelectColumns,
@@ -39,6 +42,14 @@ export const metadata: Metadata = {
   },
 };
 
+interface FilterableDealQuery<TResult = unknown> {
+  eq(column: string, value: string): FilterableDealQuery<TResult>;
+  ilike(column: string, pattern: string): FilterableDealQuery<TResult>;
+  or?: (filters: string) => FilterableDealQuery<TResult>;
+  order(column: string, opts?: { ascending?: boolean }): FilterableDealQuery<TResult>;
+  range(from: number, to: number): PromiseLike<TResult>;
+}
+
 interface AdminDealsPageProps {
   searchParams?: Promise<{
     id?: string;
@@ -48,37 +59,12 @@ interface AdminDealsPageProps {
     assigned_to?: string;
     source?: string;
     priority?: string;
+    service_category?: string;
     search?: string;
     q?: string;
     bucket?: string;
     page?: string;
   }>;
-}
-
-/** Keep the fallback inside the caller's profile RLS when the directory view is unavailable. */
-async function loadDealOwners(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-) {
-  const directory = await supabase
-    .from("crm_team_directory")
-    .select("id, full_name")
-    .order("full_name");
-  if (!directory.error)
-    return { rows: directory.data ?? [], incomplete: false };
-
-  console.warn("[deals-workspace] Owner directory unavailable:", {
-    code: directory.error.code,
-  });
-  const profiles = await supabase
-    .from("profiles")
-    .select("id, full_name")
-    .eq("status", "active")
-    .order("full_name");
-  if (profiles.error)
-    console.error("[deals-workspace] Owner fallback unavailable:", {
-      code: profiles.error.code,
-    });
-  return { rows: profiles.data ?? [], incomplete: true, error: profiles.error };
 }
 
 export default async function AdminDealsPage(
@@ -147,6 +133,7 @@ export default async function AdminDealsPage(
     assigned_to: assignedTo,
     source,
     priority,
+    service_category: serviceCategory,
   } = resolvedSearchParams ?? {};
   const searchTerm = resolvedSearchParams?.search ?? resolvedSearchParams?.q;
   const search = buildCommercialSearchFilter(
@@ -154,7 +141,7 @@ export default async function AdminDealsPage(
   );
   // Next may supply arrays for repeated parameters. Reject them before parsing filters.
   const invalidFilter =
-    [bucket, stage, assignedTo, source, priority, searchTerm].some(
+    [bucket, stage, assignedTo, source, priority, serviceCategory, searchTerm].some(
       (value) => value !== undefined && typeof value !== "string",
     ) ||
     [stage, assignedTo, source].some((value) => value && !uuid.test(value)) ||
@@ -166,31 +153,130 @@ export default async function AdminDealsPage(
       !["all", "open", "potential", "converted", "lost"].includes(bucket),
     );
 
-  let dealsQuery = supabase
-    .from("leads")
-    .select(dealSelectColumns(canViewFinancials), { count: "exact" });
-  if (!invalidFilter) {
-    if (stage) dealsQuery = dealsQuery.eq("status_id", stage);
-    if (assignedTo) dealsQuery = dealsQuery.eq("assigned_to", assignedTo);
-    if (source) dealsQuery = dealsQuery.eq("lead_source_id", source);
-    if (priority) dealsQuery = dealsQuery.ilike("priority", priority);
-    if (bucket && bucket !== "all")
-      dealsQuery = dealsQuery.eq("funnel_status.bucket", bucket);
-    if (search.filter) dealsQuery = dealsQuery.or(search.filter);
+  const syntheticExclusion =
+    "brief_payload->synthetic_benchmark.is.null,brief_payload->>synthetic_benchmark.neq.true";
+
+  function applyDealFilters<TResult>(
+    q: FilterableDealQuery<TResult>,
+  ): FilterableDealQuery<TResult> {
+    let query = q;
+    if (!invalidFilter) {
+      if (stage) query = query.eq("status_id", stage);
+      if (assignedTo) query = query.eq("assigned_to", assignedTo);
+      if (source) query = query.eq("lead_source_id", source);
+      if (priority) query = query.ilike("priority", priority);
+      if (serviceCategory && serviceCategory !== "Full-Suite Advisory") {
+        query = query.eq("service_category", serviceCategory);
+      }
+      if (bucket && bucket !== "all") query = query.eq("funnel_status.bucket", bucket);
+      if (typeof query.or === "function") {
+        const orGroups = [`or(${syntheticExclusion})`];
+        if (search.filter) {
+          orGroups.push(`or(${search.filter})`);
+        }
+        if (serviceCategory === "Full-Suite Advisory") {
+          orGroups.push("or(service_category.eq.Full-Suite Advisory,service_category.is.null)");
+        }
+        query =
+          orGroups.length === 1
+            ? query.or(syntheticExclusion)
+            : query.or(`and(${orGroups.join(",")})`);
+      }
+    }
+    return query;
+  };
+
+  interface DealSelectResponse {
+    data: unknown[] | null;
+    error: { code?: string; message: string } | null;
+    count: number | null;
   }
 
-  const [sourcesRes, statusesRes, owners, dealsRes] = await Promise.all([
+  const dealsQuery = applyDealFilters<DealSelectResponse>(
+    supabase
+      .from("leads")
+      .select(dealSelectColumns(canViewFinancials), { count: "exact" }) as unknown as FilterableDealQuery<DealSelectResponse>,
+  );
+
+  interface LaneSummaryAccumulator {
+    lanes: Record<string, { count: number; value: number; valuedCount: number; unvaluedCount: number }>;
+  }
+
+  const laneSummaryPromise = invalidFilter
+    ? Promise.resolve(null)
+    : foldDashboardPages<
+        { id: string; status_id: string; expected_value?: number | string },
+        LaneSummaryAccumulator
+      >(
+        async (from, to) => {
+          const cols = canViewFinancials
+            ? "id, status_id, expected_value, funnel_status:funnel_statuses!leads_status_id_fkey!inner(bucket)"
+            : "id, status_id, funnel_status:funnel_statuses!leads_status_id_fkey!inner(bucket)";
+          const q = applyDealFilters<DealSelectResponse>(
+            supabase.from("leads").select(cols) as unknown as FilterableDealQuery<DealSelectResponse>,
+          )
+            .order("id")
+            .range(from, to);
+          const res = await q;
+          return {
+            data: res.data as unknown as Array<{
+              id: string;
+              status_id: string;
+              expected_value?: number | string;
+            }> | null,
+            error: res.error ? { code: res.error.code, message: res.error.message } : null,
+          };
+        },
+        { lanes: {} },
+        (acc, row) => {
+          const key = row.status_id || "unlisted";
+          if (!acc.lanes[key]) {
+            acc.lanes[key] = { count: 0, value: 0, valuedCount: 0, unvaluedCount: 0 };
+          }
+          acc.lanes[key].count += 1;
+          if (canViewFinancials) {
+            const amt = dashboardAmount(row.expected_value);
+            if (amt === null) acc.lanes[key].unvaluedCount += 1;
+            else {
+              acc.lanes[key].valuedCount += 1;
+              acc.lanes[key].value += amt;
+            }
+          }
+        },
+      );
+
+  const [sourcesRes, statusesRes, owners, dealsRes, laneSummary] = await Promise.all([
     supabase.from("lead_sources").select("id, name").order("name"),
     supabase
       .from("funnel_statuses")
       .select("id, name, sort_order, bucket, color_code, is_active")
       .order("sort_order"),
-    loadDealOwners(supabase),
+    getCrmDirectoryListWithMeta(supabase, undefined, role),
     dealsQuery
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .range((page - 1) * pageSize, page * pageSize - 1),
+    laneSummaryPromise,
   ]);
+
+  const laneTotals: Record<string, { count: number; value: number | null; valuedCount?: number }> | undefined =
+    laneSummary
+      ? Object.fromEntries(
+          Object.entries(laneSummary.lanes).map(([k, v]) => [
+            k,
+            {
+              count: v.count,
+              value:
+                !canViewFinancials || v.valuedCount === 0
+                  ? v.count === 0
+                    ? 0
+                    : null
+                  : v.value,
+              valuedCount: v.valuedCount,
+            },
+          ]),
+        )
+      : undefined;
 
   if (dealsRes.error)
     console.error("[deals-workspace] Failed to load deals:", {
@@ -221,7 +307,7 @@ export default async function AdminDealsPage(
   const sources = sourcesRes.data || [];
   const statuses = statusesRes.data || [];
   const ownerNameById = new Map(
-    owners.rows.map((member) => [member.id, member.full_name]),
+    owners.members.map((member) => [member.id, member.full_name]),
   );
   const sourceNameById = new Map(
     (sourcesRes.data || []).map((source) => [source.id, source.name]),
@@ -276,8 +362,8 @@ export default async function AdminDealsPage(
   });
 
   const missingOwnerDetails =
-    owners.error ||
-    (owners.incomplete &&
+    owners.incomplete &&
+    (owners.members.length === 0 ||
       deals.some(
         (deal) => deal.assigned_to && !ownerNameById.has(deal.assigned_to),
       ));
@@ -319,9 +405,10 @@ export default async function AdminDealsPage(
               userRole={role}
               canViewFinancials={canViewFinancials}
               canCreate={canCreate}
-              owners={owners.rows.map((owner) => ({
+              laneTotals={laneTotals}
+              owners={owners.members.map((owner) => ({
                 id: owner.id,
-                name: owner.full_name || "Name unavailable",
+                name: owner.full_name || "Owner unavailable",
               }))}
               lookupNotice={lookupNotice}
               pagination={
@@ -331,7 +418,7 @@ export default async function AdminDealsPage(
                     pageSize={pageSize}
                     loadedCount={deals.length}
                     totalCount={dealsRes.count}
-                    scopeDescription="Stage totals apply to the deals on this page."
+                    scopeDescription="Lane totals reflect the full matching pipeline; cards show up to 100 deals per page."
                   />
                 )
               }
