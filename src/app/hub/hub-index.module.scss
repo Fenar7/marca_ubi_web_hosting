@@ -1,0 +1,120 @@
+.indexShell {
+  min-height: 100vh;
+  background-color: var(--hub-canvas-bg, #f5f5f3);
+  color: var(--hub-ink-primary, #111111);
+}
+
+.topBar {
+  background-color: var(--hub-surface-bg, #ffffff);
+  border-bottom: 1px solid #e4e4e0;
+  padding: 0 24px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hubBadge {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: #efefed;
+  color: #111111;
+}
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-family: var(--font-hub-display), sans-serif;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.025em;
+  color: #111111;
+}
+
+.subtitle {
+  margin: 0 0 28px;
+  font-size: 15px;
+  color: #454542;
+}
+
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.projectCard {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e0;
+  border-radius: 12px;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: #ea002a;
+    transform: translateY(-2px);
+  }
+}
+
+.projectCode {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ea002a;
+}
+
+.projectTitle {
+  margin: 0;
+  font-family: var(--font-hub-display), sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.projectMeta {
+  font-size: 13px;
+  color: #454542;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 6px;
+  background-color: #efefed;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: #111111;
+  border-radius: 999px;
+}
+
+.emptyCard {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e0;
+  border-radius: 12px;
+  padding: 48px 24px;
+  text-align: center;
+}

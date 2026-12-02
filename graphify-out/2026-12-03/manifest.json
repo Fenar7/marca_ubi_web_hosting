@@ -7440,9 +7440,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/works/[id]/WorkDetailWorkspaceClient.tsx": {
-    "mtime": 1796237100.8641193,
-    "seen": 1796237573.2263746,
-    "ast_hash": "e885fc3a855fe1d46bb7a2104986e8e3",
+    "mtime": 1796238702.40294,
+    "seen": 1796240295.1445794,
+    "ast_hash": "dcd2b25670dd593fdbf0ffc8c0b6358b",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/works/[id]/error.tsx": {
@@ -7692,9 +7692,9 @@
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-tasks.ts": {
-    "mtime": 1796236551.6185887,
-    "seen": 1796237573.2037296,
-    "ast_hash": "50bec6c0b4d8962f64eefe754a3bce52",
+    "mtime": 1796238694.6095488,
+    "seen": 1796240295.0686839,
+    "ast_hash": "4fcdbefa26a90fbdfa6a80b5dfd2497d",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/works/[id]/components/HubProvisioningDrawer.tsx": {
@@ -7710,15 +7710,15 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/works/[id]/components/WorkTasksAccordion.tsx": {
-    "mtime": 1796237097.609467,
-    "seen": 1796237573.2263746,
-    "ast_hash": "8778d2273411de7a66ec615b34c2a665",
+    "mtime": 1796238723.463144,
+    "seen": 1796240295.1455784,
+    "ast_hash": "3e71bc4fbf65a30a89dc821aad18de9a",
     "semantic_hash": ""
   },
   "src/app/admin/my-desk/MyDeskClient.tsx": {
-    "mtime": 1796236771.6669524,
-    "seen": 1796237573.2608511,
-    "ast_hash": "d439de864878c2b2aaf4c3e9e263e00a",
+    "mtime": 1796238700.4681234,
+    "seen": 1796240295.221723,
+    "ast_hash": "9deeea2bdf6b01dd4384856b9e87df89",
     "semantic_hash": ""
   },
   "src/app/admin/my-desk/MyDeskSignOutButton.tsx": {
@@ -7749,6 +7749,18 @@
     "mtime": 1796237229.6643424,
     "seen": 1796237573.3315628,
     "ast_hash": "eb45adaff2fe123ce6b81412ff334684",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/pr_sprint_3.md": {
+    "mtime": 1796237506.4275389,
+    "seen": 1796240295.4000146,
+    "ast_hash": "11fcdc177cc326adcd6b9b478d84feac",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/sprint_3_forensic_audit_report.md": {
+    "mtime": 1796240208.9317095,
+    "seen": 1796240295.4040492,
+    "ast_hash": "ddef1227b94bc451d8570dc1522a36b0",
     "semantic_hash": ""
   },
   "package-lock.json": {

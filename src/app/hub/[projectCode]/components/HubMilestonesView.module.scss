@@ -1,0 +1,189 @@
+.container {
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.summaryCard {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e0;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summaryTitle {
+  margin: 0;
+  font-family: var(--font-hub-display), sans-serif;
+  font-size: 18px;
+  color: #111111;
+}
+
+.progressTrack {
+  height: 8px;
+  border-radius: 999px;
+  background-color: #efefed;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: #111111;
+  border-radius: 999px;
+}
+
+.milestoneCard {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.milestoneHeader {
+  padding: 14px 18px;
+  background-color: #fafaf9;
+  border-bottom: 1px solid #e4e4e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.milestoneTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.taskRow {
+  padding: 16px 18px;
+  border-top: 1px solid #efefed;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &:first-child {
+    border-top: none;
+  }
+}
+
+.taskTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.taskTitle {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.statusPill {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: #efefed;
+  color: #111111;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.approveBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: none;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: #065f46;
+  }
+}
+
+.revisionBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #d8d8d4;
+  background-color: #ffffff;
+  color: #111111;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+}
+
+.feedbackInput {
+  min-height: 44px;
+  flex: 1;
+  min-width: 220px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #d8d8d4;
+  font-size: 13px;
+}
+
+.alertError {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #991b1b;
+  font-size: 13px;
+}
+
+.alertSuccess {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #a7f3d0;
+  background-color: #ecfdf5;
+  color: #065f46;
+  font-size: 13px;
+}
+
+.emptyText {
+  font-size: 13px;
+  color: #454542;
+}
+
+.clientSummary {
+  margin: 0;
+  font-size: 13.5px;
+  color: #454542;
+}
+
+.driveLink {
+  font-size: 13px;
+  font-weight: 500;
+  color: #ea002a;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
