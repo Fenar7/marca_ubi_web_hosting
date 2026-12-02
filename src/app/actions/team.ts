@@ -27,7 +27,9 @@ import type {
 } from '@/types/crm';
 
 import {
+  createDeliveryStaffSchema,
   createTeamUserSchema,
+  type CreateDeliveryStaffFormData,
   suspendTeamUserSchema,
   updateUserPermissionsSchema,
   adminResetPasswordSchema,
@@ -273,6 +275,151 @@ export async function createTeamUser(
     return {
       success: false,
       error: 'Database profile provisioning failed. The authentication identity was safely rolled back.',
+    };
+  }
+}
+
+/**
+ * Provisions Delivery Personnel (`employee` or `freelancer`) with zero commercial CRM tab access
+ * (`allowed_tabs: []` and all `feature_permissions: false`), restricting their workspace strictly
+ * to `/admin/my-desk` and assigned `work_tasks` (PRD Sprint 3 / EC #11).
+ */
+export async function createDeliveryStaffUser(
+  input: CreateDeliveryStaffFormData
+): Promise<TeamActionResult<Profile>> {
+  const parsed = createDeliveryStaffSchema.safeParse(input);
+  if (!parsed.success) {
+    const validationErrors: Record<string, string> = {};
+    parsed.error.issues.forEach((issue) => {
+      const field = issue.path[0] ? String(issue.path[0]) : 'form';
+      validationErrors[field] = issue.message;
+    });
+    return {
+      success: false,
+      error: 'Validation failed. Please correct the highlighted errors.',
+      validationErrors,
+    };
+  }
+
+  const { fullName, email, role, jobTitle, phone, tempPassword } = parsed.data;
+
+  let caller: { callerId: string; callerEmail: string };
+  try {
+    caller = await assertActiveAdmin();
+  } catch (authErr: unknown) {
+    const message = authErr instanceof Error ? authErr.message : 'Authorization check failed.';
+    return { success: false, error: message };
+  }
+
+  const adminClient = getAdminClient();
+  const { data: existingProfile } = await adminClient
+    .from('profiles')
+    .select('id')
+    .eq('email', email)
+    .maybeSingle();
+
+  if (existingProfile) {
+    return {
+      success: false,
+      error: 'A user with this email address already exists in the directory.',
+    };
+  }
+
+  const lockedFeaturePermissions = {
+    can_view_financials: false,
+    can_export_data: false,
+    can_reassign_leads: false,
+    can_delete_records: false,
+    can_manage_team: false,
+  };
+
+  let newUserId = '';
+  try {
+    const { data: authData, error: authError } = await adminClient.auth.admin.createUser({
+      email,
+      password: tempPassword,
+      email_confirm: true,
+      user_metadata: {
+        full_name: fullName,
+        role,
+        job_title: jobTitle,
+        must_change_password: true,
+        allowed_tabs: [],
+      },
+      app_metadata: {
+        role,
+        account_domain: 'internal_crm',
+        status: 'active',
+        must_change_password: true,
+        allowed_tabs: [],
+      },
+    });
+
+    if (authError || !authData.user) {
+      return {
+        success: false,
+        error: authError?.message || 'Failed to provision delivery staff Auth identity.',
+      };
+    }
+
+    newUserId = authData.user.id;
+
+    const { data: newProfile, error: profileErr } = await adminClient
+      .from('profiles')
+      .insert({
+        id: newUserId,
+        email,
+        full_name: fullName,
+        role,
+        account_domain: 'internal_crm',
+        job_title: jobTitle,
+        phone,
+        status: 'active',
+        must_change_password: true,
+        allowed_tabs: [],
+        feature_permissions: lockedFeaturePermissions,
+      })
+      .select()
+      .single();
+
+    if (profileErr || !newProfile) {
+      throw new Error(profileErr?.message || 'Failed to insert delivery staff profile.');
+    }
+
+    await adminClient.from('team_audit_logs').insert({
+      actor_id: caller.callerId,
+      action: 'user_provisioned',
+      target_user_email: email,
+      details: {
+        target_user_id: newUserId,
+        assigned_role: role,
+        delivery_staff_isolated: true,
+        invited_by_email: caller.callerEmail,
+        created_at: new Date().toISOString(),
+      },
+    });
+
+    try {
+      revalidatePath('/admin/team');
+    } catch {
+      // Safe no-op outside Next.js request context
+    }
+
+    return {
+      success: true,
+      data: newProfile as Profile,
+    };
+  } catch (err: unknown) {
+    if (newUserId) {
+      try {
+        await adminClient.auth.admin.deleteUser(newUserId);
+      } catch (rollbackErr: unknown) {
+        console.error('[DELIVERY_PROVISION_ROLLBACK_ERROR]', newUserId, rollbackErr);
+      }
+    }
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Delivery staff provisioning failed.',
     };
   }
 }

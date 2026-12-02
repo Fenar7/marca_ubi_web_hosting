@@ -207,6 +207,15 @@ export interface WorkTaskItem {
   updated_at: string;
 }
 
+export interface HubTaskInternalNoteItem {
+  id: string;
+  task_id: string;
+  work_id: string;
+  author_id: string | null;
+  internal_note: string;
+  created_at: string;
+}
+
 export interface HubChannelItem {
   id: string;
   work_id: string;

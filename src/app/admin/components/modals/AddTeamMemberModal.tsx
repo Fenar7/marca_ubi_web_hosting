@@ -11,8 +11,8 @@
  */
 
 import React, { useState, useEffect, useRef, useTransition, useCallback } from 'react';
-import { createTeamUser } from '@/app/actions/team';
-import type { CrmUserRole, CrmTabKey } from '@/types/crm';
+import { createDeliveryStaffUser, createTeamUser } from '@/app/actions/team';
+import type { AllProfileRole, CrmTabKey, CrmUserRole } from '@/types/crm';
 import { generateHighEntropyPassword, isDrawerDirty } from '@/app/lib/team-utils';
 import type { ProvisionedCredentialsPayload } from '@/app/admin/(workspace)/team/components/CredentialRevealModal';
 import { useModalAnimation } from './useModalAnimation';
@@ -80,7 +80,7 @@ function AddTeamMemberModalInner({
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<CrmUserRole>('sales_executive');
+  const [role, setRole] = useState<AllProfileRole>('sales_executive');
   const [jobTitle, setJobTitle] = useState('');
   const [phone, setPhone] = useState('');
   const [tempPassword, setTempPassword] = useState(() => generateHighEntropyPassword());
@@ -91,9 +91,15 @@ function AddTeamMemberModalInner({
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [showDiscardPrompt, setShowDiscardPrompt] = useState(false);
 
-  const handleRoleChange = (newRole: CrmUserRole) => {
+  const isDeliveryRole = role === 'employee' || role === 'freelancer';
+
+  const handleRoleChange = (newRole: AllProfileRole) => {
     setRole(newRole);
-    setAllowedTabs(getInitialAllowedTabs(newRole));
+    if (newRole === 'employee' || newRole === 'freelancer') {
+      setAllowedTabs([]);
+    } else if (newRole !== 'client') {
+      setAllowedTabs(getInitialAllowedTabs(newRole as CrmUserRole));
+    }
   };
 
   const handleToggleTab = (tabKey: CrmTabKey) => {
@@ -117,10 +123,10 @@ function AddTeamMemberModalInner({
   };
 
   const handleResetToRoleDefaults = () => {
-    setAllowedTabs(getInitialAllowedTabs(role));
+    setAllowedTabs(isDeliveryRole ? [] : getInitialAllowedTabs(role as CrmUserRole));
   };
 
-  const defaultTabs = getInitialAllowedTabs(role);
+  const defaultTabs = isDeliveryRole ? [] : getInitialAllowedTabs(role as CrmUserRole);
   const areTabsModified =
     allowedTabs.length !== defaultTabs.length ||
     !allowedTabs.every((t) => defaultTabs.includes(t));
@@ -236,17 +242,30 @@ function AddTeamMemberModalInner({
 
     startTransition(async () => {
       try {
-        const payload = {
-          fullName: fullName.trim(),
-          email: email.trim().toLowerCase(),
-          role,
-          jobTitle: jobTitle.trim(),
-          phone: phone.trim() || null,
-          tempPassword,
-          allowedTabs,
-        };
+        const isDelivery = role === 'employee' || role === 'freelancer';
+        const cleanEmail = email.trim().toLowerCase();
+        const cleanName = fullName.trim();
+        const cleanTitle = jobTitle.trim();
+        const cleanPhone = phone.trim() || null;
 
-        const result = await createTeamUser(payload);
+        const result = isDelivery
+          ? await createDeliveryStaffUser({
+              fullName: cleanName,
+              email: cleanEmail,
+              role,
+              jobTitle: cleanTitle,
+              phone: cleanPhone,
+              tempPassword,
+            })
+          : await createTeamUser({
+              fullName: cleanName,
+              email: cleanEmail,
+              role: role as CrmUserRole,
+              jobTitle: cleanTitle,
+              phone: cleanPhone,
+              tempPassword,
+              allowedTabs,
+            });
 
         if (!result.success) {
           if (result.validationErrors) {
@@ -262,30 +281,30 @@ function AddTeamMemberModalInner({
             detail: {
               id: result.data?.id,
               credentials: {
-                fullName,
-                email,
+                fullName: cleanName,
+                email: cleanEmail,
                 role,
-                jobTitle,
-                allowedTabs,
+                jobTitle: cleanTitle,
+                allowedTabs: isDelivery ? [] : allowedTabs,
               },
               memberSummary: {
-                fullName,
-                email,
+                fullName: cleanName,
+                email: cleanEmail,
                 role,
-                jobTitle,
-                allowedTabs,
+                jobTitle: cleanTitle,
+                allowedTabs: isDelivery ? [] : allowedTabs,
               },
             },
           })
         );
 
         onUserCreated({
-          fullName: payload.fullName,
-          email: payload.email,
-          role: payload.role,
-          jobTitle: payload.jobTitle,
-          tempPassword: payload.tempPassword,
-          allowedTabs: payload.allowedTabs,
+          fullName: cleanName,
+          email: cleanEmail,
+          role: role as CrmUserRole,
+          jobTitle: cleanTitle,
+          tempPassword,
+          allowedTabs: isDelivery ? [] : allowedTabs,
         });
 
         onClose();
@@ -399,13 +418,19 @@ function AddTeamMemberModalInner({
                   name="role"
                   className={styles.select}
                   value={role}
-                  onChange={(e) => handleRoleChange(e.target.value as CrmUserRole)}
+                  onChange={(e) => handleRoleChange(e.target.value as AllProfileRole)}
                   disabled={isPending}
                 >
-                  <option value="sales_executive">Sales Executive</option>
-                  <option value="sales_manager">Sales Manager</option>
-                  <option value="admin">Administrator</option>
-                  <option value="viewer">Viewer (Read Only)</option>
+                  <optgroup label="Commercial CRM Staff">
+                    <option value="sales_executive">Sales Executive</option>
+                    <option value="sales_manager">Sales Manager</option>
+                    <option value="admin">Administrator</option>
+                    <option value="viewer">Viewer (Read Only)</option>
+                  </optgroup>
+                  <optgroup label="Delivery Personnel (My Desk Only)">
+                    <option value="employee">Delivery Employee</option>
+                    <option value="freelancer">Delivery Freelancer</option>
+                  </optgroup>
                 </select>
               </div>
 
@@ -447,32 +472,37 @@ function AddTeamMemberModalInner({
                 <div className={styles.permissionsTitleGroup}>
                   <span className={styles.permissionsTitle}>Workspace Tab Permissions</span>
                   <span className={styles.permissionsSubtitle}>
-                    Choose which workspace tabs this member can open ({allowedTabs.length}/9 active)
+                    {isDeliveryRole
+                      ? 'Delivery Personnel are isolated to /admin/my-desk with zero commercial CRM tab access.'
+                      : `Choose which workspace tabs this member can open (${allowedTabs.length}/9 active)`}
                   </span>
                 </div>
-                <div className={styles.permissionsQuickActions}>
-                  <button
-                    type="button"
-                    className={styles.quickActionBtn}
-                    onClick={handleSelectAllTabs}
-                    disabled={isPending}
-                    title="Grant access to all 9 tabs"
-                  >
-                    Select All
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.quickActionBtn}
-                    onClick={handleResetToRoleDefaults}
-                    disabled={isPending}
-                    title="Reset to role defaults"
-                  >
-                    Reset Defaults
-                  </button>
-                </div>
+                {!isDeliveryRole && (
+                  <div className={styles.permissionsQuickActions}>
+                    <button
+                      type="button"
+                      className={styles.quickActionBtn}
+                      onClick={handleSelectAllTabs}
+                      disabled={isPending}
+                      title="Grant access to all 9 tabs"
+                    >
+                      Select All
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.quickActionBtn}
+                      onClick={handleResetToRoleDefaults}
+                      disabled={isPending}
+                      title="Reset to role defaults"
+                    >
+                      Reset Defaults
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <div className={styles.enclavesContainer}>
+              {!isDeliveryRole && (
+                <div className={styles.enclavesContainer}>
                 {PERMISSION_ENCLAVES.map((enclave) => (
                   <div key={enclave.enclaveTitle} className={styles.enclaveCard}>
                     <div className={styles.enclaveHeader}>
@@ -529,7 +559,8 @@ function AddTeamMemberModalInner({
                     </div>
                   </div>
                 ))}
-              </div>
+                </div>
+              )}
             </div>
 
             <div className={styles.passwordGroup}>

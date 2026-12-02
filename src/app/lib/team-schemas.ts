@@ -101,6 +101,24 @@ export const createTeamUserSchema = z.object({
 export type CreateTeamUserFormData = z.infer<typeof createTeamUserSchema>;
 
 /**
+ * Zod validation schema for provisioning Delivery Personnel (`employee` / `freelancer`).
+ * Strictly segregates Delivery Staff from Commercial CRM roles by locking `allowed_tabs: []`
+ * and disabling all commercial `feature_permissions` (PRD Sprint 3 / EC #11).
+ */
+export const createDeliveryStaffSchema = z.object({
+  fullName: createTeamUserSchema.shape.fullName,
+  email: createTeamUserSchema.shape.email,
+  role: z.enum(['employee', 'freelancer'], {
+    message: 'Delivery role must be employee or freelancer.',
+  }),
+  jobTitle: createTeamUserSchema.shape.jobTitle,
+  phone: createTeamUserSchema.shape.phone,
+  tempPassword: createTeamUserSchema.shape.tempPassword,
+});
+
+export type CreateDeliveryStaffFormData = z.infer<typeof createDeliveryStaffSchema>;
+
+/**
  * Zod validation schema for updating a team member's granular tab permissions.
  */
 export const updateUserPermissionsSchema = z.object({
