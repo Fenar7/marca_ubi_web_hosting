@@ -197,7 +197,15 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: "/hub",
+        headers: hubScopedSecurityHeaders,
+      },
+      {
         source: "/hub/:path*",
+        headers: hubScopedSecurityHeaders,
+      },
+      {
+        source: "/admin/works",
         headers: hubScopedSecurityHeaders,
       },
       {
@@ -205,7 +213,15 @@ const nextConfig: NextConfig = {
         headers: hubScopedSecurityHeaders,
       },
       {
+        source: "/admin/hub-inbox",
+        headers: hubScopedSecurityHeaders,
+      },
+      {
         source: "/admin/hub-inbox/:path*",
+        headers: hubScopedSecurityHeaders,
+      },
+      {
+        source: "/admin/my-desk",
         headers: hubScopedSecurityHeaders,
       },
       {

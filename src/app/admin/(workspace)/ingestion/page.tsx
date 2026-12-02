@@ -5,7 +5,7 @@ import { getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { getCrmDirectoryListWithMeta } from '@/app/admin/lib/crmDirectory';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
 import { duplicateSummarySchema } from '@/app/lib/inquiry-schemas';
-import { ROLE_DEFAULT_TABS, type CrmUserRole } from '@/types/crm';
+import { ROLE_DEFAULT_TABS } from '@/types/crm';
 import { IngestionWorkspaceClient } from './components/IngestionWorkspaceClient';
 import {
   canAssignInquiryOwner,
@@ -86,7 +86,12 @@ export default async function AdminIngestionPage({
     redirect('/admin/login?error=account_suspended');
   }
 
-  const role = profile.role as CrmUserRole;
+  const { isCrmReadRole } = await import('@/app/lib/team-permissions-config');
+  if (!isCrmReadRole(profile.role)) {
+    redirect('/admin/login?error=unauthorized_role_access');
+  }
+
+  const role = profile.role;
   const tabs = profile.allowed_tabs as string[] | null;
   const hasTab = (tab: 'ingestion' | 'leads') =>
     role === 'admin' ||

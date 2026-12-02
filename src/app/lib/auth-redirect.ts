@@ -46,6 +46,11 @@ export function sanitizeRedirectUrl(targetUrl?: string | null, defaultFallback: 
     return defaultFallback;
   }
 
+  // Reject literal and percent-encoded dot-segment traversal (e.g. /admin/%2e%2e/hub or /admin/..%2fhub)
+  if (/(?:^|\/|\\|%2f|%5c)(?:\.\.|%2e%2e|%2e\.|\.%2e)(?:$|\/|\\|%2f|%5c|\?|#)/i.test(trimmed)) {
+    return defaultFallback;
+  }
+
   try {
     const dummyOrigin = 'http://localhost';
     const parsed = new URL(trimmed, dummyOrigin);

@@ -12,14 +12,19 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import * as dotenv from 'dotenv';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 
-import { describe, it } from 'node:test';
+// Next.js 16 SSR request storage checks globalThis.AsyncLocalStorage at module load time
+if (typeof (globalThis as { AsyncLocalStorage?: unknown }).AsyncLocalStorage === 'undefined') {
+  (globalThis as { AsyncLocalStorage?: unknown }).AsyncLocalStorage = AsyncLocalStorage;
+}
+
+import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { NextRequest } from 'next/server';
-import { proxy } from '../../src/proxy';
+import type { NextRequest as NextRequestType } from 'next/server';
 import nextConfig from '../../next.config';
 import { sanitizeScopedRedirectUrl } from '../../src/app/lib/auth-redirect';
 import {
@@ -71,6 +76,9 @@ function buildFakeSessionCookieValue(): string {
   return `base64-${Buffer.from(JSON.stringify(session)).toString('base64url')}`;
 }
 
+let NextRequestCtor: typeof NextRequestType;
+let proxyFn: typeof import('../../src/proxy').proxy;
+
 async function runProxyWithMockedUser(
   pathnameAndSearch: string,
   appMetadata: Record<string, unknown>,
@@ -78,7 +86,7 @@ async function runProxyWithMockedUser(
 ): Promise<Response> {
   const cookieName = buildSupabaseAuthCookieName();
   const cookieValue = buildFakeSessionCookieValue();
-  const req = new NextRequest(`http://localhost:3000${pathnameAndSearch}`, {
+  const req = new NextRequestCtor(`http://localhost:3000${pathnameAndSearch}`, {
     headers: {
       cookie: `${cookieName}=${cookieValue}`,
     },
@@ -107,13 +115,17 @@ async function runProxyWithMockedUser(
   };
 
   try {
-    return await proxy(req);
+    return await proxyFn(req);
   } finally {
     globalThis.fetch = originalFetch;
   }
 }
 
 describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () => {
+  before(async () => {
+    ({ NextRequest: NextRequestCtor } = await import('next/server'));
+    ({ proxy: proxyFn } = await import('../../src/proxy'));
+  });
   describe('1. Positive Role Allowlists & TS Helper Hardening', () => {
     it('exports canonical constant tuples matching PRD role partitions', () => {
       assert.deepStrictEqual([...CRM_COMMERCIAL_ROLES], [
@@ -186,16 +198,18 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
       assert.equal(sanitizeScopedRedirectUrl('//evil.com/hub', ['/hub'], '/hub'), '/hub');
       assert.equal(sanitizeScopedRedirectUrl('/\\evil.com', ['/hub'], '/hub'), '/hub');
       assert.equal(sanitizeScopedRedirectUrl('javascript:alert(1)', ['/hub'], '/hub'), '/hub');
+      assert.equal(sanitizeScopedRedirectUrl('/admin/%2e%2e/hub', ['/admin'], '/admin'), '/admin');
+      assert.equal(sanitizeScopedRedirectUrl('/admin/..%2fhub', ['/admin'], '/admin'), '/admin');
     });
   });
 
   describe('3. Edge Proxy Unauthenticated & Partition Firewall (src/proxy.ts)', () => {
     it('redirects unauthenticated /hub and /hub/PRJ-101 requests to /hub/login with preserved next', async () => {
-      const rootRes = await proxy(new NextRequest('http://localhost:3000/hub'));
+      const rootRes = await proxyFn(new NextRequestCtor('http://localhost:3000/hub'));
       assert.equal(rootRes.status, 307);
       assert.ok(rootRes.headers.get('location')?.includes('/hub/login?next=%2Fhub'));
 
-      const projectRes = await proxy(new NextRequest('http://localhost:3000/hub/PRJ-204?channel=design'));
+      const projectRes = await proxyFn(new NextRequestCtor('http://localhost:3000/hub/PRJ-204?channel=design'));
       assert.equal(projectRes.status, 307);
       assert.ok(
         projectRes.headers
@@ -206,7 +220,7 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
 
     it('permits unauthenticated /hub/login and /hub/revoked without redirect loop', async () => {
       for (const pubPath of ['/hub/login', '/hub/unavailable', '/hub/revoked']) {
-        const res = await proxy(new NextRequest(`http://localhost:3000${pubPath}`));
+        const res = await proxyFn(new NextRequestCtor(`http://localhost:3000${pubPath}`));
         assert.equal(res.status, 200);
         assert.equal(res.headers.get('location'), null);
       }
@@ -347,6 +361,23 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
       });
       assert.equal(adminHubRes.status, 200);
     });
+
+    it('normalizes trailing slashes so /admin/login/ and /hub/ cannot bypass route rules', async () => {
+      const clientOnTrailingLogin = await runProxyWithMockedUser('/admin/login/', {
+        role: 'client',
+        account_domain: 'client_hub',
+        status: 'active',
+        allowed_tabs: [],
+      });
+      assert.equal(clientOnTrailingLogin.status, 307);
+      assert.equal(clientOnTrailingLogin.headers.get('location'), 'http://localhost:3000/hub');
+
+      const missingRoleTrailingLogin = await runProxyWithMockedUser('/admin/login/', {
+        account_domain: 'internal_crm',
+        status: 'active',
+      });
+      assert.equal(missingRoleTrailingLogin.status, 200);
+    });
   });
 
   describe('4. Route-Scoped Security Headers (next.config.ts)', () => {
@@ -359,9 +390,13 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
       assert.ok(globalIndex >= 0);
 
       for (const expectedSource of [
+        '/hub',
         '/hub/:path*',
+        '/admin/works',
         '/admin/works/:path*',
+        '/admin/hub-inbox',
         '/admin/hub-inbox/:path*',
+        '/admin/my-desk',
         '/admin/my-desk/:path*',
       ]) {
         const idx = rules.findIndex((r) => r.source === expectedSource);
@@ -446,8 +481,193 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
         'statuses_select_all',
         'client_hub_provisioned',
         'hub_kill_switch',
+        'batch_update_lead_status',
+        'client_works_select_policy',
+        'work_activities_select_policy',
       ]) {
         assert.ok(sql.includes(token), `Migration 1 missing required contract token: ${token}`);
+      }
+    });
+  });
+
+  describe('6. Refactored Server Actions & API Route Runtime Authorization Enforcement', () => {
+    async function withMockedAuthAndProfile<T>(
+      profile: { role: string; status: string; account_domain: string; allowed_tabs?: string[]; feature_permissions?: Record<string, boolean> },
+      fn: () => Promise<T>
+    ): Promise<T> {
+      const [{ workAsyncStorage }, { workUnitAsyncStorage }, { RequestCookies }, { RequestCookiesAdapter }] =
+        await Promise.all([
+          import('next/dist/server/app-render/work-async-storage.external'),
+          import('next/dist/server/app-render/work-unit-async-storage.external'),
+          import('next/dist/server/web/spec-extension/cookies'),
+          import('next/dist/server/web/spec-extension/adapters/request-cookies'),
+        ]);
+      const originalFetch = globalThis.fetch;
+      const cookieName = buildSupabaseAuthCookieName();
+      const cookieValue = buildFakeSessionCookieValue();
+      const sealedCookies = RequestCookiesAdapter.seal(
+        new RequestCookies(new Headers({ cookie: `${cookieName}=${cookieValue}` }))
+      );
+
+      globalThis.fetch = async (input: RequestInfo | URL): Promise<Response> => {
+        const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+        if (urlStr.includes('/auth/v1/user')) {
+          return new Response(
+            JSON.stringify({
+              id: '00000000-0000-0000-0000-000000000099',
+              aud: 'authenticated',
+              role: 'authenticated',
+              email: 'runtime.guard@marcaubi.com',
+              app_metadata: { role: profile.role, account_domain: profile.account_domain, status: profile.status },
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          );
+        }
+        if (urlStr.includes('/rest/v1/profiles')) {
+          return new Response(
+            JSON.stringify({
+              id: '00000000-0000-0000-0000-000000000099',
+              full_name: 'Guard Test User',
+              role: profile.role,
+              status: profile.status,
+              account_domain: profile.account_domain,
+              allowed_tabs: profile.allowed_tabs ?? [],
+              feature_permissions: profile.feature_permissions ?? {},
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          );
+        }
+        if (urlStr.includes('/rest/v1/leads')) {
+          return new Response(
+            JSON.stringify({
+              id: '11111111-1111-4111-8111-111111111111',
+              lead_id: 'LD-9001',
+              assigned_to: '00000000-0000-0000-0000-000000000099',
+              converted_at: null,
+              funnel_statuses: { bucket: 'open' },
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          );
+        }
+        throw new Error(`Unexpected downstream call during mocked denial test: ${urlStr}`);
+      };
+
+      try {
+        return await workAsyncStorage.run(
+          {
+            route: '/admin/test-guard',
+            page: '/admin/test-guard',
+            isStaticGeneration: false,
+            forceStatic: false,
+            dynamicShouldError: false,
+            incrementalCache: undefined,
+            buildId: 'test',
+            fallbackRouteParams: null,
+          } as unknown as Parameters<typeof workAsyncStorage.run>[0],
+          () =>
+            workUnitAsyncStorage.run(
+              {
+                type: 'request',
+                phase: 'action',
+                cookies: sealedCookies,
+                userspaceMutableCookies: sealedCookies,
+                implicitTags: { tags: [], exp: 0, stale: 0, expire: 0 },
+                headers: new Headers(),
+                draftMode: { isEnabled: false },
+                renderResumeDataCache: null,
+                usedDynamic: false,
+                prerenderPhase: false,
+              } as unknown as Parameters<typeof workUnitAsyncStorage.run>[0],
+              fn
+            )
+        );
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    }
+
+    it('/api/sales-funnel/kpis returns HTTP 403 for employee, freelancer, and client roles', async () => {
+      const { GET: getSalesFunnelKpis } = await import('../../src/app/api/sales-funnel/kpis/route');
+      for (const blocked of [
+        { role: 'employee', domain: 'internal_crm' },
+        { role: 'freelancer', domain: 'internal_crm' },
+        { role: 'client', domain: 'client_hub' },
+      ]) {
+        const res = await withMockedAuthAndProfile(
+          { role: blocked.role, account_domain: blocked.domain, status: 'active' },
+          () => getSalesFunnelKpis(new NextRequestCtor('http://localhost:3000/api/sales-funnel/kpis'))
+        );
+        assert.equal(res.status, 403, `Expected 403 on KPI API for role=${blocked.role}`);
+      }
+    });
+
+    it('refactored Server Actions deny viewer, employee, freelancer, and client roles before DB writes', async () => {
+      const [
+        { batchUpdateLeadStatusAction },
+        { updateLeadStatusInlineAction },
+        { logLeadActivityAction },
+        { scheduleFollowUpAction },
+        { updateClientWorkDetailsAction },
+      ] = await Promise.all([
+        import('../../src/app/actions/batchLeads'),
+        import('../../src/app/actions/leadInlineActions'),
+        import('../../src/app/actions/leadActivityActions'),
+        import('../../src/app/actions/schedulerActions'),
+        import('../../src/app/actions/works'),
+      ]);
+      const dummyLeadId = '11111111-1111-4111-8111-111111111111';
+      const dummyStatusId = '22222222-2222-4222-8222-222222222222';
+      const futureIso = new Date(Date.now() + 86_400_000).toISOString();
+
+      for (const blocked of [
+        { role: 'viewer', domain: 'internal_crm' },
+        { role: 'employee', domain: 'internal_crm' },
+        { role: 'freelancer', domain: 'internal_crm' },
+        { role: 'client', domain: 'client_hub' },
+      ]) {
+        await withMockedAuthAndProfile(
+          { role: blocked.role, account_domain: blocked.domain, status: 'active', allowed_tabs: [] },
+          async () => {
+            const batchRes = await batchUpdateLeadStatusAction({
+              leadIds: [dummyLeadId],
+              statusId: dummyStatusId,
+              note: 'Unauthorized probe',
+            });
+            assert.equal(batchRes.success, false, `batchUpdateLeadStatusAction must reject ${blocked.role}`);
+            assert.match(batchRes.error || '', /Forbidden/i);
+
+            const inlineRes = await updateLeadStatusInlineAction(dummyLeadId, dummyStatusId);
+            assert.equal(inlineRes.success, false, `updateLeadStatusInlineAction must reject ${blocked.role}`);
+            assert.match(inlineRes.error || '', /Forbidden|Privilege/i);
+
+            const activityRes = await logLeadActivityAction({
+              leadId: dummyLeadId,
+              activityType: 'note_added',
+              description: 'Attempted unauthorized note',
+              metadata: {},
+            });
+            assert.equal(activityRes.success, false, `logLeadActivityAction must reject ${blocked.role}`);
+            assert.match(activityRes.error || '', /Forbidden/i);
+
+            const schedRes = await scheduleFollowUpAction({
+              leadId: dummyLeadId,
+              scheduledFor: futureIso,
+              actionType: 'call',
+              agenda: 'Unauthorized probe agenda',
+              sendCalendarInvite: false,
+            });
+            assert.equal(schedRes.success, false, `scheduleFollowUpAction must reject ${blocked.role}`);
+            assert.equal(schedRes.statusCode, 403);
+
+            const workRes = await updateClientWorkDetailsAction({
+              workId: dummyLeadId,
+              clientName: 'Tampered Co',
+              serviceScope: 'Updated scope probe',
+            });
+            assert.equal(workRes.success, false, `updateClientWorkDetailsAction must reject ${blocked.role}`);
+            assert.match(workRes.error || '', /Forbidden/i);
+          }
+        );
       }
     });
   });

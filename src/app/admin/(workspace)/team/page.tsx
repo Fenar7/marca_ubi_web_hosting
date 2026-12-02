@@ -4,9 +4,8 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { getTeamRoster } from '@/app/actions/team';
-import { hasPersonnelDirectoryAccess } from '@/app/lib/team-permissions-config';
+import { hasPersonnelDirectoryAccess, isCrmReadRole } from '@/app/lib/team-permissions-config';
 import { formatNumber, formatDealValuation } from '@/app/lib/team-utils';
-import type { CrmUserRole } from '@/types/crm';
 import { TeamWorkspaceClient } from './components/TeamWorkspaceClient';
 import { AddMemberHeaderButton } from './components/AddMemberHeaderButton';
 import styles from './team.module.scss';
@@ -23,8 +22,9 @@ export default async function AdminTeamPage(): Promise<React.ReactElement> {
 
   if (error || !profile) redirect('/admin/login?error=profile_not_found');
   if (profile.status !== 'active') redirect('/admin/login?error=account_suspended');
+  if (!isCrmReadRole(profile.role)) redirect('/admin/login?error=unauthorized_role_access');
 
-  const role = profile.role as CrmUserRole;
+  const role = profile.role;
   if (!hasPersonnelDirectoryAccess(role, profile.allowed_tabs as string[] | undefined)) {
     redirect('/admin?error=unauthorized_role_access');
   }

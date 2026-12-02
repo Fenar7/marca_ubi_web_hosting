@@ -1,4 +1,5 @@
 import { calculateOverdueTier } from "@/app/admin/components/Badges/badgeUtils";
+import { isCrmWriteRole } from "@/app/lib/team-permissions-config";
 import type {
   FunnelStatusItem,
   HydratedDealItem,
@@ -105,7 +106,7 @@ export function allowedMoveDestinations(stages: FunnelStatusItem[]) {
 /** A compact UI gate supplements server guards and preserves converted-record locking. */
 export function canMoveDeal(deal: HydratedDealItem, role?: string) {
   return (
-    ["admin", "sales_manager", "sales_executive"].includes(role || "") &&
+    isCrmWriteRole(role) &&
     (role === "admin" || deal.status_bucket !== "converted")
   );
 }

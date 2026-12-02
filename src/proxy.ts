@@ -123,7 +123,8 @@ function resolveUnauthorizedCrmDestination(
  * Intercepts `/admin/:path*` and `/hub/:path*` before server rendering.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
-  const { pathname, search } = request.nextUrl;
+  const { pathname: rawPathname, search } = request.nextUrl;
+  const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : rawPathname;
 
   let supabaseResponse: NextResponse;
   let user: Awaited<

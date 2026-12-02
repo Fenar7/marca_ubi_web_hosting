@@ -17,8 +17,31 @@ import {
   exportLeadsCsvSchema,
 } from '@/app/lib/lead-schemas';
 import { dashboardCsvCell, dashboardFeature } from '@/app/admin/lib/dashboardContracts';
-import { isCrmReadRole } from '@/app/lib/team-permissions-config';
+import { isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import type { LeadActionResult } from '@/types/crm';
+
+async function verifyBatchWriteCaller(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string
+): Promise<string | null> {
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role, status, account_domain')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (
+    profileError ||
+    !profile ||
+    profile.status !== 'active' ||
+    profile.account_domain === 'client_hub' ||
+    !isCrmWriteRole(profile.role)
+  ) {
+    return 'Forbidden: Active commercial write role required for batch pipeline mutations.';
+  }
+
+  return null;
+}
 
 /**
  * Batch updates funnel stage for up to 100 candidate leads.
@@ -44,6 +67,11 @@ export async function batchUpdateLeadStatusAction(
 
     if (authError || !user) {
       return { success: false, error: 'Unauthorized: Active user session required.' };
+    }
+
+    const deniedError = await verifyBatchWriteCaller(supabase, user.id);
+    if (deniedError) {
+      return { success: false, error: deniedError };
     }
 
     const { data: rpcData, error: rpcError } = await supabase.rpc(
@@ -115,6 +143,11 @@ export async function batchReassignLeadsAction(
 
     if (authError || !user) {
       return { success: false, error: 'Unauthorized: Active user session required.' };
+    }
+
+    const deniedError = await verifyBatchWriteCaller(supabase, user.id);
+    if (deniedError) {
+      return { success: false, error: deniedError };
     }
 
     const { data: rpcData, error: rpcError } = await supabase.rpc(
@@ -191,11 +224,11 @@ export async function exportLeadsCsvAction(
     // Role, Status & Feature check
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role, status, feature_permissions')
+      .select('role, status, account_domain, feature_permissions')
       .eq('id', user.id)
       .maybeSingle();
 
-    if (!profile || profile.status !== 'active' || !isCrmReadRole(profile.role)) {
+    if (!profile || profile.status !== 'active' || profile.account_domain === 'client_hub' || !isCrmReadRole(profile.role)) {
       return {
         success: false,
         error: 'Forbidden: Active commercial CRM account required for CSV export.',
