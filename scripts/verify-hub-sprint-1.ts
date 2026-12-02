@@ -120,6 +120,23 @@ async function deployAndVerifyMigrations2To5(): Promise<void> {
       assertCondition(row.anon_exec === false, `${row.proname} must revoke EXECUTE from anon/PUBLIC`);
     }
 
+    const infraRlsRes = await client.query(
+      `SELECT n.nspname || '.' || c.relname AS fq_name, c.relrowsecurity,
+              (SELECT count(*)::int FROM pg_policies p WHERE p.schemaname = n.nspname AND p.tablename = c.relname AND p.policyname LIKE 'hub_%') AS hub_pol_count
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE (n.nspname = 'realtime' AND c.relname = 'messages')
+          OR (n.nspname = 'storage' AND c.relname = 'objects');`
+    );
+    for (const row of infraRlsRes.rows) {
+      assertCondition(row.relrowsecurity === true, `${row.fq_name} must have RLS enabled`);
+      if (row.hub_pol_count === 0) {
+        console.warn(`  [WARN] ${row.fq_name} has 0 hub_* policies (requires Supabase owner role in SQL Editor).`);
+      } else {
+        console.log(`  [PASS] ${row.fq_name} has ${row.hub_pol_count} hub_* RLS policies active.`);
+      }
+    }
+
     console.log('  [PASS] All 16 Hub tables (RLS enabled) and 12 Sprint 1 SQL functions verified.');
   } finally {
     await client.query('SELECT pg_advisory_unlock(881020262);').catch(() => {});
@@ -162,6 +179,14 @@ async function main(): Promise<void> {
     assertCondition(
       !/:\s*any\b|\bas\s+any\b|<any>|Array<any>/.test(codeNoComments),
       `Forbidden explicit 'any' type detected in ${rel}`
+    );
+    assertCondition(
+      !/@ts-ignore|@ts-expect-error/.test(raw),
+      `Forbidden TypeScript suppression directive detected in ${rel}`
+    );
+    assertCondition(
+      !/!==\s*['"]viewer['"]|!=\s*['"]viewer['"]/.test(codeNoComments),
+      `Forbidden negative 'viewer' check detected in ${rel}`
     );
     assertCondition(!/\/\/\s*={4,}|\/\/\s*-{4,}/.test(raw), `Decorative AI-slop separator detected in ${rel}`);
   }

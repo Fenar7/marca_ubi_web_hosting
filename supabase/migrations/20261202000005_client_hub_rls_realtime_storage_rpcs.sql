@@ -227,7 +227,8 @@ FROM PUBLIC, anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.work_members, public.work_tasks,
     public.hub_task_internal_notes, public.hub_channels, public.hub_channel_members,
     public.hub_drive_links, public.hub_dlp_whitelist TO authenticated;
-GRANT SELECT, INSERT, UPDATE ON public.hub_messages, public.hub_escalations, public.hub_dlp_incidents TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.hub_messages, public.hub_escalations TO authenticated;
+GRANT SELECT, UPDATE ON public.hub_dlp_incidents TO authenticated;
 GRANT SELECT, INSERT, DELETE ON public.hub_message_reactions TO authenticated;
 GRANT SELECT, INSERT ON public.hub_voice_notes TO authenticated;
 GRANT SELECT ON public.hub_message_revisions, public.hub_audit_logs, public.hub_storage_usage TO authenticated;
@@ -300,7 +301,21 @@ USING (
         AND (
             public.is_active_work_manager(work_id)
             OR (assignee_id = (SELECT auth.uid()) AND public.is_active_work_staff(work_id))
-            OR (is_client_visible = true AND status = 'client_approval')
+            OR (
+                is_client_visible = true
+                AND status = 'client_approval'
+                AND EXISTS (
+                    SELECT 1 FROM public.work_members AS wm
+                    JOIN public.profiles AS p ON p.id = wm.user_id
+                    WHERE wm.work_id = work_tasks.work_id
+                      AND wm.user_id = (SELECT auth.uid())
+                      AND wm.status = 'active'
+                      AND (wm.expires_at IS NULL OR wm.expires_at > now())
+                      AND wm.member_role IN ('client_primary', 'client_stakeholder')
+                      AND p.status = 'active'
+                      AND p.role = 'client'
+                )
+            )
         )
     )
 )
@@ -470,8 +485,16 @@ USING (
     OR (
         public.can_read_hub_channel(channel_id)
         AND (
-            revision_reason <> 'dlp_redaction'
-            OR public.is_active_work_manager(work_id)
+            public.is_active_work_manager(work_id)
+            OR (
+                revision_reason NOT IN ('dlp_redaction', 'moderator_action', 'soft_delete')
+                AND EXISTS (
+                    SELECT 1 FROM public.hub_messages AS m
+                    WHERE m.id = hub_message_revisions.message_id
+                      AND m.deleted_at IS NULL
+                      AND m.dlp_flagged = false
+                )
+            )
         )
     )
 );
@@ -499,14 +522,36 @@ USING (public.can_read_hub_channel(channel_id));
 DROP POLICY IF EXISTS "hub_voice_notes_insert_policy" ON public.hub_voice_notes;
 CREATE POLICY "hub_voice_notes_insert_policy" ON public.hub_voice_notes
 FOR INSERT TO authenticated
-WITH CHECK (uploader_id = (SELECT auth.uid()) AND public.can_write_hub_channel(channel_id));
+WITH CHECK (
+    uploader_id = (SELECT auth.uid())
+    AND public.can_write_hub_channel(channel_id)
+    AND EXISTS (
+        SELECT 1 FROM public.hub_messages AS m
+        WHERE m.id = hub_voice_notes.message_id
+          AND m.sender_id = (SELECT auth.uid())
+          AND m.message_kind = 'voice_note'
+          AND m.deleted_at IS NULL
+    )
+);
 
 DROP POLICY IF EXISTS "hub_drive_links_select_policy" ON public.hub_drive_links;
 CREATE POLICY "hub_drive_links_select_policy" ON public.hub_drive_links
 FOR SELECT TO authenticated
 USING (
-    (channel_id IS NOT NULL AND public.can_read_hub_channel(channel_id))
-    OR (channel_id IS NULL AND public.can_access_hub_project(work_id))
+    (
+        (channel_id IS NOT NULL AND public.can_read_hub_channel(channel_id))
+        OR (channel_id IS NULL AND public.can_access_hub_project(work_id))
+    )
+    AND (
+        task_id IS NULL
+        OR (SELECT public.is_super_admin())
+        OR public.is_active_work_staff(work_id)
+        OR EXISTS (
+            SELECT 1 FROM public.work_tasks AS t
+            WHERE t.id = hub_drive_links.task_id
+              AND t.is_client_visible = true
+        )
+    )
 );
 
 DROP POLICY IF EXISTS "hub_drive_links_write_policy" ON public.hub_drive_links;
@@ -520,6 +565,18 @@ WITH CHECK (
     (SELECT public.is_super_admin())
     OR (
         created_by = (SELECT auth.uid())
+        AND (
+            message_id IS NULL
+            OR EXISTS (
+                SELECT 1 FROM public.hub_messages AS m
+                WHERE m.id = hub_drive_links.message_id
+                  AND (m.sender_id = (SELECT auth.uid()) OR public.is_active_work_manager(work_id))
+            )
+        )
+        AND (
+            task_id IS NULL
+            OR public.is_active_work_staff(work_id)
+        )
         AND (
             public.is_active_work_manager(work_id)
             OR (channel_id IS NOT NULL AND is_pinned_asset = false AND public.can_write_hub_channel(channel_id))
@@ -627,6 +684,7 @@ FOR INSERT TO authenticated
 WITH CHECK (
     raised_by = (SELECT auth.uid())
     AND public.can_access_hub_project(work_id)
+    AND (channel_id IS NULL OR public.can_read_hub_channel(channel_id))
     AND EXISTS (
         SELECT 1 FROM public.work_members AS wm
         WHERE wm.work_id = hub_escalations.work_id
@@ -675,11 +733,20 @@ BEGIN
         FOR SELECT TO authenticated
         USING (
             (realtime.topic() ~ '^hub:channel:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-             AND public.can_read_hub_channel(split_part(realtime.topic(), ':', 3)::uuid))
+             AND public.can_read_hub_channel(
+                 CASE WHEN realtime.topic() ~ '^hub:channel:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                      THEN split_part(realtime.topic(), ':', 3)::uuid END
+             ))
             OR (realtime.topic() ~ '^hub:project:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-                AND public.can_access_hub_project(split_part(realtime.topic(), ':', 3)::uuid))
+                AND public.can_access_hub_project(
+                    CASE WHEN realtime.topic() ~ '^hub:project:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                         THEN split_part(realtime.topic(), ':', 3)::uuid END
+                ))
             OR (realtime.topic() ~ '^hub:user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-                AND split_part(realtime.topic(), ':', 3)::uuid = (SELECT auth.uid())
+                AND (
+                    CASE WHEN realtime.topic() ~ '^hub:user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                         THEN split_part(realtime.topic(), ':', 3)::uuid END
+                ) = (SELECT auth.uid())
                 AND EXISTS (SELECT 1 FROM public.profiles AS p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
         );
 
@@ -897,10 +964,10 @@ BEGIN
             AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$'
             AND EXISTS (
                 SELECT 1 FROM public.hub_channels AS ch
-                WHERE ch.id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f-]+/[0-9a-f-]+/' THEN (storage.foldername(name))[2]::uuid END)
-                  AND ch.work_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f-]+/[0-9a-f-]+/' THEN (storage.foldername(name))[1]::uuid END)
+                WHERE ch.id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[2]::uuid END)
+                  AND ch.work_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[1]::uuid END)
             )
-            AND public.can_read_hub_channel(CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f-]+/[0-9a-f-]+/' THEN (storage.foldername(name))[2]::uuid END)
+            AND public.can_read_hub_channel(CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[2]::uuid END)
         );
 
         DROP POLICY IF EXISTS "hub_media_insert_policy" ON storage.objects;
@@ -910,16 +977,16 @@ BEGIN
             AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$'
             AND EXISTS (
                 SELECT 1 FROM public.hub_channels AS ch
-                WHERE ch.id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f-]+/[0-9a-f-]+/' THEN (storage.foldername(name))[2]::uuid END)
-                  AND ch.work_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f-]+/[0-9a-f-]+/' THEN (storage.foldername(name))[1]::uuid END)
+                WHERE ch.id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[2]::uuid END)
+                  AND ch.work_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[1]::uuid END)
             )
-            AND public.can_write_hub_channel(CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f-]+/[0-9a-f-]+/' THEN (storage.foldername(name))[2]::uuid END)
+            AND public.can_write_hub_channel(CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[2]::uuid END)
             AND EXISTS (
                 SELECT 1 FROM public.hub_storage_usage AS su
                 WHERE su.storage_path = name
                   AND su.user_id = (SELECT auth.uid())
-                  AND su.work_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f-]+/[0-9a-f-]+/' THEN (storage.foldername(name))[1]::uuid END)
-                  AND su.channel_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f-]+/[0-9a-f-]+/' THEN (storage.foldername(name))[2]::uuid END)
+                  AND su.work_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[1]::uuid END)
+                  AND su.channel_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[2]::uuid END)
                   AND su.status = 'reserved'
                   AND su.expires_at > now()
             )
@@ -1025,6 +1092,62 @@ $$;
 
 REVOKE ALL ON FUNCTION public.bootstrap_project_hub_channels(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.bootstrap_project_hub_channels(UUID) TO authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.soft_delete_hub_message(p_message_id UUID)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+    v_uid UUID := auth.uid();
+    v_msg RECORD;
+    v_is_super_admin BOOLEAN := public.is_super_admin();
+    v_is_manager BOOLEAN;
+BEGIN
+    IF v_uid IS NULL THEN
+        RAISE EXCEPTION 'Unauthorized' USING ERRCODE = '42501';
+    END IF;
+
+    SELECT id, channel_id, work_id, sender_id, dlp_flagged, deleted_at, created_at
+    INTO v_msg
+    FROM public.hub_messages
+    WHERE id = p_message_id
+    FOR UPDATE;
+
+    IF NOT FOUND OR v_msg.deleted_at IS NOT NULL THEN
+        RETURN false;
+    END IF;
+
+    IF NOT v_is_super_admin AND NOT public.can_write_hub_channel(v_msg.channel_id) THEN
+        RAISE EXCEPTION 'Forbidden soft-delete.' USING ERRCODE = '42501';
+    END IF;
+
+    IF v_msg.dlp_flagged AND NOT v_is_super_admin THEN
+        RAISE EXCEPTION 'DLP-flagged messages cannot be deleted.' USING ERRCODE = '42501';
+    END IF;
+
+    v_is_manager := public.is_active_work_manager(v_msg.work_id);
+    IF NOT v_is_super_admin AND NOT v_is_manager THEN
+        IF v_msg.sender_id IS DISTINCT FROM v_uid THEN
+            RAISE EXCEPTION 'Forbidden soft-delete.' USING ERRCODE = '42501';
+        END IF;
+        IF now() > v_msg.created_at + INTERVAL '15 minutes' THEN
+            RAISE EXCEPTION 'Author soft-delete window (15 minutes) has expired.' USING ERRCODE = '42501';
+        END IF;
+    END IF;
+
+    UPDATE public.hub_messages
+    SET deleted_at = timezone('utc'::text, now()),
+        deleted_by = v_uid
+    WHERE id = p_message_id;
+
+    RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.soft_delete_hub_message(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.soft_delete_hub_message(UUID) TO authenticated;
 
 NOTIFY pgrst, 'reload schema';
 

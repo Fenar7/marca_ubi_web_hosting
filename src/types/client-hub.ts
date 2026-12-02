@@ -12,6 +12,7 @@ import type {
   AllProfileRole,
   ClientWorkDeliveryStage,
   ClientWorkHealthStatus,
+  ClientWorkMilestone,
 } from '@/types/crm';
 
 export type { AccountDomain };
@@ -66,7 +67,13 @@ export type HubDriveResourceType =
   | 'presentation'
   | 'folder';
 
-export type HubVoiceMimeType = 'audio/mp4' | 'audio/webm' | 'audio/ogg';
+export type HubVoiceMimeType =
+  | 'audio/mp4'
+  | 'audio/mp4;codecs=mp4a.40.2'
+  | 'audio/webm'
+  | 'audio/webm;codecs=opus'
+  | 'audio/ogg'
+  | 'audio/ogg;codecs=opus';
 
 export type HubDlpClientMode = 'hard_redact' | 'flag_and_alert';
 
@@ -138,8 +145,13 @@ export interface HubProjectSafe {
   client_progress_percent: number;
   hub_enabled: boolean;
   dlp_client_mode: HubDlpClientMode;
+  hub_enabled_at: string | null;
+  milestones: ClientWorkMilestone[];
+  deliverables_url: string | null;
   kickoff_date: string;
   target_delivery_date: string | null;
+  archived_at: string | null;
+  created_at: string;
   updated_at: string;
 }
 
@@ -203,6 +215,8 @@ export interface HubChannelItem {
   description: string | null;
   channel_type: HubChannelType;
   discipline_tag: HubDisciplineTag | null;
+  dm_participant_a?: string | null;
+  dm_participant_b?: string | null;
   is_archived: boolean;
   unread_count: number;
   last_message_at: string | null;
@@ -238,9 +252,16 @@ export interface HubMessageItem {
   id: string;
   channel_id: string;
   work_id: string;
-  sender_id: string;
+  sender_id: string | null;
   sender_display_snapshot: string;
-  sender_role_snapshot: string;
+  sender_role_snapshot:
+    | 'admin'
+    | 'manager'
+    | 'employee'
+    | 'freelancer'
+    | 'client_primary'
+    | 'client_stakeholder'
+    | 'system';
   message_kind: HubMessageKind;
   body: string;
   parent_message_id: string | null;
@@ -270,11 +291,13 @@ export interface HubEscalationItem {
   status: HubEscalationStatus;
   subject: string;
   description: string;
+  channel_id: string | null;
   message_id: string | null;
   assigned_to: string | null;
   sla_due_at: string;
   acknowledged_at: string | null;
   resolved_at: string | null;
+  resolved_by: string | null;
   resolution_summary: string | null;
   created_at: string;
   updated_at: string;
@@ -282,6 +305,7 @@ export interface HubEscalationItem {
 
 export interface HubRealtimeBroadcastEvent {
   type:
+    | 'project_updated'
     | 'message_created'
     | 'message_updated'
     | 'message_deleted'

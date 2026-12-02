@@ -134,6 +134,9 @@ describe('Client Hub Sprint 1: Progress, Validators, Drive Parser, Magic Bytes &
       assert.equal(openFile?.resource_type, 'file');
       assert.equal(openFile?.preview_embed_url, `https://drive.google.com/file/d/${fileId}/preview`);
 
+      const multiAccountDoc = parseGoogleDriveUrl(`https://docs.google.com/document/u/1/d/${fileId}/edit`);
+      assert.equal(multiAccountDoc?.resource_type, 'document');
+      assert.equal(parseGoogleDriveUrl(`https://drive.google.com:8443/file/d/${fileId}/view`), null);
       assert.equal(parseGoogleDriveUrl(`https://evil.com/file/d/${fileId}/view`), null);
       assert.equal(parseGoogleDriveUrl(`http://drive.google.com/file/d/${fileId}/view`), null);
     });
@@ -141,18 +144,26 @@ describe('Client Hub Sprint 1: Progress, Validators, Drive Parser, Magic Bytes &
 
   describe('3. verifyAudioMagicBytes()', () => {
     it('accepts valid mp4, webm, and ogg headers and blocks polyglot/malformed binaries', () => {
-      const mp4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20]);
+      const mp4 = new Uint8Array([
+        0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20,
+        0, 0, 0, 0, 0x4d, 0x34, 0x41, 0x20, 0x6d, 0x70, 0x34, 0x32,
+      ]);
       const webm = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 0x01, 0x42, 0xf7, 0x81]);
       const ogg = new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0x00, 0x02, 0, 0, 0, 0, 0, 0]);
       const svgPolyglot = new Uint8Array(Buffer.from('<svg onload=alert(1)></svg>', 'utf8'));
       const htmlPolyglot = new Uint8Array(Buffer.from('<html><script>alert(1)</script></html>', 'utf8'));
+      const commentFtypPolyglot = new Uint8Array(Buffer.from('<!--ftypM4A --><script>alert(1)</script>', 'utf8'));
+      const badBrandMp4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x3c, 0x62, 0x6f, 0x64]);
 
       assert.equal(verifyAudioMagicBytes(mp4, 'audio/mp4'), true);
       assert.equal(verifyAudioMagicBytes(webm, 'audio/webm'), true);
-      assert.equal(verifyAudioMagicBytes(ogg, 'audio/ogg'), true);
+      assert.equal(verifyAudioMagicBytes(webm, 'audio/webm;codecs=opus'), true);
+      assert.equal(verifyAudioMagicBytes(ogg, 'audio/ogg;codecs=opus'), true);
       assert.equal(verifyAudioMagicBytes(mp4, 'audio/webm'), false);
       assert.equal(verifyAudioMagicBytes(svgPolyglot, 'audio/mp4'), false);
       assert.equal(verifyAudioMagicBytes(htmlPolyglot, 'audio/webm'), false);
+      assert.equal(verifyAudioMagicBytes(commentFtypPolyglot, 'audio/mp4'), false);
+      assert.equal(verifyAudioMagicBytes(badBrandMp4, 'audio/mp4'), false);
       assert.equal(verifyAudioMagicBytes(new Uint8Array([1, 2, 3]), 'audio/mp4'), false);
     });
   });
@@ -184,6 +195,19 @@ describe('Client Hub Sprint 1: Progress, Validators, Drive Parser, Magic Bytes &
         ['support@clientbrand.com']
       );
       assert.equal(whitelisted.flagged, false);
+
+      // Forensic anti-bypass checks (partial redaction, prefix bypass, whitelist splitting, mixed words, 16+ digits)
+      const mixedLeak = scanHubTextForDlp('Join https://wa.me/971501234567 and email leak@gmail.com or 9876543210');
+      assert.equal(mixedLeak.flagged, true);
+      assert.equal(mixedLeak.sanitizedBody, DLP_REDACTION_PLACEHOLDER);
+
+      assert.equal(scanHubTextForDlp('Pay $9876543210 today').flagged, true);
+      assert.equal(scanHubTextForDlp('Code PRJ-9876543210 call me').flagged, true);
+      assert.equal(scanHubTextForDlp('Mail john@gmaacme.comil.com', ['acme.com']).flagged, true);
+      assert.equal(scanHubTextForDlp('Ping wa [dot] me / 971501234567').flagged, true);
+      assert.equal(scanHubTextForDlp('Reach 9876 five four three 210').flagged, true);
+      assert.equal(scanHubTextForDlp('Call 9876543210 123456').flagged, true);
+      assert.equal(scanHubTextForDlp('Mail john @ gmail . com').flagged, true);
     });
   });
 

@@ -101,12 +101,8 @@ BEGIN
             RAISE EXCEPTION 'Forensic DLP incident evidence fields are immutable.' USING ERRCODE = '42501';
         END IF;
 
-        IF NEW.reviewed_by IS NULL THEN
-            NEW.reviewed_by := auth.uid();
-        END IF;
-        IF NEW.reviewed_at IS NULL THEN
-            NEW.reviewed_at := timezone('utc'::text, now());
-        END IF;
+        NEW.reviewed_by := auth.uid();
+        NEW.reviewed_at := timezone('utc'::text, now());
     END IF;
     RETURN NEW;
 END;
@@ -172,6 +168,7 @@ AS $$
 DECLARE
     v_uid UUID := auth.uid();
     v_is_super_admin BOOLEAN := public.is_super_admin();
+    v_is_auth_caller BOOLEAN := current_setting('role', true) IN ('authenticated', 'anon');
 BEGIN
     IF NEW.category IN ('manager_complaint', 'billing_dispute') THEN
         NEW.target_scope := 'super_admin_only';
@@ -179,22 +176,34 @@ BEGIN
             NEW.status := 'super_admin_locked';
             NEW.assigned_to := NULL;
         END IF;
-    ELSIF TG_OP = 'INSERT' AND current_setting('role', true) IN ('authenticated', 'anon') AND NOT v_is_super_admin THEN
+    ELSIF TG_OP = 'INSERT' AND v_is_auth_caller AND NOT v_is_super_admin THEN
         NEW.status := 'submitted';
         NEW.assigned_to := NULL;
     END IF;
 
     IF TG_OP = 'INSERT' THEN
-        IF current_setting('role', true) IN ('authenticated', 'anon') THEN
+        IF v_is_auth_caller THEN
             NEW.raised_by := v_uid;
+            IF NOT v_is_super_admin THEN
+                NEW.escalation_code := 'ESC-' || lpad(nextval('public.escalation_code_seq')::text, 4, '0');
+                NEW.created_at := timezone('utc'::text, now());
+                NEW.sla_due_at := timezone('utc'::text, now()) + INTERVAL '4 hours';
+                NEW.acknowledged_at := NULL;
+                NEW.resolved_at := NULL;
+                NEW.resolved_by := NULL;
+                NEW.resolution_summary := NULL;
+            END IF;
         END IF;
     ELSE
-        IF current_setting('role', true) IN ('authenticated', 'anon') THEN
+        IF v_is_auth_caller THEN
             IF NEW.id IS DISTINCT FROM OLD.id
                OR NEW.escalation_code IS DISTINCT FROM OLD.escalation_code
                OR NEW.work_id IS DISTINCT FROM OLD.work_id
                OR NEW.raised_by IS DISTINCT FROM OLD.raised_by
                OR NEW.category IS DISTINCT FROM OLD.category
+               OR NEW.severity IS DISTINCT FROM OLD.severity
+               OR NEW.channel_id IS DISTINCT FROM OLD.channel_id
+               OR NEW.message_id IS DISTINCT FROM OLD.message_id
                OR NEW.subject IS DISTINCT FROM OLD.subject
                OR NEW.description IS DISTINCT FROM OLD.description
                OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
@@ -206,31 +215,39 @@ BEGIN
             RAISE EXCEPTION 'Confidential super_admin_only escalation scope cannot be downgraded.' USING ERRCODE = '42501';
         END IF;
 
-        IF NEW.status = 'acknowledged' AND NEW.acknowledged_at IS NULL THEN
-            NEW.acknowledged_at := timezone('utc'::text, now());
+        IF v_is_auth_caller AND NOT v_is_super_admin THEN
+            IF NEW.target_scope = 'super_admin_only' AND OLD.raised_by IS DISTINCT FROM v_uid THEN
+                RAISE EXCEPTION 'Only Super Admin may modify super_admin_only escalations.' USING ERRCODE = '42501';
+            END IF;
+
+            IF OLD.raised_by = v_uid THEN
+                IF NEW.assigned_to IS DISTINCT FROM OLD.assigned_to
+                   OR NEW.sla_due_at IS DISTINCT FROM OLD.sla_due_at
+                   OR NEW.resolution_summary IS DISTINCT FROM OLD.resolution_summary
+                   OR NEW.acknowledged_at IS DISTINCT FROM OLD.acknowledged_at THEN
+                    RAISE EXCEPTION 'Escalation raiser cannot alter assignment, SLA deadlines, or remediation metadata.' USING ERRCODE = '42501';
+                END IF;
+                IF OLD.status <> 'pending_verification' OR NEW.status NOT IN ('resolved', 'reopened') THEN
+                    RAISE EXCEPTION 'Clients may only verify or reopen escalations in pending_verification.' USING ERRCODE = '42501';
+                END IF;
+            ELSE
+                IF NEW.sla_due_at IS DISTINCT FROM OLD.sla_due_at THEN
+                    RAISE EXCEPTION 'Managers cannot alter SLA deadlines.' USING ERRCODE = '42501';
+                END IF;
+                IF NEW.status = 'resolved' AND OLD.status IS DISTINCT FROM 'resolved' THEN
+                    RAISE EXCEPTION 'Managers must transition escalations to pending_verification for client sign-off.' USING ERRCODE = '42501';
+                END IF;
+            END IF;
         END IF;
-        IF NEW.status = 'resolved' AND NEW.resolved_at IS NULL THEN
+
+        IF NEW.status = 'acknowledged' AND OLD.status IS DISTINCT FROM 'acknowledged' THEN
+            NEW.acknowledged_at := timezone('utc'::text, now());
+        ELSIF NEW.status = 'resolved' AND OLD.status IS DISTINCT FROM 'resolved' THEN
             NEW.resolved_at := timezone('utc'::text, now());
             NEW.resolved_by := COALESCE(v_uid, NEW.resolved_by);
         ELSIF NEW.status = 'reopened' THEN
             NEW.resolved_at := NULL;
             NEW.resolved_by := NULL;
-        END IF;
-
-        IF current_setting('role', true) IN ('authenticated', 'anon')
-           AND NOT v_is_super_admin
-           AND NEW.target_scope = 'super_admin_only'
-           AND NEW.raised_by IS DISTINCT FROM v_uid THEN
-            RAISE EXCEPTION 'Only Super Admin may modify super_admin_only escalations.' USING ERRCODE = '42501';
-        END IF;
-
-        IF current_setting('role', true) IN ('authenticated', 'anon')
-           AND NOT v_is_super_admin
-           AND OLD.raised_by = v_uid THEN
-            IF NEW.assigned_to IS DISTINCT FROM OLD.assigned_to
-               OR NEW.sla_due_at IS DISTINCT FROM OLD.sla_due_at THEN
-                RAISE EXCEPTION 'Escalation raiser cannot alter assignment or SLA deadlines.' USING ERRCODE = '42501';
-            END IF;
         END IF;
     END IF;
     RETURN NEW;
@@ -370,13 +387,34 @@ GRANT EXECUTE ON FUNCTION public.reserve_hub_media_slot(UUID, UUID, TEXT, BIGINT
 
 CREATE OR REPLACE FUNCTION public.commit_hub_media_slot_on_voice_note()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE
+    v_reserved_bytes BIGINT;
 BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended('marca_hub_media_quota_lock', 0));
+
+    SELECT byte_size
+    INTO v_reserved_bytes
+    FROM public.hub_storage_usage
+    WHERE storage_path = NEW.storage_path
+      AND work_id = NEW.work_id
+      AND channel_id = NEW.channel_id
+      AND user_id = NEW.uploader_id
+      AND status = 'reserved'
+      AND expires_at > timezone('utc'::text, now())
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Missing or expired media quota reservation for storage_path=%', NEW.storage_path USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.byte_size > v_reserved_bytes THEN
+        RAISE EXCEPTION 'Uploaded voice note byte_size (%) exceeds reserved quota slot (%).', NEW.byte_size, v_reserved_bytes USING ERRCODE = '23514';
+    END IF;
+
     UPDATE public.hub_storage_usage
     SET status = 'committed', committed_at = timezone('utc'::text, now()), byte_size = NEW.byte_size
-    WHERE storage_path = NEW.storage_path AND work_id = NEW.work_id AND channel_id = NEW.channel_id AND status IN ('reserved', 'committed');
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Missing valid media quota reservation for storage_path=%', NEW.storage_path USING ERRCODE = '23514';
-    END IF;
+    WHERE storage_path = NEW.storage_path AND work_id = NEW.work_id AND channel_id = NEW.channel_id;
+
     RETURN NEW;
 END;
 $$;

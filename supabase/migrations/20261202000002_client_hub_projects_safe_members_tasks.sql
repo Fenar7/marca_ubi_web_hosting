@@ -174,14 +174,34 @@ LANGUAGE plpgsql
 SET search_path = public, auth, pg_temp
 AS $$
 BEGIN
-    IF (TG_OP = 'INSERT' AND NEW.hub_enabled = true)
-       OR (TG_OP = 'UPDATE' AND (NEW.hub_enabled IS DISTINCT FROM OLD.hub_enabled OR NEW.dlp_client_mode IS DISTINCT FROM OLD.dlp_client_mode)) THEN
-        IF current_setting('role', true) IN ('authenticated', 'anon')
-           AND NOT public.is_super_admin() THEN
+    IF current_setting('role', true) IN ('authenticated', 'anon')
+       AND NOT public.is_super_admin() THEN
+        IF (TG_OP = 'INSERT' AND (NEW.hub_enabled = true OR NEW.hub_enabled_at IS NOT NULL OR NEW.hub_enabled_by IS NOT NULL))
+           OR (TG_OP = 'UPDATE' AND (
+               NEW.hub_enabled IS DISTINCT FROM OLD.hub_enabled
+               OR NEW.dlp_client_mode IS DISTINCT FROM OLD.dlp_client_mode
+               OR NEW.hub_enabled_at IS DISTINCT FROM OLD.hub_enabled_at
+               OR NEW.hub_enabled_by IS DISTINCT FROM OLD.hub_enabled_by
+           )) THEN
             RAISE EXCEPTION 'Only Super Admin may enable, disable, or change DLP mode for Client Hub access.'
                 USING ERRCODE = '42501';
         END IF;
 
+        IF TG_OP = 'UPDATE'
+           AND NEW.client_progress_percent IS DISTINCT FROM OLD.client_progress_percent
+           AND NEW.milestones IS NOT DISTINCT FROM OLD.milestones
+           AND current_setting('marca.internal_progress_sync', true) IS DISTINCT FROM '1' THEN
+            RAISE EXCEPTION 'client_progress_percent is server-computed and cannot be manually overwritten.'
+                USING ERRCODE = '42501';
+        END IF;
+
+        IF TG_OP = 'INSERT' THEN
+            NEW.hub_enabled := false;
+            NEW.hub_enabled_at := NULL;
+            NEW.hub_enabled_by := NULL;
+            NEW.client_progress_percent := 0;
+        END IF;
+    ELSE
         IF NEW.hub_enabled = true AND (TG_OP = 'INSERT' OR NOT COALESCE(OLD.hub_enabled, false)) THEN
             NEW.hub_enabled_at := timezone('utc'::text, now());
             NEW.hub_enabled_by := COALESCE(auth.uid(), NEW.hub_enabled_by);
@@ -195,7 +215,7 @@ REVOKE ALL ON FUNCTION public.guard_client_works_hub_toggle() FROM PUBLIC, anon;
 
 DROP TRIGGER IF EXISTS trg_guard_client_works_hub_toggle ON public.client_works;
 CREATE TRIGGER trg_guard_client_works_hub_toggle
-    BEFORE INSERT OR UPDATE OF hub_enabled, dlp_client_mode ON public.client_works
+    BEFORE INSERT OR UPDATE ON public.client_works
     FOR EACH ROW
     EXECUTE FUNCTION public.guard_client_works_hub_toggle();
 
@@ -481,6 +501,7 @@ DECLARE
     v_uid UUID := auth.uid();
     v_member_role TEXT;
     v_profile_role TEXT;
+    v_target_work_id UUID;
 BEGIN
     IF current_setting('role', true) NOT IN ('authenticated', 'anon') OR public.is_super_admin() THEN
         IF NEW.status IN ('completed', 'client_approved') AND NEW.completed_at IS NULL THEN
@@ -496,30 +517,58 @@ BEGIN
         RETURN NEW;
     END IF;
 
+    IF TG_OP = 'UPDATE' AND OLD.work_id IS DISTINCT FROM NEW.work_id THEN
+        RAISE EXCEPTION 'Tasks cannot be moved across client projects.' USING ERRCODE = '42501';
+    END IF;
+
+    v_target_work_id := CASE WHEN TG_OP = 'UPDATE' THEN OLD.work_id ELSE NEW.work_id END;
+
     SELECT wm.member_role, p.role
     INTO v_member_role, v_profile_role
     FROM public.work_members AS wm
     JOIN public.profiles AS p ON p.id = wm.user_id
-    WHERE wm.work_id = NEW.work_id
+    WHERE wm.work_id = v_target_work_id
       AND wm.user_id = v_uid
       AND wm.status = 'active'
       AND (wm.expires_at IS NULL OR wm.expires_at > now())
       AND p.status = 'active';
 
+    IF TG_OP = 'INSERT' THEN
+        IF v_member_role <> 'manager' OR v_profile_role NOT IN ('admin', 'sales_manager') THEN
+            RAISE EXCEPTION 'Only active project managers may create tasks.' USING ERRCODE = '42501';
+        END IF;
+        IF NEW.status = 'client_approved'
+           OR NEW.client_approved_by IS NOT NULL
+           OR NEW.client_approved_at IS NOT NULL THEN
+            RAISE EXCEPTION 'Only clients may stamp client_approved sign-off.' USING ERRCODE = '42501';
+        END IF;
+        NEW.created_by := COALESCE(v_uid, NEW.created_by);
+        IF NEW.status = 'completed' AND NEW.completed_at IS NULL THEN
+            NEW.completed_at := timezone('utc'::text, now());
+        ELSIF NEW.status <> 'completed' THEN
+            NEW.completed_at := NULL;
+        END IF;
+        RETURN NEW;
+    END IF;
+
     IF v_member_role = 'manager' AND v_profile_role IN ('admin', 'sales_manager') THEN
+        IF NEW.status = 'client_approved' AND OLD.status IS DISTINCT FROM 'client_approved' THEN
+            RAISE EXCEPTION 'Managers cannot fabricate client_approved sign-off; move task to client_approval or completed.' USING ERRCODE = '42501';
+        END IF;
         IF NEW.status IN ('completed', 'client_approved') AND NEW.completed_at IS NULL THEN
             NEW.completed_at := timezone('utc'::text, now());
         ELSIF NEW.status NOT IN ('completed', 'client_approved') THEN
             NEW.completed_at := NULL;
         END IF;
-
-        IF NEW.status = 'client_approved' AND OLD.status IS DISTINCT FROM 'client_approved' THEN
-            NEW.client_approved_at := timezone('utc'::text, now());
-            NEW.client_approved_by := v_uid;
-        END IF;
         RETURN NEW;
     ELSIF v_member_role IN ('employee', 'freelancer')
           AND v_profile_role IN ('admin', 'sales_manager', 'employee', 'freelancer') THEN
+        IF OLD.assignee_id IS DISTINCT FROM v_uid THEN
+            RAISE EXCEPTION 'Contributors may only update tasks assigned to them.' USING ERRCODE = '42501';
+        END IF;
+        IF OLD.status IN ('client_approved', 'completed') THEN
+            RAISE EXCEPTION 'Contributors cannot mutate already approved or completed tasks.' USING ERRCODE = '42501';
+        END IF;
         IF OLD.work_id IS DISTINCT FROM NEW.work_id
            OR OLD.milestone_id IS DISTINCT FROM NEW.milestone_id
            OR OLD.assignee_id IS DISTINCT FROM NEW.assignee_id
@@ -584,7 +633,7 @@ REVOKE ALL ON FUNCTION public.guard_work_task_role_mutations() FROM PUBLIC, anon
 
 DROP TRIGGER IF EXISTS trg_guard_work_task_role_mutations ON public.work_tasks;
 CREATE TRIGGER trg_guard_work_task_role_mutations
-    BEFORE UPDATE ON public.work_tasks
+    BEFORE INSERT OR UPDATE ON public.work_tasks
     FOR EACH ROW EXECUTE FUNCTION public.guard_work_task_role_mutations();
 
 -- 5. Deterministic Progress Synchronization
@@ -699,6 +748,7 @@ AS $$
 DECLARE
     v_new_progress SMALLINT;
 BEGIN
+    PERFORM set_config('marca.internal_progress_sync', '1', true);
     IF TG_OP IN ('INSERT', 'UPDATE') THEN
         SELECT public.compute_client_work_progress(cw.id, cw.milestones) INTO v_new_progress
         FROM public.client_works AS cw WHERE cw.id = NEW.work_id;
@@ -720,6 +770,7 @@ BEGIN
             END IF;
         END IF;
     END IF;
+    PERFORM set_config('marca.internal_progress_sync', '0', true);
 
     RETURN COALESCE(NEW, OLD);
 END;

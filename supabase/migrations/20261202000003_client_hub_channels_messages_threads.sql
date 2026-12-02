@@ -89,6 +89,21 @@ BEGIN
         RAISE EXCEPTION 'Channel work_id cannot be reassigned.' USING ERRCODE = '42501';
     END IF;
 
+    IF TG_OP = 'UPDATE' AND current_setting('role', true) IN ('authenticated', 'anon') AND NOT public.is_super_admin() THEN
+        IF NEW.dm_participant_a IS DISTINCT FROM OLD.dm_participant_a
+           OR NEW.dm_participant_b IS DISTINCT FROM OLD.dm_participant_b
+           OR NEW.created_by IS DISTINCT FROM OLD.created_by THEN
+            RAISE EXCEPTION 'DM participants and channel creator cannot be reassigned.' USING ERRCODE = '42501';
+        END IF;
+        IF NEW.slug IS DISTINCT FROM OLD.slug
+           AND (
+               OLD.channel_type = 'direct_monitored'
+               OR lower(OLD.slug) IN ('general', 'deliverables', 'internal-ops', 'financials', 'executive-retainer')
+           ) THEN
+            RAISE EXCEPTION 'Default and direct-monitored channel slugs are immutable.' USING ERRCODE = '42501';
+        END IF;
+    END IF;
+
     IF lower(NEW.slug) IN ('financials', 'executive-retainer')
        AND NEW.channel_type <> 'super_admin_client_only' THEN
         RAISE EXCEPTION 'Reserved financial channel slug must use super_admin_client_only channel_type.' USING ERRCODE = '23514';
@@ -262,6 +277,41 @@ CREATE TABLE IF NOT EXISTS public.hub_message_revisions (
 CREATE INDEX IF NOT EXISTS idx_hub_message_revisions_msg_rev ON public.hub_message_revisions (message_id, revision_number DESC);
 REVOKE UPDATE, DELETE ON public.hub_message_revisions FROM PUBLIC, anon, authenticated;
 
+CREATE OR REPLACE FUNCTION public.sql_dlp_contains_contact_info(p_text TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+IMMUTABLE
+SET search_path = pg_catalog, public
+AS $$
+DECLARE
+    v_clean TEXT;
+BEGIN
+    IF p_text IS NULL OR btrim(p_text) = '' THEN
+        RETURN false;
+    END IF;
+
+    v_clean := regexp_replace(p_text, E'[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]', '', 'g');
+    v_clean := regexp_replace(v_clean, '\s*(?:\[at\]|\(at\)|\{at\}|<at>|_at_|\(a\)|\bat\b)\s*', '@', 'gi');
+    v_clean := regexp_replace(v_clean, '\s*(?:\[dot\]|\(dot\)|\{dot\}|<dot>|_dot_|\bdot\b)\s*', '.', 'gi');
+
+    IF v_clean ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' THEN
+        RETURN true;
+    END IF;
+
+    IF v_clean ~* '(?:wa\.me|chat\.whatsapp\.com|api\.whatsapp\.com|t\.me|telegram\.me|calendly\.com|cal\.com|linkedin\.com\s*/\s*in)\s*/' THEN
+        RETURN true;
+    END IF;
+
+    v_clean := regexp_replace(v_clean, '\b\d{4}-\d{2}-\d{2}\b', ' ', 'g');
+    v_clean := regexp_replace(v_clean, '\b(?:PRJ|ESC|LD)-\d{1,6}(?!\d)', ' ', 'gi');
+    v_clean := regexp_replace(v_clean, '(?:₹|\$|€|£)\s*(?:\d{1,3}(?:,\d{3})+|\d{1,6})(?:\.\d{1,2})?(?![\d,])', ' ', 'g');
+
+    RETURN v_clean ~ '(?:\+?\d[\s()./-]*){7,}\d';
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.sql_dlp_contains_contact_info(TEXT) FROM PUBLIC, anon;
+
 CREATE OR REPLACE FUNCTION public.hub_messages_before_insert_guard()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -276,6 +326,10 @@ DECLARE
     v_parent_deleted TIMESTAMPTZ;
     v_quote_channel UUID;
     v_quote_work UUID;
+    v_member_role TEXT;
+    v_member_alias TEXT;
+    v_profile_role TEXT;
+    v_profile_name TEXT;
 BEGIN
     PERFORM 1 FROM public.client_works WHERE id = NEW.work_id FOR SHARE;
     IF v_uid IS NOT NULL THEN
@@ -288,6 +342,45 @@ BEGIN
         END IF;
         IF NOT public.can_write_hub_channel(NEW.channel_id) THEN
             RAISE EXCEPTION 'Forbidden: channel write access denied or project Hub disabled.' USING ERRCODE = '42501';
+        END IF;
+
+        SELECT wm.member_role, wm.public_display_alias, p.role, p.full_name
+        INTO v_member_role, v_member_alias, v_profile_role, v_profile_name
+        FROM public.profiles AS p
+        LEFT JOIN public.work_members AS wm
+            ON wm.work_id = NEW.work_id
+           AND wm.user_id = p.id
+           AND wm.status = 'active'
+           AND (wm.expires_at IS NULL OR wm.expires_at > now())
+        WHERE p.id = v_uid;
+
+        IF v_profile_role = 'admin' THEN
+            NEW.sender_role_snapshot := 'admin';
+        ELSIF v_member_role IS NOT NULL THEN
+            NEW.sender_role_snapshot := v_member_role;
+        ELSE
+            RAISE EXCEPTION 'Forbidden: active project membership required.' USING ERRCODE = '42501';
+        END IF;
+
+        NEW.sender_display_snapshot := COALESCE(NULLIF(btrim(v_member_alias), ''), NULLIF(btrim(v_profile_name), ''), 'Hub Member');
+
+        IF NOT public.is_super_admin() AND NOT public.is_active_work_manager(NEW.work_id) THEN
+            IF NEW.message_kind IN ('system_event', 'milestone_card') THEN
+                RAISE EXCEPTION 'Forbidden: system_event and milestone_card messages require leadership privilege.' USING ERRCODE = '42501';
+            END IF;
+            NEW.is_pinned := false;
+        END IF;
+
+        NEW.reply_count := 0;
+        NEW.last_reply_at := NULL;
+        NEW.reply_participant_ids := '{}';
+        NEW.edited_at := NULL;
+        NEW.deleted_at := NULL;
+        NEW.deleted_by := NULL;
+        NEW.dlp_flagged := false;
+
+        IF public.sql_dlp_contains_contact_info(NEW.body) THEN
+            RAISE EXCEPTION 'Direct client message writes containing unredacted contact info are blocked; route through DLP gateway.' USING ERRCODE = '42501';
         END IF;
     END IF;
 
@@ -385,6 +478,9 @@ BEGIN
         END IF;
 
         IF NEW.body IS DISTINCT FROM OLD.body THEN
+            IF OLD.deleted_at IS NOT NULL THEN
+                RAISE EXCEPTION 'Soft-deleted messages cannot be edited.' USING ERRCODE = '42501';
+            END IF;
             IF OLD.dlp_flagged AND NOT v_is_super_admin AND NOT v_is_project_manager THEN
                 RAISE EXCEPTION 'DLP-flagged messages are forensically locked and cannot be edited.' USING ERRCODE = '42501';
             END IF;
@@ -392,9 +488,12 @@ BEGIN
                 RAISE EXCEPTION 'Only the author or moderation leadership may edit message content.' USING ERRCODE = '42501';
             END IF;
             IF OLD.sender_id = v_uid AND NOT v_is_super_admin AND NOT v_is_project_manager THEN
-                IF OLD.deleted_at IS NOT NULL OR now() > OLD.created_at + INTERVAL '15 minutes' THEN
+                IF now() > OLD.created_at + INTERVAL '15 minutes' THEN
                     RAISE EXCEPTION 'Message edit window (15 minutes) has expired.' USING ERRCODE = '42501';
                 END IF;
+            END IF;
+            IF public.sql_dlp_contains_contact_info(NEW.body) THEN
+                RAISE EXCEPTION 'Direct client message edits containing unredacted contact info are blocked; route through DLP gateway.' USING ERRCODE = '42501';
             END IF;
             NEW.body := regexp_replace(COALESCE(NEW.body, ''), E'[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]', '', 'g');
             NEW.edited_at := timezone('utc'::text, now());
@@ -416,6 +515,9 @@ BEGIN
                 IF now() > OLD.created_at + INTERVAL '15 minutes' THEN
                     RAISE EXCEPTION 'Author soft-delete window (15 minutes) has expired.' USING ERRCODE = '42501';
                 END IF;
+            END IF;
+            IF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL THEN
+                NEW.deleted_at := timezone('utc'::text, now());
             END IF;
             NEW.deleted_by := CASE WHEN NEW.deleted_at IS NOT NULL THEN COALESCE(v_uid, NEW.deleted_by) ELSE NULL END;
         ELSIF NEW.deleted_by IS DISTINCT FROM OLD.deleted_by THEN
@@ -556,6 +658,33 @@ CREATE TABLE IF NOT EXISTS public.hub_drive_links (
 CREATE INDEX IF NOT EXISTS idx_hub_drive_links_work_pinned ON public.hub_drive_links (work_id, is_pinned_asset, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_hub_drive_links_channel ON public.hub_drive_links (channel_id, created_at DESC) WHERE channel_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_hub_drive_links_task ON public.hub_drive_links (task_id) WHERE task_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION public.guard_hub_drive_links_immutable()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+BEGIN
+    IF current_setting('role', true) IN ('authenticated', 'anon') AND NOT public.is_super_admin() THEN
+        IF NEW.work_id IS DISTINCT FROM OLD.work_id
+           OR NEW.channel_id IS DISTINCT FROM OLD.channel_id
+           OR NEW.message_id IS DISTINCT FROM OLD.message_id
+           OR NEW.task_id IS DISTINCT FROM OLD.task_id
+           OR NEW.created_by IS DISTINCT FROM OLD.created_by THEN
+            RAISE EXCEPTION 'Drive link association keys and creator are immutable.' USING ERRCODE = '42501';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.guard_hub_drive_links_immutable() FROM PUBLIC, anon;
+
+DROP TRIGGER IF EXISTS trg_guard_hub_drive_links_immutable ON public.hub_drive_links;
+CREATE TRIGGER trg_guard_hub_drive_links_immutable
+    BEFORE UPDATE ON public.hub_drive_links
+    FOR EACH ROW EXECUTE FUNCTION public.guard_hub_drive_links_immutable();
 
 CREATE OR REPLACE FUNCTION public.get_hub_channel_feed(
     p_channel_id UUID,

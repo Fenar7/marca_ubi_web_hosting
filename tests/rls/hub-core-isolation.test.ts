@@ -421,5 +421,125 @@ describe('Client Hub Sprint 1: PostgreSQL RLS & Trigger Isolation Matrix', () =>
     assert.equal(slotQuotaFull.rows[0].res.allowed, false);
     assert.equal(slotQuotaFull.rows[0].res.http_status, 413);
     assert.equal(slotQuotaFull.rows[0].res.code, 'HUB_MEDIA_QUOTA_EXCEEDED');
+
+    await client.query(`DELETE FROM public.hub_storage_usage WHERE work_id = $1;`, [workAId]);
+  });
+
+  it('Round-1 Forensic Hardening: blocks DLP/spoofed inserts, soft-delete revision leaks, hidden Drive links, cross-project task moves & 1-byte quota bypass', async () => {
+    // 1. Sales Exec has zero Hub access unless in work_members, and client cannot see #internal-ops
+    const salesHub = await queryAs(ids.salesExec, `SELECT count(*)::int AS cnt FROM public.hub_projects_safe WHERE work_id = $1;`, [workAId]);
+    assert.equal(salesHub.rows[0].cnt, 0);
+    const clientInternal = await queryAs(ids.clientPrimary, `SELECT count(*)::int AS cnt FROM public.hub_channels WHERE id = $1;`, [internalChannelAId]);
+    assert.equal(clientInternal.rows[0].cnt, 0);
+
+    // 2. Direct PostgREST INSERT into hub_messages overwrites spoofed sender_role_snapshot, blocks system_event & blocks Layer-3 raw PII
+    const spoofedMsg = await queryAs(
+      ids.clientPrimary,
+      `INSERT INTO public.hub_messages (channel_id, work_id, sender_id, sender_display_snapshot, sender_role_snapshot, message_kind, body, is_pinned, client_nonce)
+       VALUES ($1, $2, $3, 'Fake Admin', 'admin', 'text', 'Clean direct post', true, $4)
+       RETURNING sender_role_snapshot, is_pinned;`,
+      [generalChannelAId, workAId, ids.clientPrimary, randomUUID()]
+    );
+    assert.equal(spoofedMsg.rows[0].sender_role_snapshot, 'client_primary');
+    assert.equal(spoofedMsg.rows[0].is_pinned, false);
+
+    await assert.rejects(
+      () =>
+        queryAs(
+          ids.clientPrimary,
+          `INSERT INTO public.hub_messages (channel_id, work_id, sender_id, sender_display_snapshot, sender_role_snapshot, message_kind, body, client_nonce)
+           VALUES ($1, $2, $3, 'X', 'client_primary', 'system_event', 'Spoofed banner', $4);`,
+          [generalChannelAId, workAId, ids.clientPrimary, randomUUID()]
+        ),
+      (err: { code?: string }) => err.code === '42501'
+    );
+
+    await assert.rejects(
+      () =>
+        queryAs(
+          ids.clientPrimary,
+          `INSERT INTO public.hub_messages (channel_id, work_id, sender_id, sender_display_snapshot, sender_role_snapshot, message_kind, body, client_nonce)
+           VALUES ($1, $2, $3, 'X', 'client_primary', 'text', 'Call me 9876543210 or leak@gmail.com', $4);`,
+          [generalChannelAId, workAId, ids.clientPrimary, randomUUID()]
+        ),
+      (err: { code?: string }) => err.code === '42501'
+    );
+
+    // 3. Soft-deleted message revisions & dlp_redaction revisions stay hidden from clients/freelancers
+    const revLeakCheck = await queryAs(
+      ids.activeFreelancer,
+      `SELECT count(*)::int AS cnt FROM public.hub_message_revisions WHERE message_id = $1;`,
+      [msgCleanId]
+    );
+    assert.equal(revLeakCheck.rows[0].cnt, 1, 'Clean user_edit revision visible');
+    await queryAs(
+      ids.clientPrimary,
+      `SELECT public.soft_delete_hub_message($1);`,
+      [msgCleanId]
+    );
+    const revAfterSoftDelete = await queryAs(
+      ids.activeFreelancer,
+      `SELECT count(*)::int AS cnt FROM public.hub_message_revisions WHERE message_id = $1;`,
+      [msgCleanId]
+    );
+    assert.equal(revAfterSoftDelete.rows[0].cnt, 0, 'Soft-deleted message revisions must be hidden from non-admins');
+
+    // 4. Hidden internal task Drive links are invisible to clients
+    await client.query(
+      `INSERT INTO public.hub_drive_links (work_id, task_id, created_by, drive_file_id, resource_type, raw_url, canonical_url, preview_embed_url, title)
+       VALUES ($1, $2, $3, '1AbCdEfGhIjKlMnOpQrStUvWxYz', 'document', 'https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit', 'https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view', 'https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/preview', 'Internal Margin Doc');`,
+      [workAId, hiddenTaskAId, ids.manager]
+    );
+    const clientDriveHidden = await queryAs(
+      ids.clientPrimary,
+      `SELECT count(*)::int AS cnt FROM public.hub_drive_links WHERE task_id = $1;`,
+      [hiddenTaskAId]
+    );
+    assert.equal(clientDriveHidden.rows[0].cnt, 0);
+
+    // 5. Cross-project task move & forged client_approved INSERT & progress spoofing blocked
+    await assert.rejects(
+      () => queryAs(ids.manager, `UPDATE public.work_tasks SET work_id = $1 WHERE id = $2;`, [workBId, hiddenTaskAId]),
+      (err: { code?: string }) => err.code === '42501'
+    );
+    await assert.rejects(
+      () =>
+        queryAs(
+          ids.manager,
+          `INSERT INTO public.work_tasks (work_id, milestone_id, created_by, title, status, client_approved_by)
+           VALUES ($1, 'm1', $2, 'Forged Signoff', 'client_approved', $3);`,
+          [workAId, ids.manager, ids.clientPrimary]
+        ),
+      (err: { code?: string }) => err.code === '42501'
+    );
+    await assert.rejects(
+      () => queryAs(ids.manager, `UPDATE public.client_works SET client_progress_percent = 99 WHERE id = $1;`, [workAId]),
+      (err: { code?: string }) => err.code === '42501'
+    );
+
+    // 6. 1-byte quota reservation + larger voice note commit blocked (C-2)
+    const tinyPath = `${workAId}/${generalChannelAId}/${randomUUID()}.webm`;
+    const slotTiny = await queryAs(
+      ids.clientPrimary,
+      `SELECT public.reserve_hub_media_slot($1, $2, $3, 12) AS res;`,
+      [workAId, generalChannelAId, tinyPath]
+    );
+    assert.equal(slotTiny.rows[0].res.allowed, true);
+    const voiceMsg = await queryAs(
+      ids.clientPrimary,
+      `INSERT INTO public.hub_messages (channel_id, work_id, sender_id, sender_display_snapshot, sender_role_snapshot, message_kind, body, client_nonce)
+       VALUES ($1, $2, $3, 'Chris', 'client_primary', 'voice_note', 'Voice note', $4) RETURNING id;`,
+      [generalChannelAId, workAId, ids.clientPrimary, randomUUID()]
+    );
+    await assert.rejects(
+      () =>
+        queryAs(
+          ids.clientPrimary,
+          `INSERT INTO public.hub_voice_notes (message_id, channel_id, work_id, uploader_id, storage_path, mime_type, byte_size, duration_ms, waveform_peaks)
+           VALUES ($1, $2, $3, $4, $5, 'audio/webm', 2048, 2500, $6);`,
+          [voiceMsg.rows[0].id, generalChannelAId, workAId, ids.clientPrimary, tinyPath, Array(64).fill(42)]
+        ),
+      (err: { code?: string }) => err.code === '23514'
+    );
   });
 });
