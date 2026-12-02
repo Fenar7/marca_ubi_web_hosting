@@ -46,8 +46,8 @@ export function sanitizeRedirectUrl(targetUrl?: string | null, defaultFallback: 
     return defaultFallback;
   }
 
-  // Reject literal, percent-encoded, and double-encoded dot-segment traversal
-  if (/(?:^|\/|\\|%2f|%5c|%252f|%255c)(?:\.\.|%2e%2e|%2e\.|\.%2e|%252e)(?:$|\/|\\|%2f|%5c|%252f|%255c|\?|#)/i.test(trimmed)) {
+  // Reject literal, percent-encoded, and double-encoded dot-segment traversal (e.g. /admin/%252e%252e/hub)
+  if (/(?:^|\/|\\|%2f|%5c|%252f|%255c)(?:\.|%2e|%252e){2}(?:$|\/|\\|%2f|%5c|%252f|%255c|\?|#)/i.test(trimmed)) {
     return defaultFallback;
   }
 

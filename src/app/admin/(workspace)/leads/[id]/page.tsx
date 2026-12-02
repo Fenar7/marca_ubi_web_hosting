@@ -38,7 +38,7 @@ export async function generateMetadata(
   const { id } = await props.params;
   const { user, profile } = await getCachedCallerProfile();
 
-  if (!user || !profile || profile.status !== 'active' || !isCrmReadRole(profile.role)) {
+  if (!user || !profile || profile.status !== 'active' || profile.account_domain === 'client_hub' || !isCrmReadRole(profile.role)) {
     return {
       title: 'Client 360° Dossier | Marca Ubi Enterprise CRM',
       robots: { index: false, follow: false },
@@ -93,6 +93,10 @@ export default async function LeadDossierPage(
 
   if (!profile || profile.status !== 'active') {
     redirect('/admin/login?error=account_suspended');
+  }
+
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
   }
 
   if (!isCrmReadRole(profile.role)) {

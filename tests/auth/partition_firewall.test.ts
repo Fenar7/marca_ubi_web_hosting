@@ -200,6 +200,8 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
       assert.equal(sanitizeScopedRedirectUrl('javascript:alert(1)', ['/hub'], '/hub'), '/hub');
       assert.equal(sanitizeScopedRedirectUrl('/admin/%0d%0aSet-Cookie:x=1', ['/admin'], '/admin'), '/admin');
       assert.equal(sanitizeScopedRedirectUrl('/hub/%00evil', ['/hub'], '/hub'), '/hub');
+      assert.equal(sanitizeScopedRedirectUrl('/admin/%252e%252e/hub', ['/admin'], '/admin'), '/admin');
+      assert.equal(sanitizeScopedRedirectUrl('/hub/%252e%252e/admin', ['/hub'], '/hub'), '/hub');
       assert.equal(sanitizeScopedRedirectUrl('/admin/%2e%2e/hub', ['/admin'], '/admin'), '/admin');
       assert.equal(sanitizeScopedRedirectUrl('/admin/..%2fhub', ['/admin'], '/admin'), '/admin');
     });

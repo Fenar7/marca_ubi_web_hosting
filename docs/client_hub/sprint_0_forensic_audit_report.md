@@ -53,6 +53,13 @@ Two independent forensic subagents (`SQL & RLS Re-Auditor` and `Edge Perimeter &
 
 ---
 
-## Round 3 Forensic Re-Audit Status
+## Round 3 Forensic Re-Audit & Final Closeout
 
-*Pending final clean-pass verification on pushed Round 2 remediation commit.*
+Two independent Round 3 forensic verification subagents reviewed commit `67a14c2` against `PRD-MARCA-CLIENT-HUB-2026-V1`:
+
+1. **Forensic SQL & RLS Verifier Verdict:** **PASS — 0 CRITICAL, 0 HIGH, 0 MEDIUM remaining** across Migration `20261202000001`, prior 34 migrations, all 17 `public.profiles` columns (`self_update_preserves_locked_fields` + 4 mutable/trigger-managed fields), 11/11 security functions, unassigned-lead `IS DISTINCT FROM` guard in `batch_update_lead_status`, superseded 6-arg `get_works_workspace_summary` overload removal, and `verify-hub-sprint-0.ts` assertions.
+2. **Forensic Perimeter & TS Verifier Verdict:** Verified `0 CRITICAL` and `0 HIGH` remaining across `src/proxy.ts`, `next.config.ts`, `team-permissions-config.ts`, `server.ts`, Server Actions, API routes, and `partition_firewall.test.ts`; identified 2 remaining **MEDIUM** edge hardening gaps, both immediately remediated and re-verified:
+   - **`src/app/lib/auth-redirect.ts` (`L50`):** Updated dot-segment traversal regex to `(?:\.|%2e|%252e){2}` so double-encoded `/admin/%252e%252e/hub` and `/hub/%252e%252e/admin` are rejected directly by `sanitizeRedirectUrl()` / `sanitizeScopedRedirectUrl()`; added assertions in `tests/auth/partition_firewall.test.ts`.
+   - **Dynamic SSR Dossier Routes (`deals/[id]/page.tsx`, `leads/[id]/page.tsx`, `team/[id]/page.tsx`):** Added explicit `profile.account_domain === 'client_hub'` $\rightarrow$ `redirect('/hub')` guards (plus `generateMetadata` & `isCrmReadRole()` guards on `team/[id]/page.tsx` using `getCachedCallerProfile()`).
+
+*All 4 CTO Gate Blocks, live PostgreSQL checks, ESLint `--max-warnings=0`, `npm run typecheck`, `npm run test:rls`, extended test suites (`126/126`), and `npm run build` (`51/51` routes) re-passed after the final edit.*
