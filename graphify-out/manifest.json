@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1796194307.0084538,
-    "seen": 1796206214.5797296,
-    "ast_hash": "90449cf582b042a1ade79a7828f85136",
+    "mtime": 1796243324.197482,
+    "seen": 1796243841.8643103,
+    "ast_hash": "8fc0468b099273eceee140071adcabbf",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -7764,99 +7764,195 @@
     "semantic_hash": ""
   },
   "scripts/verify-hub-sprint-4.ts": {
-    "mtime": 1796241016.3508463,
-    "seen": 1796241951.9112566,
-    "ast_hash": "faa74199a76808a67cca7b1fd59d3b4c",
+    "mtime": 1796243243.4748857,
+    "seen": 1796243841.8780265,
+    "ast_hash": "9bf754c3d11d49ef6cb22fab5d5e04d2",
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-messaging.ts": {
-    "mtime": 1796242107.400864,
-    "seen": 1796242620.573756,
-    "ast_hash": "7a924e8469c4161d5d93d8f5ffb1f4bf",
+    "mtime": 1796243393.5937057,
+    "seen": 1796243841.8843675,
+    "ast_hash": "1de8e0ddfc68870d825eed1509611949",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/HubWorkspaceClient.tsx": {
-    "mtime": 1796242113.243929,
-    "seen": 1796242620.7336516,
-    "ast_hash": "aba81c2f608dd409e86b4d59c4d7d8f4",
+    "mtime": 1796243243.4763925,
+    "seen": 1796243841.9744408,
+    "ast_hash": "66c72004a948d88c9124d3638b3f6eed",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubLeftRail.tsx": {
-    "mtime": 1796240799.758762,
-    "seen": 1796241952.016836,
-    "ast_hash": "646c30b8538ebddce4947a52ba4a2ef0",
+    "mtime": 1796243243.4804006,
+    "seen": 1796243841.9744408,
+    "ast_hash": "8789cee3aa949744ffabdf06d4a22e62",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubMessageFeed.tsx": {
-    "mtime": 1796240887.880055,
-    "seen": 1796241952.016836,
-    "ast_hash": "96f053243ed770f4849c96932b4be452",
+    "mtime": 1796243471.9590347,
+    "seen": 1796243841.9744408,
+    "ast_hash": "1864fa89a75d9c8f98abe41fb02b0348",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubMessageItem.tsx": {
-    "mtime": 1796240880.2798529,
-    "seen": 1796241952.016836,
-    "ast_hash": "5a2056186b5773edd5137c45a833c933",
+    "mtime": 1796243468.9940197,
+    "seen": 1796243841.9744408,
+    "ast_hash": "fa20ab10d13f311d9b80a86af0a57eb6",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubMilestonesView.tsx": {
-    "mtime": 1796240956.3466568,
-    "seen": 1796241952.016836,
-    "ast_hash": "f33c1eacb33bd9e2a34ef3baffa8a977",
+    "mtime": 1796243243.4833982,
+    "seen": 1796243841.9744408,
+    "ast_hash": "401ebd9b63a638ac23c262e375c6a5d5",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubRightDrawer.tsx": {
-    "mtime": 1796242110.8842049,
-    "seen": 1796242620.7341921,
-    "ast_hash": "f6f5ab61424a8ac60b537d9a88ac8965",
+    "mtime": 1796243243.4833982,
+    "seen": 1796243841.9744408,
+    "ast_hash": "1ab3d66c8b5659974772445119c8ceb1",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/page.tsx": {
-    "mtime": 1796241382.5361004,
-    "seen": 1796241952.016836,
-    "ast_hash": "a1f8f8d12db3852f9aef79017c8cd4e4",
+    "mtime": 1796243243.4833982,
+    "seen": 1796243841.9744408,
+    "ast_hash": "827a3f4f5222c8e4bf15a5e6c31679b5",
     "semantic_hash": ""
   },
   "src/app/hub/lib/useHubRealtime.ts": {
-    "mtime": 1796240708.2955875,
-    "seen": 1796241952.016836,
-    "ast_hash": "e944aa1c2651f0e4f32bbee6283bff6f",
+    "mtime": 1796243243.4849088,
+    "seen": 1796243841.976442,
+    "ast_hash": "bda7afcd77056194023fc3649c0a1f26",
     "semantic_hash": ""
   },
   "src/app/hub/page.tsx": {
-    "mtime": 1796240727.611115,
-    "seen": 1796241952.0178359,
-    "ast_hash": "555b2a06ba915d8bd913195eba3460eb",
+    "mtime": 1796243243.4849088,
+    "seen": 1796243841.976442,
+    "ast_hash": "4bd2b4dfde440b8284ec8ed333b36b0c",
     "semantic_hash": ""
   },
   "tests/actions/hub-chat-and-threads.test.ts": {
-    "mtime": 1796240991.7953296,
-    "seen": 1796241952.054468,
-    "ast_hash": "69731af43afe086296bde791ce3a6cd7",
+    "mtime": 1796243243.4849088,
+    "seen": 1796243842.0088475,
+    "ast_hash": "b6417ec93c8e27a82c9fd007422b1cc6",
     "semantic_hash": ""
   },
   "tests/rls/hub-realtime-and-channels.test.ts": {
-    "mtime": 1796241481.2960894,
-    "seen": 1796241952.0688837,
-    "ast_hash": "f2740010fa9fe9aacb3c043c76e2dd2a",
+    "mtime": 1796243243.4849088,
+    "seen": 1796243842.019909,
+    "ast_hash": "4b7185401830271947a16e873e6708e3",
     "semantic_hash": ""
   },
   "docs/client_hub/pr_sprint_4.md": {
-    "mtime": 1796241906.4868543,
-    "seen": 1796242620.8599927,
-    "ast_hash": "8d647b76cbf6e95b6e4b427af2b91b2e",
+    "mtime": 1796243243.3603032,
+    "seen": 1796243842.0580177,
+    "ast_hash": "ad35a79ac68a142dcf2d414caba25270",
     "semantic_hash": ""
   },
   "docs/client_hub/sprint_4_forensic_audit_report.md": {
-    "mtime": 1796242139.1166005,
-    "seen": 1796242620.8609912,
-    "ast_hash": "01c5cdbb11c5b6e6144cf3b6f0733e90",
+    "mtime": 1796243243.360819,
+    "seen": 1796243842.0590162,
+    "ast_hash": "46dce26c04ab9b9dabbdf22e26848db1",
+    "semantic_hash": ""
+  },
+  "scripts/verify-hub-sprint-5.ts": {
+    "mtime": 1796243501.6268308,
+    "seen": 1796243841.8780265,
+    "ast_hash": "caad21a99e7600abff85f875c98a96c6",
+    "semantic_hash": ""
+  },
+  "src/app/api/hub/drive/unfurl/route.ts": {
+    "mtime": 1796243362.51476,
+    "seen": 1796243841.94861,
+    "ast_hash": "e13e4b535d6da9fc5505e8d95cc56837",
+    "semantic_hash": ""
+  },
+  "src/app/api/hub/media/signed-url/route.ts": {
+    "mtime": 1796243574.4080925,
+    "seen": 1796243841.94861,
+    "ast_hash": "e9ff8c568f6e7c5e5bfaca357e2b79ad",
+    "semantic_hash": ""
+  },
+  "src/app/api/hub/media/upload-url/route.ts": {
+    "mtime": 1796244033.769143,
+    "seen": 1796244420.905823,
+    "ast_hash": "4d0dd80080659573aa2345f487e9bad9",
+    "semantic_hash": ""
+  },
+  "src/app/hub/[projectCode]/components/GoogleDriveCard.tsx": {
+    "mtime": 1796243423.1463106,
+    "seen": 1796243841.9744408,
+    "ast_hash": "76dc805042a05c90e3acdc6c53cf517a",
+    "semantic_hash": ""
+  },
+  "src/app/hub/[projectCode]/components/GoogleDrivePreviewModal.tsx": {
+    "mtime": 1796243449.1944304,
+    "seen": 1796243841.9744408,
+    "ast_hash": "cb4c6b94f5870b6b70589d80b1cb79a5",
+    "semantic_hash": ""
+  },
+  "src/app/hub/[projectCode]/components/VoiceRecorderComposer.tsx": {
+    "mtime": 1796244031.1933155,
+    "seen": 1796244420.9353774,
+    "ast_hash": "d67e597af87e1628d44f6d37c0076476",
+    "semantic_hash": ""
+  },
+  "src/app/hub/[projectCode]/components/VoiceWaveformPlayer.tsx": {
+    "mtime": 1796244027.5066936,
+    "seen": 1796244420.9353774,
+    "ast_hash": "4092bc1c22070a28077e582fa02987e4",
+    "semantic_hash": ""
+  },
+  "src/app/hub/lib/voice-recorder.ts": {
+    "mtime": 1796243331.2684164,
+    "seen": 1796243841.976442,
+    "ast_hash": "968439b81a7de9cf87e7bdea8f985ecb",
+    "semantic_hash": ""
+  },
+  "src/app/hub/lib/voiceDraftStorage.ts": {
+    "mtime": 1796243327.6560354,
+    "seen": 1796243841.976442,
+    "ast_hash": "4e3b7f5084e455ddbe9132896e34c373",
+    "semantic_hash": ""
+  },
+  "src/types/fix-webm-duration.d.ts": {
+    "mtime": 1796243324.2153533,
+    "seen": 1796243842.000292,
+    "ast_hash": "3335457362ca208836f9b25640fd5763",
+    "semantic_hash": ""
+  },
+  "tests/database/hub-storage-quota-lock.test.ts": {
+    "mtime": 1796243498.1661513,
+    "seen": 1796243842.011363,
+    "ast_hash": "6bde4422403426fc09acb3c2460564b6",
+    "semantic_hash": ""
+  },
+  "tests/unit/hub-drive-parser.test.ts": {
+    "mtime": 1796243492.6945596,
+    "seen": 1796243842.0299168,
+    "ast_hash": "f60a8a25d7743ab08a70820b76232d54",
+    "semantic_hash": ""
+  },
+  "tests/unit/hub-media-security.test.ts": {
+    "mtime": 1796243577.3880906,
+    "seen": 1796243842.0299168,
+    "ast_hash": "fce0a59e20b149745d89e23f0fdd3488",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/pr_sprint_5.md": {
+    "mtime": 1796243811.163308,
+    "seen": 1796244421.0176558,
+    "ast_hash": "4e305eb5ca97905c7ca2d8e8f44c38e6",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/sprint_5_forensic_audit_report.md": {
+    "mtime": 1796244094.4911373,
+    "seen": 1796244421.0186944,
+    "ast_hash": "f341be6d44276b39161e99c017b4a9eb",
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1793001779.78659,
-    "seen": 1793885019.371995,
-    "ast_hash": "4889e9265e9d8e16730cffc2af5b86f2",
+    "mtime": 1796243325.6639566,
+    "seen": 1796243842.2161753,
+    "ast_hash": "f193ad35c5d4a7e8509511f3c8791ea6",
     "semantic_hash": ""
   }
 }

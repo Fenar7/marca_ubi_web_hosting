@@ -1,0 +1,69 @@
+.driveCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: #fafaf9;
+  border: 1px solid #e4e4e0;
+}
+
+.infoGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.typePill {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #ea002a;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.warnBadge {
+  font-size: 11px;
+  color: #991b1b;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.previewBtn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: none;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #ea002a;
+  }
+}
+
+.externalLink {
+  font-size: 12px;
+  font-weight: 500;
+  color: #111111;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
