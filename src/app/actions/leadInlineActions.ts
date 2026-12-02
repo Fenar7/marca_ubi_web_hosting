@@ -12,6 +12,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import type { LeadActionResult, LeadPriority, FunnelBucket } from '@/types/crm';
 import {
   inlineStatusSchema,
@@ -106,18 +107,7 @@ export async function updateLeadStatusInlineAction(
       };
     }
 
-    if (profile.role === 'viewer') {
-      return {
-        success: false,
-        error: 'Forbidden: Viewers hold read-only permissions across the commercial pipeline.',
-      };
-    }
-
-    if (
-      profile.role !== 'admin' &&
-      profile.role !== 'sales_manager' &&
-      profile.role !== 'sales_executive'
-    ) {
+    if (!isCrmWriteRole(profile.role)) {
       return {
         success: false,
         error: 'Forbidden: Insufficient privileges to modify commercial pipeline records.',
@@ -313,18 +303,7 @@ export async function updateLeadPriorityInlineAction(
       };
     }
 
-    if (profile.role === 'viewer') {
-      return {
-        success: false,
-        error: 'Forbidden: Viewers hold read-only permissions across the commercial pipeline.',
-      };
-    }
-
-    if (
-      profile.role !== 'admin' &&
-      profile.role !== 'sales_manager' &&
-      profile.role !== 'sales_executive'
-    ) {
+    if (!isCrmWriteRole(profile.role)) {
       return {
         success: false,
         error: 'Forbidden: Insufficient privileges to modify commercial pipeline records.',

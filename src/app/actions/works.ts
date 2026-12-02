@@ -19,6 +19,7 @@ import {
   getCrmDirectoryMap,
 } from '@/app/admin/lib/crmDirectory';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
+import { isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import {
   archiveClientWorkSchema,
   assignClientWorkLeadsSchema,
@@ -134,7 +135,15 @@ async function authenticateWorksReader(): Promise<AuthorizedCallerContext | Auth
     };
   }
 
-  const role = profile.role as CrmUserRole;
+  const rawRole = profile.role;
+  if (!isCrmReadRole(rawRole)) {
+    return {
+      authorized: false,
+      error: 'Forbidden: Client Works workspace is restricted to authorized CRM personnel.',
+    };
+  }
+
+  const role = rawRole;
   const allowedTabs = profile.allowed_tabs as string[] | null | undefined;
   const hasWorksAccess =
     role === 'admin' ||
@@ -177,10 +186,10 @@ async function authenticateAndAuthorizeCaller(): Promise<AuthorizedCallerContext
     return readerCheck;
   }
 
-  if (readerCheck.callerProfile.role === 'viewer') {
+  if (!isCrmWriteRole(readerCheck.callerProfile.role)) {
     return {
       authorized: false,
-      error: 'Forbidden: Viewers hold read-only permissions across client deliverables.',
+      error: 'Forbidden: Write authority across client deliverables requires active CRM write role.',
     };
   }
 
@@ -233,11 +242,11 @@ async function validateNonViewerAssignees(
 
   for (const id of uniqueIds) {
     const member = memberById.get(id);
-    if (!member || member.role === 'viewer') {
+    if (!member || !isCrmWriteRole(member.role)) {
       return {
         valid: false,
         error:
-          'Assigned project leads must be active CRM staff members. Viewer accounts cannot hold project ownership.',
+          'Assigned project leads must hold active CRM write roles (admin, sales_manager, sales_executive).',
       };
     }
     nameById.set(id, member.full_name);

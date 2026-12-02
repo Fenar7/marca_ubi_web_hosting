@@ -16,6 +16,7 @@ import { AdminHeader } from "./AdminHeader";
 import { AdminMobileDrawer } from "./AdminMobileDrawer";
 import { WorkspaceLauncher } from "./WorkspaceLauncher";
 import { isTabAuthorized } from "./navigationConfig";
+import { isCrmWriteRole } from "@/app/lib/team-permissions-config";
 import {
   NewLeadModal,
   type NewLeadInitialDefaults,
@@ -194,7 +195,7 @@ function AdminWorkspaceShellState({
   const handleNewLeadUrlRequest = useCallback(
     (defaults: NewLeadInitialDefaults) => {
       if (
-        currentUser.role !== "viewer" &&
+        isCrmWriteRole(currentUser.role) &&
         isTabAuthorized("leads", currentUser)
       ) {
         setNewLeadDefaults(defaults);
@@ -208,7 +209,7 @@ function AdminWorkspaceShellState({
   useEffect(() => {
     const handleOpenNewLead = (e: Event): void => {
       if (
-        currentUser.role !== "viewer" &&
+        isCrmWriteRole(currentUser.role) &&
         isTabAuthorized("leads", currentUser)
       ) {
         const customEvt = e as CustomEvent<NewLeadInitialDefaults | undefined>;
@@ -263,7 +264,7 @@ function AdminWorkspaceShellState({
           return;
         e.preventDefault();
         if (
-          currentUser.role !== "viewer" &&
+          isCrmWriteRole(currentUser.role) &&
           isTabAuthorized("leads", currentUser)
         ) {
           setNewLeadDefaults(undefined);
@@ -327,7 +328,7 @@ function AdminWorkspaceShellState({
       </div>
 
       {/* Centered New Client Engagement Modal (re-exported as NewLeadDrawer for backward compatibility) */}
-      {currentUser.role !== "viewer" &&
+      {isCrmWriteRole(currentUser.role) &&
         isTabAuthorized("leads", currentUser) && (
           <NewLeadModal
             isOpen={isNewLeadModalOpen}

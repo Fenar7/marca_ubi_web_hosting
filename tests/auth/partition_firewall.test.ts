@@ -1,0 +1,454 @@
+/**
+ * @file partition_firewall.test.ts
+ * @description Sprint 0 Security Verification Suite (PRD EC #11 & EC #12):
+ *              - Positive role allowlists (isCrmWriteRole, isCrmReadRole, isDeliveryStaffRole, isClientRole)
+ *              - Edge Proxy domain partition firewall (internal_crm vs client_hub vs delivery_staff)
+ *              - Fail-closed guards for missing rawRole and explicit empty allowed_tabs = []
+ *              - Domain-scoped Open Redirect sanitization (CWE-601)
+ *              - Route-scoped security headers in next.config.ts
+ *              - Static regression sweep banning negative !== 'viewer' auth guards in refactored modules
+ * @module tests/auth/partition_firewall
+ */
+
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as dotenv from 'dotenv';
+
+dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { NextRequest } from 'next/server';
+import { proxy } from '../../src/proxy';
+import nextConfig from '../../next.config';
+import { sanitizeScopedRedirectUrl } from '../../src/app/lib/auth-redirect';
+import {
+  CRM_COMMERCIAL_ROLES,
+  CRM_WRITE_ROLES,
+  DELIVERY_STAFF_ROLES,
+  hasPersonnelDirectoryAccess,
+  isClientRole,
+  isCrmReadRole,
+  isCrmWriteRole,
+  isDeliveryStaffRole,
+} from '../../src/app/lib/team-permissions-config';
+import {
+  dashboardFeature,
+  dashboardTab,
+} from '../../src/app/admin/lib/dashboardContracts';
+import { isTabAuthorized } from '../../src/app/admin/components/layout/navigationConfig';
+import type { CurrentUserSession, CrmUserRole } from '../../src/types/crm';
+
+function buildSupabaseAuthCookieName(): string {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://example.supabase.co';
+  const ref = new URL(supabaseUrl).hostname.split('.')[0];
+  return `sb-${ref}-auth-token`;
+}
+
+function buildFakeSessionCookieValue(): string {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: '00000000-0000-0000-0000-000000000099',
+      role: 'authenticated',
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    })
+  ).toString('base64url');
+  const fakeJwt = `${header}.${payload}.signature`;
+  const session = {
+    access_token: fakeJwt,
+    refresh_token: 'mock-refresh-token',
+    expires_in: 3600,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    token_type: 'bearer',
+    user: {
+      id: '00000000-0000-0000-0000-000000000099',
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: 'partition.test@marcaubi.com',
+    },
+  };
+  return `base64-${Buffer.from(JSON.stringify(session)).toString('base64url')}`;
+}
+
+async function runProxyWithMockedUser(
+  pathnameAndSearch: string,
+  appMetadata: Record<string, unknown>,
+  userMetadata: Record<string, unknown> = {}
+): Promise<Response> {
+  const cookieName = buildSupabaseAuthCookieName();
+  const cookieValue = buildFakeSessionCookieValue();
+  const req = new NextRequest(`http://localhost:3000${pathnameAndSearch}`, {
+    headers: {
+      cookie: `${cookieName}=${cookieValue}`,
+    },
+  });
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input: RequestInfo | URL): Promise<Response> => {
+    const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    if (urlStr.includes('/auth/v1/user')) {
+      return new Response(
+        JSON.stringify({
+          id: '00000000-0000-0000-0000-000000000099',
+          aud: 'authenticated',
+          role: 'authenticated',
+          email: 'partition.test@marcaubi.com',
+          app_metadata: appMetadata,
+          user_metadata: userMetadata,
+        }),
+        {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }
+      );
+    }
+    throw new Error(`Unexpected network fetch during partition test: ${urlStr}`);
+  };
+
+  try {
+    return await proxy(req);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () => {
+  describe('1. Positive Role Allowlists & TS Helper Hardening', () => {
+    it('exports canonical constant tuples matching PRD role partitions', () => {
+      assert.deepStrictEqual([...CRM_COMMERCIAL_ROLES], [
+        'admin',
+        'sales_manager',
+        'sales_executive',
+        'viewer',
+      ]);
+      assert.deepStrictEqual([...CRM_WRITE_ROLES], [
+        'admin',
+        'sales_manager',
+        'sales_executive',
+      ]);
+      assert.deepStrictEqual([...DELIVERY_STAFF_ROLES], ['employee', 'freelancer']);
+    });
+
+    it('isCrmWriteRole only permits admin, sales_manager, and sales_executive', () => {
+      assert.equal(isCrmWriteRole('admin'), true);
+      assert.equal(isCrmWriteRole('sales_manager'), true);
+      assert.equal(isCrmWriteRole('sales_executive'), true);
+
+      for (const blocked of ['viewer', 'employee', 'freelancer', 'client', '', 'super_admin', null, undefined]) {
+        assert.equal(isCrmWriteRole(blocked), false, `Expected ${String(blocked)} to be rejected`);
+      }
+    });
+
+    it('isCrmReadRole rejects delivery staff, external clients, and missing values', () => {
+      for (const allowed of ['admin', 'sales_manager', 'sales_executive', 'viewer']) {
+        assert.equal(isCrmReadRole(allowed), true);
+      }
+      for (const blocked of ['employee', 'freelancer', 'client', '', null, undefined]) {
+        assert.equal(isCrmReadRole(blocked), false);
+      }
+      assert.equal(isDeliveryStaffRole('employee'), true);
+      assert.equal(isDeliveryStaffRole('freelancer'), true);
+      assert.equal(isDeliveryStaffRole('client'), false);
+      assert.equal(isClientRole('client'), true);
+      assert.equal(isClientRole('viewer'), false);
+    });
+
+    it('fails closed in UI permission helpers when non-CRM roles supply forged tab arrays', () => {
+      for (const forgedRole of ['employee', 'freelancer', 'client'] as unknown as CrmUserRole[]) {
+        assert.equal(hasPersonnelDirectoryAccess(forgedRole, ['users', 'leads']), false);
+        assert.equal(dashboardTab(forgedRole, ['leads', 'deals'], 'leads'), false);
+        assert.equal(
+          dashboardFeature(forgedRole, { can_view_financials: true, can_export_data: true }, 'can_view_financials'),
+          false
+        );
+
+        const forgedSession: CurrentUserSession = {
+          id: 'forged-user',
+          name: 'Forged',
+          email: 'forged@example.com',
+          role: forgedRole,
+          allowed_tabs: ['command_center', 'leads', 'users'],
+        };
+        assert.equal(isTabAuthorized('leads', forgedSession), false);
+      }
+    });
+  });
+
+  describe('2. Domain-Scoped Open Redirect Sanitization (CWE-601)', () => {
+    it('blocks cross-portal redirect targets while preserving in-domain destinations', () => {
+      assert.equal(sanitizeScopedRedirectUrl('/admin/leads', ['/hub'], '/hub'), '/hub');
+      assert.equal(sanitizeScopedRedirectUrl('/hub/PRJ-101', ['/admin'], '/admin'), '/admin');
+      assert.equal(
+        sanitizeScopedRedirectUrl('/hub/PRJ-101?channel=design#thread-1', ['/hub'], '/hub'),
+        '/hub/PRJ-101?channel=design#thread-1'
+      );
+      assert.equal(sanitizeScopedRedirectUrl('//evil.com/hub', ['/hub'], '/hub'), '/hub');
+      assert.equal(sanitizeScopedRedirectUrl('/\\evil.com', ['/hub'], '/hub'), '/hub');
+      assert.equal(sanitizeScopedRedirectUrl('javascript:alert(1)', ['/hub'], '/hub'), '/hub');
+    });
+  });
+
+  describe('3. Edge Proxy Unauthenticated & Partition Firewall (src/proxy.ts)', () => {
+    it('redirects unauthenticated /hub and /hub/PRJ-101 requests to /hub/login with preserved next', async () => {
+      const rootRes = await proxy(new NextRequest('http://localhost:3000/hub'));
+      assert.equal(rootRes.status, 307);
+      assert.ok(rootRes.headers.get('location')?.includes('/hub/login?next=%2Fhub'));
+
+      const projectRes = await proxy(new NextRequest('http://localhost:3000/hub/PRJ-204?channel=design'));
+      assert.equal(projectRes.status, 307);
+      assert.ok(
+        projectRes.headers
+          .get('location')
+          ?.includes('/hub/login?next=%2Fhub%2FPRJ-204%3Fchannel%3Ddesign')
+      );
+    });
+
+    it('permits unauthenticated /hub/login and /hub/revoked without redirect loop', async () => {
+      for (const pubPath of ['/hub/login', '/hub/unavailable', '/hub/revoked']) {
+        const res = await proxy(new NextRequest(`http://localhost:3000${pubPath}`));
+        assert.equal(res.status, 200);
+        assert.equal(res.headers.get('location'), null);
+      }
+    });
+
+    it('redirects client_hub users away from all /admin* routes to /hub (EC #12)', async () => {
+      for (const adminPath of ['/admin', '/admin/leads', '/admin/works/123', '/admin/my-desk', '/admin/login']) {
+        const res = await runProxyWithMockedUser(adminPath, {
+          role: 'client',
+          account_domain: 'client_hub',
+          status: 'active',
+          allowed_tabs: [],
+        });
+        assert.equal(res.status, 307, `Expected 307 for client on ${adminPath}`);
+        assert.equal(res.headers.get('location'), 'http://localhost:3000/hub');
+      }
+    });
+
+    it('isolates client_hub users with must_change_password strictly to /hub/reset-password', async () => {
+      const redirected = await runProxyWithMockedUser('/admin/leads', {
+        role: 'client',
+        account_domain: 'client_hub',
+        status: 'active',
+        must_change_password: true,
+        allowed_tabs: [],
+      });
+      assert.equal(redirected.status, 307);
+      assert.equal(redirected.headers.get('location'), 'http://localhost:3000/hub/reset-password');
+
+      const allowed = await runProxyWithMockedUser('/hub/reset-password', {
+        role: 'client',
+        account_domain: 'client_hub',
+        status: 'active',
+        must_change_password: true,
+        allowed_tabs: [],
+      });
+      assert.equal(allowed.status, 200);
+    });
+
+    it('redirects employee and freelancer accounts strictly to /admin/my-desk', async () => {
+      for (const deliveryRole of ['employee', 'freelancer']) {
+        for (const blockedPath of ['/admin', '/admin/leads', '/admin/deals', '/admin/works', '/hub/PRJ-101']) {
+          const res = await runProxyWithMockedUser(blockedPath, {
+            role: deliveryRole,
+            account_domain: 'internal_crm',
+            status: 'active',
+            allowed_tabs: [],
+          });
+          assert.equal(res.status, 307);
+          assert.equal(res.headers.get('location'), 'http://localhost:3000/admin/my-desk');
+        }
+
+        const deskRes = await runProxyWithMockedUser('/admin/my-desk', {
+          role: deliveryRole,
+          account_domain: 'internal_crm',
+          status: 'active',
+          allowed_tabs: [],
+        });
+        assert.equal(deskRes.status, 200);
+      }
+    });
+
+    it('fails closed when rawRole is missing instead of defaulting to viewer', async () => {
+      const res = await runProxyWithMockedUser('/admin/works', {
+        account_domain: 'internal_crm',
+        status: 'active',
+      });
+      assert.equal(res.status, 307);
+      assert.equal(
+        res.headers.get('location'),
+        'http://localhost:3000/admin/login?error=unauthorized_role_access'
+      );
+
+      // Visiting /admin/login with missing role must render login instead of bouncing back to /admin
+      const loginRes = await runProxyWithMockedUser('/admin/login', {
+        account_domain: 'internal_crm',
+        status: 'active',
+      });
+      assert.equal(loginRes.status, 200);
+    });
+
+    it('fails closed when explicit allowed_tabs is empty ([]) without falling back to ROLE_DEFAULT_TABS', async () => {
+      const res = await runProxyWithMockedUser('/admin/leads', {
+        role: 'sales_manager',
+        account_domain: 'internal_crm',
+        status: 'active',
+        allowed_tabs: [],
+      });
+      assert.equal(res.status, 307);
+      assert.equal(
+        res.headers.get('location'),
+        'http://localhost:3000/admin/login?error=unauthorized_role_access'
+      );
+
+      // Exact /admin root must also be checked against command_center tab permission
+      const rootRes = await runProxyWithMockedUser('/admin', {
+        role: 'sales_manager',
+        account_domain: 'internal_crm',
+        status: 'active',
+        allowed_tabs: ['works'],
+      });
+      assert.equal(rootRes.status, 307);
+      assert.equal(
+        rootRes.headers.get('location'),
+        'http://localhost:3000/admin/works?error=unauthorized_role_access'
+      );
+    });
+
+    it('blocks sales_executive and viewer from /hub/* and /admin/hub-inbox while allowing leadership', async () => {
+      const viewerHubRes = await runProxyWithMockedUser('/hub/PRJ-101', {
+        role: 'viewer',
+        account_domain: 'internal_crm',
+        status: 'active',
+        allowed_tabs: ['command_center', 'works'],
+      });
+      assert.equal(viewerHubRes.status, 307);
+      assert.equal(
+        viewerHubRes.headers.get('location'),
+        'http://localhost:3000/admin?error=unauthorized_role_access'
+      );
+
+      const execInboxRes = await runProxyWithMockedUser('/admin/hub-inbox', {
+        role: 'sales_executive',
+        account_domain: 'internal_crm',
+        status: 'active',
+        allowed_tabs: ['command_center', 'leads'],
+      });
+      assert.equal(execInboxRes.status, 307);
+      assert.equal(
+        execInboxRes.headers.get('location'),
+        'http://localhost:3000/admin?error=unauthorized_role_access'
+      );
+
+      const adminHubRes = await runProxyWithMockedUser('/hub/PRJ-101', {
+        role: 'admin',
+        account_domain: 'internal_crm',
+        status: 'active',
+      });
+      assert.equal(adminHubRes.status, 200);
+    });
+  });
+
+  describe('4. Route-Scoped Security Headers (next.config.ts)', () => {
+    it('appends route-scoped microphone=(self) and Drive frame-src after global /:path*', async () => {
+      assert.equal(typeof nextConfig.headers, 'function');
+      if (typeof nextConfig.headers !== 'function') return;
+
+      const rules = await nextConfig.headers();
+      const globalIndex = rules.findIndex((r) => r.source === '/:path*');
+      assert.ok(globalIndex >= 0);
+
+      for (const expectedSource of [
+        '/hub/:path*',
+        '/admin/works/:path*',
+        '/admin/hub-inbox/:path*',
+        '/admin/my-desk/:path*',
+      ]) {
+        const idx = rules.findIndex((r) => r.source === expectedSource);
+        assert.ok(idx > globalIndex, `Expected ${expectedSource} rule after /:path*`);
+
+        const headerMap = new Map(rules[idx].headers.map((h) => [h.key, h.value]));
+        assert.equal(headerMap.get('X-Frame-Options'), 'DENY');
+        assert.equal(
+          headerMap.get('Permissions-Policy'),
+          'camera=(), microphone=(self), geolocation=()'
+        );
+        const csp = headerMap.get('Content-Security-Policy') || '';
+        assert.ok(csp.includes("frame-src 'self' https://drive.google.com https://docs.google.com"));
+        assert.ok(csp.includes('https://*.supabase.co'));
+        assert.ok(csp.includes("frame-ancestors 'none'"));
+      }
+    });
+  });
+
+  describe('5. Static Guard Audit (Negative Viewer Checks & Migration 1 Contracts)', () => {
+    it('ensures refactored CRM action modules contain zero negative viewer authorization checks', () => {
+      const guardedFiles = [
+        'src/proxy.ts',
+        'src/app/actions/works.ts',
+        'src/app/actions/leads.ts',
+        'src/app/actions/leadInlineActions.ts',
+        'src/app/actions/leadActivityActions.ts',
+        'src/app/actions/schedulerActions.ts',
+        'src/app/actions/stageTransitionActions.ts',
+        'src/app/actions/batchLeads.ts',
+        'src/app/actions/inquiries.ts',
+        'src/app/api/sales-funnel/kpis/route.ts',
+        'src/app/admin/components/layout/AdminWorkspaceShell.tsx',
+        'src/app/admin/components/layout/WorkspaceLauncher.tsx',
+      ];
+
+      for (const relPath of guardedFiles) {
+        const content = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+        assert.equal(
+          /(?:!==|===|!=|==)\s*['"]viewer['"]/.test(content),
+          false,
+          `Negative/direct 'viewer' role comparison remains in ${relPath}`
+        );
+        assert.equal(
+          /\|\|\s*['"]viewer['"]/.test(content),
+          false,
+          `Dangerous || 'viewer' fallback remains in ${relPath}`
+        );
+      }
+
+      // Preserve required symbol contract for existing unit suite
+      const worksContent = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/app/actions/works.ts'),
+        'utf8'
+      );
+      assert.ok(worksContent.includes('validateNonViewerAssignees'));
+    });
+
+    it('verifies Migration 1 SQL defines all required constraints, helpers, and policy hardenings', () => {
+      const sql = fs.readFileSync(
+        path.resolve(
+          process.cwd(),
+          'supabase/migrations/20261202000001_client_hub_identity_and_crm_isolation.sql'
+        ),
+        'utf8'
+      );
+
+      for (const token of [
+        'chk_profiles_role',
+        'chk_profiles_account_domain',
+        'chk_profiles_role_domain_consistency',
+        'chk_profiles_client_isolation',
+        'chk_profiles_delivery_isolation',
+        'client_temp_password_expires_at',
+        'validate_client_isolation()',
+        'is_super_admin()',
+        'is_active_crm_staff()',
+        'SET search_path = public',
+        'crm_team_directory',
+        'agency_settings_select_policy',
+        'sources_select_all',
+        'statuses_select_all',
+        'client_hub_provisioned',
+        'hub_kill_switch',
+      ]) {
+        assert.ok(sql.includes(token), `Migration 1 missing required contract token: ${token}`);
+      }
+    });
+  });
+});

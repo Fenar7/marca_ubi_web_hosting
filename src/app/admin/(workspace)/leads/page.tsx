@@ -15,6 +15,7 @@ import { redirect } from 'next/navigation';
 import { getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { ROLE_DEFAULT_TABS, type CrmUserRole, type FunnelBucket } from '@/types/crm';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
+import { isCrmReadRole } from '@/app/lib/team-permissions-config';
 import { buildCommercialSearchFilter } from '@/app/admin/lib/commercialSearch';
 import { getCrmDirectoryListWithMeta } from '@/app/admin/lib/crmDirectory';
 import { LeadsTableSkeleton, type InlineStatusOption } from '@/app/admin/components/LeadsTable';
@@ -468,6 +469,10 @@ export default async function AdminLeadsPage(
 
   if (!profile || profile.status !== 'active') {
     redirect('/admin/login?error=account_suspended');
+  }
+
+  if (!isCrmReadRole(profile.role)) {
+    redirect('/admin/login?error=unauthorized_role_access');
   }
 
   const role = profile.role;

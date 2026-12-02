@@ -57,6 +57,19 @@ const distDir = resolveDistDir();
  * Enforces strict CSP, anti-clickjacking frame denial, TLS transport security,
  * MIME-sniffing prevention, and privacy-preserving referrer policies.
  */
+const baseCspDirectives = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.sanity.io",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data: https://cdn.sanity.io https://*.supabase.co https://images.unsplash.com",
+  "media-src 'self' blob: data: https://*.amazonaws.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co https://*.sanity.io wss://*.supabase.co",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+];
+
 const securityHeaders = [
   {
     key: "X-Frame-Options",
@@ -80,14 +93,48 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
+    value: baseCspDirectives.join("; "),
+  },
+];
+
+/**
+ * Route-scoped override headers for Client Hub, Works, Moderation Inbox, and My Desk:
+ * preserves anti-clickjacking (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) while
+ * permitting first-party voice note capture (`microphone=(self)`), private Supabase media playback,
+ * and embedded Google Drive previews (`frame-src`).
+ */
+const hubScopedSecurityHeaders = [
+  {
+    key: "X-Frame-Options",
+    value: "DENY",
+  },
+  {
+    key: "X-Content-Type-Options",
+    value: "nosniff",
+  },
+  {
+    key: "Referrer-Policy",
+    value: "strict-origin-when-cross-origin",
+  },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(self), geolocation=()",
+  },
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains; preload",
+  },
+  {
+    key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.sanity.io",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' blob: data: https://cdn.sanity.io https://*.supabase.co https://images.unsplash.com",
-      "media-src 'self' blob: data: https://*.amazonaws.com",
+      "media-src 'self' blob: data: https://*.amazonaws.com https://*.supabase.co",
       "font-src 'self' data:",
       "connect-src 'self' https://*.supabase.co https://*.sanity.io wss://*.supabase.co",
+      "frame-src 'self' https://drive.google.com https://docs.google.com",
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'self'",
@@ -148,6 +195,22 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/hub/:path*",
+        headers: hubScopedSecurityHeaders,
+      },
+      {
+        source: "/admin/works/:path*",
+        headers: hubScopedSecurityHeaders,
+      },
+      {
+        source: "/admin/hub-inbox/:path*",
+        headers: hubScopedSecurityHeaders,
+      },
+      {
+        source: "/admin/my-desk/:path*",
+        headers: hubScopedSecurityHeaders,
       },
     ];
   },

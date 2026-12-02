@@ -17,6 +17,7 @@ import { createClient } from '@/app/lib/supabase/server';
 import { ROLE_DEFAULT_TABS, type CrmUserRole, type LeadPriority } from '@/types/crm';
 import { getUtcDayWindow, parseFollowUpPage, parseFollowUpQueue, type FollowUpQueue } from '@/app/admin/lib/followUpQueue';
 import { dashboardFeature, dashboardTab, foldDashboardPages } from '@/app/admin/lib/dashboardContracts';
+import { isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import { getCrmDirectoryList, getCrmDirectoryMap } from '@/app/admin/lib/crmDirectory';
 import { formatCrmCurrency } from '@/app/admin/lib/currency';
 import { TaskCard, type TaskLeadItem } from './components/TaskCard';
@@ -282,8 +283,9 @@ export default async function AdminTasksPage({
     return <WorkspaceError reference={reference} queue={queue} page={page} message="Your access could not be verified." />;
   }
   if (!profile || profile.status !== 'active') redirect('/admin/login?error=account_suspended');
+  if (!isCrmReadRole(profile.role)) redirect('/admin/login?error=unauthorized_role_access');
 
-  const role = profile.role as CrmUserRole;
+  const role: CrmUserRole = profile.role;
   const allowedTabs = profile.allowed_tabs as string[] | null;
   const hasTasksAccess = role === 'admin' || (Array.isArray(allowedTabs) && allowedTabs.length > 0
     ? allowedTabs.includes('tasks')
@@ -508,7 +510,7 @@ export default async function AdminTasksPage({
                     key={lead.id}
                     lead={lead}
                     isUrgent={queue === 'overdue'}
-                    allowCompletion={role !== 'viewer'}
+                    allowCompletion={isCrmWriteRole(role)}
                     canViewFinancials={canViewFinancials}
                     canAccessDeals={canAccessDeals}
                     canAssign={canAssign}

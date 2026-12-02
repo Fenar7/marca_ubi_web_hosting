@@ -11,6 +11,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
+import { isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import { CrmUserRole } from '@/types/crm';
 import {
   ON_HOLD_STATUS_ID,
@@ -82,9 +83,9 @@ async function authenticateCaller(
     };
   }
 
-  if (profile.status !== 'active') {
+  if (profile.status !== 'active' || !isCrmReadRole(profile.role)) {
     return {
-      error: 'Forbidden: Inactive or suspended accounts cannot perform scheduling operations.',
+      error: 'Forbidden: Inactive, suspended, or non-CRM accounts cannot perform scheduling operations.',
       statusCode: 403,
     };
   }
@@ -92,7 +93,7 @@ async function authenticateCaller(
   return {
     identity: {
       userId: user.id,
-      role: profile.role as CrmUserRole,
+      role: profile.role,
       fullName: profile.full_name || 'Team Member',
     },
   };
@@ -128,10 +129,10 @@ export async function scheduleFollowUpAction(
 
     const { role, userId, fullName } = authCheck.identity;
 
-    if (role === 'viewer') {
+    if (!isCrmWriteRole(role)) {
       return {
         success: false,
-        error: 'Forbidden: Viewers are not permitted to modify follow-up schedules.',
+        error: 'Forbidden: Role is not permitted to modify follow-up schedules.',
         statusCode: 403,
       };
     }
@@ -282,10 +283,10 @@ export async function transitionToOnHoldAction(
 
     const { role, userId, fullName } = authCheck.identity;
 
-    if (role === 'viewer') {
+    if (!isCrmWriteRole(role)) {
       return {
         success: false,
-        error: 'Forbidden: Viewers are not permitted to change deal stages.',
+        error: 'Forbidden: Role is not permitted to change deal stages.',
         statusCode: 403,
       };
     }

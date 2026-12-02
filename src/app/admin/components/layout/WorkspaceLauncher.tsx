@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CurrentUserSession } from "./UserProfileDropdown";
 import { getNavigationSearchResults, isTabAuthorized } from "./navigationConfig";
+import { isCrmWriteRole } from "@/app/lib/team-permissions-config";
 import styles from "./WorkspaceLauncher.module.scss";
 
 type QuickAction =
@@ -47,7 +48,7 @@ export function WorkspaceLauncher({
   const results = getNavigationSearchResults(query, currentUser);
 
   const authorizedQuickActions: QuickAction[] = [];
-  if (currentUser.role !== "viewer" && isTabAuthorized("leads", currentUser)) {
+  if (isCrmWriteRole(currentUser.role) && isTabAuthorized("leads", currentUser)) {
     authorizedQuickActions.push({
       id: "create-new-lead",
       label: "Create New Lead",

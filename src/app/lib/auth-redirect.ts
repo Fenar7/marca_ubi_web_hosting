@@ -65,3 +65,29 @@ export function sanitizeRedirectUrl(targetUrl?: string | null, defaultFallback: 
     return defaultFallback;
   }
 }
+
+/**
+ * Sanitizes a candidate redirect target AND constrains its pathname to an explicit
+ * allowlist of portal route prefixes (e.g. `['/hub']` vs `['/admin']`) to prevent
+ * cross-portal post-login or PKCE callback navigation leaks.
+ */
+export function sanitizeScopedRedirectUrl(
+  targetUrl: string | null | undefined,
+  allowedPrefixes: readonly string[],
+  defaultFallback: string
+): string {
+  const sanitized = sanitizeRedirectUrl(targetUrl, defaultFallback);
+
+  let pathnameOnly = sanitized;
+  try {
+    pathnameOnly = new URL(sanitized, 'http://localhost').pathname;
+  } catch {
+    return defaultFallback;
+  }
+
+  const matchesPrefix = allowedPrefixes.some(
+    (prefix) => pathnameOnly === prefix || pathnameOnly.startsWith(`${prefix}/`)
+  );
+
+  return matchesPrefix ? sanitized : defaultFallback;
+}

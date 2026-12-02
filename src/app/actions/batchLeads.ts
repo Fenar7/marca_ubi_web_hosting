@@ -17,7 +17,8 @@ import {
   exportLeadsCsvSchema,
 } from '@/app/lib/lead-schemas';
 import { dashboardCsvCell, dashboardFeature } from '@/app/admin/lib/dashboardContracts';
-import type { CrmUserRole, LeadActionResult } from '@/types/crm';
+import { isCrmReadRole } from '@/app/lib/team-permissions-config';
+import type { LeadActionResult } from '@/types/crm';
 
 /**
  * Batch updates funnel stage for up to 100 candidate leads.
@@ -194,14 +195,14 @@ export async function exportLeadsCsvAction(
       .eq('id', user.id)
       .maybeSingle();
 
-    if (!profile || profile.status !== 'active') {
+    if (!profile || profile.status !== 'active' || !isCrmReadRole(profile.role)) {
       return {
         success: false,
-        error: 'Forbidden: Active CRM account required for CSV export.',
+        error: 'Forbidden: Active commercial CRM account required for CSV export.',
       };
     }
 
-    const role = (profile.role || 'viewer') as CrmUserRole;
+    const role = profile.role;
     const canExport = dashboardFeature(role, profile.feature_permissions, 'can_export_data');
 
     if (!canExport) {

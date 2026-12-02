@@ -1,3 +1,4 @@
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import type {
   ClientWorkDeliveryStage,
   ClientWorkHealthStatus,
@@ -120,7 +121,7 @@ export function canEditWorkItem(
   userRole?: string,
   userId?: string
 ): boolean {
-  if (!userRole || userRole === 'viewer') return false;
+  if (!isCrmWriteRole(userRole)) return false;
   if (userRole === 'admin' || userRole === 'sales_manager') return true;
   if (!userId) return false;
   return (

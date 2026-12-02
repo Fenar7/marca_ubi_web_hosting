@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/app/lib/supabase/server";
 import { dashboardFeature } from "@/app/admin/lib/dashboardContracts";
-import { ROLE_DEFAULT_TABS, type CrmUserRole } from "@/types/crm";
+import { isCrmReadRole, isCrmWriteRole } from "@/app/lib/team-permissions-config";
+import { ROLE_DEFAULT_TABS } from "@/types/crm";
 import {
   addInquirySchema,
   bulkTriageInquiriesSchema,
@@ -56,9 +57,11 @@ async function inquiryOperator() {
     console.error("[inquiry] Operator lookup failed", { code: error.code });
     return null;
   }
-  if (!profile || profile.status !== "active") return null;
+  if (!profile || profile.status !== "active" || !isCrmReadRole(profile.role)) {
+    return null;
+  }
 
-  const role = profile.role as CrmUserRole;
+  const role = profile.role;
   const tabs: unknown = profile.allowed_tabs;
   const hasTab = (tab: "ingestion" | "leads") =>
     role === "admin" ||
@@ -67,7 +70,7 @@ async function inquiryOperator() {
       : Boolean(ROLE_DEFAULT_TABS[role]?.[tab]));
 
   if (!hasTab("ingestion")) return null;
-  if (role !== "admin" && role !== "sales_manager" && role !== "sales_executive") {
+  if (!isCrmWriteRole(role)) {
     return null;
   }
 

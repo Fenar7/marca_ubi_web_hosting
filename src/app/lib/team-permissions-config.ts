@@ -10,6 +10,43 @@
 import type { CrmTabKey, CrmUserRole } from '@/types/crm';
 import { ROLE_DEFAULT_TABS } from '@/types/crm';
 
+export const CRM_COMMERCIAL_ROLES = ['admin', 'sales_manager', 'sales_executive', 'viewer'] as const;
+export const CRM_WRITE_ROLES = ['admin', 'sales_manager', 'sales_executive'] as const;
+export const DELIVERY_STAFF_ROLES = ['employee', 'freelancer'] as const;
+
+export type CrmWriteRole = (typeof CRM_WRITE_ROLES)[number];
+export type DeliveryStaffRoleName = (typeof DELIVERY_STAFF_ROLES)[number];
+
+/**
+ * Positive allowlist guard authorizing commercial CRM write mutations.
+ * Fails closed for 'viewer', 'employee', 'freelancer', 'client', null, and unknown strings.
+ */
+export function isCrmWriteRole(role: string | null | undefined): role is CrmWriteRole {
+  return typeof role === 'string' && (CRM_WRITE_ROLES as readonly string[]).includes(role);
+}
+
+/**
+ * Positive allowlist guard permitting commercial CRM workspace read access.
+ * Strictly excludes delivery contributors ('employee', 'freelancer') and external clients ('client').
+ */
+export function isCrmReadRole(role: string | null | undefined): role is CrmUserRole {
+  return typeof role === 'string' && (CRM_COMMERCIAL_ROLES as readonly string[]).includes(role);
+}
+
+/**
+ * Identifies delivery-only internal personnel restricted to `/admin/my-desk`.
+ */
+export function isDeliveryStaffRole(role: string | null | undefined): role is DeliveryStaffRoleName {
+  return typeof role === 'string' && (DELIVERY_STAFF_ROLES as readonly string[]).includes(role);
+}
+
+/**
+ * Identifies external Client Hub seats confined to the `client_hub` domain.
+ */
+export function isClientRole(role: string | null | undefined): role is 'client' {
+  return role === 'client';
+}
+
 export interface EnclaveTabItem {
   key: CrmTabKey;
   label: string;
@@ -85,6 +122,10 @@ export function hasPersonnelDirectoryAccess(
   role: CrmUserRole,
   allowedTabs?: string[] | null
 ): boolean {
+  if (!isCrmReadRole(role)) {
+    return false;
+  }
+
   return (
     role === 'admin' ||
     (Array.isArray(allowedTabs) && allowedTabs.length > 0
