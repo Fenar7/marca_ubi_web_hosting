@@ -89,6 +89,23 @@ BEGIN
         RAISE EXCEPTION 'Channel work_id cannot be reassigned.' USING ERRCODE = '42501';
     END IF;
 
+    IF TG_OP = 'INSERT' AND current_setting('role', true) IN ('authenticated', 'anon') THEN
+        NEW.created_by := COALESCE(auth.uid(), NEW.created_by);
+        IF NEW.channel_type = 'direct_monitored' THEN
+            IF NOT EXISTS (
+                SELECT 1 FROM public.work_members wm
+                WHERE wm.work_id = NEW.work_id AND wm.user_id = NEW.dm_participant_a
+                  AND wm.status = 'active' AND (wm.expires_at IS NULL OR wm.expires_at > now())
+            ) OR NOT EXISTS (
+                SELECT 1 FROM public.work_members wm
+                WHERE wm.work_id = NEW.work_id AND wm.user_id = NEW.dm_participant_b
+                  AND wm.status = 'active' AND (wm.expires_at IS NULL OR wm.expires_at > now())
+            ) THEN
+                RAISE EXCEPTION 'Direct monitored thread participants must be active project members.' USING ERRCODE = '23514';
+            END IF;
+        END IF;
+    END IF;
+
     IF TG_OP = 'UPDATE' AND current_setting('role', true) IN ('authenticated', 'anon') AND NOT public.is_super_admin() THEN
         IF NEW.dm_participant_a IS DISTINCT FROM OLD.dm_participant_a
            OR NEW.dm_participant_b IS DISTINCT FROM OLD.dm_participant_b
@@ -98,7 +115,7 @@ BEGIN
         IF NEW.slug IS DISTINCT FROM OLD.slug
            AND (
                OLD.channel_type = 'direct_monitored'
-               OR lower(OLD.slug) IN ('general', 'deliverables', 'internal-ops', 'financials', 'executive-retainer')
+               OR lower(OLD.slug) IN ('general', 'design', 'development', 'deliverables', 'internal-ops', 'financials', 'executive-retainer')
            ) THEN
             RAISE EXCEPTION 'Default and direct-monitored channel slugs are immutable.' USING ERRCODE = '42501';
         END IF;
@@ -168,7 +185,13 @@ BEGIN
         IF v_member_role IS NULL OR v_member_role NOT IN ('client_primary', 'client_stakeholder') THEN
             RAISE EXCEPTION 'Managers, employees, and freelancers cannot be granted access to super_admin_client_only channels.' USING ERRCODE = '42501';
         END IF;
-        IF current_setting('role', true) IN ('authenticated', 'anon') AND NOT public.is_super_admin() THEN
+        IF (
+            TG_OP = 'INSERT'
+            OR NEW.access_mode IS DISTINCT FROM OLD.access_mode
+            OR NEW.channel_id IS DISTINCT FROM OLD.channel_id
+            OR NEW.work_id IS DISTINCT FROM OLD.work_id
+            OR NEW.user_id IS DISTINCT FROM OLD.user_id
+        ) AND current_setting('role', true) IN ('authenticated', 'anon') AND NOT public.is_super_admin() THEN
             RAISE EXCEPTION 'Only Super Admin may enroll stakeholders into #financials channels.' USING ERRCODE = '42501';
         END IF;
     END IF;
@@ -290,9 +313,25 @@ BEGIN
         RETURN false;
     END IF;
 
-    v_clean := regexp_replace(p_text, E'[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]', '', 'g');
-    v_clean := regexp_replace(v_clean, '\s*(?:\[at\]|\(at\)|\{at\}|<at>|_at_|\(a\)|\bat\b)\s*', '@', 'gi');
-    v_clean := regexp_replace(v_clean, '\s*(?:\[dot\]|\(dot\)|\{dot\}|<dot>|_dot_|\bdot\b)\s*', '.', 'gi');
+    v_clean := normalize(p_text, NFKC);
+    v_clean := regexp_replace(v_clean, E'[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]', '', 'g');
+    v_clean := regexp_replace(v_clean, '\s*(?:\[at\]|\(at\)|\{at\}|<at>|_at_|\(a\)|\yat\y)\s*', '@', 'gi');
+    v_clean := regexp_replace(v_clean, '\s*(?:\[dot\]|\(dot\)|\{dot\}|<dot>|_dot_|\ydot\y)\s*', '.', 'gi');
+    v_clean := regexp_replace(v_clean, '\s*@\s*', '@', 'g');
+    v_clean := regexp_replace(v_clean, '([a-z0-9])\s*\.\s*([a-z0-9])', '\1.\2', 'gi');
+
+    IF (SELECT count(*) FROM regexp_matches(v_clean, '\y(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\y', 'gi')) >= 3 THEN
+        v_clean := regexp_replace(v_clean, '\y(?:zero|oh)\y', '0', 'gi');
+        v_clean := regexp_replace(v_clean, '\yone\y', '1', 'gi');
+        v_clean := regexp_replace(v_clean, '\ytwo\y', '2', 'gi');
+        v_clean := regexp_replace(v_clean, '\ythree\y', '3', 'gi');
+        v_clean := regexp_replace(v_clean, '\yfour\y', '4', 'gi');
+        v_clean := regexp_replace(v_clean, '\yfive\y', '5', 'gi');
+        v_clean := regexp_replace(v_clean, '\ysix\y', '6', 'gi');
+        v_clean := regexp_replace(v_clean, '\yseven\y', '7', 'gi');
+        v_clean := regexp_replace(v_clean, '\yeight\y', '8', 'gi');
+        v_clean := regexp_replace(v_clean, '\ynine\y', '9', 'gi');
+    END IF;
 
     IF v_clean ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' THEN
         RETURN true;
@@ -302,9 +341,9 @@ BEGIN
         RETURN true;
     END IF;
 
-    v_clean := regexp_replace(v_clean, '\b\d{4}-\d{2}-\d{2}\b', ' ', 'g');
-    v_clean := regexp_replace(v_clean, '\b(?:PRJ|ESC|LD)-\d{1,6}(?!\d)', ' ', 'gi');
-    v_clean := regexp_replace(v_clean, '(?:₹|\$|€|£)\s*(?:\d{1,3}(?:,\d{3})+|\d{1,6})(?:\.\d{1,2})?(?![\d,])', ' ', 'g');
+    v_clean := regexp_replace(v_clean, '\y\d{4}-\d{2}-\d{2}\y', ' ', 'g');
+    v_clean := regexp_replace(v_clean, '\y(?:PRJ|ESC|LD)-\d{1,6}(?!\d)', ' ', 'gi');
+    v_clean := regexp_replace(v_clean, '(?:₹|\$|€|£)\s*(?:\d{1,3}(?:,\d{3}){1,2}|\d{1,6})(?:\.\d{1,2})?(?![\d,])', ' ', 'g');
 
     RETURN v_clean ~ '(?:\+?\d[\s()./-]*){7,}\d';
 END;
@@ -378,6 +417,8 @@ BEGIN
         NEW.deleted_at := NULL;
         NEW.deleted_by := NULL;
         NEW.dlp_flagged := false;
+        NEW.created_at := timezone('utc'::text, now());
+        NEW.updated_at := NEW.created_at;
 
         IF public.sql_dlp_contains_contact_info(NEW.body) THEN
             RAISE EXCEPTION 'Direct client message writes containing unredacted contact info are blocked; route through DLP gateway.' USING ERRCODE = '42501';
@@ -467,8 +508,13 @@ BEGIN
               AND p.role IN ('admin', 'sales_manager')
         ) INTO v_is_project_manager;
 
-        IF NEW.dlp_flagged IS DISTINCT FROM OLD.dlp_flagged AND NOT (v_is_super_admin OR v_is_project_manager) THEN
-            RAISE EXCEPTION 'Only Super Admin or Project Manager may alter dlp_flagged status.' USING ERRCODE = '42501';
+        IF NEW.dlp_flagged IS DISTINCT FROM OLD.dlp_flagged THEN
+            IF OLD.dlp_flagged AND NOT NEW.dlp_flagged AND NOT v_is_super_admin THEN
+                RAISE EXCEPTION 'Only Super Admin may clear dlp_flagged forensic status.' USING ERRCODE = '42501';
+            END IF;
+            IF NOT (v_is_super_admin OR v_is_project_manager) THEN
+                RAISE EXCEPTION 'Only Super Admin or Project Manager may alter dlp_flagged status.' USING ERRCODE = '42501';
+            END IF;
         END IF;
 
         IF NEW.is_pinned IS DISTINCT FROM OLD.is_pinned THEN
@@ -530,6 +576,7 @@ BEGIN
             WHEN NEW.dlp_flagged AND NOT OLD.dlp_flagged THEN 'dlp_redaction'
             WHEN OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL THEN
                 CASE WHEN v_uid IS DISTINCT FROM OLD.sender_id THEN 'moderator_action' ELSE 'soft_delete' END
+            WHEN v_uid IS DISTINCT FROM OLD.sender_id THEN 'moderator_action'
             ELSE 'user_edit'
         END;
         SELECT COALESCE(max(revision_number), 0) + 1 INTO v_next_rev FROM public.hub_message_revisions WHERE message_id = OLD.id;
@@ -665,6 +712,11 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, auth, pg_temp
 AS $$
+DECLARE
+    v_uid UUID := auth.uid();
+    v_msg_created_at TIMESTAMPTZ;
+    v_msg_deleted_at TIMESTAMPTZ;
+    v_msg_dlp BOOLEAN;
 BEGIN
     IF current_setting('role', true) IN ('authenticated', 'anon') AND NOT public.is_super_admin() THEN
         IF NEW.work_id IS DISTINCT FROM OLD.work_id
@@ -673,6 +725,20 @@ BEGIN
            OR NEW.task_id IS DISTINCT FROM OLD.task_id
            OR NEW.created_by IS DISTINCT FROM OLD.created_by THEN
             RAISE EXCEPTION 'Drive link association keys and creator are immutable.' USING ERRCODE = '42501';
+        END IF;
+
+        IF OLD.message_id IS NOT NULL AND NOT public.is_active_work_manager(OLD.work_id) THEN
+            SELECT m.created_at, m.deleted_at, m.dlp_flagged
+            INTO v_msg_created_at, v_msg_deleted_at, v_msg_dlp
+            FROM public.hub_messages AS m
+            WHERE m.id = OLD.message_id;
+
+            IF v_msg_deleted_at IS NOT NULL OR COALESCE(v_msg_dlp, false) THEN
+                RAISE EXCEPTION 'Drive links on deleted or DLP-locked messages cannot be modified.' USING ERRCODE = '42501';
+            END IF;
+            IF v_msg_created_at IS NOT NULL AND now() > v_msg_created_at + INTERVAL '15 minutes' THEN
+                RAISE EXCEPTION 'Drive link edit window (15 minutes) has expired.' USING ERRCODE = '42501';
+            END IF;
         END IF;
     END IF;
     RETURN NEW;

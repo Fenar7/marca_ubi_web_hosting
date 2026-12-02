@@ -18,7 +18,7 @@ Implements the full PostgreSQL relational foundation, sanitized projections, Row
 - `scripts/verify-hub-sprint-1.ts`: Automated 4-Block CTO Delivery Gate.
 
 ## Verification & Forensic Audit Status
-- `npx tsx scripts/verify-hub-sprint-1.ts`: Passed (8/8 unit tests, 10/10 Hub + CRM RLS matrix tests, 0 `tsc` errors, 0 ESLint warnings).
-- `npm run test:rls`: 33 passed, 0 failed, 1 pre-existing skipped (`tests/database/*.test.ts`).
+- `npx tsx scripts/verify-hub-sprint-1.ts`: Passed (8/8 unit tests, 11/11 Hub + CRM RLS matrix tests, 0 `tsc` errors, 0 ESLint warnings).
+- `npm run test:rls`: 34 passed, 0 failed, 1 pre-existing skipped (`tests/database/*.test.ts`).
 - `npm run build`: Passed (51/51 static pages).
-- Forensic CTO PR Audit: Round 1 CRITICAL/HIGH/MEDIUM findings remediated; see [sprint_1_forensic_audit_report.md](docs/client_hub/sprint_1_forensic_audit_report.md).
+- Forensic CTO PR Audit: Round 1 & Round 2 CRITICAL/HIGH/MEDIUM findings remediated; see [sprint_1_forensic_audit_report.md](docs/client_hub/sprint_1_forensic_audit_report.md).

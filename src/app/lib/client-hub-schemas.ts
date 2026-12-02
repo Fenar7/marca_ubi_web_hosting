@@ -257,7 +257,7 @@ export function verifyAudioMagicBytes(bytes: Uint8Array, mime: HubVoiceMimeType)
     return false;
   }
 
-  const headSlice = bytes.subarray(0, Math.min(bytes.byteLength, 64));
+  const headSlice = bytes.subarray(0, Math.min(bytes.byteLength, 256));
   const headAscii = new TextDecoder('latin1').decode(headSlice);
   const headLower = headAscii.trimStart().toLowerCase();
 
@@ -325,17 +325,17 @@ const NUMBER_WORD_DIGITS: Readonly<Record<string, string>> = {
 const EXEMPT_LITERAL_PATTERNS: readonly RegExp[] = [
   /\b\d{4}-\d{2}-\d{2}\b/g,
   /\b(?:PRJ|ESC|LD)-\d{1,6}(?!\d)/gi,
-  /(?:₹|\$|€|£)\s*(?:\d{1,3}(?:,\d{3})+|\d{1,6})(?:\.\d{1,2})?(?![\d,])/g,
+  /(?:₹|\$|€|£)\s*(?:\d{1,3}(?:,\d{3}){1,2}|\d{1,6})(?:\.\d{1,2})?(?![\d,])/g,
 ];
 
 const SPELLED_WORD_PATTERN =
   /\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b/gi;
 
 const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
-const PHONE_CANDIDATE_PATTERN = /(?:\+?\d[\s().\/-]*){7,}\d/g;
+const PHONE_CANDIDATE_PATTERN = /(?:\+?\d[\s(),_./-]*){7,}\d/g;
 const EXTERNAL_HANDLE_PATTERNS: ReadonlyArray<{ type: HubDlpIncidentType; regex: RegExp }> = [
   { type: 'whatsapp_link', regex: /(?:wa\.me|chat\.whatsapp\.com|api\.whatsapp\.com)\s*\/\s*[^\s]+/gi },
-  { type: 'telegram_link', regex: /(?:t\.me|telegram\.me)\s*\/\s*[a-z0-9_]{3,}/gi },
+  { type: 'telegram_link', regex: /(?:t\.me|telegram\.me)\s*\/\s*\+?[a-z0-9_-]{3,}/gi },
   { type: 'external_booking_link', regex: /(?:calendly\.com|cal\.com|linkedin\.com\s*\/\s*in)\s*\/\s*[^\s]+/gi },
 ];
 
@@ -361,7 +361,7 @@ export function scanHubTextForDlp(
 
   let normalized = text
     .normalize('NFKC')
-    .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '')
+    .replace(/[\u034F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD]/g, '')
     .replace(/\s*(?:\[at\]|\(at\)|\{at\}|<at>|_at_|\(a\)|\bat\b)\s*/gi, '@')
     .replace(/\s*(?:\[dot\]|\(dot\)|\{dot\}|<dot>|_dot_|\bdot\b)\s*/gi, '.')
     .replace(/\s*@\s*/g, '@')
@@ -580,7 +580,7 @@ export const assignWorkMemberSchema = z
     publicDisplayAlias: z.string().trim().min(2).max(80),
     canAccessFinancials: z.boolean().default(false),
     canDirectMessageClient: z.boolean().default(false),
-    canFileEscalations: z.boolean().default(true),
+    canFileEscalations: z.boolean().optional(),
     expiresAt: z.string().datetime({ offset: true }).nullable().optional(),
   })
   .superRefine((val, ctx) => {
@@ -592,6 +592,13 @@ export const assignWorkMemberSchema = z
         message: 'Only client roles may be granted financials channel access.',
       });
     }
+    if (!isClient && val.canFileEscalations === true) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['canFileEscalations'],
+        message: 'Only client roles may be granted escalation filing permission.',
+      });
+    }
     if (isClient && val.canDirectMessageClient) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -599,6 +606,13 @@ export const assignWorkMemberSchema = z
         message: 'Clients cannot be assigned internal staff DM privilege.',
       });
     }
+  })
+  .transform((val) => {
+    const isClient = val.memberRole === 'client_primary' || val.memberRole === 'client_stakeholder';
+    return {
+      ...val,
+      canFileEscalations: val.canFileEscalations ?? isClient,
+    };
   });
 
 export const upsertWorkTaskSchema = z.object({
@@ -735,7 +749,11 @@ export const sendHubMessageSchema = z
           path: ['voiceNote'],
           message: 'Voice note metadata is required for voice_note messages.',
         });
-      } else if (!val.voiceNote.storagePath.startsWith(`${val.workId}/${val.channelId}/`)) {
+      } else if (
+        !val.voiceNote.storagePath.startsWith(
+          `${val.workId.toLowerCase()}/${val.channelId.toLowerCase()}/`
+        )
+      ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['voiceNote', 'storagePath'],
@@ -771,7 +789,12 @@ export const editOrSoftDeleteHubMessageSchema = z.object({
   channelId: uuidField('Channel ID'),
   messageId: uuidField('Message ID'),
   action: z.enum(['edit', 'soft_delete']),
-  body: z.string().trim().min(1).max(16_000).optional(),
+  body: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((v) => utf8ByteLength(v) <= 16_000, 'Edited message body must not exceed 16000 UTF-8 bytes.')
+    .optional(),
 }).superRefine((val, ctx) => {
   if (val.action === 'edit' && (!val.body || val.body.trim().length === 0)) {
     ctx.addIssue({

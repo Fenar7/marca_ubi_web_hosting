@@ -542,4 +542,83 @@ describe('Client Hub Sprint 1: PostgreSQL RLS & Trigger Isolation Matrix', () =>
       (err: { code?: string }) => err.code === '23514'
     );
   });
+
+  it('Round-2 Forensic Hardening: prevents created_at spoofing, enforces PG \\y DLP boundaries, isolates internal notes & deleted attachments, and allows #financials read receipts', async () => {
+    // 1. HIGH-1: created_at spoofing to 2099 is overwritten to server UTC now()
+    const futureInsert = await queryAs(
+      ids.clientPrimary,
+      `INSERT INTO public.hub_messages (channel_id, work_id, sender_id, sender_display_snapshot, sender_role_snapshot, message_kind, body, client_nonce, created_at)
+       VALUES ($1, $2, $3, 'Chris', 'client_primary', 'text', 'PRJ-1001 milestone due 2026-12-15', $4, '2099-01-01T00:00:00Z')
+       RETURNING id, created_at;`,
+      [generalChannelAId, workAId, ids.clientPrimary, randomUUID()]
+    );
+    const createdYear = new Date(futureInsert.rows[0].created_at as string).getUTCFullYear();
+    assert.ok(createdYear < 2099, `Expected server-stamped created_at, got year ${createdYear}`);
+
+    // 2. HIGH-2: PG \y DLP blocks 'at'/'dot' & fullwidth digits while allowing ISO dates & PRJ codes above
+    await assert.rejects(
+      () =>
+        queryAs(
+          ids.clientPrimary,
+          `INSERT INTO public.hub_messages (channel_id, work_id, sender_id, sender_display_snapshot, sender_role_snapshot, message_kind, body, client_nonce)
+           VALUES ($1, $2, $3, 'Chris', 'client_primary', 'text', 'Reach me john at gmail dot com', $4);`,
+          [generalChannelAId, workAId, ids.clientPrimary, randomUUID()]
+        ),
+      (err: { code?: string }) => err.code === '42501'
+    );
+    await assert.rejects(
+      () =>
+        queryAs(
+          ids.clientPrimary,
+          `INSERT INTO public.hub_messages (channel_id, work_id, sender_id, sender_display_snapshot, sender_role_snapshot, message_kind, body, client_nonce)
+           VALUES ($1, $2, $3, 'Chris', 'client_primary', 'text', 'Ping ９８７６５４３２１０', $4);`,
+          [generalChannelAId, workAId, ids.clientPrimary, randomUUID()]
+        ),
+      (err: { code?: string }) => err.code === '42501'
+    );
+
+    // 3. HIGH-3: Freelancer cannot DELETE or overwrite Manager's internal note
+    const delNote = await queryAs(ids.activeFreelancer, `DELETE FROM public.hub_task_internal_notes WHERE work_id = $1;`, [workAId]);
+    assert.equal(delNote.rowCount, 0);
+    const updNote = await queryAs(
+      ids.activeFreelancer,
+      `UPDATE public.hub_task_internal_notes SET internal_note = 'Tampered' WHERE work_id = $1;`,
+      [workAId]
+    );
+    assert.equal(updNote.rowCount, 0);
+
+    // 4. MEDIUM-1: Manager cannot clear dlp_flagged = false on DLP-locked message
+    await assert.rejects(
+      () => queryAs(ids.manager, `UPDATE public.hub_messages SET dlp_flagged = false WHERE id = $1;`, [msgDlpId]),
+      (err: { code?: string }) => err.code === '42501'
+    );
+
+    // 5. MEDIUM-4: Client Primary can update last_read_at / muted on #financials without triggering enrollment error
+    await client.query(
+      `INSERT INTO public.hub_channel_members (channel_id, work_id, user_id, access_mode)
+       VALUES ($1, $2, $3, 'allow') ON CONFLICT (channel_id, user_id) DO NOTHING;`,
+      [financialsChannelAId, workAId, ids.clientPrimary]
+    );
+    const finReceipt = await queryAs(
+      ids.clientPrimary,
+      `UPDATE public.hub_channel_members SET muted = true, last_read_at = now() WHERE channel_id = $1 AND user_id = $2;`,
+      [financialsChannelAId, ids.clientPrimary]
+    );
+    assert.equal(finReceipt.rowCount, 1);
+
+    // 6. MEDIUM-5: Soft-deleted message attachments (Drive links / reactions) are hidden from non-admins
+    const driveMsgId = futureInsert.rows[0].id as string;
+    await client.query(
+      `INSERT INTO public.hub_drive_links (work_id, channel_id, message_id, created_by, drive_file_id, resource_type, raw_url, canonical_url, preview_embed_url, title)
+       VALUES ($1, $2, $3, $4, '1AbCdEfGhIjKlMnOpQrStUvWxYz', 'file', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/preview', 'Client Asset');`,
+      [workAId, generalChannelAId, driveMsgId, ids.clientPrimary]
+    );
+    await queryAs(ids.clientPrimary, `SELECT public.soft_delete_hub_message($1);`, [driveMsgId]);
+    const hiddenDriveAfterDelete = await queryAs(
+      ids.activeFreelancer,
+      `SELECT count(*)::int AS cnt FROM public.hub_drive_links WHERE message_id = $1;`,
+      [driveMsgId]
+    );
+    assert.equal(hiddenDriveAfterDelete.rows[0].cnt, 0);
+  });
 });

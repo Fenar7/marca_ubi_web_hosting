@@ -210,25 +210,27 @@ export type UpdateClientWorkMilestoneFormData = z.infer<
 /**
  * Validation schema for full milestone list CRUD (create, rename, reorder, assign, remove).
  */
+const milestonesListSchema = z
+  .array(workMilestoneItemSchema)
+  .max(40, 'Projects may contain at most 40 milestones.')
+  .superRefine((milestones, ctx) => {
+    const seen = new Set<string>();
+    for (let i = 0; i < milestones.length; i += 1) {
+      const id = milestones[i].id;
+      if (seen.has(id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [i, 'id'],
+          message: `Duplicate milestone identifier "${id}" is not allowed.`,
+        });
+      }
+      seen.add(id);
+    }
+  });
+
 export const upsertWorkMilestonesSchema = z.object({
   workId: workIdSchema,
-  milestones: z
-    .array(workMilestoneItemSchema)
-    .max(40, 'Projects may contain at most 40 milestones.')
-    .superRefine((milestones, ctx) => {
-      const seen = new Set<string>();
-      for (let i = 0; i < milestones.length; i += 1) {
-        const id = milestones[i].id;
-        if (seen.has(id)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: [i, 'id'],
-            message: `Duplicate milestone identifier "${id}" is not allowed.`,
-          });
-        }
-        seen.add(id);
-      }
-    }),
+  milestones: milestonesListSchema,
 });
 
 export type UpsertWorkMilestonesFormData = z.infer<
@@ -299,10 +301,7 @@ export const createClientWorkSchema = z
     targetDeliveryDate: optionalDateSchema('Target delivery date'),
     deliverablesUrl: optionalHttpUrlSchema('Deliverables URL'),
     notes: optionalNullableString(4000, 'Project notes'),
-    milestones: z
-      .array(workMilestoneItemSchema)
-      .max(40, 'Starter milestones cannot exceed 40 items.')
-      .optional(),
+    milestones: milestonesListSchema.optional(),
   })
   .superRefine(validateKickoffDeliveryOrder);
 

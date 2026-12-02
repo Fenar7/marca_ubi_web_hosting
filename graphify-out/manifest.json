@@ -1950,9 +1950,9 @@
     "semantic_hash": "952d6c24bd7cf8d26e95257df4e7b485"
   },
   "src/app/lib/client-works-schemas.ts": {
-    "mtime": 1796221914.0721138,
-    "seen": 1796222216.22039,
-    "ast_hash": "757eb5a35a7ae26e79b7d191ebc17050",
+    "mtime": 1796224610.2861915,
+    "seen": 1796224957.6092718,
+    "ast_hash": "829dab831741b8995157285c36628a2a",
     "semantic_hash": ""
   },
   "src/app/lib/companyProfileSubmission.ts": {
@@ -7560,9 +7560,9 @@
     "semantic_hash": ""
   },
   "src/app/lib/client-hub-schemas.ts": {
-    "mtime": 1796221851.9675906,
-    "seen": 1796222216.22039,
-    "ast_hash": "d1614640cd04a8592a3c831177ffabb5",
+    "mtime": 1796224652.3531735,
+    "seen": 1796224957.6092718,
+    "ast_hash": "daa1d0a89f881ff2a6a63832f6f96fae",
     "semantic_hash": ""
   },
   "src/types/client-hub.ts": {
@@ -7572,27 +7572,27 @@
     "semantic_hash": ""
   },
   "tests/rls/hub-core-isolation.test.ts": {
-    "mtime": 1796221781.3708737,
-    "seen": 1796222216.2528658,
-    "ast_hash": "445d38a4d7a396e94ec60d3559e2c422",
+    "mtime": 1796223319.8752928,
+    "seen": 1796224957.6435907,
+    "ast_hash": "7240119afb5f37c1cfbcb18d883cdf54",
     "semantic_hash": ""
   },
   "tests/unit/hub-progress-and-schemas.test.ts": {
-    "mtime": 1796221684.829605,
-    "seen": 1796222216.2613275,
-    "ast_hash": "4a4d4a3f644734fe729f109192bd9130",
+    "mtime": 1796224636.9874806,
+    "seen": 1796224957.6511414,
+    "ast_hash": "8b0d824c4f86f24d0c3c22e52d7ad1df",
     "semantic_hash": ""
   },
   "docs/client_hub/pr_sprint_1.md": {
-    "mtime": 1796220962.1117399,
-    "seen": 1796222216.2816174,
-    "ast_hash": "fdf0af750144a5ffe82e2eacc731169c",
+    "mtime": 1796222243.5235908,
+    "seen": 1796224957.6740713,
+    "ast_hash": "fc4a9fb0c04bf7caefb58d8fb22131fc",
     "semantic_hash": ""
   },
   "docs/client_hub/sprint_1_forensic_audit_report.md": {
-    "mtime": 1796220963.9291408,
-    "seen": 1796222216.2816174,
-    "ast_hash": "b5e710b89495ab7556d27ae4edd987ae",
+    "mtime": 1796222241.311923,
+    "seen": 1796224957.6740713,
+    "ast_hash": "8be6acc9c645ea7c40a816943cc26f4d",
     "semantic_hash": ""
   },
   "package-lock.json": {

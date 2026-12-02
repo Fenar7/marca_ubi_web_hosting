@@ -163,6 +163,10 @@ describe('Client Hub Sprint 1: Progress, Validators, Drive Parser, Magic Bytes &
       assert.equal(verifyAudioMagicBytes(svgPolyglot, 'audio/mp4'), false);
       assert.equal(verifyAudioMagicBytes(htmlPolyglot, 'audio/webm'), false);
       assert.equal(verifyAudioMagicBytes(commentFtypPolyglot, 'audio/mp4'), false);
+      const paddedPolyglot = new Uint8Array(128);
+      paddedPolyglot.set([0, 0, 0, 80, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20], 0);
+      paddedPolyglot.set(Buffer.from('<script>alert(1)</script>'), 80);
+      assert.equal(verifyAudioMagicBytes(paddedPolyglot, 'audio/mp4'), false);
       assert.equal(verifyAudioMagicBytes(badBrandMp4, 'audio/mp4'), false);
       assert.equal(verifyAudioMagicBytes(new Uint8Array([1, 2, 3]), 'audio/mp4'), false);
     });
@@ -208,6 +212,12 @@ describe('Client Hub Sprint 1: Progress, Validators, Drive Parser, Magic Bytes &
       assert.equal(scanHubTextForDlp('Reach 9876 five four three 210').flagged, true);
       assert.equal(scanHubTextForDlp('Call 9876543210 123456').flagged, true);
       assert.equal(scanHubTextForDlp('Mail john @ gmail . com').flagged, true);
+      assert.equal(scanHubTextForDlp('Join https://t.me/+AbCdEfGhIjKlMnO').flagged, true);
+      assert.equal(scanHubTextForDlp('Call 9,8,7,6,5,4,3,2,1,0').flagged, true);
+      assert.equal(scanHubTextForDlp('Call 9_8_7_6_5_4_3_2_1_0').flagged, true);
+      assert.equal(scanHubTextForDlp('Call 98765\u206643210').flagged, true);
+      assert.equal(scanHubTextForDlp('Mail john\u034F@gmail.com').flagged, true);
+      assert.equal(scanHubTextForDlp('Budget $9,876,543,210').flagged, true);
     });
   });
 

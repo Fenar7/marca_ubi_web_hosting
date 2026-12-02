@@ -1950,9 +1950,9 @@
     "semantic_hash": "952d6c24bd7cf8d26e95257df4e7b485"
   },
   "src/app/lib/client-works-schemas.ts": {
-    "mtime": 1796219777.7488818,
-    "seen": 1796220947.8658502,
-    "ast_hash": "2f1272c67878eafcbcddd138621b4ffe",
+    "mtime": 1796221914.0721138,
+    "seen": 1796222216.22039,
+    "ast_hash": "757eb5a35a7ae26e79b7d191ebc17050",
     "semantic_hash": ""
   },
   "src/app/lib/companyProfileSubmission.ts": {
@@ -7554,33 +7554,45 @@
     "semantic_hash": ""
   },
   "scripts/verify-hub-sprint-1.ts": {
-    "mtime": 1796220137.723802,
-    "seen": 1796220947.7949126,
-    "ast_hash": "09de1ab2cb7ff6bfe8247fc1fad9b231",
+    "mtime": 1796221631.1287124,
+    "seen": 1796222216.136133,
+    "ast_hash": "97c025c85bb34f7bdcf024320f08f8dc",
     "semantic_hash": ""
   },
   "src/app/lib/client-hub-schemas.ts": {
-    "mtime": 1796220164.239403,
-    "seen": 1796220947.8658502,
-    "ast_hash": "55f017cc4f890fd26e197ece4a35e912",
+    "mtime": 1796221851.9675906,
+    "seen": 1796222216.22039,
+    "ast_hash": "d1614640cd04a8592a3c831177ffabb5",
     "semantic_hash": ""
   },
   "src/types/client-hub.ts": {
-    "mtime": 1796219780.4072864,
-    "seen": 1796220947.8787246,
-    "ast_hash": "897f937783fc827253bfaa5c3963f9c4",
+    "mtime": 1796221327.1271164,
+    "seen": 1796222216.2361884,
+    "ast_hash": "777ea2b2b0eeb312be6c416591522ae4",
     "semantic_hash": ""
   },
   "tests/rls/hub-core-isolation.test.ts": {
-    "mtime": 1796220460.8134134,
-    "seen": 1796220947.8971062,
-    "ast_hash": "bdecc90f4c35981c5ff7259c9ad6b692",
+    "mtime": 1796221781.3708737,
+    "seen": 1796222216.2528658,
+    "ast_hash": "445d38a4d7a396e94ec60d3559e2c422",
     "semantic_hash": ""
   },
   "tests/unit/hub-progress-and-schemas.test.ts": {
-    "mtime": 1796220064.8742015,
-    "seen": 1796220947.902771,
-    "ast_hash": "c862d1756ef234c3b1db3dafba3d16e5",
+    "mtime": 1796221684.829605,
+    "seen": 1796222216.2613275,
+    "ast_hash": "4a4d4a3f644734fe729f109192bd9130",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/pr_sprint_1.md": {
+    "mtime": 1796220962.1117399,
+    "seen": 1796222216.2816174,
+    "ast_hash": "fdf0af750144a5ffe82e2eacc731169c",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/sprint_1_forensic_audit_report.md": {
+    "mtime": 1796220963.9291408,
+    "seen": 1796222216.2816174,
+    "ast_hash": "b5e710b89495ab7556d27ae4edd987ae",
     "semantic_hash": ""
   },
   "package-lock.json": {

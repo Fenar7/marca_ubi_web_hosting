@@ -234,8 +234,31 @@ BEGIN
                 IF NEW.sla_due_at IS DISTINCT FROM OLD.sla_due_at THEN
                     RAISE EXCEPTION 'Managers cannot alter SLA deadlines.' USING ERRCODE = '42501';
                 END IF;
-                IF NEW.status = 'resolved' AND OLD.status IS DISTINCT FROM 'resolved' THEN
-                    RAISE EXCEPTION 'Managers must transition escalations to pending_verification for client sign-off.' USING ERRCODE = '42501';
+                IF OLD.status = 'resolved' THEN
+                    RAISE EXCEPTION 'Resolved escalations cannot be reopened or altered by managers.' USING ERRCODE = '42501';
+                END IF;
+                IF NEW.status NOT IN ('acknowledged', 'in_remediation', 'pending_verification') THEN
+                    RAISE EXCEPTION 'Managers may only transition escalations to acknowledged, in_remediation, or pending_verification.' USING ERRCODE = '42501';
+                END IF;
+                IF NEW.assigned_to IS NOT NULL AND NEW.assigned_to IS DISTINCT FROM OLD.assigned_to THEN
+                    IF NOT EXISTS (
+                        SELECT 1 FROM public.work_members AS wm
+                        JOIN public.profiles AS p ON p.id = wm.user_id
+                        WHERE wm.work_id = OLD.work_id
+                          AND wm.user_id = NEW.assigned_to
+                          AND wm.status = 'active'
+                          AND (wm.expires_at IS NULL OR wm.expires_at > now())
+                          AND wm.member_role IN ('manager', 'employee')
+                          AND p.status = 'active'
+                          AND p.role IN ('admin', 'sales_manager', 'employee')
+                    ) THEN
+                        RAISE EXCEPTION 'Escalation assignee must be an active internal staff member on this project.' USING ERRCODE = '23514';
+                    END IF;
+                END IF;
+                IF NEW.acknowledged_at IS DISTINCT FROM OLD.acknowledged_at
+                   OR NEW.resolved_at IS DISTINCT FROM OLD.resolved_at
+                   OR NEW.resolved_by IS DISTINCT FROM OLD.resolved_by THEN
+                    RAISE EXCEPTION 'Escalation acknowledgment and resolution timestamps are server-stamped.' USING ERRCODE = '42501';
                 END IF;
             END IF;
         END IF;

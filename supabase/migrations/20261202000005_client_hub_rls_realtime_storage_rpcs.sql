@@ -333,14 +333,43 @@ USING (
 );
 
 DROP POLICY IF EXISTS "hub_task_internal_notes_staff_policy" ON public.hub_task_internal_notes;
-CREATE POLICY "hub_task_internal_notes_staff_policy" ON public.hub_task_internal_notes
-FOR ALL TO authenticated
+DROP POLICY IF EXISTS "hub_task_internal_notes_select_policy" ON public.hub_task_internal_notes;
+DROP POLICY IF EXISTS "hub_task_internal_notes_insert_policy" ON public.hub_task_internal_notes;
+DROP POLICY IF EXISTS "hub_task_internal_notes_update_policy" ON public.hub_task_internal_notes;
+DROP POLICY IF EXISTS "hub_task_internal_notes_delete_policy" ON public.hub_task_internal_notes;
+
+CREATE POLICY "hub_task_internal_notes_select_policy" ON public.hub_task_internal_notes
+FOR SELECT TO authenticated
 USING (
     (SELECT public.is_super_admin())
     OR public.is_active_work_staff(work_id)
+);
+
+CREATE POLICY "hub_task_internal_notes_insert_policy" ON public.hub_task_internal_notes
+FOR INSERT TO authenticated
+WITH CHECK (
+    (SELECT public.is_super_admin())
+    OR (author_id = (SELECT auth.uid()) AND public.is_active_work_staff(work_id))
+);
+
+CREATE POLICY "hub_task_internal_notes_update_policy" ON public.hub_task_internal_notes
+FOR UPDATE TO authenticated
+USING (
+    (SELECT public.is_super_admin())
+    OR public.is_active_work_manager(work_id)
+    OR (author_id = (SELECT auth.uid()) AND public.is_active_work_staff(work_id))
 )
 WITH CHECK (
     (SELECT public.is_super_admin())
+    OR public.is_active_work_manager(work_id)
+    OR (author_id = (SELECT auth.uid()) AND public.is_active_work_staff(work_id))
+);
+
+CREATE POLICY "hub_task_internal_notes_delete_policy" ON public.hub_task_internal_notes
+FOR DELETE TO authenticated
+USING (
+    (SELECT public.is_super_admin())
+    OR public.is_active_work_manager(work_id)
     OR (author_id = (SELECT auth.uid()) AND public.is_active_work_staff(work_id))
 );
 
@@ -502,7 +531,14 @@ USING (
 DROP POLICY IF EXISTS "hub_message_reactions_select_policy" ON public.hub_message_reactions;
 CREATE POLICY "hub_message_reactions_select_policy" ON public.hub_message_reactions
 FOR SELECT TO authenticated
-USING (public.can_read_hub_channel(channel_id));
+USING (
+    public.can_read_hub_channel(channel_id)
+    AND EXISTS (
+        SELECT 1 FROM public.hub_messages AS m
+        WHERE m.id = hub_message_reactions.message_id
+          AND ((SELECT public.is_super_admin()) OR m.deleted_at IS NULL)
+    )
+);
 
 DROP POLICY IF EXISTS "hub_message_reactions_insert_policy" ON public.hub_message_reactions;
 CREATE POLICY "hub_message_reactions_insert_policy" ON public.hub_message_reactions
@@ -517,7 +553,14 @@ USING (user_id = (SELECT auth.uid()) AND public.can_write_hub_channel(channel_id
 DROP POLICY IF EXISTS "hub_voice_notes_select_policy" ON public.hub_voice_notes;
 CREATE POLICY "hub_voice_notes_select_policy" ON public.hub_voice_notes
 FOR SELECT TO authenticated
-USING (public.can_read_hub_channel(channel_id));
+USING (
+    public.can_read_hub_channel(channel_id)
+    AND EXISTS (
+        SELECT 1 FROM public.hub_messages AS m
+        WHERE m.id = hub_voice_notes.message_id
+          AND ((SELECT public.is_super_admin()) OR m.deleted_at IS NULL)
+    )
+);
 
 DROP POLICY IF EXISTS "hub_voice_notes_insert_policy" ON public.hub_voice_notes;
 CREATE POLICY "hub_voice_notes_insert_policy" ON public.hub_voice_notes
@@ -541,6 +584,14 @@ USING (
     (
         (channel_id IS NOT NULL AND public.can_read_hub_channel(channel_id))
         OR (channel_id IS NULL AND public.can_access_hub_project(work_id))
+    )
+    AND (
+        message_id IS NULL
+        OR EXISTS (
+            SELECT 1 FROM public.hub_messages AS m
+            WHERE m.id = hub_drive_links.message_id
+              AND ((SELECT public.is_super_admin()) OR m.deleted_at IS NULL)
+        )
     )
     AND (
         task_id IS NULL
@@ -578,8 +629,8 @@ WITH CHECK (
             OR public.is_active_work_staff(work_id)
         )
         AND (
-            public.is_active_work_manager(work_id)
-            OR (channel_id IS NOT NULL AND is_pinned_asset = false AND public.can_write_hub_channel(channel_id))
+            (channel_id IS NULL AND public.is_active_work_manager(work_id))
+            OR (channel_id IS NOT NULL AND public.can_write_hub_channel(channel_id) AND (is_pinned_asset = false OR public.is_active_work_manager(work_id)))
         )
     )
 );
@@ -588,21 +639,27 @@ CREATE POLICY "hub_drive_links_update_policy" ON public.hub_drive_links
 FOR UPDATE TO authenticated
 USING (
     (SELECT public.is_super_admin())
-    OR public.is_active_work_manager(work_id)
-    OR (created_by = (SELECT auth.uid()) AND channel_id IS NOT NULL AND public.can_write_hub_channel(channel_id))
+    OR (
+        (channel_id IS NULL AND public.is_active_work_manager(work_id))
+        OR (channel_id IS NOT NULL AND public.can_write_hub_channel(channel_id) AND (created_by = (SELECT auth.uid()) OR public.is_active_work_manager(work_id)))
+    )
 )
 WITH CHECK (
     (SELECT public.is_super_admin())
-    OR public.is_active_work_manager(work_id)
-    OR (created_by = (SELECT auth.uid()) AND is_pinned_asset = false AND channel_id IS NOT NULL AND public.can_write_hub_channel(channel_id))
+    OR (
+        (channel_id IS NULL AND public.is_active_work_manager(work_id))
+        OR (channel_id IS NOT NULL AND public.can_write_hub_channel(channel_id) AND (public.is_active_work_manager(work_id) OR (created_by = (SELECT auth.uid()) AND is_pinned_asset = false)))
+    )
 );
 
 CREATE POLICY "hub_drive_links_delete_policy" ON public.hub_drive_links
 FOR DELETE TO authenticated
 USING (
     (SELECT public.is_super_admin())
-    OR public.is_active_work_manager(work_id)
-    OR (created_by = (SELECT auth.uid()) AND channel_id IS NOT NULL AND public.can_write_hub_channel(channel_id))
+    OR (
+        (channel_id IS NULL AND public.is_active_work_manager(work_id))
+        OR (channel_id IS NOT NULL AND public.can_write_hub_channel(channel_id) AND (created_by = (SELECT auth.uid()) OR public.is_active_work_manager(work_id)))
+    )
 );
 
 -- 2d. DLP Whitelist, DLP Incidents, Escalations, Storage Usage & Audit Logs
@@ -989,6 +1046,12 @@ BEGIN
                   AND su.channel_id = (CASE WHEN bucket_id = 'hub-media' AND name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(m4a|mp4|webm|ogg)$' THEN (storage.foldername(name))[2]::uuid END)
                   AND su.status = 'reserved'
                   AND su.expires_at > now()
+                  AND (
+                      CASE
+                          WHEN (metadata->>'size') ~ '^[0-9]+$' THEN (metadata->>'size')::bigint
+                          ELSE 0
+                      END
+                  ) BETWEEN 1 AND su.byte_size
             )
         );
 

@@ -175,8 +175,14 @@ SET search_path = public, auth, pg_temp
 AS $$
 BEGIN
     IF current_setting('role', true) IN ('authenticated', 'anon')
-       AND NOT public.is_super_admin() THEN
-        IF (TG_OP = 'INSERT' AND (NEW.hub_enabled = true OR NEW.hub_enabled_at IS NOT NULL OR NEW.hub_enabled_by IS NOT NULL))
+       AND NOT public.is_super_admin()
+       AND pg_trigger_depth() <= 1 THEN
+        IF (TG_OP = 'INSERT' AND (
+               NEW.hub_enabled = true
+               OR NEW.hub_enabled_at IS NOT NULL
+               OR NEW.hub_enabled_by IS NOT NULL
+               OR NEW.dlp_client_mode IS DISTINCT FROM 'flag_and_alert'
+           ))
            OR (TG_OP = 'UPDATE' AND (
                NEW.hub_enabled IS DISTINCT FROM OLD.hub_enabled
                OR NEW.dlp_client_mode IS DISTINCT FROM OLD.dlp_client_mode
@@ -189,14 +195,14 @@ BEGIN
 
         IF TG_OP = 'UPDATE'
            AND NEW.client_progress_percent IS DISTINCT FROM OLD.client_progress_percent
-           AND NEW.milestones IS NOT DISTINCT FROM OLD.milestones
-           AND current_setting('marca.internal_progress_sync', true) IS DISTINCT FROM '1' THEN
+           AND NEW.milestones IS NOT DISTINCT FROM OLD.milestones THEN
             RAISE EXCEPTION 'client_progress_percent is server-computed and cannot be manually overwritten.'
                 USING ERRCODE = '42501';
         END IF;
 
         IF TG_OP = 'INSERT' THEN
             NEW.hub_enabled := false;
+            NEW.dlp_client_mode := 'flag_and_alert';
             NEW.hub_enabled_at := NULL;
             NEW.hub_enabled_by := NULL;
             NEW.client_progress_percent := 0;
@@ -413,7 +419,15 @@ BEGIN
         NEW.can_file_escalations := false;
     END IF;
 
-    IF NEW.status = 'revoked' AND NEW.revoked_at IS NULL THEN
+    IF current_setting('role', true) IN ('authenticated', 'anon') THEN
+        IF TG_OP = 'INSERT' THEN
+            NEW.invited_by := COALESCE(auth.uid(), NEW.invited_by);
+        ELSIF NEW.invited_by IS DISTINCT FROM OLD.invited_by THEN
+            RAISE EXCEPTION 'invited_by cannot be altered.' USING ERRCODE = '42501';
+        END IF;
+    END IF;
+
+    IF NEW.status = 'revoked' AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'revoked') THEN
         NEW.revoked_at := timezone('utc'::text, now());
         NEW.revoked_by := COALESCE(auth.uid(), NEW.revoked_by);
     ELSIF NEW.status <> 'revoked' THEN
@@ -554,6 +568,10 @@ BEGIN
     IF v_member_role = 'manager' AND v_profile_role IN ('admin', 'sales_manager') THEN
         IF NEW.status = 'client_approved' AND OLD.status IS DISTINCT FROM 'client_approved' THEN
             RAISE EXCEPTION 'Managers cannot fabricate client_approved sign-off; move task to client_approval or completed.' USING ERRCODE = '42501';
+        END IF;
+        IF NEW.client_approved_by IS DISTINCT FROM OLD.client_approved_by
+           OR NEW.client_approved_at IS DISTINCT FROM OLD.client_approved_at THEN
+            RAISE EXCEPTION 'Client approval attribution timestamps are immutable.' USING ERRCODE = '42501';
         END IF;
         IF NEW.status IN ('completed', 'client_approved') AND NEW.completed_at IS NULL THEN
             NEW.completed_at := timezone('utc'::text, now());
@@ -748,7 +766,6 @@ AS $$
 DECLARE
     v_new_progress SMALLINT;
 BEGIN
-    PERFORM set_config('marca.internal_progress_sync', '1', true);
     IF TG_OP IN ('INSERT', 'UPDATE') THEN
         SELECT public.compute_client_work_progress(cw.id, cw.milestones) INTO v_new_progress
         FROM public.client_works AS cw WHERE cw.id = NEW.work_id;
@@ -770,7 +787,6 @@ BEGIN
             END IF;
         END IF;
     END IF;
-    PERFORM set_config('marca.internal_progress_sync', '0', true);
 
     RETURN COALESCE(NEW, OLD);
 END;
