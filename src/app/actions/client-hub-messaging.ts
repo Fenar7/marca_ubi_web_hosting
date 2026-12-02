@@ -19,6 +19,7 @@ import {
   interveneAsManagerSchema,
   parseGoogleDriveUrl,
   reclassifyChannelSchema,
+  scanHubTextForDlp,
   sendHubMessageSchema,
   toggleReactionSchema,
 } from '@/app/lib/client-hub-schemas';
@@ -367,6 +368,22 @@ export async function sendHubMessageAction(
     }
   }
 
+  // Layer 2 Server-Action DLP scan against project whitelist before persistence.
+  const [whitelistRes, dlpProjectRes] = await Promise.all([
+    adminClient.from('hub_dlp_whitelist').select('pattern_value').eq('work_id', workId),
+    adminClient.from('hub_projects_safe').select('dlp_client_mode').eq('work_id', workId).maybeSingle(),
+  ]);
+  const whitelistValues = (whitelistRes.data ?? []).map((w) => String(w.pattern_value));
+  const dlpScan = scanHubTextForDlp(body, whitelistValues);
+  const isClientCaller =
+    actor.accountDomain === 'client_hub' || isClientRole(actor.role);
+  const dlpClientMode =
+    dlpProjectRes.data?.dlp_client_mode === 'flag_and_alert' ? 'flag_and_alert' : 'hard_redact';
+  const storedBody =
+    dlpScan.flagged && isClientCaller && dlpClientMode === 'hard_redact'
+      ? dlpScan.sanitizedBody
+      : body.trim();
+
   const { data: createdMsg, error: insErr } = await adminClient
     .from('hub_messages')
     .insert({
@@ -376,10 +393,11 @@ export async function sendHubMessageAction(
       sender_display_snapshot: access.ctx.displayAlias,
       sender_role_snapshot: access.ctx.senderRoleSnapshot,
       message_kind: messageKind,
-      body: body.trim(),
+      body: storedBody,
       parent_message_id: parentMessageId ?? null,
       quoted_message_id: quotedMessageId ?? null,
       client_nonce: clientNonce,
+      dlp_flagged: dlpScan.flagged,
     })
     .select('*')
     .single();
@@ -440,6 +458,46 @@ export async function sendHubMessageAction(
           });
         }
       }
+    }
+  }
+
+  if (dlpScan.flagged && dlpScan.incidentType) {
+    const actionTaken =
+      isClientCaller && dlpClientMode === 'hard_redact' ? 'redacted' : 'flagged_only';
+    await Promise.all([
+      adminClient.from('hub_dlp_incidents').insert({
+        work_id: workId,
+        channel_id: channelId,
+        message_id: createdMsg.id,
+        offender_id: actor.userId,
+        detection_layer: 'server_action',
+        incident_type: dlpScan.incidentType,
+        action_taken: actionTaken,
+        raw_excerpt: body.trim().slice(0, 1000),
+        matched_pattern: dlpScan.matchedPatterns[0]?.slice(0, 120) ?? null,
+      }),
+      adminClient.from('hub_audit_logs').insert({
+        work_id: workId,
+        actor_id: actor.userId,
+        event_type: 'dlp_incident_detected',
+        target_type: 'message',
+        target_id: createdMsg.id,
+        confidential_scope: 'super_admin_only',
+        metadata: {
+          incident_type: dlpScan.incidentType,
+          action_taken: actionTaken,
+        },
+      }),
+    ]);
+
+    try {
+      await adminClient.channel(`hub:project:${workId}`, { config: { private: true } }).send({
+        type: 'broadcast',
+        event: 'dlp_alert',
+        payload: { workId, channelId, messageId: createdMsg.id, incidentType: dlpScan.incidentType },
+      });
+    } catch (dlpBroadcastErr) {
+      console.warn('[HubMessaging] DLP broadcast dispatch failed:', dlpBroadcastErr);
     }
   }
 
