@@ -565,6 +565,7 @@ export interface SignupActionResult {
  */
 export interface ResetPasswordResult {
   success: boolean;
+  redirectTo?: string;
   error?: string;
   validationErrors?: Record<string, string>;
 }

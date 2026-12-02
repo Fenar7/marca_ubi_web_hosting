@@ -1,0 +1,173 @@
+.cardContainer {
+  width: 100%;
+  max-width: 440px;
+}
+
+.brandLockup {
+  display: none;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1023px) {
+  .brandLockup {
+    display: block;
+  }
+}
+
+.brandHeader {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--font-hub-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hub-accent-brand, #ea002a);
+}
+
+.brandTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-hub-display);
+  font-size: clamp(26px, 2.4vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--hub-ink-primary, #111111);
+}
+
+.brandSubtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--hub-ink-secondary, #454542);
+}
+
+.alertBox {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background-color: var(--hub-danger-bg, #fef2f2);
+  color: var(--hub-danger, #991b1b);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hub-ink-primary, #111111);
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--hub-border-hairline, #d8d8d4);
+  background-color: var(--hub-surface-bg, #ffffff);
+  color: var(--hub-ink-primary, #111111);
+  font-size: 15px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--hub-accent-brand, #ea002a);
+    box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.12);
+  }
+
+  &:disabled {
+    background-color: var(--hub-surface-quiet, #efefed);
+    cursor: not-allowed;
+  }
+}
+
+.passwordInput {
+  padding-right: 48px;
+}
+
+.toggleButton {
+  position: absolute;
+  right: 6px;
+  min-width: 40px;
+  min-height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--hub-ink-secondary, #454542);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--hub-ink-primary, #111111);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hub-focus-ring, #9c001e);
+    outline-offset: 1px;
+  }
+}
+
+.submitBtn {
+  margin-top: 6px;
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 10px;
+  background-color: var(--hub-ink-primary, #111111);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background-color: var(--hub-accent-brand, #ea002a);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hub-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.helperNote {
+  margin: 18px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hub-ink-secondary, #454542);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .submitBtn {
+    transition: none;
+  }
+}

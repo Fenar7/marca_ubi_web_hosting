@@ -7572,9 +7572,9 @@
     "semantic_hash": ""
   },
   "tests/rls/hub-core-isolation.test.ts": {
-    "mtime": 1796223319.8752928,
-    "seen": 1796224957.6435907,
-    "ast_hash": "7240119afb5f37c1cfbcb18d883cdf54",
+    "mtime": 1796225375.2630477,
+    "seen": 1796226183.7785878,
+    "ast_hash": "d4e2ce8d592bedd254b010e5b9eefd58",
     "semantic_hash": ""
   },
   "tests/unit/hub-progress-and-schemas.test.ts": {
@@ -7584,15 +7584,15 @@
     "semantic_hash": ""
   },
   "docs/client_hub/pr_sprint_1.md": {
-    "mtime": 1796222243.5235908,
-    "seen": 1796224957.6740713,
-    "ast_hash": "fc4a9fb0c04bf7caefb58d8fb22131fc",
+    "mtime": 1796224981.5684593,
+    "seen": 1796226183.808686,
+    "ast_hash": "ef25f610e0f6f20c457638eeebc88c94",
     "semantic_hash": ""
   },
   "docs/client_hub/sprint_1_forensic_audit_report.md": {
-    "mtime": 1796222241.311923,
-    "seen": 1796224957.6740713,
-    "ast_hash": "8be6acc9c645ea7c40a816943cc26f4d",
+    "mtime": 1796224978.4988134,
+    "seen": 1796226183.808686,
+    "ast_hash": "f460a6e2813f4f7b7f3e9753aeed1dfa",
     "semantic_hash": ""
   },
   "package-lock.json": {

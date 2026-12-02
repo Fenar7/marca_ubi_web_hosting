@@ -12,7 +12,8 @@
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import { createClient } from '@/app/lib/supabase/server';
-import { sanitizeRedirectUrl } from '@/app/lib/auth-redirect';
+import { sanitizeRedirectUrl, sanitizeScopedRedirectUrl } from '@/app/lib/auth-redirect';
+import { isClientRole, isDeliveryStaffRole } from '@/app/lib/team-permissions-config';
 import {
   checkRateLimit,
   recordFailedAttempt,
@@ -257,25 +258,51 @@ export async function loginAction(
       supabase
     );
 
-    // SEC-03: Synchronize profile role and allowed_tabs into app_metadata and rotate session cookie
+    let syncedRole = (data.user.app_metadata?.role as string | undefined) || '';
+    let syncedDomain = (data.user.app_metadata?.account_domain as string | undefined) || '';
+
+    // SEC-03: Synchronize profile role, account_domain, status, and allowed_tabs into app_metadata
     // Ensures Next.js Edge Proxy and Server Components have synchronized, authoritative JWT claims
     try {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('role, allowed_tabs')
+        .select('role, account_domain, status, allowed_tabs')
         .eq('id', data.user.id)
         .maybeSingle();
 
       if (profile) {
+        syncedRole = profile.role;
+        syncedDomain = profile.account_domain || 'internal_crm';
+
+        if (profile.status === 'suspended') {
+          console.info('[CRM_LOGIN] account_suspended', { attemptId });
+          await supabase.auth.signOut();
+          return {
+            success: false,
+            error: 'Corporate account is suspended. Contact agency administration.',
+          };
+        }
+
+        if (syncedDomain === 'client_hub' || isClientRole(syncedRole)) {
+          console.info('[CRM_LOGIN] client_hub_blocked_on_crm_login', { attemptId });
+          await supabase.auth.signOut();
+          return {
+            success: false,
+            error: 'External Client Hub accounts must sign in at /hub/login.',
+            redirectTo: '/hub/login',
+          };
+        }
+
         const currentMetadata = data.user.app_metadata || {};
         const isStale =
           !currentMetadata.role ||
           currentMetadata.role !== profile.role ||
+          currentMetadata.account_domain !== syncedDomain ||
+          currentMetadata.status !== profile.status ||
           !currentMetadata.allowed_tabs ||
           JSON.stringify(currentMetadata.allowed_tabs) !== JSON.stringify(profile.allowed_tabs);
 
         if (isStale) {
-          // If SUPABASE_SERVICE_ROLE_KEY is not configured in local dev, gracefully delegate claims evaluation to Server Components
           const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
           if (!serviceRoleKey || serviceRoleKey.trim().length < 20) {
             console.info('[AUTH_SYNC_INFO] SUPABASE_SERVICE_ROLE_KEY not configured in environment; delegating role claims evaluation to Server Components.');
@@ -285,19 +312,28 @@ export async function loginAction(
               app_metadata: {
                 ...currentMetadata,
                 role: profile.role,
+                account_domain: syncedDomain,
+                status: profile.status,
                 allowed_tabs: profile.allowed_tabs,
               },
             });
 
-            // Rotate session so newly minted app_metadata claims are written to the browser's response cookies
             await supabase.auth.refreshSession();
           }
         }
       }
     } catch (syncError: unknown) {
-      // Non-blocking: edge proxy gracefully falls back to Server Component if metadata update is restricted
       const syncErrorMessage = syncError instanceof Error ? syncError.message : String(syncError);
       console.warn('[AUTH_SYNC_WARNING] Non-blocking JWT metadata synchronization failed; delegating to Server Component:', syncErrorMessage);
+    }
+
+    if (syncedDomain === 'client_hub' || isClientRole(syncedRole)) {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'External Client Hub accounts must sign in at /hub/login.',
+        redirectTo: '/hub/login',
+      };
     }
 
     // Intercept mandatory first-login password rotation for newly provisioned personnel
@@ -313,10 +349,14 @@ export async function loginAction(
       };
     }
 
-    // Sanitize destination to guarantee strictly internal navigation
-    let safeDestination = sanitizeRedirectUrl(next, '/admin');
+    const defaultCrmHome = isDeliveryStaffRole(syncedRole) ? '/admin/my-desk' : '/admin';
+    let safeDestination = sanitizeScopedRedirectUrl(
+      next,
+      isDeliveryStaffRole(syncedRole) ? ['/admin/my-desk', '/admin/works'] : ['/admin'],
+      defaultCrmHome
+    );
     if (safeDestination === '/admin/login' || safeDestination.startsWith('/admin/login')) {
-      safeDestination = '/admin';
+      safeDestination = defaultCrmHome;
     }
 
     console.info('[CRM_LOGIN] authenticated', { attemptId });
@@ -555,6 +595,25 @@ export async function resetTemporaryPassword(
     }
 
     const { newPassword } = parseResult.data;
+    const adminClient = getAdminClient();
+
+    const { data: existingProfile } = await adminClient
+      .from('profiles')
+      .select('role, account_domain, must_change_password, client_temp_password_expires_at')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (
+      existingProfile?.must_change_password &&
+      existingProfile.client_temp_password_expires_at &&
+      new Date(existingProfile.client_temp_password_expires_at).getTime() < Date.now()
+    ) {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'Your temporary setup password has expired (72-hour limit). Request a fresh reset from your Marca Ubi project lead.',
+      };
+    }
 
     // 1. Update Auth identity password and reset user_metadata flag
     const { error: updateAuthError } = await supabase.auth.updateUser({
@@ -571,10 +630,7 @@ export async function resetTemporaryPassword(
       };
     }
 
-    const adminClient = getAdminClient();
-
     // 2. Clear must_change_password flag in Supabase Auth app_metadata (requires service_role admin privileges)
-    // Invariant: middleware.ts inspects user.app_metadata.must_change_password to gate /admin routes.
     const { error: appMetaError } = await adminClient.auth.admin.updateUserById(user.id, {
       app_metadata: {
         ...(user.app_metadata ?? {}),
@@ -586,11 +642,12 @@ export async function resetTemporaryPassword(
       console.warn('[PASSWORD_RESET_WARNING] Failed to update app_metadata.must_change_password:', appMetaError.message);
     }
 
-    // 3. Clear must_change_password flag in public.profiles
+    // 3. Clear must_change_password and 72h TTL in public.profiles
     const { error: profileError } = await adminClient
       .from('profiles')
       .update({
         must_change_password: false,
+        client_temp_password_expires_at: null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', user.id);
@@ -599,7 +656,7 @@ export async function resetTemporaryPassword(
       console.warn('[PASSWORD_RESET_WARNING] Failed to update profiles.must_change_password:', profileError.message);
     }
 
-    // 3. Record immutable compliance entry in public.team_audit_logs
+    // 4. Record immutable compliance entry in public.team_audit_logs
     const { error: auditError } = await adminClient.from('team_audit_logs').insert({
       actor_id: user.id,
       action: 'password_reset_completed',
@@ -615,8 +672,18 @@ export async function resetTemporaryPassword(
       console.warn('[AUDIT_WARNING] Password reset audit entry failed to record:', auditError.message);
     }
 
+    const isClientAccount =
+      existingProfile?.account_domain === 'client_hub' ||
+      isClientRole(existingProfile?.role);
+    const redirectTo = isClientAccount
+      ? '/hub'
+      : isDeliveryStaffRole(existingProfile?.role)
+        ? '/admin/my-desk'
+        : '/admin';
+
     return {
       success: true,
+      redirectTo,
     };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown internal error';
@@ -664,6 +731,192 @@ export async function logoutAction(): Promise<LogoutActionResult> {
     return {
       success: false,
       redirectTo: '/admin/login',
+      error: 'An unexpected error occurred during logout.',
+    };
+  }
+}
+
+/**
+ * External Client Hub authentication action (`/hub/login`).
+ * Enforces progressive rate limiting, `client_hub` domain isolation, 72-hour temporary password TTL,
+ * active Hub seat verification, and mandatory first-login password rotation (`/hub/reset-password`).
+ */
+export async function hubLoginAction(
+  _prevState: LoginActionResult | null,
+  formData: FormData
+): Promise<LoginActionResult> {
+  const attemptId = crypto.randomUUID();
+  console.info('[HUB_LOGIN] attempt', { attemptId });
+
+  const parseResult = LoginSchema.safeParse({
+    email: formData.get('email'),
+    password: formData.get('password'),
+    next: formData.get('next')?.toString(),
+  });
+
+  if (!parseResult.success) {
+    return {
+      success: false,
+      error: parseResult.error.issues[0]?.message || 'Invalid credentials',
+    };
+  }
+
+  const { email, password, next } = parseResult.data;
+  const clientIp = await resolveClientIp();
+  const rateLimitKey = `${clientIp}:hub:${email}`;
+
+  const rateLimitStatus = checkRateLimit(rateLimitKey);
+  if (!rateLimitStatus.allowed) {
+    return {
+      success: false,
+      error: `Too many failed attempts. Please retry in ${rateLimitStatus.remainingLockoutSeconds} seconds.`,
+      remainingLockoutSeconds: rateLimitStatus.remainingLockoutSeconds,
+      isLocked: true,
+    };
+  }
+
+  if (rateLimitStatus.delayMs > 0) {
+    await new Promise((resolve) => setTimeout(resolve, rateLimitStatus.delayMs));
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error || !data.user) {
+      const recordResult = recordFailedAttempt(rateLimitKey);
+      if (recordResult.isLocked) {
+        return {
+          success: false,
+          error: 'Consecutive failed login limit reached. Please wait 15 minutes before retrying.',
+          remainingLockoutSeconds: recordResult.remainingLockoutSeconds,
+          isLocked: true,
+        };
+      }
+      return {
+        success: false,
+        error: 'Invalid client portal credentials.',
+      };
+    }
+
+    resetRateLimit(rateLimitKey);
+
+    const adminClient = getAdminClient();
+    const { data: profile } = await adminClient
+      .from('profiles')
+      .select('role, account_domain, status, must_change_password, client_temp_password_expires_at, allowed_tabs')
+      .eq('id', data.user.id)
+      .maybeSingle();
+
+    if (!profile || profile.status === 'suspended') {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'This Client Hub account is suspended. Contact your Marca Ubi project lead.',
+        redirectTo: '/hub/revoked',
+      };
+    }
+
+    if (profile.account_domain !== 'client_hub' || !isClientRole(profile.role)) {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'Internal agency staff must sign in at /admin/login.',
+        redirectTo: '/admin/login',
+      };
+    }
+
+    if (
+      profile.must_change_password &&
+      profile.client_temp_password_expires_at &&
+      new Date(profile.client_temp_password_expires_at).getTime() < Date.now()
+    ) {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'Your 72-hour temporary setup password has expired. Ask your Marca Ubi project lead for a new password reset.',
+      };
+    }
+
+    const { data: activeMemberships } = await adminClient
+      .from('work_members')
+      .select('id, status, expires_at, client_works!inner(hub_enabled, archived_at)')
+      .eq('user_id', data.user.id);
+
+    const nowMs = Date.now();
+    const hasActiveHubProject = (activeMemberships ?? []).some((m) => {
+      const cw = Array.isArray(m.client_works) ? m.client_works[0] : m.client_works;
+      const notExpired = !m.expires_at || new Date(m.expires_at).getTime() > nowMs;
+      return m.status === 'active' && notExpired && cw?.hub_enabled === true && cw?.archived_at === null;
+    });
+
+    if (!hasActiveHubProject) {
+      const hasOnlyRevoked =
+        (activeMemberships ?? []).length > 0 &&
+        (activeMemberships ?? []).every((m) => m.status === 'revoked');
+      return {
+        success: true,
+        redirectTo: hasOnlyRevoked ? '/hub/revoked' : '/hub/unavailable',
+      };
+    }
+
+    await adminClient.auth.admin.updateUserById(data.user.id, {
+      app_metadata: {
+        ...(data.user.app_metadata ?? {}),
+        role: profile.role,
+        account_domain: 'client_hub',
+        status: profile.status,
+        must_change_password: Boolean(profile.must_change_password),
+        allowed_tabs: [],
+      },
+    });
+    await supabase.auth.refreshSession();
+
+    if (profile.must_change_password) {
+      return {
+        success: true,
+        redirectTo: '/hub/reset-password',
+      };
+    }
+
+    const safeDestination = sanitizeScopedRedirectUrl(next, ['/hub'], '/hub');
+    return {
+      success: true,
+      redirectTo:
+        safeDestination === '/hub/login' || safeDestination.startsWith('/hub/login')
+          ? '/hub'
+          : safeDestination,
+    };
+  } catch (err: unknown) {
+    console.error('[HUB_LOGIN_FATAL]', {
+      attemptId,
+      message: err instanceof Error ? err.message : 'Unknown internal error',
+    });
+    return {
+      success: false,
+      error: 'An internal authentication error occurred. Please try again later.',
+    };
+  }
+}
+
+/**
+ * Terminates a Client Hub session and returns `/hub/login` for hard browser navigation.
+ */
+export async function hubLogoutAction(): Promise<LogoutActionResult> {
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      return { success: false, redirectTo: '/hub/login', error: error.message };
+    }
+    return { success: true, redirectTo: '/hub/login' };
+  } catch {
+    return {
+      success: false,
+      redirectTo: '/hub/login',
       error: 'An unexpected error occurred during logout.',
     };
   }

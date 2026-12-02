@@ -365,25 +365,49 @@ export async function updateTeamUserRole(
       throw updateError || new Error('Failed to update profile role.');
     }
 
-    // Synchronize role metadata in Supabase Auth
+    // Synchronize full authoritative metadata in Supabase Auth & revoke active sessions globally (EC #6)
+    const { data: existingAuthUser } = await adminClient.auth.admin.getUserById(sanitizedUserId);
     await adminClient.auth.admin.updateUserById(sanitizedUserId, {
-      app_metadata: { role: newRole },
-      user_metadata: { role: newRole },
-    });
-
-    // Record audit event
-    await adminClient.from('team_audit_logs').insert({
-      actor_id: caller.callerId,
-      action: 'role_changed',
-      target_user_email: targetProfile.email,
-      details: {
-        target_user_id: sanitizedUserId,
-        previous_role: targetProfile.role,
-        new_role: newRole,
-        actor_email: caller.callerEmail,
-        timestamp: new Date().toISOString(),
+      app_metadata: {
+        ...(existingAuthUser?.user?.app_metadata ?? {}),
+        role: updatedProfile.role,
+        account_domain: updatedProfile.account_domain ?? 'internal_crm',
+        allowed_tabs: updatedProfile.allowed_tabs ?? [],
+        status: updatedProfile.status,
+      },
+      user_metadata: {
+        ...(existingAuthUser?.user?.user_metadata ?? {}),
+        role: updatedProfile.role,
       },
     });
+
+    await adminClient.auth.admin.signOut(sanitizedUserId, 'global');
+
+    // Record audit events
+    await adminClient.from('team_audit_logs').insert([
+      {
+        actor_id: caller.callerId,
+        action: 'role_changed',
+        target_user_email: targetProfile.email,
+        details: {
+          target_user_id: sanitizedUserId,
+          previous_role: targetProfile.role,
+          new_role: newRole,
+          actor_email: caller.callerEmail,
+          timestamp: new Date().toISOString(),
+        },
+      },
+      {
+        actor_id: caller.callerId,
+        action: 'sessions_revoked',
+        target_user_email: targetProfile.email,
+        details: {
+          target_user_id: sanitizedUserId,
+          reason: 'role_change_global_revocation',
+          timestamp: new Date().toISOString(),
+        },
+      },
+    ]);
 
     try {
       revalidatePath('/admin/team');
