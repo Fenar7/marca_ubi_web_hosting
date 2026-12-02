@@ -15,6 +15,7 @@ import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
 import { getAdminClient } from '@/app/lib/supabase/admin';
+import { checkRateLimit, recordFailedAttempt } from '@/app/lib/auth-rate-limit';
 import {
   issueHubPasswordResetSchema,
   provisionClientHubSeatSchema,
@@ -349,12 +350,16 @@ export async function provisionClientHubSeatAction(
 
   const { data: work, error: workErr } = await adminClient
     .from('client_works')
-    .select('id, project_code, company, client_name')
+    .select('id, project_code, company, client_name, archived_at')
     .eq('id', workId)
     .maybeSingle();
 
   if (workErr || !work) {
     return { success: false, code: 'NOT_FOUND', error: 'Client project not found.' };
+  }
+
+  if (work.archived_at) {
+    return { success: false, code: 'CONFLICT', error: 'Cannot provision client seats on an archived project.' };
   }
 
   const { data: existingProfile } = await adminClient
@@ -368,6 +373,14 @@ export async function provisionClientHubSeatAction(
       success: false,
       code: 'CONFLICT',
       error: 'Email belongs to an internal agency CRM account and cannot be provisioned as an external client seat.',
+    };
+  }
+
+  if (existingProfile && existingProfile.status === 'suspended') {
+    return {
+      success: false,
+      code: 'CONFLICT',
+      error: 'This client account is currently suspended and cannot be assigned to a project.',
     };
   }
 
@@ -446,10 +459,30 @@ export async function provisionClientHubSeatAction(
     }
   } catch (err: unknown) {
     if (createdFreshAuthUser && targetUserId) {
-      try {
-        await adminClient.auth.admin.deleteUser(targetUserId);
-      } catch (rollbackErr: unknown) {
-        console.error('[HUB_PROVISION_ROLLBACK_ERROR]', targetUserId, rollbackErr);
+      let deleted = false;
+      for (let attempt = 1; attempt <= 2 && !deleted; attempt += 1) {
+        try {
+          await adminClient.auth.admin.deleteUser(targetUserId);
+          deleted = true;
+        } catch (rollbackErr: unknown) {
+          console.error('[HUB_PROVISION_ROLLBACK_ERROR]', { targetUserId, attempt, rollbackErr });
+        }
+      }
+      if (!deleted) {
+        try {
+          await adminClient.from('team_audit_logs').insert({
+            actor_id: caller.id,
+            action: 'sessions_revoked',
+            target_user_email: maskRecipientForAudit(normalizedEmail),
+            details: {
+              orphan_auth_user_id: targetUserId,
+              reason: 'provisioning_rollback_delete_failed',
+              timestamp: new Date().toISOString(),
+            },
+          });
+        } catch {
+          // Best-effort orphan alert
+        }
       }
     }
     const msg = err instanceof Error ? err.message : 'Provisioning failed.';
@@ -659,6 +692,17 @@ export async function issueHubPasswordResetAction(
   }
 
   const { workId, userId } = parsed.data;
+  const resetRateKey = `hub-reset:${caller.id}:${userId}`;
+  const resetLimit = checkRateLimit(resetRateKey);
+  if (!resetLimit.allowed) {
+    return {
+      success: false,
+      code: 'RATE_LIMITED',
+      error: `Password reset rate limit exceeded for this user. Retry in ${resetLimit.remainingLockoutSeconds} seconds.`,
+    };
+  }
+  recordFailedAttempt(resetRateKey);
+
   const adminClient = getAdminClient();
 
   const { data: membership, error: memberErr } = await adminClient

@@ -640,6 +640,9 @@ export async function resetTemporaryPassword(
 
     if (appMetaError) {
       console.warn('[PASSWORD_RESET_WARNING] Failed to update app_metadata.must_change_password:', appMetaError.message);
+    } else {
+      // Refresh session cookie so Edge Proxy reads updated app_metadata.must_change_password === false immediately
+      await supabase.auth.refreshSession();
     }
 
     // 3. Clear must_change_password and 72h TTL in public.profiles
@@ -863,17 +866,28 @@ export async function hubLoginAction(
       };
     }
 
-    await adminClient.auth.admin.updateUserById(data.user.id, {
-      app_metadata: {
-        ...(data.user.app_metadata ?? {}),
-        role: profile.role,
-        account_domain: 'client_hub',
-        status: profile.status,
-        must_change_password: Boolean(profile.must_change_password),
-        allowed_tabs: [],
-      },
-    });
-    await supabase.auth.refreshSession();
+    const currentHubMeta = data.user.app_metadata || {};
+    const hubMetaStale =
+      currentHubMeta.role !== profile.role ||
+      currentHubMeta.account_domain !== 'client_hub' ||
+      currentHubMeta.status !== profile.status ||
+      Boolean(currentHubMeta.must_change_password) !== Boolean(profile.must_change_password) ||
+      !Array.isArray(currentHubMeta.allowed_tabs) ||
+      currentHubMeta.allowed_tabs.length > 0;
+
+    if (hubMetaStale) {
+      await adminClient.auth.admin.updateUserById(data.user.id, {
+        app_metadata: {
+          ...currentHubMeta,
+          role: profile.role,
+          account_domain: 'client_hub',
+          status: profile.status,
+          must_change_password: Boolean(profile.must_change_password),
+          allowed_tabs: [],
+        },
+      });
+      await supabase.auth.refreshSession();
+    }
 
     if (profile.must_change_password) {
       return {

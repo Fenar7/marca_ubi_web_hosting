@@ -462,9 +462,9 @@
     "semantic_hash": "835dcabb84f2e096b261c3c7d42cf617"
   },
   "src/app/actions/auth.ts": {
-    "mtime": 1795553282.6573777,
-    "seen": 1795553292.6017783,
-    "ast_hash": "4ae9d9f86349b701112493039479c208",
+    "mtime": 1796227263.7646036,
+    "seen": 1796228045.1762507,
+    "ast_hash": "d03f2bb6db8fb10d3366123d3a94934f",
     "semantic_hash": ""
   },
   "src/app/actions/avatarActions.ts": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "src/app/actions/team.ts": {
-    "mtime": 1796217235.8982449,
-    "seen": 1796220947.7995765,
-    "ast_hash": "97822d3cfc1e2b5390cb1d351e4fcb83",
+    "mtime": 1796227275.6574056,
+    "seen": 1796228045.1788518,
+    "ast_hash": "06ce7b9c3d51db623e16492bff922817",
     "semantic_hash": ""
   },
   "src/app/actions/workloadActions.ts": {
@@ -1266,9 +1266,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/reset-password/ResetPasswordForm.tsx": {
-    "mtime": 1793950575.849233,
-    "seen": 1793950698.468224,
-    "ast_hash": "c5016d77641b99856fe7e5f6502d4414",
+    "mtime": 1796227418.0648582,
+    "seen": 1796228045.2229486,
+    "ast_hash": "166925f3ad2317c0dd84c394875b5428",
     "semantic_hash": ""
   },
   "src/app/admin/reset-password/page.tsx": {
@@ -1278,10 +1278,10 @@
     "semantic_hash": ""
   },
   "src/app/api/auth/callback/route.ts": {
-    "mtime": 1793001807.6977959,
-    "seen": 1793862052.6845307,
-    "ast_hash": "9d9e1b8c668f9330018fd40f26919886",
-    "semantic_hash": "9d9e1b8c668f9330018fd40f26919886"
+    "mtime": 1796227279.7380247,
+    "seen": 1796228045.2229486,
+    "ast_hash": "1581b7cf7025565a629c0af02a635ae3",
+    "semantic_hash": ""
   },
   "src/app/api/company-profile-submissions/route.ts": {
     "mtime": 1793001807.8366618,
@@ -1950,9 +1950,9 @@
     "semantic_hash": "952d6c24bd7cf8d26e95257df4e7b485"
   },
   "src/app/lib/client-works-schemas.ts": {
-    "mtime": 1796224610.2861915,
-    "seen": 1796224957.6092718,
-    "ast_hash": "829dab831741b8995157285c36628a2a",
+    "mtime": 1796226460.4522846,
+    "seen": 1796228045.2506316,
+    "ast_hash": "c17bb383521a2275cce3f56e1ee01b14",
     "semantic_hash": ""
   },
   "src/app/lib/companyProfileSubmission.ts": {
@@ -2388,9 +2388,9 @@
     "semantic_hash": "97f3d2f8e2bfab0568de773f88b49da0"
   },
   "src/types/crm.ts": {
-    "mtime": 1796219775.207532,
-    "seen": 1796220947.8787246,
-    "ast_hash": "d9a4d7db050b1cd9c7fddadd08a07fd8",
+    "mtime": 1796227303.1289427,
+    "seen": 1796228045.2636027,
+    "ast_hash": "d3bf5bda04eebf875d0c3073121d9fbc",
     "semantic_hash": ""
   },
   "supabase/migrations/20261015000001_initial_core_schema.sql": {
@@ -7554,45 +7554,123 @@
     "semantic_hash": ""
   },
   "scripts/verify-hub-sprint-1.ts": {
-    "mtime": 1796221631.1287124,
-    "seen": 1796222216.136133,
-    "ast_hash": "97c025c85bb34f7bdcf024320f08f8dc",
+    "mtime": 1796226460.4209929,
+    "seen": 1796228045.1694732,
+    "ast_hash": "a1eb299182a7d6f874d8b041833a1d3a",
     "semantic_hash": ""
   },
   "src/app/lib/client-hub-schemas.ts": {
-    "mtime": 1796224652.3531735,
-    "seen": 1796224957.6092718,
-    "ast_hash": "daa1d0a89f881ff2a6a63832f6f96fae",
+    "mtime": 1796226460.4428868,
+    "seen": 1796228045.2506316,
+    "ast_hash": "3212d7e6bfc83c812768a2e7775628eb",
     "semantic_hash": ""
   },
   "src/types/client-hub.ts": {
-    "mtime": 1796221327.1271164,
-    "seen": 1796222216.2361884,
-    "ast_hash": "777ea2b2b0eeb312be6c416591522ae4",
+    "mtime": 1796226460.464707,
+    "seen": 1796228045.2636027,
+    "ast_hash": "289681e98c08fc9c5d24a5bf4b154633",
     "semantic_hash": ""
   },
   "tests/rls/hub-core-isolation.test.ts": {
-    "mtime": 1796225375.2630477,
-    "seen": 1796226183.7785878,
-    "ast_hash": "d4e2ce8d592bedd254b010e5b9eefd58",
+    "mtime": 1796226460.5156958,
+    "seen": 1796228045.2844787,
+    "ast_hash": "994c9f5fbef3a22ff53d733045cef965",
     "semantic_hash": ""
   },
   "tests/unit/hub-progress-and-schemas.test.ts": {
-    "mtime": 1796224636.9874806,
-    "seen": 1796224957.6511414,
-    "ast_hash": "8b0d824c4f86f24d0c3c22e52d7ad1df",
+    "mtime": 1796226460.5721607,
+    "seen": 1796228045.2926824,
+    "ast_hash": "02d625d4020b8276ba9176279aa767b9",
     "semantic_hash": ""
   },
   "docs/client_hub/pr_sprint_1.md": {
-    "mtime": 1796224981.5684593,
-    "seen": 1796226183.808686,
-    "ast_hash": "ef25f610e0f6f20c457638eeebc88c94",
+    "mtime": 1796226460.1804047,
+    "seen": 1796228045.315626,
+    "ast_hash": "8e2f23a4f3abd19124f7076d609eb1f0",
     "semantic_hash": ""
   },
   "docs/client_hub/sprint_1_forensic_audit_report.md": {
-    "mtime": 1796224978.4988134,
-    "seen": 1796226183.808686,
-    "ast_hash": "f460a6e2813f4f7b7f3e9753aeed1dfa",
+    "mtime": 1796226460.1819682,
+    "seen": 1796228045.3161445,
+    "ast_hash": "06b7275d0686d99bafc24a0b07b1d4de",
+    "semantic_hash": ""
+  },
+  "scripts/verify-hub-sprint-2.ts": {
+    "mtime": 1796227478.3222728,
+    "seen": 1796228045.1694732,
+    "ast_hash": "b303612efa3d9a798cabce518939f6ae",
+    "semantic_hash": ""
+  },
+  "src/app/actions/client-hub-admin.ts": {
+    "mtime": 1796227222.4776592,
+    "seen": 1796228045.1767745,
+    "ast_hash": "5ae975c2276a7aa31bda30a2b342336f",
+    "semantic_hash": ""
+  },
+  "src/app/hub/HubRootClientProvider.tsx": {
+    "mtime": 1796227333.2432866,
+    "seen": 1796228045.2496188,
+    "ast_hash": "14a32eb0dc929f9fd2ee5cd2e01b89ad",
+    "semantic_hash": ""
+  },
+  "src/app/hub/components/HubStatusSignOutButton.tsx": {
+    "mtime": 1796227384.1828842,
+    "seen": 1796228045.2496188,
+    "ast_hash": "76aba9a8c375e1a049f281c3bd0f295b",
+    "semantic_hash": ""
+  },
+  "src/app/hub/layout.tsx": {
+    "mtime": 1796227337.3210053,
+    "seen": 1796228045.2496188,
+    "ast_hash": "5cfdcd22c3b113981d63171734dcd5d1",
+    "semantic_hash": ""
+  },
+  "src/app/hub/login/HubLoginForm.tsx": {
+    "mtime": 1796227681.1191056,
+    "seen": 1796228045.2496188,
+    "ast_hash": "4090817434187707534663829ff2a7c1",
+    "semantic_hash": ""
+  },
+  "src/app/hub/login/page.tsx": {
+    "mtime": 1796227380.4210818,
+    "seen": 1796228045.2496188,
+    "ast_hash": "b929c1e75d543f21d4b48fbd227f4473",
+    "semantic_hash": ""
+  },
+  "src/app/hub/reset-password/page.tsx": {
+    "mtime": 1796227399.9381714,
+    "seen": 1796228045.2496188,
+    "ast_hash": "091083430d0124c9f1f2ad117aa323ed",
+    "semantic_hash": ""
+  },
+  "src/app/hub/revoked/page.tsx": {
+    "mtime": 1796227408.1751363,
+    "seen": 1796228045.2496188,
+    "ast_hash": "fd007900cb766ad9f3505ecc5b82e7f0",
+    "semantic_hash": ""
+  },
+  "src/app/hub/unavailable/page.tsx": {
+    "mtime": 1796227404.0590136,
+    "seen": 1796228045.2496188,
+    "ast_hash": "fc28ea61e00900ca7f3c08a0b626e578",
+    "semantic_hash": ""
+  },
+  "src/app/lib/hub-email-relay.ts": {
+    "mtime": 1796227469.6341934,
+    "seen": 1796228045.2521408,
+    "ast_hash": "c5d867fe461ab964c79a1a7a11d17f43",
+    "semantic_hash": ""
+  },
+  "tests/auth/hub-provisioning-and-killswitch.test.ts": {
+    "mtime": 1796227514.228404,
+    "seen": 1796228045.2762682,
+    "ast_hash": "a24a682527446432a863817c171ac7f5",
+    "semantic_hash": ""
+  },
+  "tests/unit/hub-email-relay.test.ts": {
+    "mtime": 1796227600.2425196,
+    "seen": 1796228045.2926824,
+    "ast_hash": "b67d77a8f9284c3752a7d2b6038acb63",
     "semantic_hash": ""
   },
   "package-lock.json": {

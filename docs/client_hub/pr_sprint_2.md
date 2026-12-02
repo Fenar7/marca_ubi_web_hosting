@@ -19,7 +19,7 @@ Implements the end-to-end external Client Hub identity lifecycle, masked Custom 
 - `src/app/hub/login/{page.tsx,HubLoginForm.tsx,hub-login.module.scss}`, `src/app/hub/reset-password/page.tsx`, `src/app/hub/unavailable/page.tsx`, `src/app/hub/revoked/page.tsx`.
 - `src/app/admin/reset-password/ResetPasswordForm.tsx` & `src/types/crm.ts`: Portal-aware `redirectTo` support on password rotation.
 
-### Verification & Tests
-- `tests/unit/hub-email-relay.test.ts`, `tests/auth/hub-provisioning-and-killswitch.test.ts`, `scripts/verify-hub-sprint-2.ts`.
+### Verification & Forensic Audit Status
 - `npx tsx scripts/verify-hub-sprint-2.ts`: Passed (`62/62` Sprint 2 & Auth regression tests, `0` `tsc` errors, `0` ESLint warnings, Server Action boundary check passed).
 - `npm run build`: Passed (`55/55` static pages).
+- Forensic CTO PR Audit: All CRITICAL/HIGH/MEDIUM findings remediated (`0 CRITICAL / 0 HIGH / 0 MEDIUM remaining`); see [sprint_2_forensic_audit_report.md](docs/client_hub/sprint_2_forensic_audit_report.md).

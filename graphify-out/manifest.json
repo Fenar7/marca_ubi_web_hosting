@@ -462,9 +462,9 @@
     "semantic_hash": "835dcabb84f2e096b261c3c7d42cf617"
   },
   "src/app/actions/auth.ts": {
-    "mtime": 1796227263.7646036,
-    "seen": 1796228045.1762507,
-    "ast_hash": "d03f2bb6db8fb10d3366123d3a94934f",
+    "mtime": 1796232120.227486,
+    "seen": 1796232459.7074666,
+    "ast_hash": "d4596b1dbb72776f3adc6601945acaca",
     "semantic_hash": ""
   },
   "src/app/actions/avatarActions.ts": {
@@ -7602,9 +7602,9 @@
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-admin.ts": {
-    "mtime": 1796227222.4776592,
-    "seen": 1796228045.1767745,
-    "ast_hash": "5ae975c2276a7aa31bda30a2b342336f",
+    "mtime": 1796232185.4622831,
+    "seen": 1796232459.7074666,
+    "ast_hash": "23430d476c7bb77f2ae30c69678979d8",
     "semantic_hash": ""
   },
   "src/app/hub/HubRootClientProvider.tsx": {
@@ -7656,9 +7656,9 @@
     "semantic_hash": ""
   },
   "src/app/lib/hub-email-relay.ts": {
-    "mtime": 1796227469.6341934,
-    "seen": 1796228045.2521408,
-    "ast_hash": "c5d867fe461ab964c79a1a7a11d17f43",
+    "mtime": 1796232107.0866692,
+    "seen": 1796232459.7871063,
+    "ast_hash": "dd9d517612e229291418acb3d2628f08",
     "semantic_hash": ""
   },
   "tests/auth/hub-provisioning-and-killswitch.test.ts": {
@@ -7671,6 +7671,18 @@
     "mtime": 1796227600.2425196,
     "seen": 1796228045.2926824,
     "ast_hash": "b67d77a8f9284c3752a7d2b6038acb63",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/pr_sprint_2.md": {
+    "mtime": 1796232201.040334,
+    "seen": 1796232459.872419,
+    "ast_hash": "8de25cd30ce19b11de870d447baf1975",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/sprint_2_forensic_audit_report.md": {
+    "mtime": 1796232198.2515974,
+    "seen": 1796232459.872927,
+    "ast_hash": "9fb1d97b6486c6fe61aa20a3acc8a9d8",
     "semantic_hash": ""
   },
   "package-lock.json": {
