@@ -322,6 +322,19 @@ export async function upsertWorkTaskAction(
       return { success: false, code: 'NOT_FOUND', error: 'Task not found on this project.' };
     }
 
+    if (
+      actor.role !== 'admin' &&
+      existingTask.status === 'client_approved' &&
+      status !== 'client_approved' &&
+      status !== 'completed'
+    ) {
+      return {
+        success: false,
+        code: 'FORBIDDEN',
+        error: 'Client-approved deliverables cannot be regressed by non-admins.',
+      };
+    }
+
     if (actor.role !== 'admin' && status === 'client_approved' && existingTask.status !== 'client_approved') {
       return {
         success: false,
@@ -353,6 +366,16 @@ export async function upsertWorkTaskAction(
     if (updErr || !updated) {
       return { success: false, code: 'INTERNAL_ERROR', error: updErr?.message || 'Failed to update task.' };
     }
+
+    await adminClient.from('hub_audit_logs').insert({
+      work_id: workId,
+      actor_id: actor.userId,
+      action: 'task_updated',
+      target_type: 'work_tasks',
+      target_id: taskId,
+      confidential_scope: 'standard',
+      metadata: { status, assignee_id: assigneeId ?? null },
+    });
 
     try {
       revalidatePath(`/admin/works/${workId}`);
@@ -394,6 +417,16 @@ export async function upsertWorkTaskAction(
   if (insErr || !created) {
     return { success: false, code: 'INTERNAL_ERROR', error: insErr?.message || 'Failed to create task.' };
   }
+
+  await adminClient.from('hub_audit_logs').insert({
+    work_id: workId,
+    actor_id: actor.userId,
+    action: 'task_created',
+    target_type: 'work_tasks',
+    target_id: String(created.id),
+    confidential_scope: 'standard',
+    metadata: { milestone_id: milestoneId, status, assignee_id: assigneeId ?? null },
+  });
 
   try {
     revalidatePath(`/admin/works/${workId}`);
@@ -620,6 +653,16 @@ export async function clientRespondDeliverableAction(
   if (updErr || !updated) {
     return { success: false, code: 'INTERNAL_ERROR', error: updErr?.message || 'Failed to record sign-off.' };
   }
+
+  await adminClient.from('hub_audit_logs').insert({
+    work_id: workId,
+    actor_id: actor.userId,
+    action: decision === 'client_approved' ? 'deliverable_client_approved' : 'deliverable_revision_requested',
+    target_type: 'work_tasks',
+    target_id: taskId,
+    confidential_scope: 'standard',
+    metadata: { decision, revision_feedback: revisionFeedback?.trim() ?? null },
+  });
 
   const { data: generalChannel } = await adminClient
     .from('hub_channels')

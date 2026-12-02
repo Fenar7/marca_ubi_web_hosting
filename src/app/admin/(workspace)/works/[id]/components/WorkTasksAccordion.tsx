@@ -55,6 +55,12 @@ export function WorkTasksAccordion({
   const [driveUrl, setDriveUrl] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editStatus, setEditStatus] = useState<WorkTaskStatus>('todo');
+  const [editAssigneeId, setEditAssigneeId] = useState('');
+  const [editDriveUrl, setEditDriveUrl] = useState('');
+  const [editDueDate, setEditDueDate] = useState('');
+  const [editClientVisible, setEditClientVisible] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -98,6 +104,47 @@ export function WorkTasksAccordion({
       setDriveUrl('');
       setDueDate('');
       setSuccessMsg(`Created task "${res.data.title}".`);
+      router.refresh();
+    });
+  }
+
+  function startEditingTask(task: WorkTaskItem): void {
+    setEditingTaskId(task.id);
+    setEditStatus(task.status);
+    setEditAssigneeId(task.assignee_id ?? '');
+    setEditDriveUrl(task.deliverable_drive_url ?? '');
+    setEditDueDate(task.due_date ? task.due_date.slice(0, 10) : '');
+    setEditClientVisible(task.is_client_visible);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+  }
+
+  function handleSaveTaskEdit(event: React.FormEvent, task: WorkTaskItem): void {
+    event.preventDefault();
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    startTransition(async () => {
+      const res = await upsertWorkTaskAction({
+        taskId: task.id,
+        workId,
+        milestoneId: task.milestone_id,
+        assigneeId: editAssigneeId || null,
+        title: task.title,
+        status: editStatus,
+        isClientVisible: editClientVisible,
+        deliverableDriveUrl: editDriveUrl.trim() || null,
+        dueDate: editDueDate || null,
+      });
+
+      if (!res.success || !res.data) {
+        setErrorMsg(res.error ?? 'Failed to update task.');
+        return;
+      }
+
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? res.data! : t)));
+      setEditingTaskId(null);
+      setSuccessMsg(`Updated "${res.data.title}".`);
       router.refresh();
     });
   }
@@ -258,10 +305,88 @@ export function WorkTasksAccordion({
                     <div key={task.id} className={styles.taskCard}>
                       <div className={styles.taskTop}>
                         <h3 className={styles.taskTitle}>{task.title}</h3>
-                        <span className={styles.statusBadge}>
-                          {task.status.replace(/_/g, ' ')}
-                        </span>
+                        <div className={styles.taskTopActions}>
+                          <span className={styles.statusBadge}>
+                            {task.status.replace(/_/g, ' ')}
+                          </span>
+                          {canManageTasks && (
+                            <button
+                              type="button"
+                              className={styles.editBtn}
+                              onClick={() =>
+                                editingTaskId === task.id
+                                  ? setEditingTaskId(null)
+                                  : startEditingTask(task)
+                              }
+                            >
+                              {editingTaskId === task.id ? 'Cancel' : 'Edit'}
+                            </button>
+                          )}
+                        </div>
                       </div>
+                      {editingTaskId === task.id && canManageTasks && (
+                        <form
+                          className={styles.editRow}
+                          onSubmit={(e) => handleSaveTaskEdit(e, task)}
+                        >
+                          <select
+                            aria-label={`Edit status for ${task.title}`}
+                            className={styles.select}
+                            value={editStatus}
+                            onChange={(e) => setEditStatus(e.target.value as WorkTaskStatus)}
+                          >
+                            <option value="todo">To Do</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="in_review">Internal Review</option>
+                            <option value="client_approval">Ready for Client Approval</option>
+                            <option value="completed">Completed</option>
+                          </select>
+
+                          <select
+                            aria-label={`Edit assignee for ${task.title}`}
+                            className={styles.select}
+                            value={editAssigneeId}
+                            onChange={(e) => setEditAssigneeId(e.target.value)}
+                          >
+                            <option value="">Unassigned</option>
+                            {internalSquadMembers.map((m) => (
+                              <option key={m.user_id} value={m.user_id}>
+                                {m.public_display_alias} ({m.member_role})
+                              </option>
+                            ))}
+                          </select>
+
+                          <input
+                            type="url"
+                            aria-label={`Edit Drive link for ${task.title}`}
+                            className={styles.input}
+                            placeholder="https://drive.google.com/..."
+                            value={editDriveUrl}
+                            onChange={(e) => setEditDriveUrl(e.target.value)}
+                          />
+
+                          <input
+                            type="date"
+                            aria-label={`Edit due date for ${task.title}`}
+                            className={styles.input}
+                            value={editDueDate}
+                            onChange={(e) => setEditDueDate(e.target.value)}
+                          />
+
+                          <label className={styles.checkLabel}>
+                            <input
+                              type="checkbox"
+                              checked={editClientVisible}
+                              onChange={(e) => setEditClientVisible(e.target.checked)}
+                            />
+                            <span>Client Visible</span>
+                          </label>
+
+                          <button type="submit" className={styles.primaryBtn} disabled={isPending}>
+                            {isPending ? 'Saving...' : 'Save Changes'}
+                          </button>
+                        </form>
+                      )}
                       <div className={styles.taskMeta}>
                         <span>Assignee: {task.assignee_alias ?? 'Unassigned'}</span>
                         <span>• {task.is_client_visible ? 'Client Visible' : 'Internal Only'}</span>
@@ -287,12 +412,11 @@ export function WorkTasksAccordion({
                           className={styles.noteForm}
                           onSubmit={(e) => handlePostNote(e, task.id)}
                         >
-                          <input
-                            type="text"
-                            aria-label={`Internal note for ${task.title}`}
-                            className={styles.input}
-                            style={{ flex: 1 }}
-                            placeholder="Add agency-only note..."
+                            <input
+                              type="text"
+                              aria-label={`Internal note for ${task.title}`}
+                              className={`${styles.input} ${styles.noteInput}`}
+                              placeholder="Add agency-only note..."
                             value={draftNotes[task.id] ?? ''}
                             onChange={(e) =>
                               setDraftNotes((prev) => ({

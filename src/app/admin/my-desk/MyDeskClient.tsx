@@ -320,7 +320,7 @@ export function MyDeskClient({
                             taskNotes.map((note) => (
                               <div key={note.id} className={styles.noteItem}>
                                 <strong>Agency Note:</strong> {note.internal_note}{' '}
-                                <span style={{ color: '#454542', fontSize: '11.5px' }}>
+                                <span className={styles.noteTimestamp}>
                                   ({note.created_at.slice(0, 10)})
                                 </span>
                               </div>

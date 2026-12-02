@@ -16,14 +16,17 @@
 
 ---
 
-## 2. Independent CTO PR Auditor Reports
+## 2. Adversarial Multi-Agent Review & Remediation Log
 
-### Auditor 1: Security, Auth & PRD Compliance (`Sprint 3 Security & PRD CTO Auditor`)
-- **Scope:** `src/app/actions/client-hub-tasks.ts`, `src/app/lib/team-schemas.ts`, `src/app/actions/team.ts`, `src/app/admin/my-desk/layout.tsx`, `src/app/admin/my-desk/page.tsx`
-- **Result:** **0 CRITICAL / 0 HIGH / 0 MEDIUM / 0 LOW**
-- **Verified:** Positive allowlist role checks (`isCrmWriteRole`, `isDeliveryStaffRole`, `isClientRole`), Super Admin vs Project Manager squad assignment boundaries, `parseGoogleDriveUrl` enforcement, `hub_task_internal_notes` exclusion from client views, two-phase Auth `createUser` rollback in `createDeliveryStaffUser`, and zero `client_works` or commercial field queries on `/admin/my-desk`.
+### Round 1 — 3-Agent Adversarial Audit
+1. **Principal Security & Auth Auditor:**
+   - **MEDIUM:** Added non-admin `client_approved` state regression guard in `upsertWorkTaskAction` (`src/app/actions/client-hub-tasks.ts`).
+   - **MEDIUM / LOW:** Added immutable `hub_audit_logs` inserts to `upsertWorkTaskAction` (`task_created` / `task_updated`) and `clientRespondDeliverableAction` (`deliverable_client_approved` / `deliverable_revision_requested`).
+2. **Principal PRD & Edge-Case Auditor:**
+   - **MEDIUM:** Added inline task editing (`Edit` toggle + `upsertWorkTaskAction({ taskId })`) for Project Managers and Super Admins in `WorkTasksAccordion.tsx`.
+3. **Principal Frontend & Code Quality Auditor:**
+   - **CRITICAL / HIGH:** Eliminated stale state on `router.refresh()` by keying `SquadRosterPanel`, `WorkTasksAccordion`, and `HubProvisioningDrawer` on fresh server props and using React 19 render-time prop sync for `hubEnabled` / `dlpMode` in `WorkDetailWorkspaceClient.tsx` (zero `react-hooks/set-state-in-effect`).
+   - **MEDIUM:** Replaced inline styles in `MyDeskClient.tsx` (`.noteTimestamp`) and `WorkTasksAccordion.tsx` (`.noteInput`) with SCSS Module classes.
 
-### Auditor 2: UI, React/Next.js Boundaries & Accessibility (`Sprint 3 UI & Architecture CTO Auditor`)
-- **Scope:** `AddTeamMemberModal.tsx`, `MyDeskClient.tsx`, `works/[id]/page.tsx`, `WorkDetailWorkspaceClient.tsx`, `HubProvisioningDrawer.tsx`, `SquadRosterPanel.tsx`, `WorkTasksAccordion.tsx`
-- **Result:** **0 CRITICAL / 0 HIGH / 0 MEDIUM / 0 LOW**
-- **Verified:** Parallel `Promise.all` data fetching (zero waterfalls), focus-trapped 480px `HubProvisioningDrawer` with Escape key dismissal, semantic Hub status pill, **`Open Hub Mirror`** toggle, **`Client Hub Controls`** drawer trigger, milestone-grouped `WorkTasksAccordion`, `SquadRosterPanel`, and Delivery Personnel optgroup in `AddTeamMemberModal`.
+### Round 2 — Final Clean-Pass Verification
+- All remediated files re-verified via `tsc --noEmit`, `eslint --max-warnings=0`, `npm run test:boundaries`, 9/9 unit tests, `npm run build`, and independent CTO clean-pass verification: **0 CRITICAL / 0 HIGH / 0 MEDIUM / 0 LOW**.

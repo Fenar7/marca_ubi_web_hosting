@@ -534,6 +534,15 @@ export function WorkDetailWorkspaceClient({
 
   const [hubEnabled, setHubEnabled] = useState<boolean>(initialHubEnabled);
   const [dlpMode, setDlpMode] = useState<HubDlpClientMode>(initialDlpMode);
+  const [prevHubProps, setPrevHubProps] = useState({
+    enabled: initialHubEnabled,
+    dlp: initialDlpMode,
+  });
+  if (prevHubProps.enabled !== initialHubEnabled || prevHubProps.dlp !== initialDlpMode) {
+    setPrevHubProps({ enabled: initialHubEnabled, dlp: initialDlpMode });
+    setHubEnabled(initialHubEnabled);
+    setDlpMode(initialDlpMode);
+  }
   const [hubDrawerOpen, setHubDrawerOpen] = useState<boolean>(false);
   const [hubMirrorOpen, setHubMirrorOpen] = useState<boolean>(false);
   const healthClass = styles[HEALTH_CLASS_MAP[work.health_status]] ?? styles.healthOnTrack;
@@ -731,6 +740,7 @@ export function WorkDetailWorkspaceClient({
           ) : null}
 
           <SquadRosterPanel
+            key={initialWorkMembers.map((m) => `${m.id}:${m.status}:${m.updated_at}`).join('|')}
             workId={work.id}
             userId={userId}
             userRole={userRole}
@@ -739,6 +749,7 @@ export function WorkDetailWorkspaceClient({
           />
 
           <WorkTasksAccordion
+            key={`${initialWorkTasks.map((t) => `${t.id}:${t.status}:${t.updated_at}`).join('|')}__${initialTaskNotes.length}`}
             workId={work.id}
             userId={userId}
             userRole={userRole}
@@ -1365,6 +1376,7 @@ export function WorkDetailWorkspaceClient({
 
       {userRole === 'admin' ? (
         <HubProvisioningDrawer
+          key={`${hubEnabled}:${dlpMode}:${initialWorkMembers.length}`}
           isOpen={hubDrawerOpen}
           onClose={() => setHubDrawerOpen(false)}
           workId={work.id}

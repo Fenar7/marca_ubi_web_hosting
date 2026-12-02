@@ -186,3 +186,39 @@
   color: #065f46;
   font-size: 13px;
 }
+
+.noteInput {
+  flex: 1;
+}
+
+.editBtn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #d8d8d4;
+  background-color: #ffffff;
+  color: #111111;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: #efefed;
+  }
+}
+
+.taskTopActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: #fafaf9;
+  border: 1px solid #e4e4e0;
+  border-radius: 8px;
+}
