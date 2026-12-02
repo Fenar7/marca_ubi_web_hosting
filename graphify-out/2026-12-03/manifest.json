@@ -7770,15 +7770,15 @@
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-messaging.ts": {
-    "mtime": 1796240675.6567926,
-    "seen": 1796241951.9190438,
-    "ast_hash": "773dfc95a8c7e765a7e2f9019dc6c809",
+    "mtime": 1796242107.400864,
+    "seen": 1796242620.573756,
+    "ast_hash": "7a924e8469c4161d5d93d8f5ffb1f4bf",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/HubWorkspaceClient.tsx": {
-    "mtime": 1796240934.3399687,
-    "seen": 1796241952.016836,
-    "ast_hash": "bf7d220e6362c7b1583ad5145e9d2b80",
+    "mtime": 1796242113.243929,
+    "seen": 1796242620.7336516,
+    "ast_hash": "aba81c2f608dd409e86b4d59c4d7d8f4",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubLeftRail.tsx": {
@@ -7806,9 +7806,9 @@
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubRightDrawer.tsx": {
-    "mtime": 1796240931.6082602,
-    "seen": 1796241952.016836,
-    "ast_hash": "0e930c8707cca3f26c3e05bdf1400b23",
+    "mtime": 1796242110.8842049,
+    "seen": 1796242620.7341921,
+    "ast_hash": "f6f5ab61424a8ac60b537d9a88ac8965",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/page.tsx": {
@@ -7839,6 +7839,18 @@
     "mtime": 1796241481.2960894,
     "seen": 1796241952.0688837,
     "ast_hash": "f2740010fa9fe9aacb3c043c76e2dd2a",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/pr_sprint_4.md": {
+    "mtime": 1796241906.4868543,
+    "seen": 1796242620.8599927,
+    "ast_hash": "8d647b76cbf6e95b6e4b427af2b91b2e",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/sprint_4_forensic_audit_report.md": {
+    "mtime": 1796242139.1166005,
+    "seen": 1796242620.8609912,
+    "ast_hash": "01c5cdbb11c5b6e6144cf3b6f0733e90",
     "semantic_hash": ""
   },
   "package-lock.json": {

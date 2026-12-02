@@ -15,8 +15,14 @@ import {
   loadHubChannelFeedAction,
   sendHubMessageAction,
 } from '@/app/actions/client-hub-messaging';
-import type { HubChannelItem, HubMessageItem as HubMessageRecord } from '@/types/client-hub';
+import type {
+  HubChannelItem,
+  HubDriveLinkMetadata,
+  HubMessageItem as HubMessageRecord,
+} from '@/types/client-hub';
+import { GoogleDrivePreviewModal } from './GoogleDrivePreviewModal';
 import { HubMessageItem } from './HubMessageItem';
+import { VoiceRecorderComposer } from './VoiceRecorderComposer';
 import styles from './HubMessageFeed.module.scss';
 
 export interface HubMessageFeedProps {
@@ -47,6 +53,10 @@ export function HubMessageFeed({
   const [body, setBody] = useState('');
   const [driveUrl, setDriveUrl] = useState('');
   const [quotedMsg, setQuotedMsg] = useState<HubMessageRecord | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<{
+    link: HubDriveLinkMetadata;
+    message: HubMessageRecord;
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [hasMoreOlder, setHasMoreOlder] = useState(messages.length >= 50);
   const [isPending, startTransition] = useTransition();
@@ -176,6 +186,7 @@ export function HubMessageFeed({
                 renderedAtMs={renderedAtMs}
                 onOpenThread={onOpenThread}
                 onQuoteMessage={setQuotedMsg}
+                onPreviewDrive={(link, parentMsg) => setPreviewTarget({ link, message: parentMsg })}
                 onMessageMutated={onRefreshChannel}
               />
             );
@@ -220,6 +231,14 @@ export function HubMessageFeed({
               onChange={(e) => setDriveUrl(e.target.value)}
             />
 
+            {!isDmNonParticipantManager && (
+              <VoiceRecorderComposer
+                workId={workId}
+                channelId={channel.id}
+                onVoiceSent={onRefreshChannel}
+              />
+            )}
+
             {isDmNonParticipantManager ? (
               <button
                 type="button"
@@ -241,6 +260,14 @@ export function HubMessageFeed({
           </form>
         </div>
       )}
+
+      <GoogleDrivePreviewModal
+        driveLink={previewTarget?.link ?? null}
+        onClose={() => setPreviewTarget(null)}
+        onDiscussInThread={
+          previewTarget ? () => onOpenThread(previewTarget.message) : undefined
+        }
+      />
     </div>
   );
 }

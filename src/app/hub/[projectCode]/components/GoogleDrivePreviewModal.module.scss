@@ -1,0 +1,36 @@
+.wideDialog {
+  max-width: 960px;
+}
+
+.frameWrap {
+  width: 100%;
+  height: min(65vh, 620px);
+  border: 1px solid #e4e4e0;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #fafaf9;
+}
+
+.iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.fallbackCallout {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #e4e4e0;
+  background-color: #fafaf9;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #454542;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}

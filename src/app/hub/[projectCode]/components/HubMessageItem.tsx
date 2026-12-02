@@ -14,7 +14,13 @@ import {
   editOrSoftDeleteHubMessageAction,
   toggleReactionAction,
 } from '@/app/actions/client-hub-messaging';
-import type { HubMessageItem as HubMessageRecord, HubReactionEmoji } from '@/types/client-hub';
+import type {
+  HubDriveLinkMetadata,
+  HubMessageItem as HubMessageRecord,
+  HubReactionEmoji,
+} from '@/types/client-hub';
+import { GoogleDriveCard } from './GoogleDriveCard';
+import { VoiceWaveformPlayer } from './VoiceWaveformPlayer';
 import styles from './HubMessageItem.module.scss';
 
 const QUICK_REACTIONS: ReadonlyArray<HubReactionEmoji> = ['👍', '✅', '🔥', '👀'];
@@ -29,6 +35,7 @@ export interface HubMessageItemProps {
   showThreadButton?: boolean;
   onOpenThread?: (message: HubMessageRecord) => void;
   onQuoteMessage?: (message: HubMessageRecord) => void;
+  onPreviewDrive?: (link: HubDriveLinkMetadata, message: HubMessageRecord) => void;
   onMessageMutated: () => void;
 }
 
@@ -41,6 +48,7 @@ export function HubMessageItem({
   showThreadButton = true,
   onOpenThread,
   onQuoteMessage,
+  onPreviewDrive,
   onMessageMutated,
 }: HubMessageItemProps): React.ReactElement {
   const [editing, setEditing] = useState(false);
@@ -165,18 +173,28 @@ export function HubMessageItem({
         <p className={styles.body}>{message.body}</p>
       )}
 
+      {message.voice_note && (
+        <VoiceWaveformPlayer
+          workId={message.work_id}
+          channelId={message.channel_id}
+          voiceNote={message.voice_note}
+        />
+      )}
+
       {message.drive_links.length > 0 && (
         <div>
           {message.drive_links.map((link) => (
-            <a
+            <GoogleDriveCard
               key={link.id}
-              href={link.canonical_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.driveLink}
-            >
-              {link.title} ↗
-            </a>
+              driveLink={link}
+              onPreview={(selected) => {
+                if (onPreviewDrive) {
+                  onPreviewDrive(selected, message);
+                } else {
+                  window.open(selected.canonical_url, '_blank', 'noopener,noreferrer');
+                }
+              }}
+            />
           ))}
         </div>
       )}

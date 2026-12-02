@@ -292,6 +292,7 @@ export async function sendHubMessageAction(
     parentMessageId,
     quotedMessageId,
     clientNonce,
+    voiceNote,
     driveUrls,
   } = parsed.data;
 
@@ -444,6 +445,37 @@ export async function sendHubMessageAction(
 
   const hydrated = hydrateDbMessage(createdMsg as Record<string, unknown>);
   hydrated.drive_links = driveLinks;
+
+  if (messageKind === 'voice_note' && voiceNote) {
+    const { data: insertedVoice } = await adminClient
+      .from('hub_voice_notes')
+      .insert({
+        message_id: createdMsg.id,
+        work_id: workId,
+        channel_id: channelId,
+        storage_path: voiceNote.storagePath,
+        mime_type: voiceNote.mimeType,
+        byte_size: voiceNote.byteSize,
+        duration_ms: voiceNote.durationMs,
+        waveform_peaks: voiceNote.waveformPeaks,
+      })
+      .select('*')
+      .single();
+
+    if (insertedVoice) {
+      hydrated.voice_note = {
+        id: String(insertedVoice.id),
+        storage_path: String(insertedVoice.storage_path),
+        mime_type: insertedVoice.mime_type,
+        byte_size: Number(insertedVoice.byte_size),
+        duration_ms: Number(insertedVoice.duration_ms),
+        waveform_peaks: Array.isArray(insertedVoice.waveform_peaks)
+          ? (insertedVoice.waveform_peaks as number[])
+          : voiceNote.waveformPeaks,
+      };
+    }
+  }
+
   return { success: true, data: hydrated };
 }
 
