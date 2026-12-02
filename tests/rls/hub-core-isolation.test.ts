@@ -620,5 +620,40 @@ describe('Client Hub Sprint 1: PostgreSQL RLS & Trigger Isolation Matrix', () =>
       [driveMsgId]
     );
     assert.equal(hiddenDriveAfterDelete.rows[0].cnt, 0);
+
+    // 7. Round-3 Forensic Hardening: Layer-3 SQL DLP parity + hub_drive_links DELETE lock on DLP-locked messages
+    for (const bypassPayload of [
+      'Call 98765\u206643210',
+      'Call 9,8,7,6,5,4,3,2,1,0',
+      'Call 987654 two one',
+      'Mail john@x . y . com',
+    ]) {
+      await assert.rejects(
+        () =>
+          queryAs(
+            ids.clientPrimary,
+            `INSERT INTO public.hub_messages (channel_id, work_id, sender_id, sender_display_snapshot, sender_role_snapshot, message_kind, body, client_nonce)
+             VALUES ($1, $2, $3, 'Chris', 'client_primary', 'text', $4, $5);`,
+            [generalChannelAId, workAId, ids.clientPrimary, bypassPayload, randomUUID()]
+          ),
+        (err: { code?: string }) => err.code === '42501'
+      );
+    }
+
+    const dlpDriveInsert = await client.query(
+      `INSERT INTO public.hub_drive_links (work_id, channel_id, message_id, created_by, drive_file_id, resource_type, raw_url, canonical_url, preview_embed_url, title)
+       VALUES ($1, $2, $3, $4, '1AbCdEfGhIjKlMnOpQrStUvWxYz', 'file', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/preview', 'DLP Evidence')
+       RETURNING id;`,
+      [workAId, generalChannelAId, msgDlpId, ids.activeFreelancer]
+    );
+    await assert.rejects(
+      () =>
+        queryAs(
+          ids.activeFreelancer,
+          `DELETE FROM public.hub_drive_links WHERE id = $1;`,
+          [dlpDriveInsert.rows[0].id]
+        ),
+      (err: { code?: string }) => err.code === '42501'
+    );
   });
 });

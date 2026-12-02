@@ -2,7 +2,7 @@
 
 - **PR:** `#136` (`client-hub-sprint-1/core-schema-tasks-rls` -> `client-hub`)
 - **PRD Reference:** `docs/client_hub/marca_ubi_client_hub_master_prd.md`
-- **Audit Status:** Round 2 Remediated — Pending Final Clean-Pass Verification
+- **Audit Status:** Round 3 Remediated & Verified (`0 CRITICAL / 0 HIGH / 0 MEDIUM remaining`)
 
 ---
 
@@ -32,7 +32,12 @@ All 4 CRITICAL, 4 HIGH, and 8 MEDIUM TypeScript/Validator findings (`c5ebef2f`) 
 
 ---
 
-## Round 2 Post-Remediation Verification Gate
+## Round 3 Verification & Final Remediations (`81a37c92`)
+- **TypeScript, Validators & DLP:** Confirmed `0 CRITICAL / 0 HIGH / 0 MEDIUM remaining` across `src/types/client-hub.ts`, `src/app/lib/client-hub-schemas.ts`, `src/app/lib/client-works-schemas.ts`, and `tests/unit/hub-progress-and-schemas.test.ts`.
+- **[HIGH] Layer-3 SQL DLP Parity (`sql_dlp_contains_contact_info()`):** Added `\u034F` + `\u2060-\u2069` stripping, non-overlapping spaced-dot collapse (`(?=[a-z0-9])`), mixed digit+word detection (`word_hits >= 1 AND digit_hits >= 4`), Telegram `+` invite matching, and `,`/`_` phone separators.
+- **[MEDIUM] `hub_drive_links` `DELETE` & `INSERT` Locks:** Extended `trg_guard_hub_drive_links_immutable` to `BEFORE UPDATE OR DELETE` enforcing parent message `deleted_at`/`dlp_flagged`/15m window locks, and required `m.deleted_at IS NULL AND m.dlp_flagged = false` in `hub_drive_links_insert_policy`.
+
+## Final Post-Remediation Verification Gate
 - `npx tsx scripts/verify-hub-sprint-1.ts`: **PASS** (`8/8` unit tests, `11/11` Hub + CRM RLS matrix tests, `0` TypeScript errors, `0` ESLint warnings, `16/16` Hub tables RLS enabled, `12` SQL functions pinned & `anon` revoked, `storage.objects` `4` `hub_*` policies active).
 - `npm run test:rls`: **PASS** (`34 passed, 0 failed, 1 pre-existing skipped` in `tests/database/*.test.ts`).
 - `npm run build`: **PASS** (`51/51` static pages).

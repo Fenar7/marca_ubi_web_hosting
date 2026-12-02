@@ -621,6 +621,8 @@ WITH CHECK (
             OR EXISTS (
                 SELECT 1 FROM public.hub_messages AS m
                 WHERE m.id = hub_drive_links.message_id
+                  AND m.deleted_at IS NULL
+                  AND m.dlp_flagged = false
                   AND (m.sender_id = (SELECT auth.uid()) OR public.is_active_work_manager(work_id))
             )
         )

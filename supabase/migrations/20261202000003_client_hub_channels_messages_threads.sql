@@ -308,19 +308,23 @@ SET search_path = pg_catalog, public
 AS $$
 DECLARE
     v_clean TEXT;
+    v_word_hits INT;
+    v_digit_hits INT;
 BEGIN
     IF p_text IS NULL OR btrim(p_text) = '' THEN
         RETURN false;
     END IF;
 
     v_clean := normalize(p_text, NFKC);
-    v_clean := regexp_replace(v_clean, E'[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]', '', 'g');
+    v_clean := regexp_replace(v_clean, E'[\u034F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD]', '', 'g');
     v_clean := regexp_replace(v_clean, '\s*(?:\[at\]|\(at\)|\{at\}|<at>|_at_|\(a\)|\yat\y)\s*', '@', 'gi');
     v_clean := regexp_replace(v_clean, '\s*(?:\[dot\]|\(dot\)|\{dot\}|<dot>|_dot_|\ydot\y)\s*', '.', 'gi');
     v_clean := regexp_replace(v_clean, '\s*@\s*', '@', 'g');
-    v_clean := regexp_replace(v_clean, '([a-z0-9])\s*\.\s*([a-z0-9])', '\1.\2', 'gi');
+    v_clean := regexp_replace(v_clean, '([a-z0-9])\s*\.\s*(?=[a-z0-9])', '\1.', 'gi');
 
-    IF (SELECT count(*) FROM regexp_matches(v_clean, '\y(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\y', 'gi')) >= 3 THEN
+    v_word_hits := (SELECT count(*) FROM regexp_matches(v_clean, '\y(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\y', 'gi'));
+    v_digit_hits := length(regexp_replace(v_clean, '[^0-9]', '', 'g'));
+    IF v_word_hits >= 3 OR (v_word_hits >= 1 AND v_digit_hits >= 4) THEN
         v_clean := regexp_replace(v_clean, '\y(?:zero|oh)\y', '0', 'gi');
         v_clean := regexp_replace(v_clean, '\yone\y', '1', 'gi');
         v_clean := regexp_replace(v_clean, '\ytwo\y', '2', 'gi');
@@ -337,7 +341,7 @@ BEGIN
         RETURN true;
     END IF;
 
-    IF v_clean ~* '(?:wa\.me|chat\.whatsapp\.com|api\.whatsapp\.com|t\.me|telegram\.me|calendly\.com|cal\.com|linkedin\.com\s*/\s*in)\s*/' THEN
+    IF v_clean ~* '(?:wa\.me|chat\.whatsapp\.com|api\.whatsapp\.com|t\.me|telegram\.me|calendly\.com|cal\.com|linkedin\.com\s*/\s*in)\s*/\s*\+?[a-z0-9_-]+' THEN
         RETURN true;
     END IF;
 
@@ -345,7 +349,7 @@ BEGIN
     v_clean := regexp_replace(v_clean, '\y(?:PRJ|ESC|LD)-\d{1,6}(?!\d)', ' ', 'gi');
     v_clean := regexp_replace(v_clean, '(?:₹|\$|€|£)\s*(?:\d{1,3}(?:,\d{3}){1,2}|\d{1,6})(?:\.\d{1,2})?(?![\d,])', ' ', 'g');
 
-    RETURN v_clean ~ '(?:\+?\d[\s()./-]*){7,}\d';
+    RETURN v_clean ~ '(?:\+?\d[\s(),_./-]*){7,}\d';
 END;
 $$;
 
@@ -448,7 +452,7 @@ BEGIN
         END IF;
     END IF;
 
-    NEW.body := regexp_replace(COALESCE(NEW.body, ''), E'[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]', '', 'g');
+    NEW.body := regexp_replace(COALESCE(NEW.body, ''), E'[\u034F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD]', '', 'g');
     RETURN NEW;
 END;
 $$;
@@ -541,7 +545,7 @@ BEGIN
             IF public.sql_dlp_contains_contact_info(NEW.body) THEN
                 RAISE EXCEPTION 'Direct client message edits containing unredacted contact info are blocked; route through DLP gateway.' USING ERRCODE = '42501';
             END IF;
-            NEW.body := regexp_replace(COALESCE(NEW.body, ''), E'[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]', '', 'g');
+            NEW.body := regexp_replace(COALESCE(NEW.body, ''), E'[\u034F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD]', '', 'g');
             NEW.edited_at := timezone('utc'::text, now());
         ELSIF NEW.edited_at IS DISTINCT FROM OLD.edited_at THEN
             RAISE EXCEPTION 'edited_at cannot be spoofed without editing message content.' USING ERRCODE = '42501';
@@ -713,33 +717,44 @@ SECURITY DEFINER
 SET search_path = public, auth, pg_temp
 AS $$
 DECLARE
-    v_uid UUID := auth.uid();
     v_msg_created_at TIMESTAMPTZ;
     v_msg_deleted_at TIMESTAMPTZ;
     v_msg_dlp BOOLEAN;
+    v_target_work_id UUID;
+    v_target_message_id UUID;
 BEGIN
     IF current_setting('role', true) IN ('authenticated', 'anon') AND NOT public.is_super_admin() THEN
-        IF NEW.work_id IS DISTINCT FROM OLD.work_id
-           OR NEW.channel_id IS DISTINCT FROM OLD.channel_id
-           OR NEW.message_id IS DISTINCT FROM OLD.message_id
-           OR NEW.task_id IS DISTINCT FROM OLD.task_id
-           OR NEW.created_by IS DISTINCT FROM OLD.created_by THEN
-            RAISE EXCEPTION 'Drive link association keys and creator are immutable.' USING ERRCODE = '42501';
+        IF TG_OP = 'UPDATE' THEN
+            IF NEW.work_id IS DISTINCT FROM OLD.work_id
+               OR NEW.channel_id IS DISTINCT FROM OLD.channel_id
+               OR NEW.message_id IS DISTINCT FROM OLD.message_id
+               OR NEW.task_id IS DISTINCT FROM OLD.task_id
+               OR NEW.created_by IS DISTINCT FROM OLD.created_by THEN
+                RAISE EXCEPTION 'Drive link association keys and creator are immutable.' USING ERRCODE = '42501';
+            END IF;
         END IF;
 
-        IF OLD.message_id IS NOT NULL AND NOT public.is_active_work_manager(OLD.work_id) THEN
+        v_target_work_id := OLD.work_id;
+        v_target_message_id := OLD.message_id;
+
+        IF v_target_message_id IS NOT NULL THEN
             SELECT m.created_at, m.deleted_at, m.dlp_flagged
             INTO v_msg_created_at, v_msg_deleted_at, v_msg_dlp
             FROM public.hub_messages AS m
-            WHERE m.id = OLD.message_id;
+            WHERE m.id = v_target_message_id;
 
             IF v_msg_deleted_at IS NOT NULL OR COALESCE(v_msg_dlp, false) THEN
-                RAISE EXCEPTION 'Drive links on deleted or DLP-locked messages cannot be modified.' USING ERRCODE = '42501';
+                RAISE EXCEPTION 'Drive links on deleted or DLP-locked messages cannot be modified or deleted.' USING ERRCODE = '42501';
             END IF;
-            IF v_msg_created_at IS NOT NULL AND now() > v_msg_created_at + INTERVAL '15 minutes' THEN
+            IF NOT public.is_active_work_manager(v_target_work_id)
+               AND v_msg_created_at IS NOT NULL
+               AND now() > v_msg_created_at + INTERVAL '15 minutes' THEN
                 RAISE EXCEPTION 'Drive link edit window (15 minutes) has expired.' USING ERRCODE = '42501';
             END IF;
         END IF;
+    END IF;
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
     END IF;
     RETURN NEW;
 END;
@@ -749,7 +764,7 @@ REVOKE ALL ON FUNCTION public.guard_hub_drive_links_immutable() FROM PUBLIC, ano
 
 DROP TRIGGER IF EXISTS trg_guard_hub_drive_links_immutable ON public.hub_drive_links;
 CREATE TRIGGER trg_guard_hub_drive_links_immutable
-    BEFORE UPDATE ON public.hub_drive_links
+    BEFORE UPDATE OR DELETE ON public.hub_drive_links
     FOR EACH ROW EXECUTE FUNCTION public.guard_hub_drive_links_immutable();
 
 CREATE OR REPLACE FUNCTION public.get_hub_channel_feed(
