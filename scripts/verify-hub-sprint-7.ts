@@ -24,6 +24,8 @@ const SPRINT_7_REQUIRED_ARTIFACTS = [
   'tests/e2e/hub-01-portal-auth-and-a11y.spec.ts',
   'tests/e2e/hub-02-my-desk-and-isolation.spec.ts',
   'tests/e2e/hub-03-media-and-cron-security.spec.ts',
+  'tests/e2e/hub-04-chat-and-voice-notes.spec.ts',
+  'tests/e2e/hub-05-project-portal-and-escalation.spec.ts',
   'tests/load/k6-hub-realtime-and-quota.js',
 ];
 

@@ -8022,9 +8022,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/hub-continuity-and-backup.yml": {
-    "mtime": 1796245821.059138,
-    "seen": 1796246267.2156332,
-    "ast_hash": "9c3bcd12c6394b41a247090364dbf004",
+    "mtime": 1796246360.1782203,
+    "seen": 1796246742.5630505,
+    "ast_hash": "dbae8588bee93842016dd06925d8cb43",
     "semantic_hash": ""
   },
   "scripts/verify-client-hub-release.ts": {
@@ -8034,15 +8034,15 @@
     "semantic_hash": ""
   },
   "scripts/verify-hub-sprint-7.ts": {
-    "mtime": 1796245947.2766042,
-    "seen": 1796246267.2317855,
-    "ast_hash": "64f9a6fc4f76fc307f77c03e3be1bce2",
+    "mtime": 1796246407.3981194,
+    "seen": 1796246742.5818012,
+    "ast_hash": "7a99a2edd34bfb51a11f12986ef58bac",
     "semantic_hash": ""
   },
   "src/app/api/hub/cron/keepalive-and-sweep/route.ts": {
-    "mtime": 1796245812.043009,
-    "seen": 1796246267.3189175,
-    "ast_hash": "f87523f77378019676e8d28013403674",
+    "mtime": 1796246357.757993,
+    "seen": 1796246742.6468961,
+    "ast_hash": "b32a438bad39afd74f31c98e613eefcb",
     "semantic_hash": ""
   },
   "tests/e2e/hub-01-portal-auth-and-a11y.spec.ts": {
@@ -8070,9 +8070,9 @@
     "semantic_hash": ""
   },
   "docs/client_hub/cto_release_audit_report.md": {
-    "mtime": 1796245886.3174727,
-    "seen": 1796246267.4445333,
-    "ast_hash": "41413445a36b899466f11c3a4b942fea",
+    "mtime": 1796246410.7865455,
+    "seen": 1796246742.765168,
+    "ast_hash": "f3aec066d023a13d96eef82d030a93b8",
     "semantic_hash": ""
   },
   "docs/client_hub/runbooks/supabase_free_tier_continuity_and_backup.md": {
@@ -8085,6 +8085,24 @@
     "mtime": 1796245889.184052,
     "seen": 1796246267.467228,
     "ast_hash": "042f2fa86a92f471d429fa0406418d05",
+    "semantic_hash": ""
+  },
+  "tests/e2e/hub-04-chat-and-voice-notes.spec.ts": {
+    "mtime": 1796246400.6249647,
+    "seen": 1796246742.725631,
+    "ast_hash": "f00cf97a7232a94c8c7e606eb723b590",
+    "semantic_hash": ""
+  },
+  "tests/e2e/hub-05-project-portal-and-escalation.spec.ts": {
+    "mtime": 1796246404.0812652,
+    "seen": 1796246742.725631,
+    "ast_hash": "154a99fdec6aac3ec0087067648b8ab2",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/pr_sprint_7.md": {
+    "mtime": 1796246226.1547186,
+    "seen": 1796246742.7671752,
+    "ast_hash": "db4bbc3a00c4c08f89cbbb58f67c9b56",
     "semantic_hash": ""
   },
   "package-lock.json": {

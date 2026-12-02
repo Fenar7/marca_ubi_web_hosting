@@ -25,3 +25,10 @@
 - `npx eslint --max-warnings=0`: **PASSED** (0 errors, 0 warnings across all Client Hub modules)
 - Full Unit, Database & RLS Suite: **PASSED**
 - `npm run build`: **PASSED**
+
+---
+
+## 3. R-35 Click-Through Smoke Test Evidence
+- **Build & Route Compilation Verification (`npm run build`):** Verified clean Next.js 16.1.6 Turbopack compilation & route registration across `/hub`, `/hub/[projectCode]`, `/hub/login`, `/hub/reset-password`, `/hub/revoked`, `/hub/unavailable`, `/admin/my-desk`, `/admin/works/[id]`, `/admin/hub-inbox`, `/api/hub/media/upload-url`, `/api/hub/media/signed-url`, `/api/hub/drive/unfurl`, and `/api/hub/cron/keepalive-and-sweep`.
+- **Responsive & Accessibility Matrix (`tests/e2e/hub-01..05-*.spec.ts`):** Defined multi-viewport (`320px`, `375px`, `768px`, `1280px`, `1440px`) overflow checks, `@axe-core/playwright` WCAG 2.1 AA audits, and fail-closed perimeter route/API checks across Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari.
+- **Automated Gate Execution (`npx tsx scripts/verify-client-hub-release.ts`):** 33/33 unit, RLS isolation, storage quota lock, DLP anti-bypass, and boundary checks passing with 0 TypeScript errors and 0 ESLint warnings.

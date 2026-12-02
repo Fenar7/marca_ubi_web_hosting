@@ -25,12 +25,9 @@ function isAuthorizedCron(request: NextRequest): boolean {
   }
   const authHeader = request.headers.get('authorization') ?? '';
   const expected = `Bearer ${secret}`;
-  const a = Buffer.from(authHeader, 'utf8');
-  const b = Buffer.from(expected, 'utf8');
-  if (a.length !== b.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(a, b);
+  const hashA = crypto.createHash('sha256').update(authHeader, 'utf8').digest();
+  const hashB = crypto.createHash('sha256').update(expected, 'utf8').digest();
+  return crypto.timingSafeEqual(hashA, hashB);
 }
 
 async function handleCron(request: NextRequest): Promise<NextResponse> {
@@ -54,14 +51,15 @@ async function handleCron(request: NextRequest): Promise<NextResponse> {
         .in('status', ['reserved', 'committed']),
     ]);
 
-    if (pingRes.error || sweepRes.error) {
+    if (pingRes.error || sweepRes.error || usageRes.error) {
       return NextResponse.json(
         {
           success: false,
           error:
             pingRes.error?.message ??
             sweepRes.error?.message ??
-            'Maintenance RPC failed.',
+            usageRes.error?.message ??
+            'Maintenance RPC or storage query failed.',
         },
         { status: 500 }
       );

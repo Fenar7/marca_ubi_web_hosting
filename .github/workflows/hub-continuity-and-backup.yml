@@ -1,5 +1,8 @@
 name: Client Hub Continuity & Encrypted Backup
 
+permissions:
+  contents: read
+
 on:
   schedule:
     # Keepalive & stale media sweep every 48 hours at 03:00 UTC
