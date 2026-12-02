@@ -150,6 +150,12 @@ export const workMilestoneItemSchema = z.object({
   due_date: optionalDateSchema('Milestone due date'),
   assignee_id: nullableUuidSchema,
   deliverable_url: optionalHttpUrlSchema('Deliverable link'),
+  is_client_visible: z.boolean().optional(),
+  weight_percent: z
+    .number({ message: 'Milestone weight must be numeric.' })
+    .min(0, 'Milestone weight cannot be negative.')
+    .max(100, 'Milestone weight cannot exceed 100.')
+    .optional(),
 });
 
 export type WorkMilestoneItemFormData = z.infer<typeof workMilestoneItemSchema>;

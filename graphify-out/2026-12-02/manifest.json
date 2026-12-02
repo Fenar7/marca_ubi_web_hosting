@@ -570,9 +570,9 @@
     "semantic_hash": "996a3aec9f880a5809bfd41373c1a9fc"
   },
   "src/app/admin/(workspace)/deals/[id]/page.tsx": {
-    "mtime": 1796205759.3855355,
-    "seen": 1796206214.600388,
-    "ast_hash": "933e2e6501c497db394ba0e20f495f29",
+    "mtime": 1796213068.2336538,
+    "seen": 1796213343.056962,
+    "ast_hash": "cd0ca631d2453855d32b59b1e12bd845",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/deals/page.tsx": {
@@ -624,9 +624,9 @@
     "semantic_hash": "954b94b1ed2c21e4cd054e16f9bbea33"
   },
   "src/app/admin/(workspace)/leads/[id]/page.tsx": {
-    "mtime": 1796205761.3560324,
-    "seen": 1796206214.6043394,
-    "ast_hash": "b162d7eadda842aaf02971e81867a490",
+    "mtime": 1796213071.0584304,
+    "seen": 1796213343.0630198,
+    "ast_hash": "cf4931dcc549bde98be55f94e87c9be6",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/leads/page.tsx": {
@@ -720,10 +720,10 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/team/[id]/page.tsx": {
-    "mtime": 1793001794.8358562,
-    "seen": 1793862052.6845307,
-    "ast_hash": "53367c6c5c1b17ca1b54fb473f266987",
-    "semantic_hash": "53367c6c5c1b17ca1b54fb473f266987"
+    "mtime": 1796213073.1266403,
+    "seen": 1796213343.0670674,
+    "ast_hash": "6e2b0e28f1a47154235e455a555d47eb",
+    "semantic_hash": ""
   },
   "src/app/admin/(workspace)/team/components/AddTeamMemberDrawer.tsx": {
     "mtime": 1793001794.9401848,
@@ -1932,9 +1932,9 @@
     "semantic_hash": "ef9e52a10656b2c7c2332ef0f6014427"
   },
   "src/app/lib/auth-redirect.ts": {
-    "mtime": 1796212366.540712,
-    "seen": 1796212851.5891862,
-    "ast_hash": "1e797c9be7fdce7e1ff986f900f4312d",
+    "mtime": 1796213065.5416248,
+    "seen": 1796213343.1309578,
+    "ast_hash": "b39b9cdc01f0a0e94b7b46441ee75964",
     "semantic_hash": ""
   },
   "src/app/lib/avatar-schemas.ts": {
@@ -7506,15 +7506,15 @@
     "semantic_hash": ""
   },
   "scripts/verify-hub-sprint-0.ts": {
-    "mtime": 1796212312.3311975,
-    "seen": 1796212851.473386,
-    "ast_hash": "e8d50cf09160c26aab00b0c980622b0d",
+    "mtime": 1796213083.1009667,
+    "seen": 1796213343.0437386,
+    "ast_hash": "dc8248a25c2368285f482e271deda019",
     "semantic_hash": ""
   },
   "tests/auth/partition_firewall.test.ts": {
-    "mtime": 1796212506.7996652,
-    "seen": 1796212851.6163926,
-    "ast_hash": "4a512a824b9c675e62c862059c85f2b0",
+    "mtime": 1796213075.7233207,
+    "seen": 1796213343.1565962,
+    "ast_hash": "985fe64e47b053cdb746cd3fdca424dd",
     "semantic_hash": ""
   },
   "docs/client_hub/marca_ubi_client_hub_concept_document.md": {
@@ -7542,15 +7542,15 @@
     "semantic_hash": ""
   },
   "docs/client_hub/pr_sprint_0.md": {
-    "mtime": 1796211489.6437063,
-    "seen": 1796212851.664709,
-    "ast_hash": "967a7594a904016fca6ed6e5044e5d70",
+    "mtime": 1796213340.1929214,
+    "seen": 1796213343.1961145,
+    "ast_hash": "08e9a95cdd2bbc63a88e2f37e1e24c9e",
     "semantic_hash": ""
   },
   "docs/client_hub/sprint_0_forensic_audit_report.md": {
-    "mtime": 1796211492.539821,
-    "seen": 1796212851.664709,
-    "ast_hash": "de336f467ceebd63bd81a31ba3987f56",
+    "mtime": 1796213326.5522995,
+    "seen": 1796213343.1961145,
+    "ast_hash": "6b5c749e8b79e42ae6dc5a09af4c5576",
     "semantic_hash": ""
   },
   "package-lock.json": {

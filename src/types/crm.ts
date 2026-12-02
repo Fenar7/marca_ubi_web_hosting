@@ -939,6 +939,8 @@ export interface ClientWorkMilestone {
   due_date?: string | null;
   assignee_id?: string | null;
   deliverable_url?: string | null;
+  is_client_visible?: boolean;
+  weight_percent?: number;
 }
 
 export type WorkActivityEventType =
@@ -994,6 +996,9 @@ export interface ClientWorkItem {
   deliverables_url?: string | null;
   archived_at?: string | null;
   hub_enabled?: boolean;
+  hub_enabled_at?: string | null;
+  hub_enabled_by?: string | null;
+  dlp_client_mode?: 'hard_redact' | 'flag_and_alert';
   client_progress_percent?: number;
   is_sample?: boolean;
   created_at: string;
