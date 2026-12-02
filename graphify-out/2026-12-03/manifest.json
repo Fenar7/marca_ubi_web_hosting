@@ -7770,9 +7770,9 @@
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-messaging.ts": {
-    "mtime": 1796244659.0284352,
-    "seen": 1796245160.9633093,
-    "ast_hash": "df9235ac877add31f3214c4965822e79",
+    "mtime": 1796245269.7250085,
+    "seen": 1796245584.6041753,
+    "ast_hash": "d2a5c753986ba7c0f868baaad2119c7f",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/HubWorkspaceClient.tsx": {
@@ -7968,9 +7968,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/hub-inbox/page.tsx": {
-    "mtime": 1796244727.6603987,
-    "seen": 1796245160.9714715,
-    "ast_hash": "a838a5dcafec243815146e7128220fd3",
+    "mtime": 1796245272.9608858,
+    "seen": 1796245584.614802,
+    "ast_hash": "c8e80ee779a1c532ea15e486131219a8",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/EscalationSlaCard.tsx": {
@@ -8007,6 +8007,18 @@
     "mtime": 1796244886.4651968,
     "seen": 1796245161.126009,
     "ast_hash": "c54320f77d0d7570dc9ea41f523b036f",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/pr_sprint_6.md": {
+    "mtime": 1796245125.2306068,
+    "seen": 1796245584.8385866,
+    "ast_hash": "790634a1896f955b8f7f22bf25c6e529",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/sprint_6_forensic_audit_report.md": {
+    "mtime": 1796245284.9897635,
+    "seen": 1796245584.8396475,
+    "ast_hash": "17c29d50aaa0ad6d4a3690d5ce7dcae1",
     "semantic_hash": ""
   },
   "package-lock.json": {
