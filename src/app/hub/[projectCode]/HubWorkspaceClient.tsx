@@ -87,9 +87,15 @@ export function HubWorkspaceClient({
     channels: initialChannels,
     messages: initialMessages,
   });
-  if (prevProjectProps.channels !== initialChannels) {
+  if (
+    prevProjectProps.channels !== initialChannels ||
+    prevProjectProps.messages !== initialMessages
+  ) {
     setPrevProjectProps({ channels: initialChannels, messages: initialMessages });
     setChannels(initialChannels);
+    if (activeChannelId === initialActiveChannelId) {
+      setMessages(initialMessages);
+    }
   }
 
   const activeChannel = channels.find((c) => c.id === activeChannelId) ?? null;

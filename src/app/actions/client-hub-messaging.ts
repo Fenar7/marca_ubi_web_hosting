@@ -715,8 +715,8 @@ export async function reclassifyChannelAction(
         channelType,
       },
     });
-  } catch {
-    // Non-fatal if Realtime broadcast transport is unavailable in test/CLI environments.
+  } catch (broadcastErr) {
+    console.warn('[HubMessaging] Realtime broadcast dispatch skipped or failed:', broadcastErr);
   }
 
   try {
@@ -861,24 +861,37 @@ export async function createMonitoredDirectThreadAction(
     .eq('dm_participant_b', dmB)
     .maybeSingle();
 
-  const row =
-    existingDm ??
-    (
-      await adminClient
+  let row = existingDm;
+  if (!row) {
+    const { data: inserted, error: insErr } = await adminClient
+      .from('hub_channels')
+      .insert({
+        work_id: workId,
+        slug: `dm-${dmA.slice(0, 8)}-${dmB.slice(0, 8)}`,
+        name: `Monitored DM · ${targetWm.public_display_alias}`,
+        description: 'Monitored by Project Manager · Quality & Audit Protected',
+        channel_type: 'direct_monitored',
+        dm_participant_a: dmA,
+        dm_participant_b: dmB,
+        created_by: actor.userId,
+      })
+      .select('*')
+      .single();
+
+    if (insErr?.code === '23505') {
+      const { data: retryDm } = await adminClient
         .from('hub_channels')
-        .insert({
-          work_id: workId,
-          slug: `dm-${dmA.slice(0, 8)}-${dmB.slice(0, 8)}`,
-          name: `Monitored DM · ${targetWm.public_display_alias}`,
-          description: 'Monitored by Project Manager · Quality & Audit Protected',
-          channel_type: 'direct_monitored',
-          dm_participant_a: dmA,
-          dm_participant_b: dmB,
-          created_by: actor.userId,
-        })
         .select('*')
-        .single()
-    ).data;
+        .eq('work_id', workId)
+        .eq('channel_type', 'direct_monitored')
+        .eq('dm_participant_a', dmA)
+        .eq('dm_participant_b', dmB)
+        .maybeSingle();
+      row = retryDm;
+    } else {
+      row = inserted;
+    }
+  }
 
   if (!row) {
     return {
