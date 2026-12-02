@@ -10,7 +10,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { createClient } from '@/app/lib/supabase/server';
+import { getCachedCallerProfile } from '@/app/lib/supabase/server';
+import { isCrmReadRole } from '@/app/lib/team-permissions-config';
 import { getPersonnelProfile } from '@/app/actions/team';
 import { PersonnelProfileWorkspaceClient } from './components/PersonnelProfileWorkspaceClient';
 
@@ -54,14 +55,22 @@ export default async function PersonnelProfilePage(props: PageProps): Promise<Re
     notFound();
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const { user, profile } = await getCachedCallerProfile();
 
-  if (authError || !user) {
+  if (!user) {
     redirect('/admin/login');
+  }
+
+  if (!profile || profile.status !== 'active') {
+    redirect('/admin/login?error=account_suspended');
+  }
+
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
+  }
+
+  if (!isCrmReadRole(profile.role)) {
+    redirect('/admin/login?error=unauthorized_role_access');
   }
 
   const res = await getPersonnelProfile(id);

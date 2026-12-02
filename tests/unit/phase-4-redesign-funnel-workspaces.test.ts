@@ -110,15 +110,15 @@ describe('Phase 4 Redesign: Commercial Funnel Workspaces & Kanban Architecture S
       assert.ok(content.includes('userRole={role}'));
     });
 
-    it('verifies LeadsWorkspaceClient.tsx gates batch reassign and convert for viewers', () => {
+    it('verifies LeadsWorkspaceClient.tsx gates batch reassign and convert with positive isCrmWriteRole allowlist', () => {
       const content = fs.readFileSync(leadsClientPath, 'utf8');
-      assert.ok(content.includes("userRole !== 'viewer'"));
+      assert.ok(content.includes('isCrmWriteRole(userRole)'));
       assert.ok(content.includes('userRole={userRole}'));
     });
 
-    it('verifies LeadsDataGrid.tsx disables inline status/priority selectors for viewers', () => {
+    it('verifies LeadsDataGrid.tsx disables inline status/priority selectors via positive allowlist', () => {
       const content = fs.readFileSync(leadsGridTsxPath, 'utf8');
-      assert.ok(content.includes("disabled={userRole === 'viewer'}"));
+      assert.ok(content.includes('disabled={!isCrmWriteRole(userRole)}'));
     });
 
     it('verifies leads.module.scss purges legacy obsidian tokens (#0b0b0b, #111113, #121216) and #ff6100', () => {

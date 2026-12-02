@@ -14,6 +14,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
 import { getCrmDirectoryList, getCrmDirectoryMap } from '@/app/admin/lib/crmDirectory';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
+import { isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import type {
   LeadActionResult,
   LeadActivityType,
@@ -91,16 +92,7 @@ export async function logLeadActivityAction(
       };
     }
 
-    // Role Gate: Viewers are read-only
-    if (profile.role === 'viewer') {
-      return {
-        success: false,
-        error: 'Forbidden: Viewer credentials cannot log interaction touchpoints.',
-      };
-    }
-
-    const allowedRoles: CrmUserRole[] = ['admin', 'sales_manager', 'sales_executive'];
-    if (!allowedRoles.includes(profile.role as CrmUserRole)) {
+    if (!isCrmWriteRole(profile.role)) {
       return {
         success: false,
         error: 'Forbidden: Role not authorized to record interaction touchpoints.',
@@ -264,7 +256,14 @@ export async function getLeadActivitiesAction(
       };
     }
 
-    const callerRole = (callerProfile.role as CrmUserRole) || 'viewer';
+    if (!isCrmReadRole(callerProfile.role)) {
+      return {
+        success: false,
+        error: 'Forbidden: Caller role is not permitted to inspect deal activity ledgers.',
+      };
+    }
+
+    const callerRole = callerProfile.role;
     const canViewFinancials = dashboardFeature(
       callerRole,
       callerProfile.feature_permissions,
@@ -349,7 +348,7 @@ export async function getLeadActivitiesAction(
       const actorMeta = act.actor_id ? rosterById.get(act.actor_id) : undefined;
       const fallbackName = act.actor_id ? fallbackNamesById.get(act.actor_id) : undefined;
       const resolvedName = actorMeta?.full_name || fallbackName || 'System Staff';
-      const resolvedRole = (actorMeta?.role as CrmUserRole) || 'viewer';
+      const resolvedRole: CrmUserRole = isCrmReadRole(actorMeta?.role) ? actorMeta.role : 'viewer';
 
       return {
         id: act.id,

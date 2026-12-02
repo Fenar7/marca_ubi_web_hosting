@@ -22,6 +22,7 @@ import {
   MAX_AVATAR_RAW_BYTES,
   ALLOWED_AVATAR_MIME_TYPES,
 } from '@/app/lib/avatar-schemas';
+import { hasInternalCrmReadAccess } from '@/app/lib/team-permissions-config';
 import type { CrmUserRole } from '@/types/crm';
 
 export interface AvatarActionResult {
@@ -51,10 +52,10 @@ async function authenticateCallerAndAuthorize(
     throw new Error('Unauthorized: An active authenticated session is required.');
   }
 
-  // Retrieve caller profile to inspect role and active status
+  // Retrieve caller profile to inspect role, domain, and active status
   const { data: callerProfile, error: profileError } = await supabase
     .from('profiles')
-    .select('id, email, role, status')
+    .select('id, email, role, account_domain, status')
     .eq('id', user.id)
     .single();
 
@@ -62,8 +63,8 @@ async function authenticateCallerAndAuthorize(
     throw new Error('Caller profile could not be verified in the security directory.');
   }
 
-  if (callerProfile.status !== 'active') {
-    throw new Error('Access denied: Account is suspended or pending verification.');
+  if (!hasInternalCrmReadAccess(callerProfile)) {
+    throw new Error('Access denied: Suspended or non-commercial accounts cannot manage CRM avatars.');
   }
 
   const isAdmin = callerProfile.role === 'admin';

@@ -14,6 +14,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/app/lib/supabase/server';
 import { kpiQuerySchema } from '@/app/lib/validations/kpiQuerySchema';
+import { isCrmReadRole } from '@/app/lib/team-permissions-config';
 import type { KpiApiResponseEnvelope, PipelineRpcMetrics } from '@/types/crm';
 
 export const runtime = 'nodejs';
@@ -78,10 +79,10 @@ export async function GET(request: NextRequest): Promise<NextResponse<KpiApiResp
       );
     }
 
-    // 3. Inspect Caller Profile & Operational Status
+    // 3. Inspect Caller Profile, Domain Partition & Operational Status
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('id, role, status')
+      .select('id, role, status, account_domain')
       .eq('id', user.id)
       .single();
 
@@ -95,11 +96,21 @@ export async function GET(request: NextRequest): Promise<NextResponse<KpiApiResp
       );
     }
 
-    if (profile.status === 'suspended') {
+    if (profile.status !== 'active') {
       return NextResponse.json(
         {
           success: false,
-          error: 'Security Policy Violation: Account suspended. Analytics access revoked.',
+          error: 'Security Policy Violation: Account inactive or suspended. Analytics access revoked.',
+        },
+        { status: 403 }
+      );
+    }
+
+    if (profile.account_domain === 'client_hub' || !isCrmReadRole(profile.role)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Forbidden: Role or portal partition is barred from commercial KPI telemetry.',
         },
         { status: 403 }
       );

@@ -42,6 +42,7 @@ import {
 } from '../DossierDrawer/dossierUtils';
 import { updateLeadStatusInlineAction } from '@/app/actions/leadInlineActions';
 import { updateLeadAssignee } from '@/app/actions/leads';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import { DossierHeaderBar } from './DossierHeaderBar';
 import { CommercialKpiRibbon } from './CommercialKpiRibbon';
 import { IngestionBriefMatrix } from './IngestionBriefMatrix';
@@ -745,7 +746,7 @@ export function LeadDossierWorkspaceClient({
         funnelStatuses={funnelStatuses}
         workspaceMode={workspaceMode}
         isConverted={isConverted}
-        isReadOnly={userRole === 'viewer'}
+        isReadOnly={!isCrmWriteRole(userRole)}
         onStatusSelect={handleStatusSelect}
         onOpenEditScope={() => setIsEditScopeOpen(true)}
         onOpenScheduler={() => setIsSchedulerOpen(true)}
@@ -759,7 +760,7 @@ export function LeadDossierWorkspaceClient({
         }
         onMarkWon={
           !isConverted &&
-          userRole !== 'viewer' &&
+          isCrmWriteRole(userRole) &&
           canViewFinancials &&
           currentLead.bucket !== 'open' &&
           currentLead.bucket !== 'lost'
@@ -956,7 +957,7 @@ export function LeadDossierWorkspaceClient({
                 </svg>
                 <span>Executive Deal Notes</span>
               </h2>
-              {userRole !== 'viewer' && (
+              {isCrmWriteRole(userRole) && (
                 <button
                   type="button"
                   onClick={() => setIsEditScopeOpen(true)}
@@ -1178,7 +1179,7 @@ export function LeadDossierWorkspaceClient({
           <RapidTouchpointComposer
             leadId={currentLead.id}
             onActivityLogged={handleActivityLogged}
-            readOnly={userRole === 'viewer'}
+            readOnly={!isCrmWriteRole(userRole)}
           />
 
           {/* Component 2: Commercial Assignment & Deal Routing */}
@@ -1313,7 +1314,7 @@ export function LeadDossierWorkspaceClient({
                     Due {formatRelativeTime(currentLead.next_follow_up, referenceDate)}
                   </span>
                 </div>
-                {userRole !== 'viewer' && (
+                {isCrmWriteRole(userRole) && (
                   <button
                     type="button"
                     onClick={() => setIsSchedulerOpen(true)}
@@ -1326,7 +1327,7 @@ export function LeadDossierWorkspaceClient({
             ) : (
               <div className={`${styles.briefEmptyBanner} ${styles.followUpEmptyCard}`}>
                 <p className={styles.followUpEmptyCopy}>No future follow-up commitment scheduled.</p>
-                {userRole !== 'viewer' && (
+                {isCrmWriteRole(userRole) && (
                   <button
                     type="button"
                     onClick={() => setIsSchedulerOpen(true)}
@@ -1342,7 +1343,7 @@ export function LeadDossierWorkspaceClient({
       </div>
 
       {/* 4. Sticky Bottom Action Dock (Mobile < 768px, 44px tap targets) */}
-      {userRole !== 'viewer' && (
+      {isCrmWriteRole(userRole) && (
       <nav className={styles.mobileActionDock} aria-label="Mobile deal actions">
         {!isConverted && currentLead.bucket === 'open' && (userRole === 'admin' || userRole === 'sales_manager') && (
           <button

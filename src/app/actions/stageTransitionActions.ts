@@ -14,6 +14,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/app/lib/supabase/server';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import type { LeadActionResult, FunnelBucket, CrmUserRole } from '@/types/crm';
 import {
   LOST_REASON_OPTIONS,
@@ -79,10 +80,10 @@ async function authenticateAndAuthorizeCaller(
     };
   }
 
-  if (profile.role === 'viewer') {
+  if (!isCrmWriteRole(profile.role)) {
     return {
       authorized: false as const,
-      error: 'Forbidden: Viewers hold read-only permissions across the commercial pipeline.',
+      error: 'Forbidden: Role is not permitted to execute commercial pipeline transitions.',
     };
   }
 

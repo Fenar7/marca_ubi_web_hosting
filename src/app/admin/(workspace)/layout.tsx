@@ -11,6 +11,11 @@ import React from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCachedCallerProfile } from "@/app/lib/supabase/server";
+import {
+  isClientRole,
+  isCrmReadRole,
+  isDeliveryStaffRole,
+} from "@/app/lib/team-permissions-config";
 import type { CrmUserRole } from "@/types/crm";
 import { AdminWorkspaceShell } from "@/app/admin/components/layout/AdminWorkspaceShell";
 import { isTabAuthorized } from "@/app/admin/components/layout/navigationConfig";
@@ -49,10 +54,26 @@ export default async function AdminWorkspaceLayout({
     redirect("/admin/login?error=account_suspended");
   }
 
-  const userRole: CrmUserRole =
-    (profile?.role as CrmUserRole) ||
-    (user.app_metadata?.role as CrmUserRole) ||
-    "viewer";
+  const resolvedRawRole: string | undefined =
+    (profile?.role as string | undefined) ||
+    (user.app_metadata?.role as string | undefined);
+  const resolvedDomain: string | undefined =
+    profile?.account_domain ||
+    (user.app_metadata?.account_domain as string | undefined);
+
+  if (resolvedDomain === "client_hub" || isClientRole(resolvedRawRole)) {
+    redirect("/hub");
+  }
+
+  if (isDeliveryStaffRole(resolvedRawRole)) {
+    redirect("/admin/my-desk");
+  }
+
+  if (!isCrmReadRole(resolvedRawRole)) {
+    redirect("/admin/login?error=unauthorized_role_access");
+  }
+
+  const userRole: CrmUserRole = resolvedRawRole;
 
   const userDisplay = {
     id: user.id,

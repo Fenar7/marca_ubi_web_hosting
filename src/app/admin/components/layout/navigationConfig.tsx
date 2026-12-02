@@ -1,5 +1,6 @@
 import React from "react";
 import { ROLE_DEFAULT_TABS, type CrmTabKey } from "@/types/crm";
+import { isCrmReadRole } from "@/app/lib/team-permissions-config";
 import type { CurrentUserSession } from "./UserProfileDropdown";
 
 export interface NavigationItem {
@@ -22,7 +23,7 @@ export function isTabAuthorized(
   tabKey: CrmTabKey,
   user: CurrentUserSession | null | undefined,
 ): boolean {
-  if (!user) return false;
+  if (!user || !isCrmReadRole(user.role)) return false;
   if (user.role === "admin") return true;
   if (Array.isArray(user.allowed_tabs) && user.allowed_tabs.length > 0)
     return user.allowed_tabs.includes(tabKey);

@@ -42,7 +42,7 @@ import {
 } from '@/app/lib/team-schemas';
 import { generateHighEntropyPassword } from '@/app/lib/team-utils';
 import { ROLE_DEFAULT_TABS, ROLE_DEFAULT_FEATURES, type CrmTabKey } from '@/types/crm';
-import { hasPersonnelDirectoryAccess } from '@/app/lib/team-permissions-config';
+import { hasInternalCrmReadAccess, hasPersonnelDirectoryAccess } from '@/app/lib/team-permissions-config';
 
 /**
  * Verifies that the active request session belongs to an active administrator.
@@ -1005,13 +1005,13 @@ export async function getPersonnelProfile(
       return { success: false, error: 'Caller profile could not be verified in the agency directory.' };
     }
 
-    if (callerProfile.status !== 'active') {
-      return { success: false, error: 'Access Denied: Suspended accounts cannot view personnel dossiers.' };
+    if (!hasInternalCrmReadAccess(callerProfile)) {
+      return { success: false, error: 'Access Denied: Suspended or non-commercial accounts cannot view personnel dossiers.' };
     }
 
     const isSelf = callerProfile.id === userId;
     const hasDirectoryPrivilege = hasPersonnelDirectoryAccess(
-      callerProfile.role as CrmUserRole,
+      callerProfile.role,
       callerProfile.allowed_tabs
     );
 
@@ -1332,7 +1332,7 @@ export async function getPersonnelDeals(
 
     const { data: callerProfile, error: callerProfileError } = await supabase
       .from('profiles')
-      .select('id, role, status, allowed_tabs, feature_permissions')
+      .select('id, role, account_domain, status, allowed_tabs, feature_permissions')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -1340,13 +1340,13 @@ export async function getPersonnelDeals(
       return { success: false, error: 'Caller profile could not be verified.' };
     }
 
-    if (callerProfile.status !== 'active') {
-      return { success: false, error: 'Access Denied: Suspended accounts cannot inspect deals.' };
+    if (!hasInternalCrmReadAccess(callerProfile)) {
+      return { success: false, error: 'Access Denied: Suspended or non-commercial accounts cannot inspect deals.' };
     }
 
     const isSelf = callerProfile.id === userId;
     const hasDirectoryPrivilege = hasPersonnelDirectoryAccess(
-      callerProfile.role as CrmUserRole,
+      callerProfile.role,
       callerProfile.allowed_tabs
     );
 
@@ -1681,7 +1681,7 @@ export async function updatePersonnelCoordinates(
 
   const { data: callerProfile, error: callerProfileError } = await supabase
     .from('profiles')
-    .select('id, email, role, status')
+    .select('id, email, role, account_domain, status')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -1689,8 +1689,8 @@ export async function updatePersonnelCoordinates(
     return { success: false, error: 'Caller profile could not be verified.' };
   }
 
-  if (callerProfile.status !== 'active') {
-    return { success: false, error: 'Access Denied: Suspended accounts cannot modify personnel coordinates.' };
+  if (!hasInternalCrmReadAccess(callerProfile)) {
+    return { success: false, error: 'Access Denied: Suspended or non-commercial accounts cannot modify personnel coordinates.' };
   }
 
   const isSelf = callerProfile.id === userId;

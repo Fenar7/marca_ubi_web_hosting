@@ -31,8 +31,8 @@ export function sanitizeRedirectUrl(targetUrl?: string | null, defaultFallback: 
     return defaultFallback;
   }
 
-  // Reject CRLF injection vectors
-  if (/[\r\n]/.test(trimmed)) {
+  // Reject raw ASCII control chars and encoded CRLF/NUL vectors (%0d, %0a, %00)
+  if (/(?:[\x00-\x1f\x7f]|%0[0-9a-f])/i.test(trimmed)) {
     return defaultFallback;
   }
 
@@ -43,6 +43,11 @@ export function sanitizeRedirectUrl(targetUrl?: string | null, defaultFallback: 
     trimmed.startsWith('/\\') ||
     trimmed.startsWith('\\')
   ) {
+    return defaultFallback;
+  }
+
+  // Reject literal, percent-encoded, and double-encoded dot-segment traversal (e.g. /admin/%252e%252e/hub)
+  if (/(?:^|\/|\\|%2f|%5c|%252f|%255c)(?:\.|%2e|%252e){2}(?:$|\/|\\|%2f|%5c|%252f|%255c|\?|#)/i.test(trimmed)) {
     return defaultFallback;
   }
 
@@ -64,4 +69,30 @@ export function sanitizeRedirectUrl(targetUrl?: string | null, defaultFallback: 
   } catch {
     return defaultFallback;
   }
+}
+
+/**
+ * Sanitizes a candidate redirect target AND constrains its pathname to an explicit
+ * allowlist of portal route prefixes (e.g. `['/hub']` vs `['/admin']`) to prevent
+ * cross-portal post-login or PKCE callback navigation leaks.
+ */
+export function sanitizeScopedRedirectUrl(
+  targetUrl: string | null | undefined,
+  allowedPrefixes: readonly string[],
+  defaultFallback: string
+): string {
+  const sanitized = sanitizeRedirectUrl(targetUrl, defaultFallback);
+
+  let pathnameOnly = sanitized;
+  try {
+    pathnameOnly = new URL(sanitized, 'http://localhost').pathname;
+  } catch {
+    return defaultFallback;
+  }
+
+  const matchesPrefix = allowedPrefixes.some(
+    (prefix) => pathnameOnly === prefix || pathnameOnly.startsWith(`${prefix}/`)
+  );
+
+  return matchesPrefix ? sanitized : defaultFallback;
 }

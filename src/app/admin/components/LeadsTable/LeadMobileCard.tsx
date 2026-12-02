@@ -17,6 +17,7 @@ import { InlinePrioritySelect } from './InlinePrioritySelect';
 import { OverdueBadge } from '@/app/admin/components/Badges';
 import type { LeadPriority } from '@/types/crm';
 import { formatCrmCurrency } from '@/app/admin/lib/currency';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import styles from './LeadMobileCard.module.scss';
 
 export interface LeadMobileCardProps {
@@ -172,14 +173,14 @@ export function LeadMobileCard({
           currentStatus={currentStatusOption}
           availableStatuses={availableStatuses}
           onStatusChange={onStatusChange}
-          disabled={userRole === 'viewer'}
+          disabled={!isCrmWriteRole(userRole)}
         />
 
         <InlinePrioritySelect
           leadId={lead.id}
           currentPriority={lead.priority}
           onPriorityChange={onPriorityChange}
-          disabled={userRole === 'viewer'}
+          disabled={!isCrmWriteRole(userRole)}
         />
 
         <div className={styles.repInfo} title={lead.assigned_to_name || 'Unassigned'}>

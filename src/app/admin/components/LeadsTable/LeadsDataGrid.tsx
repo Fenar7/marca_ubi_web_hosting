@@ -22,6 +22,7 @@ import { OverdueBadge } from '@/app/admin/components/Badges';
 import type { LeadPriority } from '@/types/crm';
 import { updateLeadAssignee } from '@/app/actions/leads';
 import { formatCrmCurrency } from '@/app/admin/lib/currency';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import styles from './LeadsDataGrid.module.scss';
 
 export interface LeadsDataGridProps {
@@ -537,7 +538,7 @@ export function LeadsDataGrid({
                     currentStatus={currentStatusOption}
                     availableStatuses={availableStatuses}
                     onStatusChange={onStatusChange}
-                    disabled={userRole === 'viewer'}
+                    disabled={!isCrmWriteRole(userRole)}
                   />
                 </div>
 
@@ -589,7 +590,7 @@ export function LeadsDataGrid({
                     leadId={lead.id}
                     currentPriority={lead.priority}
                     onPriorityChange={onPriorityChange}
-                    disabled={userRole === 'viewer'}
+                    disabled={!isCrmWriteRole(userRole)}
                   />
                 </div>
 
@@ -603,10 +604,10 @@ export function LeadsDataGrid({
                   <button
                     type="button"
                     className={styles.touchpointDate}
-                    disabled={userRole === 'viewer'}
+                    disabled={!isCrmWriteRole(userRole)}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (userRole === 'viewer') return;
+                      if (!isCrmWriteRole(userRole)) return;
                       if (typeof window !== 'undefined') {
                         window.dispatchEvent(
                           new CustomEvent('open-scheduler-modal', {
@@ -621,7 +622,7 @@ export function LeadsDataGrid({
                       }
                     }}
                     title={
-                      userRole === 'viewer'
+                      !isCrmWriteRole(userRole)
                         ? 'Read-only access'
                         : lead.next_follow_up
                         ? `Next Touchpoint: ${new Date(lead.next_follow_up).toLocaleString()} (Click to reschedule)`

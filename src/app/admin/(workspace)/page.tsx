@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
 import { getCrmDirectoryMapWithMeta } from "@/app/admin/lib/crmDirectory";
+import { isCrmReadRole, isCrmWriteRole } from "@/app/lib/team-permissions-config";
 import type { CrmUserRole, FunnelBucket } from "@/types/crm";
 import {
   resolveTimeframeBounds,
@@ -87,15 +88,17 @@ export default async function AdminDashboardPage({
   if (!user) redirect("/admin/login?next=%2Fadmin");
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("role, status, allowed_tabs, feature_permissions, full_name")
+    .select("role, account_domain, status, allowed_tabs, feature_permissions, full_name")
     .eq("id", user.id)
     .maybeSingle();
   if (profileError || !profile || profile.status !== "active") notFound();
+  if (profile.account_domain === "client_hub") redirect("/hub");
   const userName =
     profile.full_name?.trim() ||
     user.email?.split("@")[0] ||
     "Marca Ubi Root Admin";
-  const role = profile.role as CrmUserRole;
+  if (!isCrmReadRole(profile.role)) notFound();
+  const role: CrmUserRole = profile.role;
   if (!dashboardTab(role, profile.allowed_tabs, "command_center")) notFound();
   const canFinancial = dashboardFeature(
     role,
@@ -114,7 +117,7 @@ export default async function AdminDashboardPage({
       ? "/admin/leads"
       : null;
   const canCreate =
-    role !== "viewer" && dashboardTab(role, profile.allowed_tabs, "leads");
+    isCrmWriteRole(role) && dashboardTab(role, profile.allowed_tabs, "leads");
   const params = searchParams ? await searchParams : undefined;
   const now = new Date();
   const window = getUtcDayWindow(now);
@@ -587,7 +590,7 @@ export default async function AdminDashboardPage({
     periodEnd: bounds.currentEnd.toISOString(),
     canCreate,
     canTasks,
-    canAdvance: canTasks && role !== "viewer",
+    canAdvance: canTasks && isCrmWriteRole(role),
     canAnalytics: dashboardTab(role, profile.allowed_tabs, "analytics"),
     canExport,
     recordRoute,

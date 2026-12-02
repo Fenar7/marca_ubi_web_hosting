@@ -19,7 +19,6 @@ import {
   type ClientWorkHealthStatus,
   type ClientWorkItem,
   type ClientWorkMilestone,
-  type CrmUserRole,
   type WorkActivityEventType,
   type WorkActivityItem,
 } from '@/types/crm';
@@ -81,7 +80,16 @@ export default async function ClientWorkDetailPage({
     redirect('/admin/login?error=account_suspended');
   }
 
-  const role = profile.role as CrmUserRole;
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
+  }
+
+  const { isCrmReadRole } = await import('@/app/lib/team-permissions-config');
+  if (!isCrmReadRole(profile.role)) {
+    redirect('/admin/login?error=unauthorized_role_access');
+  }
+
+  const role = profile.role;
   const allowedTabs = profile.allowed_tabs as string[] | null | undefined;
 
   const hasWorksAccess =

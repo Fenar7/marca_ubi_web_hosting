@@ -1,32 +1,52 @@
 /**
  * @file proxy.ts
  * @description Next.js 16 Edge Proxy perimeter firewall and session synchronization engine.
- *              Intercepts administrative requests, cryptographically authenticates JWT claims against Supabase Auth,
- *              prevents circular redirect loops, propagates mutated session cookies across redirects,
- *              and enforces sub-millisecond edge role-based route gating for governance routes (/admin/team).
- *              Conforms strictly to the Next.js 16 "proxy" specification (superseding legacy middleware.ts).
+ *              Intercepts administrative (/admin*) and Client Hub (/hub*) requests,
+ *              cryptographically authenticates JWT claims against Supabase Auth,
+ *              enforces domain partitioning (internal_crm vs client_hub), eliminates negative
+ *              viewer fallbacks (fail closed on missing role or empty allowed_tabs),
+ *              prevents circular redirect loops, and propagates mutated session cookies.
  * @module proxy
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
 import { updateSession } from '@/app/lib/supabase/middleware';
-import { sanitizeRedirectUrl } from '@/app/lib/auth-redirect';
-import type { CrmTabKey, CrmUserRole } from '@/types/crm';
+import { sanitizeScopedRedirectUrl } from '@/app/lib/auth-redirect';
+import { isCrmReadRole, isDeliveryStaffRole } from '@/app/lib/team-permissions-config';
+import type { CrmTabKey } from '@/types/crm';
 import { ROLE_DEFAULT_TABS } from '@/types/crm';
+
+interface RouteTabRule {
+  prefix: string;
+  tabKey: CrmTabKey;
+  exact?: boolean;
+}
+
+const ROUTE_TAB_MAP: readonly RouteTabRule[] = [
+  { prefix: '/admin/team', tabKey: 'users' },
+  { prefix: '/admin/users', tabKey: 'users' },
+  { prefix: '/admin/user-management', tabKey: 'users' },
+  { prefix: '/admin/analytics', tabKey: 'analytics' },
+  { prefix: '/admin/ingestion', tabKey: 'ingestion' },
+  { prefix: '/admin/settings', tabKey: 'settings' },
+  { prefix: '/admin/leads', tabKey: 'leads' },
+  { prefix: '/admin/deals', tabKey: 'deals' },
+  { prefix: '/admin/works', tabKey: 'works' },
+  { prefix: '/admin/tasks', tabKey: 'tasks' },
+  { prefix: '/admin', tabKey: 'command_center', exact: true },
+];
+
+const UUID_DOSSIER_ROUTE_REGEX =
+  /^\/admin\/team\/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
 /**
  * Propagates mutated session cookies from the Supabase session adapter onto a redirection response.
  *
  * Architectural Invariant (Finding M-02 Compliance):
  * When `@supabase/ssr` rotates an access or refresh token during `getUser()`, the updated
- * token cookies reside on `sourceResponse.cookies`. If a raw `NextResponse.redirect()` is returned
- * without copying these cookies, the browser never receives the rotated tokens, leading to
- * dropped sessions and unexpected re-authentications.
- *
- * @param {URL} redirectUrl The target redirection URL.
- * @param {NextResponse} sourceResponse The response containing updated Supabase cookies.
- * @returns {NextResponse} A 307 temporary redirect with session cookies intact.
+ * token cookies reside on `sourceResponse.cookies`. Copying these cookies ensures rotated
+ * session shards survive 307 redirects without dropping authentication.
  */
 export function createRedirectResponse(redirectUrl: URL, sourceResponse: NextResponse): NextResponse {
   const redirectResponse = NextResponse.redirect(redirectUrl);
@@ -38,7 +58,7 @@ export function createRedirectResponse(redirectUrl: URL, sourceResponse: NextRes
       maxAge: cookie.maxAge,
       expires: cookie.expires,
       sameSite: cookie.sameSite ?? 'lax',
-      secure: cookie.secure ?? (process.env.NODE_ENV === 'production'),
+      secure: cookie.secure ?? process.env.NODE_ENV === 'production',
       httpOnly: cookie.httpOnly ?? true,
     });
   });
@@ -46,28 +66,81 @@ export function createRedirectResponse(redirectUrl: URL, sourceResponse: NextRes
   return redirectResponse;
 }
 
+function purgeSupabaseCookiesOnResponse(request: NextRequest, response: NextResponse): void {
+  request.cookies.getAll().forEach((cookie) => {
+    if (cookie.name.startsWith('sb-') || cookie.name.includes('-auth-token')) {
+      response.cookies.delete(cookie.name);
+    }
+  });
+}
+
+function isTabPermittedForClaims(
+  tabKey: CrmTabKey,
+  role: string,
+  allowedTabs: string[] | undefined
+): boolean {
+  if (role === 'admin') {
+    return true;
+  }
+
+  // Explicit empty array [] fails closed and grants zero CRM tabs.
+  if (Array.isArray(allowedTabs)) {
+    return allowedTabs.includes(tabKey);
+  }
+
+  if (!isCrmReadRole(role)) {
+    return false;
+  }
+
+  return Boolean(ROLE_DEFAULT_TABS[role]?.[tabKey]);
+}
+
+function resolveUnauthorizedCrmDestination(
+  pathname: string,
+  role: string,
+  allowedTabs: string[] | undefined
+): string {
+  if (pathname !== '/admin' && isTabPermittedForClaims('command_center', role, allowedTabs)) {
+    return '/admin?error=unauthorized_role_access';
+  }
+
+  const firstPermittedRoute = ROUTE_TAB_MAP.find(
+    (rule) =>
+      rule.prefix !== pathname &&
+      !rule.exact &&
+      isTabPermittedForClaims(rule.tabKey, role, allowedTabs)
+  );
+
+  if (firstPermittedRoute) {
+    return `${firstPermittedRoute.prefix}?error=unauthorized_role_access`;
+  }
+
+  return '/admin/login?error=unauthorized_role_access';
+}
+
 /**
  * Next.js Edge Proxy entry point (Next.js 16 convention).
- * Intercepts `/admin/:path*` requests before server rendering.
- *
- * Security Lifecycle:
- * 1. Synchronize incoming cookies and cryptographically verify active session with `supabase.auth.getUser()`.
- * 2. Unauthenticated requests to protected `/admin/*` routes redirect to `/admin/login?next=[encoded_path]`.
- * 3. Suspended accounts have credentials invalidated and redirect to `/admin/login?error=account_suspended`.
- * 4. Authenticated requests navigating to `/admin/login` redirect to their sanitized destination or `/admin`.
- * 5. High-Security Governance routes (`/admin/team`) assert caller role in `['admin', 'sales_manager']`.
- *    Unauthorized roles (`sales_executive`, `viewer`) redirect to `/admin?error=unauthorized_role_access`.
- *
- * @param {NextRequest} request The incoming HTTP request.
- * @returns {Promise<NextResponse>} The verified response or route guard redirection.
+ * Intercepts `/admin/:path*` and `/hub/:path*` before server rendering.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
-  const { pathname, search } = request.nextUrl;
+  const { pathname: rawPathname, search } = request.nextUrl;
 
-  // Execute Supabase SSR session synchronization and cryptographic JWT validation.
-  // Defensively guarded to guarantee Edge Proxy never throws an unhandled exception to Next.js.
+  // Reject encoded/raw dot-segment traversal, backslashes, or double-encoded path delimiters fail-closed
+  if (
+    /(?:\\|%5c|%2f|%252f|%255c|%2e%2e|%2e\.|\.%2e|%252e)/i.test(rawPathname) ||
+    /(?:^|\/)\.\.?(?:$|\/)/.test(rawPathname.replace(/\/+/g, '/'))
+  ) {
+    return NextResponse.json({ error: 'Invalid request path.' }, { status: 400 });
+  }
+
+  const collapsedPathname = rawPathname.replace(/\/+/g, '/');
+  const pathname =
+    collapsedPathname.length > 1 ? collapsedPathname.replace(/\/+$/, '') : collapsedPathname;
+
   let supabaseResponse: NextResponse;
-  let user: Awaited<ReturnType<ReturnType<typeof import('@supabase/ssr').createServerClient>['auth']['getUser']>>['data']['user'] = null;
+  let user: Awaited<
+    ReturnType<ReturnType<typeof import('@supabase/ssr').createServerClient>['auth']['getUser']>
+  >['data']['user'] = null;
 
   try {
     const sessionResult = await updateSession(request);
@@ -75,84 +148,153 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     user = sessionResult.user;
   } catch (proxyError: unknown) {
     const message = proxyError instanceof Error ? proxyError.message : String(proxyError);
-    console.error('[EDGE_PROXY_SESSION_RECOVERED] Unhandled error during updateSession; falling back to clean unauthenticated state:', message);
+    console.error(
+      '[EDGE_PROXY_SESSION_RECOVERED] Unhandled error during updateSession; falling back to clean unauthenticated state:',
+      message
+    );
     supabaseResponse = NextResponse.next({ request });
     user = null;
   }
 
-  const isAuthRoute = pathname === '/admin/login' || pathname === '/admin/signup';
-  const isAdminRoute = (pathname === '/admin' || pathname.startsWith('/admin/')) && !isAuthRoute;
+  const isAdminAuthRoute = pathname === '/admin/login' || pathname === '/admin/signup';
+  const isAdminResetRoute = pathname === '/admin/reset-password';
+  const isAdminMyDeskRoute =
+    pathname === '/admin/my-desk' || pathname.startsWith('/admin/my-desk/');
+  const isAdminHubInboxRoute =
+    pathname === '/admin/hub-inbox' || pathname.startsWith('/admin/hub-inbox/');
+  const isAdminRoute =
+    (pathname === '/admin' || pathname.startsWith('/admin/')) && !isAdminAuthRoute;
 
-  // Scenario 1: Unauthenticated visitor attempting to access protected administrative enclaves
-  if (isAdminRoute && !user) {
-    const rawNext = `${pathname}${search}`;
-    const safeNext = sanitizeRedirectUrl(rawNext, '/admin');
+  const isHubPublicRoute =
+    pathname === '/hub/login' ||
+    pathname === '/hub/unavailable' ||
+    pathname === '/hub/revoked';
+  const isHubResetRoute = pathname === '/hub/reset-password';
+  const isHubRoute = (pathname === '/hub' || pathname.startsWith('/hub/')) && !isHubPublicRoute;
 
-    const loginUrl = new URL('/admin/login', request.url);
-    loginUrl.searchParams.set('next', safeNext);
-
-    return createRedirectResponse(loginUrl, supabaseResponse);
-  }
-
-  // Scenario 2: Authenticated visitor with suspended status
-  if (user) {
-    const userStatus =
-      (user.app_metadata?.status as string | undefined) ||
-      (user.user_metadata?.status as string | undefined);
-
-    if (userStatus === 'suspended') {
-      // If already on the authentication route, purge session cookies on the response and permit rendering
-      if (isAuthRoute) {
-        request.cookies.getAll().forEach((cookie) => {
-          if (cookie.name.startsWith('sb-') || cookie.name.includes('-auth-token')) {
-            supabaseResponse.cookies.delete(cookie.name);
-          }
-        });
-        return supabaseResponse;
-      }
-
-      const suspendedUrl = new URL('/admin/login', request.url);
-      suspendedUrl.searchParams.set('error', 'account_suspended');
-
-      const redirectResponse = createRedirectResponse(suspendedUrl, supabaseResponse);
-      // Dynamically purge all Supabase session cookies (including chunked shards) from browser
-      request.cookies.getAll().forEach((cookie) => {
-        if (cookie.name.startsWith('sb-') || cookie.name.includes('-auth-token')) {
-          redirectResponse.cookies.delete(cookie.name);
-        }
-      });
-      return redirectResponse;
+  // Scenario 1: Unauthenticated visitor
+  if (!user) {
+    if (isAdminRoute) {
+      const safeNext = sanitizeScopedRedirectUrl(`${pathname}${search}`, ['/admin'], '/admin');
+      const loginUrl = new URL('/admin/login', request.url);
+      loginUrl.searchParams.set('next', safeNext);
+      return createRedirectResponse(loginUrl, supabaseResponse);
     }
 
-    // Scenario 2b: Mandatory First-Login Password Reset Interception
-    const mustChangePassword =
-      user.app_metadata?.must_change_password === true ||
-      user.user_metadata?.must_change_password === true;
+    if (isHubRoute) {
+      const safeHubNext = sanitizeScopedRedirectUrl(`${pathname}${search}`, ['/hub'], '/hub');
+      const hubLoginUrl = new URL('/hub/login', request.url);
+      hubLoginUrl.searchParams.set('next', safeHubNext);
+      return createRedirectResponse(hubLoginUrl, supabaseResponse);
+    }
 
+    return supabaseResponse;
+  }
+
+  // Extract authoritative claims exclusively from non-client-writable app_metadata
+  const rawRole =
+    typeof user.app_metadata?.role === 'string' ? user.app_metadata.role.trim() : '';
+  const rawDomain =
+    typeof user.app_metadata?.account_domain === 'string'
+      ? user.app_metadata.account_domain.trim()
+      : '';
+  const userAllowedTabs = Array.isArray(user.app_metadata?.allowed_tabs)
+    ? (user.app_metadata.allowed_tabs as string[])
+    : undefined;
+  const isClientHubAccount = rawDomain === 'client_hub' || rawRole === 'client';
+
+  // Scenario 2: Suspended account perimeter lockout (trust app_metadata exclusively)
+  const userStatus =
+    typeof user.app_metadata?.status === 'string' ? user.app_metadata.status : undefined;
+
+  if (userStatus === 'suspended') {
+    if (isAdminAuthRoute || isHubPublicRoute) {
+      purgeSupabaseCookiesOnResponse(request, supabaseResponse);
+      return supabaseResponse;
+    }
+
+    const suspendedUrl = new URL(
+      isClientHubAccount ? '/hub/login' : '/admin/login',
+      request.url
+    );
+    suspendedUrl.searchParams.set('error', 'account_suspended');
+    const redirectResponse = createRedirectResponse(suspendedUrl, supabaseResponse);
+    purgeSupabaseCookiesOnResponse(request, redirectResponse);
+    return redirectResponse;
+  }
+
+  const mustChangePassword = user.app_metadata?.must_change_password === true;
+
+  // Scenario 3: External Client Hub domain partition (EC #11, EC #12)
+  if (isClientHubAccount) {
     if (mustChangePassword) {
-      // Allow user to access the password reset workflow
-      if (pathname === '/admin/reset-password') {
+      if (isHubResetRoute || pathname === '/hub/unavailable' || pathname === '/hub/revoked') {
         return supabaseResponse;
       }
-
-      // Intercept all other administrative requests and redirect to password reset
-      const resetUrl = new URL('/admin/reset-password', request.url);
-      return createRedirectResponse(resetUrl, supabaseResponse);
+      return createRedirectResponse(new URL('/hub/reset-password', request.url), supabaseResponse);
     }
 
-    // If user has already rotated their credentials, prevent re-entering reset-password portal
-    if (pathname === '/admin/reset-password') {
-      const adminUrl = new URL('/admin', request.url);
-      return createRedirectResponse(adminUrl, supabaseResponse);
+    if (isAdminRoute || isAdminAuthRoute || pathname === '/hub/login' || isHubResetRoute) {
+      return createRedirectResponse(new URL('/hub', request.url), supabaseResponse);
     }
+
+    return supabaseResponse;
   }
 
-  // Scenario 3: Authenticated visitor attempting to re-enter login portal
-  if (isAuthRoute && user) {
-    const rawNext = request.nextUrl.searchParams.get('next');
-    let safeNext = sanitizeRedirectUrl(rawNext, '/admin');
+  // Scenario 4: Fail-closed defense when internal account lacks valid role claim
+  if (!rawRole || (!isCrmReadRole(rawRole) && !isDeliveryStaffRole(rawRole))) {
+    if (isAdminAuthRoute || pathname === '/hub/unavailable' || pathname === '/hub/revoked') {
+      return supabaseResponse;
+    }
+    const deniedUrl = new URL('/admin/login', request.url);
+    deniedUrl.searchParams.set('error', 'unauthorized_role_access');
+    return createRedirectResponse(deniedUrl, supabaseResponse);
+  }
 
-    // Prevent circular redirection loop back to the authentication routes themselves
+  // Scenario 5: Delivery-contributor partition ('employee' / 'freelancer' -> /admin/my-desk only)
+  if (isDeliveryStaffRole(rawRole)) {
+    if (mustChangePassword) {
+      if (isAdminResetRoute) {
+        return supabaseResponse;
+      }
+      return createRedirectResponse(new URL('/admin/reset-password', request.url), supabaseResponse);
+    }
+
+    if (isAdminMyDeskRoute || pathname === '/hub/unavailable' || pathname === '/hub/revoked') {
+      return supabaseResponse;
+    }
+
+    return createRedirectResponse(new URL('/admin/my-desk', request.url), supabaseResponse);
+  }
+
+  // Scenario 6: Commercial CRM personnel ('admin' | 'sales_manager' | 'sales_executive' | 'viewer')
+  if (mustChangePassword) {
+    if (isAdminResetRoute) {
+      return supabaseResponse;
+    }
+    return createRedirectResponse(new URL('/admin/reset-password', request.url), supabaseResponse);
+  }
+
+  if (isAdminResetRoute || isHubResetRoute) {
+    return createRedirectResponse(new URL('/admin', request.url), supabaseResponse);
+  }
+
+  if (pathname === '/hub/login') {
+    return createRedirectResponse(new URL('/admin', request.url), supabaseResponse);
+  }
+
+  if (isAdminAuthRoute) {
+    const queryError = request.nextUrl.searchParams.get('error');
+    const hasAnyCrmTab =
+      rawRole === 'admin' ||
+      ROUTE_TAB_MAP.some((rule) => isTabPermittedForClaims(rule.tabKey, rawRole, userAllowedTabs));
+
+    if (queryError === 'unauthorized_role_access' || !hasAnyCrmTab) {
+      return supabaseResponse;
+    }
+
+    const rawNext = request.nextUrl.searchParams.get('next');
+    let safeNext = sanitizeScopedRedirectUrl(rawNext, ['/admin'], '/admin');
     if (
       safeNext === '/admin/login' ||
       safeNext.startsWith('/admin/login') ||
@@ -162,72 +304,60 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       safeNext = '/admin';
     }
 
-    const destinationUrl = new URL(safeNext, request.url);
-    return createRedirectResponse(destinationUrl, supabaseResponse);
+    return createRedirectResponse(new URL(safeNext, request.url), supabaseResponse);
   }
 
-  // Scenario 4: Granular Tab & Role-based Edge Route Gating
-  if (isAdminRoute && user) {
-    // SEC-02: Enforce app_metadata as the primary source of truth for edge authorization claims (role & allowed_tabs)
-    // Client-side user_metadata is excluded to prevent tampering via client auth.updateUser() calls
-    const rawRole = user.app_metadata?.role as string | undefined;
-    const userAllowedTabs = user.app_metadata?.allowed_tabs as string[] | undefined;
-    const hasExplicitAuthClaims = Boolean(rawRole || Array.isArray(userAllowedTabs));
-    const userRole = (rawRole || 'viewer') as CrmUserRole;
+  if (isHubRoute) {
+    if (rawRole === 'admin' || rawRole === 'sales_manager') {
+      return supabaseResponse;
+    }
+    const deniedHubUrl = new URL(
+      resolveUnauthorizedCrmDestination(pathname, rawRole, userAllowedTabs),
+      request.url
+    );
+    return createRedirectResponse(deniedHubUrl, supabaseResponse);
+  }
 
-    // Canonical route-to-tab permission mapping
-    const ROUTE_TAB_MAP: Array<{ prefix: string; tabKey: CrmTabKey }> = [
-      { prefix: '/admin/team', tabKey: 'users' },
-      { prefix: '/admin/users', tabKey: 'users' },
-      { prefix: '/admin/user-management', tabKey: 'users' },
-      { prefix: '/admin/analytics', tabKey: 'analytics' },
-      { prefix: '/admin/ingestion', tabKey: 'ingestion' },
-      { prefix: '/admin/settings', tabKey: 'settings' },
-      { prefix: '/admin/leads', tabKey: 'leads' },
-      { prefix: '/admin/deals', tabKey: 'deals' },
-      { prefix: '/admin/works', tabKey: 'works' },
-      { prefix: '/admin/tasks', tabKey: 'tasks' },
-    ];
+  if (isAdminMyDeskRoute) {
+    if (rawRole === 'admin') {
+      return supabaseResponse;
+    }
+    const deniedDeskUrl = new URL(
+      resolveUnauthorizedCrmDestination(pathname, rawRole, userAllowedTabs),
+      request.url
+    );
+    return createRedirectResponse(deniedDeskUrl, supabaseResponse);
+  }
 
-    const matchingRoute = ROUTE_TAB_MAP.find((m) =>
-      pathname === m.prefix || pathname.startsWith(`${m.prefix}/`)
+  if (isAdminHubInboxRoute) {
+    if (rawRole === 'admin' || rawRole === 'sales_manager') {
+      return supabaseResponse;
+    }
+    const deniedInboxUrl = new URL(
+      resolveUnauthorizedCrmDestination(pathname, rawRole, userAllowedTabs),
+      request.url
+    );
+    return createRedirectResponse(deniedInboxUrl, supabaseResponse);
+  }
+
+  if (isAdminRoute) {
+    if (rawRole === 'admin') {
+      return supabaseResponse;
+    }
+
+    if (UUID_DOSSIER_ROUTE_REGEX.test(pathname)) {
+      return supabaseResponse;
+    }
+
+    const matchingRoute = ROUTE_TAB_MAP.find((rule) =>
+      rule.exact
+        ? pathname === rule.prefix
+        : pathname === rule.prefix || pathname.startsWith(`${rule.prefix}/`)
     );
 
-    if (matchingRoute && hasExplicitAuthClaims) {
-      // Administrators have universal access across all admin workspace routes
-      if (userRole === 'admin') {
-        return supabaseResponse;
-      }
-
-      // Personnel profile dossier (/admin/team/[uuid]):
-      // Allow dynamic personnel dossier routes to pass through to the Server Component,
-      // where strict row-level security and self-profile inspection (isSelf) are authoritatively evaluated.
-      const isPersonnelDossierRoute = /^\/admin\/team\/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(pathname);
-      if (isPersonnelDossierRoute) {
-        return supabaseResponse;
-      }
-
-      // If user has no explicit role claim yet, allow pass-through to Server Component
-      // which verifies the authoritative PostgreSQL public.profiles record
-      if (!rawRole) {
-        return supabaseResponse;
-      }
-
-      let isPermitted = false;
-
-      if (Array.isArray(userAllowedTabs) && userAllowedTabs.length > 0) {
-        isPermitted = userAllowedTabs.includes(matchingRoute.tabKey);
-      } else {
-        const defaultRoleTabs = ROLE_DEFAULT_TABS[userRole];
-        isPermitted = defaultRoleTabs ? Boolean(defaultRoleTabs[matchingRoute.tabKey]) : false;
-      }
-
-      if (!isPermitted) {
-        const forbiddenUrl = new URL('/admin', request.url);
-        forbiddenUrl.searchParams.set('error', 'unauthorized_role_access');
-
-        return createRedirectResponse(forbiddenUrl, supabaseResponse);
-      }
+    if (matchingRoute && !isTabPermittedForClaims(matchingRoute.tabKey, rawRole, userAllowedTabs)) {
+      const destination = resolveUnauthorizedCrmDestination(pathname, rawRole, userAllowedTabs);
+      return createRedirectResponse(new URL(destination, request.url), supabaseResponse);
     }
   }
 
@@ -239,5 +369,5 @@ export const middleware = proxy;
 export default proxy;
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*'],
+  matcher: ['/admin', '/admin/:path*', '/hub', '/hub/:path*'],
 };

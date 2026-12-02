@@ -12,6 +12,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
+import { hasInternalCrmReadAccess } from '@/app/lib/team-permissions-config';
 import {
   updateAgencySettingsSchema,
   simulateInboundBriefSchema,
@@ -117,6 +118,19 @@ export async function getAgencySettingsAction(): Promise<{
       return {
         success: false,
         error: 'Unauthorized: Authentication required to inspect agency operational settings.',
+      };
+    }
+
+    const { data: callerProfile, error: callerProfileError } = await supabase
+      .from('profiles')
+      .select('role, status, account_domain')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (callerProfileError || !hasInternalCrmReadAccess(callerProfile)) {
+      return {
+        success: false,
+        error: 'Forbidden: Commercial CRM authorization is required to inspect agency operational settings.',
       };
     }
 

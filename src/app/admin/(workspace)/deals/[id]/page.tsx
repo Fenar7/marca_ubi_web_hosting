@@ -14,7 +14,8 @@ import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { getLeadDetails } from '@/app/actions/leads';
-import { type CrmUserRole, ROLE_DEFAULT_TABS } from '@/types/crm';
+import { isCrmReadRole } from '@/app/lib/team-permissions-config';
+import { ROLE_DEFAULT_TABS } from '@/types/crm';
 import { LeadDossierWorkspaceClient } from '@/app/admin/components/DossierWorkspace/LeadDossierWorkspaceClient';
 import styles from './page.module.scss';
 
@@ -37,14 +38,14 @@ export async function generateMetadata(
   const { id } = await props.params;
   const { user, profile } = await getCachedCallerProfile();
 
-  if (!user || !profile || profile.status !== 'active') {
+  if (!user || !profile || profile.status !== 'active' || profile.account_domain === 'client_hub' || !isCrmReadRole(profile.role)) {
     return {
       title: 'Client 360° Deal Dossier | Marca Ubi Enterprise CRM',
       robots: { index: false, follow: false },
     };
   }
 
-  const role = profile.role as CrmUserRole;
+  const role = profile.role;
   const allowedTabs = profile.allowed_tabs as string[] | undefined;
   const hasDealsAccess =
     role === 'admin' ||
@@ -94,7 +95,15 @@ export default async function DealDossierPage(
     redirect('/admin/login?error=account_suspended');
   }
 
-  const role = profile.role as CrmUserRole;
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
+  }
+
+  if (!isCrmReadRole(profile.role)) {
+    redirect('/admin/login?error=unauthorized_role_access');
+  }
+
+  const role = profile.role;
   const allowedTabs = profile.allowed_tabs as string[] | undefined;
   const hasDealsAccess =
     role === 'admin' ||
@@ -151,7 +160,7 @@ export default async function DealDossierPage(
       initialActivities={result.data.activities}
       funnelStatuses={result.data.availableStatuses}
       teamAssignees={teamAssignees}
-      userRole={(profile?.role as CrmUserRole) || 'viewer'}
+      userRole={role}
       workspaceMode="deals"
       linkedWork={result.data.linkedWork || null}
       canViewFinancials={result.data.canViewFinancials ?? false}

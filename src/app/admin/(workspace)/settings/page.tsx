@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase/server';
 import { getAgencySettingsAction } from '@/app/actions/settings';
-import { ROLE_DEFAULT_TABS, type CrmUserRole } from '@/types/crm';
+import { isCrmReadRole } from '@/app/lib/team-permissions-config';
+import { ROLE_DEFAULT_TABS } from '@/types/crm';
 import { SettingsWorkspaceClient } from './components/SettingsWorkspaceClient';
 import styles from './settings.module.scss';
 
@@ -17,9 +18,11 @@ export default async function AdminSettingsPage(): Promise<React.ReactElement> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/admin/login?next=%2Fadmin%2Fsettings');
   const { data: profile } = await supabase.from('profiles')
-    .select('role, status, allowed_tabs').eq('id', user.id).maybeSingle();
+    .select('role, account_domain, status, allowed_tabs').eq('id', user.id).maybeSingle();
   if (!profile || profile.status !== 'active') redirect('/admin/login?error=account_suspended');
-  const role = profile.role as CrmUserRole;
+  if (profile.account_domain === 'client_hub') redirect('/hub');
+  if (!isCrmReadRole(profile.role)) redirect('/admin/login?error=unauthorized_role_access');
+  const role = profile.role;
   const allowedTabs = profile.allowed_tabs;
   const allowed = role === 'admin' || (Array.isArray(allowedTabs) && allowedTabs.length > 0
     ? allowedTabs.includes('settings') : Boolean(ROLE_DEFAULT_TABS[role]?.settings));
