@@ -1,4 +1,5 @@
-@import "../../styles/client-mixins.scss";
+@use "sass:color";
+@use "../../styles/client-mixins.scss" as *;
 
 .careersCutoutSection {
   position: relative;
@@ -136,8 +137,8 @@
   }
 
   &:hover {
-    background-color: lighten($client-accent-red, 6%);
-    border-color: lighten($client-accent-red, 10%);
+    background-color: color.adjust($client-accent-red, $lightness: 6%);
+    border-color: color.adjust($client-accent-red, $lightness: 10%);
     box-shadow: 0 0 28px rgba(234, 0, 42, 0.6);
     transform: translateY(-2px);
 

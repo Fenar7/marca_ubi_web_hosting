@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 .footer-section-container-main {
   background: $black;
   padding: clamp(2rem, 3.8vw, 4.5rem) 0;

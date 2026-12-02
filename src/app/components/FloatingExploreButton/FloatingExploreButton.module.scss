@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 .exploreCard {
   appearance: none;
   backdrop-filter: blur(14.6px);

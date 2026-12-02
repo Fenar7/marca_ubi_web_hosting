@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 :global(html.profile-modal-open),
 :global(body.profile-modal-open) {
   overflow: hidden;

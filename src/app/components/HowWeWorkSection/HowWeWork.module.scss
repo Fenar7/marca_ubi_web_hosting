@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 .howWeWorkContainerSection {
   background: $black;
   padding: clamp(3rem, 5.2vw, 4.3125rem) 0 clamp(3rem, 5.4vw, 6rem);
