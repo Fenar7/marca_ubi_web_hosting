@@ -784,8 +784,8 @@ export async function reclassifyChannelAction(
   await adminClient.from('hub_audit_logs').insert({
     work_id: workId,
     actor_id: actor.userId,
-    action: 'channel_reclassified',
-    target_type: 'hub_channels',
+    event_type: 'channel_reclassified',
+    target_type: 'channel',
     target_id: channelId,
     confidential_scope: 'super_admin_only',
     metadata: {
@@ -1105,8 +1105,8 @@ export async function interveneAsManagerAction(
   await adminClient.from('hub_audit_logs').insert({
     work_id: workId,
     actor_id: actor.userId,
-    action: 'manager_dm_intervention',
-    target_type: 'hub_channels',
+    event_type: 'pm_dm_intervened',
+    target_type: 'channel',
     target_id: channelId,
     confidential_scope: 'standard',
     metadata: { message_id: created.id },

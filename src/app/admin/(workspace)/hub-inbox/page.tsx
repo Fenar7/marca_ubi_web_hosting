@@ -31,13 +31,20 @@ export default async function HubInboxPage(): Promise<React.ReactElement> {
     redirect('/admin');
   }
 
+  const isSuperAdmin = profile.role === 'admin';
   const supabase = await createClient();
+
+  let escQuery = supabase
+    .from('hub_escalations')
+    .select('*')
+    .order('sla_due_at', { ascending: true })
+    .limit(100);
+  if (!isSuperAdmin) {
+    escQuery = escQuery.neq('target_scope', 'super_admin_only');
+  }
+
   const [escRes, incRes, projRes] = await Promise.all([
-    supabase
-      .from('hub_escalations')
-      .select('*')
-      .order('sla_due_at', { ascending: true })
-      .limit(100),
+    escQuery,
     supabase
       .from('hub_dlp_incidents')
       .select(
