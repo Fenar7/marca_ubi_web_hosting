@@ -28,8 +28,6 @@ export const OnHoldModal: React.FC<OnHoldModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  if (!isOpen) return null;
-
   // Tomorrow's date string as minimum allowed revisit date
   const tomorrowStr = (() => {
     const d = new Date();
@@ -49,6 +47,7 @@ export const OnHoldModal: React.FC<OnHoldModalProps> = ({
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
     dateInputRef.current?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -86,7 +85,9 @@ export const OnHoldModal: React.FC<OnHoldModalProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = originalOverflow;
     };
-  }, [onClose]);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
 
   const handleSubmit = () => {
     setErrorMessage(null);

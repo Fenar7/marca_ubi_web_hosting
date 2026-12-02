@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 .heroSection {
   background: linear-gradient(122.459deg, #53595d 2.5892%, #0b0d11 86.828%);
   color: $white;

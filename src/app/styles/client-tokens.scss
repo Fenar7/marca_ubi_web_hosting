@@ -6,9 +6,6 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-@import "./client-mixins.scss";
-
-
 // Global CSS Custom Properties (Strictly isolated from CRM Admin)
 :root:not([data-admin-root="true"]),
 [data-client-shell="true"] {

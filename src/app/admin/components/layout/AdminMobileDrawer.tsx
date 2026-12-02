@@ -10,8 +10,8 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { MarcaUbiLogo } from "@/app/components/ui/MarcaUbiLogo/MarcaUbiLogo";
 import {
   UserProfileDropdown,
   type CurrentUserSession,
@@ -35,6 +35,7 @@ export function AdminMobileDrawer({
   const pathname = usePathname() || "/admin";
   const drawerRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const prevPathnameRef = useRef<string>(pathname);
 
   /** Keep focus inside the navigation while it is open, and return it to the trigger on close. */
   useEffect(() => {
@@ -56,9 +57,9 @@ export function AdminMobileDrawer({
         } else if (e.key === "Tab" && drawerRef.current) {
           const controls = Array.from(
             drawerRef.current.querySelectorAll<HTMLElement>(
-              "a[href], button:not([disabled])",
+              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
             ),
-          );
+          ).filter((el) => el.getClientRects().length > 0);
           const first = controls[0];
           const last = controls[controls.length - 1];
           if (!first || !last) return;
@@ -88,10 +89,15 @@ export function AdminMobileDrawer({
     }
   }, [isOpen, onClose]);
 
-  // Automatically dismiss drawer when pathname changes
+  // Automatically dismiss drawer when pathname changes while open
   useEffect(() => {
-    onClose();
-  }, [pathname, onClose]);
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      if (isOpen) {
+        onClose();
+      }
+    }
+  }, [pathname, isOpen, onClose]);
 
   const isRouteActive = (href: string): boolean => {
     if (href === "/admin") {
@@ -113,22 +119,27 @@ export function AdminMobileDrawer({
       <aside
         ref={drawerRef}
         className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ""}`}
-        aria-label="CRM navigation"
+        aria-label="Commercial Desk navigation"
         aria-hidden={!isOpen}
         aria-modal={isOpen ? true : undefined}
         role="dialog"
         inert={!isOpen}
       >
         <div className={styles.drawerHeader}>
-          <Link href="/admin" onClick={onClose} className={styles.brandLink}>
-            <Image
-              src="/images/marca-ubi-dark.svg"
-              alt="Marca Ubi."
-              width={158}
-              height={34}
-              className={styles.brandLogo}
+          <Link
+            href="/admin"
+            onClick={onClose}
+            className={styles.brandLink}
+            aria-label="Marca Ubi Commercial Desk"
+          >
+            <MarcaUbiLogo
+              variant="full"
+              width={128}
+              height={26}
+              color="#111111"
+              accentColor="#ea002a"
             />
-            <span className={styles.systemTag}>CRM WORKSPACE</span>
+            <span className={styles.systemTag}>Commercial Desk</span>
           </Link>
           <button
             ref={closeRef}
@@ -178,7 +189,7 @@ export function AdminMobileDrawer({
                         ? styles.badgeEmerald
                         : badgeInfo?.variant === "amber"
                           ? styles.badgeAmber
-                          : styles.badgeOrange;
+                          : styles.badgeUrgent;
 
                     return (
                       <li key={item.href}>

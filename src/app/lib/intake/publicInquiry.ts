@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { z } from "zod";
 import { dispatchStudioLeadAlert } from "@/app/lib/notifications";
-import { sanitizeHtml } from "@/app/lib/normalization";
 import { getAdminClient } from "@/app/lib/supabase/admin";
 
 const actionSchema = z.enum([
@@ -128,6 +127,27 @@ const briefFields = [
   "message",
 ] as const;
 
+/**
+ * Strips NUL bytes and ASCII control characters without HTML-entity encoding.
+ * Brief fields are rendered by React text nodes, so `&` and `'` must remain unescaped.
+ */
+function cleanBriefValue(
+  value: string,
+  maxLength: number,
+  preserveNewlines = false,
+): string | null {
+  const pattern = preserveNewlines
+    ? /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g
+    : /[\u0000-\u001F\u007F]/g;
+  const cleaned = value
+    .replaceAll("\0", "")
+    .replace(pattern, preserveNewlines ? "" : " ")
+    .trim()
+    .slice(0, maxLength)
+    .trim();
+  return cleaned || null;
+}
+
 /** Preserve known brief answers and drop caller-supplied metadata such as actor, flags and IP. */
 export function collectPublicBrief(
   payload: Record<string, unknown>,
@@ -137,10 +157,8 @@ export function collectPublicBrief(
   for (const key of briefFields) {
     const value = payload[key];
     if (typeof value === "string") {
-      const sanitized = sanitizeHtml(
-        value.replaceAll("\0", "").trim().slice(0, 8000),
-      );
-      if (sanitized) result[key] = sanitized;
+      const cleaned = cleanBriefValue(value, 8000, true);
+      if (cleaned) result[key] = cleaned;
     } else if (
       (key === "services" || key === "categories") &&
       Array.isArray(value)
@@ -148,10 +166,10 @@ export function collectPublicBrief(
       result[key] = value
         .filter((item): item is string => typeof item === "string")
         .slice(0, 40)
-        .flatMap(
-          (item) =>
-            sanitizeHtml(item.replaceAll("\0", "").trim().slice(0, 200)) ?? [],
-        );
+        .flatMap((item) => {
+          const cleaned = cleanBriefValue(item, 200);
+          return cleaned ? [cleaned] : [];
+        });
     }
   }
   const chat = payload.chatPod;
@@ -174,11 +192,8 @@ export function collectPublicBrief(
           typeof interest.label !== "string"
         )
           return [];
-        return (
-          sanitizeHtml(
-            interest.label.replaceAll("\0", "").trim().slice(0, 200),
-          ) ?? []
-        );
+        const cleaned = cleanBriefValue(interest.label, 200);
+        return cleaned ? [cleaned] : [];
       });
     if (labels.length) result.serviceInterests = labels;
   }

@@ -2,10 +2,10 @@
 
 /**
  * @file NewLeadModal.tsx
- * @description Centered prospective lead creation modal component (680px).
- *              Replaces lateral slide-out drawers with a focused Linear-style command dialog.
- *              Enforces instant Zod validation, contact coordinate requirements, live currency
- *              valuation formatting, smooth enter/exit animations, and accidental dismissal protection.
+ * @description Centered client lead intake modal component (680px).
+ *              Enforces Zod validation, contact reachability checks, live INR currency
+ *              formatting beneath the valuation field, enter/exit animations, cyclical
+ *              Tab focus trapping, and unsaved-changes confirmation on dismissal.
  *              Integrates with Server Action createManualLead.
  * @module app/admin/components/modals/NewLeadModal
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
@@ -31,21 +31,39 @@ import { formatBudgetTierLabel } from '@/app/admin/lib/currency';
 import { CountryPhoneInput } from '@/app/components/ui/CountryPhoneInput';
 import styles from './NewLeadModal.module.scss';
 
+export interface NewLeadInitialDefaults {
+  company?: string;
+  name?: string;
+  notes?: string;
+}
+
 export interface NewLeadModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentUser: CurrentUserSession;
+  initialDefaults?: NewLeadInitialDefaults;
 }
 
 export function NewLeadModal({
   isOpen,
   onClose,
   currentUser,
+  initialDefaults,
 }: NewLeadModalProps): React.ReactElement | null {
   const { shouldRender, isClosing, handleAnimationEnd } = useModalAnimation({
     isOpen,
     exitDurationMs: 180,
   });
+
+  // Increment only on false -> true open transitions so closing preserves key during exit animation
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
 
   if (!shouldRender) {
     return null;
@@ -53,12 +71,13 @@ export function NewLeadModal({
 
   return (
     <NewLeadModalInner
-      key={isOpen ? 'open' : 'closing'}
+      key={openSession}
       isOpen={isOpen}
       isClosing={isClosing}
       handleAnimationEnd={handleAnimationEnd}
       onClose={onClose}
       currentUser={currentUser}
+      initialDefaults={initialDefaults}
     />
   );
 }
@@ -74,6 +93,7 @@ function NewLeadModalInner({
   handleAnimationEnd,
   onClose,
   currentUser,
+  initialDefaults,
 }: NewLeadModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -82,9 +102,8 @@ function NewLeadModalInner({
   const promptDiscardBtnRef = useRef<HTMLButtonElement>(null);
   const promptFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Form Field State
-  const [name, setName] = useState('');
-  const [company, setCompany] = useState('');
+  const [name, setName] = useState(initialDefaults?.name ?? '');
+  const [company, setCompany] = useState(initialDefaults?.company ?? '');
   const [companyWebsite, setCompanyWebsite] = useState('');
   const [industry, setIndustry] = useState('');
   const [leadSourceId, setLeadSourceId] = useState('');
@@ -96,20 +115,15 @@ function NewLeadModalInner({
   const [expectedValue, setExpectedValue] = useState<number | ''>(500000);
   const [priority, setPriority] = useState<LeadPriority>('Medium');
   const [assignedTo, setAssignedTo] = useState<string>(currentUser.id);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(initialDefaults?.notes ?? '');
 
-  // Assignee & source options loaded from database
   const [assigneeOptions, setAssigneeOptions] = useState<AssigneeOption[]>([]);
   const [sourceOptions, setSourceOptions] = useState<LeadSourceOption[]>([]);
 
-  // Validation & Error State
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
-
-  // Unsaved changes modal state
   const [showDiscardPrompt, setShowDiscardPrompt] = useState(false);
 
-  // Fetch active team assignees & lead sources concurrently when opening modal
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
@@ -145,7 +159,6 @@ function NewLeadModalInner({
     };
   }, [isOpen, currentUser.id, currentUser.name, currentUser.role, currentUser.email]);
 
-  // Check if form contains modified data
   const isDirty = Boolean(
     name.trim().length > 0 ||
     company.trim().length > 0 ||
@@ -164,6 +177,7 @@ function NewLeadModalInner({
   );
 
   const requestClose = useCallback(() => {
+    if (isPending) return;
     if (isDirty) {
       setShowDiscardPrompt(true);
       if (promptFocusTimerRef.current) {
@@ -175,9 +189,9 @@ function NewLeadModalInner({
     } else {
       onClose();
     }
-  }, [isDirty, onClose]);
+  }, [isPending, isDirty, onClose]);
 
-  // Keyboard accessibility: Escape key dismissal and Tab focus trapping loop (WCAG 2.1 AA)
+  // Keyboard accessibility: Escape dismissal and cyclical Tab focus trapping
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && isOpen) {
@@ -262,11 +276,10 @@ function NewLeadModalInner({
       try {
         const result = await createManualLead(parsed.data);
         if (!result.success) {
-          setGeneralError(result.error || 'Failed to initialize prospective lead record.');
+          setGeneralError(result.error || 'Failed to create client lead.');
           return;
         }
 
-        // Signal success to the workspace shell and close modal
         window.dispatchEvent(
           new CustomEvent('lead-created', {
             detail: { leadId: result.leadId, id: result.id },
@@ -277,13 +290,13 @@ function NewLeadModalInner({
             detail: {
               type: 'success',
               title: 'Lead Created',
-              description: `Prospective lead "${name}" has been recorded.`,
+              description: `Lead "${name}" has been added.`,
             },
           })
         );
         onClose();
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'An unexpected network error occurred while initializing lead.';
+        const msg = err instanceof Error ? err.message : 'An unexpected error occurred while creating the lead.';
         setGeneralError(msg);
       }
     });
@@ -311,12 +324,11 @@ function NewLeadModalInner({
         className={`${styles.modalDialog} ${isClosing ? styles.dialogClosing : ''}`}
         onAnimationEnd={handleAnimationEnd}
       >
-        {/* Modal Header */}
-        <div className={styles.modalHeader}>
+        <header className={styles.modalHeader}>
           <div className={styles.headerMeta}>
-            <span className={styles.eyebrow}>Commercial Intake</span>
+            <span className={styles.eyebrow}>Lead Intake</span>
             <h2 id="new-lead-modal-title" className={styles.modalTitle}>
-              New Prospective Commercial Lead
+              New Client Lead
             </h2>
           </div>
           <button
@@ -324,6 +336,7 @@ function NewLeadModalInner({
             className={styles.closeButton}
             onClick={requestClose}
             aria-label="Close modal"
+            disabled={isPending}
           >
             <svg
               width="14"
@@ -341,360 +354,358 @@ function NewLeadModalInner({
             </svg>
             <kbd className={styles.escBadge}>Esc</kbd>
           </button>
-        </div>
+        </header>
 
-        {/* Form Scroll Area */}
-        <form className={styles.modalBody} onSubmit={handleFormSubmit} noValidate>
-          {generalError && (
-            <div className={styles.generalErrorAlert} role="alert">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              <span>{generalError}</span>
-            </div>
-          )}
-
-          {/* Section 1: Contact Coordinates */}
-          <div className={styles.formSectionHeader}>Primary Decision Maker</div>
-
-          <div className={styles.formGroup}>
-            <label className={styles.label} htmlFor="modal-lead-name">
-              <span>
-                Client Contact Name
-                <span className={styles.requiredStar}>*</span>
-              </span>
-            </label>
-            <input
-              ref={nameInputRef}
-              id="modal-lead-name"
-              type="text"
-              className={`${styles.input} ${formErrors.name ? styles.inputError : ''}`}
-              placeholder="e.g. Tariq Al-Mansoor"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              disabled={isPending}
-            />
-            {formErrors.name && (
-              <p className={styles.fieldError}>{formErrors.name}</p>
+        <form className={styles.modalForm} onSubmit={handleFormSubmit} noValidate>
+          <div className={styles.modalBody}>
+            {generalError && (
+              <div className={styles.generalErrorAlert} role="alert">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span>{generalError}</span>
+              </div>
             )}
-          </div>
 
-          <div className={styles.formRow}>
+            <div className={styles.formSectionHeader}>Contact &amp; Company</div>
+
             <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-company">
-                Company / Entity
+              <label className={styles.label} htmlFor="modal-lead-name">
+                <span>
+                  Contact Name <span className={styles.requiredStar}>*</span>
+                </span>
               </label>
               <input
-                id="modal-lead-company"
+                ref={nameInputRef}
+                id="modal-lead-name"
                 type="text"
-                className={`${styles.input} ${formErrors.company ? styles.inputError : ''}`}
-                placeholder="e.g. Apex Holdings LLC"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
+                className={`${styles.input} ${formErrors.name ? styles.inputError : ''}`}
+                placeholder="Contact name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
                 disabled={isPending}
               />
-              {formErrors.company && (
-                <p className={styles.fieldError}>{formErrors.company}</p>
+              {formErrors.name && (
+                <p className={styles.fieldError}>{formErrors.name}</p>
               )}
             </div>
 
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-industry">
-                Industry / Sector
-              </label>
-              <input
-                id="modal-lead-industry"
-                type="text"
-                className={styles.input}
-                placeholder="e.g. FinTech, Real Estate, Luxury Retail"
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                disabled={isPending}
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-website">
-                Entity Website
-              </label>
-              <input
-                id="modal-lead-website"
-                type="text"
-                className={`${styles.input} ${formErrors.companyWebsite ? styles.inputError : ''}`}
-                placeholder="https://apexholdings.ae"
-                value={companyWebsite}
-                onChange={(e) => setCompanyWebsite(e.target.value)}
-                disabled={isPending}
-              />
-              {formErrors.companyWebsite && (
-                <p className={styles.fieldError}>{formErrors.companyWebsite}</p>
-              )}
-            </div>
-          </div>
-
-          <div className={styles.formRow}>
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-email">
-                Email Coordinate
-              </label>
-              <input
-                id="modal-lead-email"
-                type="email"
-                className={`${styles.input} ${formErrors.email ? styles.inputError : ''}`}
-                placeholder="tariq@apexholdings.ae"
-                value={email}
-                onChange={(e) => {
-                  const nextEmail = e.target.value;
-                  setEmail(nextEmail);
-                  setFormErrors((prev) => {
-                    if (!prev.email && !prev.phone) return prev;
-                    const next = { ...prev };
-                    delete next.email;
-                    if (nextEmail.trim().length > 0) {
-                      delete next.phone;
-                    }
-                    return next;
-                  });
-                }}
-                disabled={isPending}
-              />
-              {formErrors.email && (
-                <p className={styles.fieldError}>{formErrors.email}</p>
-              )}
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-phone">
-                Telephone / WhatsApp
-              </label>
-              <CountryPhoneInput
-                id="modal-lead-phone"
-                value={phone}
-                onChange={(nextPhone) => {
-                  setPhone(nextPhone);
-                  setFormErrors((prev) => {
-                    if (!prev.phone) return prev;
-                    const next = { ...prev };
-                    delete next.phone;
-                    return next;
-                  });
-                }}
-                defaultCountry="AE"
-                variant="admin"
-                hasError={Boolean(formErrors.phone)}
-                ariaDescribedBy={formErrors.phone ? 'modal-lead-phone-error' : undefined}
-                disabled={isPending}
-              />
-              {formErrors.phone && (
-                <p id="modal-lead-phone-error" className={styles.fieldError}>
-                  {formErrors.phone}
-                </p>
-              )}
-            </div>
-          </div>
-          <p className={styles.fieldHint}>
-            * Either an email address or telephone number is mandatory to establish reachability.
-          </p>
-
-          {/* Section 2: Engagement Scope & Valuation */}
-          <div className={styles.formSectionHeader}>Commercial Scope & Valuation</div>
-
-          <div className={styles.formRow}>
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-service">
-                Service Category
-              </label>
-              <select
-                id="modal-lead-service"
-                className={styles.select}
-                value={serviceCategory}
-                onChange={(e) => setServiceCategory(e.target.value as ServiceCategory)}
-                disabled={isPending}
-              >
-                {SERVICE_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-channel">
-                Preferred Channel
-              </label>
-              <select
-                id="modal-lead-channel"
-                className={styles.select}
-                value={preferredChannel}
-                onChange={(e) => setPreferredChannel(e.target.value as PreferredChannel)}
-                disabled={isPending}
-              >
-                {PREFERRED_CHANNELS.map((chan) => (
-                  <option key={chan} value={chan}>
-                    {chan}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {canViewFinancials && (
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
-                <label className={styles.label} htmlFor="modal-lead-budget">
-                  Budget Bracket
+                <label className={styles.label} htmlFor="modal-lead-company">
+                  Company
+                </label>
+                <input
+                  id="modal-lead-company"
+                  type="text"
+                  className={`${styles.input} ${formErrors.company ? styles.inputError : ''}`}
+                  placeholder="Company name"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  disabled={isPending}
+                />
+                {formErrors.company && (
+                  <p className={styles.fieldError}>{formErrors.company}</p>
+                )}
+              </div>
+
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="modal-lead-industry">
+                  Industry
+                </label>
+                <input
+                  id="modal-lead-industry"
+                  type="text"
+                  className={styles.input}
+                  placeholder="Industry or sector"
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  disabled={isPending}
+                />
+              </div>
+            </div>
+
+            <div className={styles.formRow}>
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="modal-lead-website">
+                  Website
+                </label>
+                <input
+                  id="modal-lead-website"
+                  type="text"
+                  className={`${styles.input} ${formErrors.companyWebsite ? styles.inputError : ''}`}
+                  placeholder="https://company.com"
+                  value={companyWebsite}
+                  onChange={(e) => setCompanyWebsite(e.target.value)}
+                  disabled={isPending}
+                />
+                {formErrors.companyWebsite && (
+                  <p className={styles.fieldError}>{formErrors.companyWebsite}</p>
+                )}
+              </div>
+
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="modal-lead-source">
+                  Lead Source
                 </label>
                 <select
-                  id="modal-lead-budget"
+                  id="modal-lead-source"
                   className={styles.select}
-                  value={budgetBracket}
-                  onChange={(e) => setBudgetBracket(e.target.value)}
+                  value={leadSourceId}
+                  onChange={(e) => setLeadSourceId(e.target.value)}
                   disabled={isPending}
                 >
-                  {BUDGET_TIERS.map((tier) => (
-                    <option key={tier} value={tier}>
-                      {formatBudgetTierLabel(tier)}
+                  <option value="">Default source</option>
+                  {sourceOptions.map((src) => (
+                    <option key={src.id} value={src.id}>
+                      {src.name}
                     </option>
                   ))}
                 </select>
               </div>
+            </div>
+
+            <div className={styles.formRow}>
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="modal-lead-email">
+                  Email
+                </label>
+                <input
+                  id="modal-lead-email"
+                  type="email"
+                  className={`${styles.input} ${formErrors.email ? styles.inputError : ''}`}
+                  placeholder="name@company.com"
+                  value={email}
+                  onChange={(e) => {
+                    const nextEmail = e.target.value;
+                    setEmail(nextEmail);
+                    setFormErrors((prev) => {
+                      if (!prev.email && !prev.phone) return prev;
+                      const next = { ...prev };
+                      delete next.email;
+                      if (nextEmail.trim().length > 0) {
+                        delete next.phone;
+                      }
+                      return next;
+                    });
+                  }}
+                  disabled={isPending}
+                />
+                {formErrors.email && (
+                  <p className={styles.fieldError}>{formErrors.email}</p>
+                )}
+              </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.label} htmlFor="modal-lead-expected-value">
-                  <span>Valuation (₹ INR)</span>
+                <label className={styles.label} htmlFor="modal-lead-phone">
+                  Phone / WhatsApp
                 </label>
-                <div className={styles.inputWithBadge}>
-                  <input
-                    id="modal-lead-expected-value"
-                    type="number"
-                    min="0"
-                    step="50000"
-                    className={`${styles.input} ${formErrors.expectedValue ? styles.inputError : ''}`}
-                    value={expectedValue}
-                    onChange={(e) =>
-                      setExpectedValue(e.target.value === '' ? '' : Number(e.target.value))
-                    }
-                    disabled={isPending}
-                  />
-                  <span className={styles.valuationBadge}>
-                    {formatDealValuation(Number(expectedValue) || 0)}
-                  </span>
-                </div>
-                {formErrors.expectedValue && (
-                  <p className={styles.fieldError}>{formErrors.expectedValue}</p>
+                <CountryPhoneInput
+                  id="modal-lead-phone"
+                  value={phone}
+                  onChange={(nextPhone) => {
+                    setPhone(nextPhone);
+                    setFormErrors((prev) => {
+                      if (!prev.phone) return prev;
+                      const next = { ...prev };
+                      delete next.phone;
+                      return next;
+                    });
+                  }}
+                  defaultCountry="IN"
+                  variant="admin"
+                  hasError={Boolean(formErrors.phone)}
+                  ariaDescribedBy={formErrors.phone ? 'modal-lead-phone-error' : undefined}
+                  disabled={isPending}
+                />
+                {formErrors.phone && (
+                  <p id="modal-lead-phone-error" className={styles.fieldError}>
+                    {formErrors.phone}
+                  </p>
                 )}
               </div>
             </div>
-          )}
+            <p className={styles.fieldHint}>
+              * Either an email address or phone number is required.
+            </p>
 
-          <div className={styles.formRow}>
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-priority">
-                Pipeline Priority
-              </label>
-              <select
-                id="modal-lead-priority"
-                className={styles.select}
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as LeadPriority)}
-                disabled={isPending}
-              >
-                {LEAD_PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {p} Priority
-                  </option>
-                ))}
-              </select>
+            <div className={styles.formSectionHeader}>Deal Scope &amp; Assignment</div>
+
+            <div className={styles.formRow}>
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="modal-lead-service">
+                  Service Category
+                </label>
+                <select
+                  id="modal-lead-service"
+                  className={styles.select}
+                  value={serviceCategory}
+                  onChange={(e) => setServiceCategory(e.target.value as ServiceCategory)}
+                  disabled={isPending}
+                >
+                  {SERVICE_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="modal-lead-channel">
+                  Preferred Channel
+                </label>
+                <select
+                  id="modal-lead-channel"
+                  className={styles.select}
+                  value={preferredChannel}
+                  onChange={(e) => setPreferredChannel(e.target.value as PreferredChannel)}
+                  disabled={isPending}
+                >
+                  {PREFERRED_CHANNELS.map((chan) => (
+                    <option key={chan} value={chan}>
+                      {chan}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {canViewFinancials && (
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label} htmlFor="modal-lead-budget">
+                    Budget Bracket
+                  </label>
+                  <select
+                    id="modal-lead-budget"
+                    className={styles.select}
+                    value={budgetBracket}
+                    onChange={(e) => setBudgetBracket(e.target.value)}
+                    disabled={isPending}
+                  >
+                    {BUDGET_TIERS.map((tier) => (
+                      <option key={tier} value={tier}>
+                        {formatBudgetTierLabel(tier)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.label} htmlFor="modal-lead-expected-value">
+                    <span>Deal Value (INR)</span>
+                  </label>
+                  <div className={styles.inputWithBadge}>
+                    <input
+                      id="modal-lead-expected-value"
+                      type="number"
+                      min="0"
+                      step="50000"
+                      className={`${styles.input} ${formErrors.expectedValue ? styles.inputError : ''}`}
+                      value={expectedValue}
+                      onChange={(e) =>
+                        setExpectedValue(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      disabled={isPending}
+                    />
+                    <span className={styles.valuationBadge}>
+                      Formatted: {formatDealValuation(Number(expectedValue) || 0)}
+                    </span>
+                  </div>
+                  {formErrors.expectedValue && (
+                    <p className={styles.fieldError}>{formErrors.expectedValue}</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className={styles.formRow}>
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="modal-lead-priority">
+                  Priority
+                </label>
+                <select
+                  id="modal-lead-priority"
+                  className={styles.select}
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as LeadPriority)}
+                  disabled={isPending}
+                >
+                  {LEAD_PRIORITIES.map((p) => (
+                    <option key={p} value={p}>
+                      {p} Priority
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="modal-lead-assignee">
+                  <span>Assigned To</span>
+                </label>
+                {isExecutive ? (
+                  <input
+                    id="modal-lead-assignee"
+                    type="text"
+                    className={styles.input}
+                    value={`${currentUser.name} (Self)`}
+                    disabled
+                    title="Sales Executives are assigned to their own leads"
+                  />
+                ) : (
+                  <select
+                    id="modal-lead-assignee"
+                    className={styles.select}
+                    value={assignedTo}
+                    onChange={(e) => setAssignedTo(e.target.value)}
+                    disabled={isPending}
+                  >
+                    {assigneeOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.fullName} ({opt.role.replace('_', ' ')})
+                      </option>
+                    ))}
+                    {assigneeOptions.length === 0 && (
+                      <option value={currentUser.id}>{currentUser.name} (Self)</option>
+                    )}
+                  </select>
+                )}
+              </div>
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="modal-lead-assignee">
-                <span>Assigned Representative</span>
+              <label className={styles.label} htmlFor="modal-lead-notes">
+                Notes
               </label>
-              {isExecutive ? (
-                <input
-                  id="modal-lead-assignee"
-                  type="text"
-                  className={styles.input}
-                  value={`${currentUser.name} (Self)`}
-                  disabled
-                  title="Sales Executives are auto-assigned to self per governance rules"
-                />
-              ) : (
-                <select
-                  id="modal-lead-assignee"
-                  className={styles.select}
-                  value={assignedTo}
-                  onChange={(e) => setAssignedTo(e.target.value)}
-                  disabled={isPending}
-                >
-                  {assigneeOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.fullName} ({opt.role.replace('_', ' ')})
-                    </option>
-                  ))}
-                  {assigneeOptions.length === 0 && (
-                    <option value={currentUser.id}>{currentUser.name} (Self)</option>
-                  )}
-                </select>
+              <textarea
+                id="modal-lead-notes"
+                className={`${styles.textarea} ${formErrors.notes ? styles.inputError : ''}`}
+                placeholder="Discovery notes, initial scope, or referral context..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                disabled={isPending}
+              />
+              {formErrors.notes && (
+                <p className={styles.fieldError}>{formErrors.notes}</p>
               )}
             </div>
           </div>
 
-          <div className={styles.formGroup}>
-            <label className={styles.label} htmlFor="modal-lead-source">
-              Acquisition Source
-            </label>
-            <select
-              id="modal-lead-source"
-              className={styles.select}
-              value={leadSourceId}
-              onChange={(e) => setLeadSourceId(e.target.value)}
-              disabled={isPending}
-            >
-              <option value="">Default Source (Auto-Attributed)</option>
-              {sourceOptions.map((src) => (
-                <option key={src.id} value={src.id}>
-                  {src.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Section 3: Notes & Engagement Brief */}
-          <div className={styles.formGroup}>
-            <label className={styles.label} htmlFor="modal-lead-notes">
-              Commercial Notes & Context
-            </label>
-            <textarea
-              id="modal-lead-notes"
-              className={`${styles.textarea} ${formErrors.notes ? styles.inputError : ''}`}
-              placeholder="Key discovery notes, initial scope requests, or referral context..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              disabled={isPending}
-            />
-            {formErrors.notes && (
-              <p className={styles.fieldError}>{formErrors.notes}</p>
-            )}
-          </div>
-
-          {/* Modal Footer */}
-          <div className={styles.modalFooter}>
+          <footer className={styles.modalFooter}>
             <button
               type="button"
               className={styles.cancelButton}
@@ -711,17 +722,16 @@ function NewLeadModalInner({
               {isPending ? (
                 <>
                   <span className={styles.buttonSpinner} aria-hidden="true" />
-                  <span>Registering...</span>
+                  <span>Creating Lead...</span>
                 </>
               ) : (
-                <span>Register Prospect</span>
+                <span>Create Lead</span>
               )}
             </button>
-          </div>
+          </footer>
         </form>
       </div>
 
-      {/* Accidental Dismissal Confirmation Dialog */}
       {showDiscardPrompt && (
         <div
           className={styles.promptOverlay}
@@ -731,14 +741,15 @@ function NewLeadModalInner({
             className={styles.promptModal}
             onClick={(e) => e.stopPropagation()}
             role="alertdialog"
+            aria-modal="true"
             aria-labelledby="discard-title"
             aria-describedby="discard-message"
           >
             <h3 id="discard-title" className={styles.promptTitle}>
-              Discard Entered Information?
+              Discard unsaved changes?
             </h3>
             <p id="discard-message" className={styles.promptMessage}>
-              You have unsaved prospective client details. Exiting will permanently discard all entered fields.
+              You have unsaved lead details. Closing now will discard all entered fields.
             </p>
             <div className={styles.promptActions}>
               <button
@@ -758,7 +769,7 @@ function NewLeadModalInner({
                   onClose();
                 }}
               >
-                Discard & Close
+                Discard &amp; Close
               </button>
             </div>
           </div>

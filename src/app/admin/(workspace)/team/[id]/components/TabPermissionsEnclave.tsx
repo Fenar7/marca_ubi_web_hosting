@@ -5,7 +5,7 @@
  * @description Tab permissions enclave presenting the 3 canonical security enclaves:
  *              1. Commercial Pipeline (Command Center, Leads, Deals, Works)
  *              2. Agency Operations (Tasks, User Management, Analytics)
- *              3. System Governance (Website Inquiries, Workspace Settings)
+ *              3. System Governance (Inquiries, Workspace Settings)
  * @module app/admin/team/[id]/components/TabPermissionsEnclave
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -47,7 +47,7 @@ const ENCLAVE_GROUPS: EnclaveGroup[] = [
   {
     name: 'System Governance',
     tabs: [
-      { key: 'ingestion', label: 'Website Inquiries' },
+      { key: 'ingestion', label: 'Inquiries' },
       { key: 'settings', label: 'Workspace Settings' },
     ],
   },

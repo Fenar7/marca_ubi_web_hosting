@@ -68,6 +68,10 @@ export interface LeadDossierWorkspaceClientProps {
   linkedWork?: LeadDetailPayload['linkedWork'];
   /** Whether caller holds permission to inspect commercial valuations */
   canViewFinancials?: boolean;
+  /** Whether caller holds tab authorization for Stage 0 ingestion inquiries */
+  canOpenIngestion?: boolean;
+  /** Server-captured ISO timestamp anchoring relative time calculations across SSR/CSR hydration */
+  renderedAtIso?: string;
 }
 
 /**
@@ -238,8 +242,17 @@ export function LeadDossierWorkspaceClient({
   workspaceMode,
   linkedWork = null,
   canViewFinancials = true,
+  canOpenIngestion = false,
+  renderedAtIso,
 }: LeadDossierWorkspaceClientProps): React.ReactElement {
   const router = useRouter();
+  const referenceDate = useMemo(() => {
+    if (renderedAtIso) {
+      const parsed = new Date(renderedAtIso);
+      if (!isNaN(parsed.getTime())) return parsed;
+    }
+    return new Date();
+  }, [renderedAtIso]);
   // 1. Normalized State Model synced cleanly when server props refresh
   const [prevInitialLeadInput, setPrevInitialLeadInput] = useState(initialLeadInput);
   const [currentLead, setCurrentLead] = useState<LeadDossierData>(() =>
@@ -301,6 +314,71 @@ export function LeadDossierWorkspaceClient({
     return raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`;
   }, [currentLead.company_website]);
 
+  /**
+   * Resolves Stage 0 inquiry traceability from brief_payload (written on promotion/capture)
+   * or falls back to inquiry_id/origin recorded in the activity ledger metadata.
+   */
+  const originatingInquiry = useMemo(() => {
+    const payload = currentLead.brief_payload as Record<string, unknown> | null | undefined;
+    const inquiryRef =
+      payload && typeof payload.inquiry_ref === 'string' && payload.inquiry_ref.trim()
+        ? payload.inquiry_ref.trim()
+        : null;
+    const rawPayloadId =
+      payload && typeof payload.inquiryId === 'string' && payload.inquiryId.trim()
+        ? payload.inquiryId.trim()
+        : payload && typeof payload.inquiry_id === 'string' && payload.inquiry_id.trim()
+          ? payload.inquiry_id.trim()
+          : null;
+    const rawOrigin =
+      payload && typeof payload.inquiry_origin === 'string' && payload.inquiry_origin.trim()
+        ? payload.inquiry_origin.trim()
+        : payload && typeof payload.origin === 'string' && payload.origin.trim()
+          ? payload.origin.trim()
+          : null;
+
+    const activityWithInquiry = activities.find((act) => {
+      const meta = act.metadata as Record<string, unknown> | null | undefined;
+      return meta && typeof meta.inquiry_id === 'string' && meta.inquiry_id.trim().length > 0;
+    });
+    const activityMeta = activityWithInquiry?.metadata as Record<string, unknown> | undefined;
+    const activityInquiryId =
+      activityMeta && typeof activityMeta.inquiry_id === 'string'
+        ? activityMeta.inquiry_id.trim()
+        : null;
+    const activityOrigin =
+      activityMeta && typeof activityMeta.origin === 'string'
+        ? activityMeta.origin.trim()
+        : null;
+
+    const inquiryId = rawPayloadId || activityInquiryId;
+    const origin = rawOrigin || activityOrigin;
+
+    if (!inquiryRef && !inquiryId) {
+      return null;
+    }
+
+    const href = inquiryId
+      ? `/admin/ingestion/${encodeURIComponent(inquiryId)}`
+      : `/admin/ingestion?q=${encodeURIComponent(inquiryRef!)}`;
+
+    const originLabelMap: Record<string, string> = {
+      contact: 'Contact form',
+      start_project: 'Start Project',
+      chat_pod: 'Chat Pod',
+      manual: 'Manual',
+      website: 'Website form',
+    };
+    const originLabel = origin ? originLabelMap[origin] || origin.replace(/_/g, ' ') : null;
+
+    return {
+      inquiryRef,
+      inquiryId,
+      originLabel,
+      href,
+    };
+  }, [currentLead.brief_payload, activities]);
+
   const currentStatusObject = useMemo(() => {
     return (
       funnelStatuses.find((s) => s.id === currentLead.status_id) || {
@@ -353,7 +431,11 @@ export function LeadDossierWorkspaceClient({
         const eventDate = new Date(latestEvent.created_at);
         const dateLabel = isNaN(eventDate.getTime())
           ? 'Recent'
-          : eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          : eventDate.toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              timeZone: 'Asia/Kolkata',
+            });
 
         const decodedEvents = currentSystemCluster.map((act) => {
           const decoded = formatAuditDeltaNarrative(
@@ -534,7 +616,7 @@ export function LeadDossierWorkspaceClient({
       lead_id: currentLead.id,
       actor_id: null,
       activity_type: 'follow_up_scheduled',
-      description: `Follow-up touchpoint scheduled for ${new Date(newFollowUpIso).toLocaleString('en-IN')}.`,
+      description: `Follow-up touchpoint scheduled for ${new Date(newFollowUpIso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}.`,
       metadata: { scheduled_for: newFollowUpIso },
       created_at: new Date().toISOString(),
       actor_name: 'You',
@@ -710,7 +792,7 @@ export function LeadDossierWorkspaceClient({
           <Link
             href={
               currentLinkedWork?.id
-                ? `/admin/works?workId=${encodeURIComponent(currentLinkedWork.id)}`
+                ? `/admin/works/${encodeURIComponent(currentLinkedWork.id)}`
                 : '/admin/works'
             }
             className={styles.linkedWorkCta}
@@ -891,7 +973,7 @@ export function LeadDossierWorkspaceClient({
                 <div className={styles.notionCalloutMeta}>
                   <span>Confidential Internal Intelligence</span>
                   <span>•</span>
-                  <span>Updated {formatRelativeTime(currentLead.updated_at)}</span>
+                  <span>Updated {formatRelativeTime(currentLead.updated_at, referenceDate)}</span>
                 </div>
               </div>
             ) : (
@@ -951,7 +1033,7 @@ export function LeadDossierWorkspaceClient({
                             </div>
 
                             <time className={styles.timelineTimestamp} dateTime={act.created_at}>
-                              {formatRelativeTime(act.created_at)}
+                              {formatRelativeTime(act.created_at, referenceDate)}
                             </time>
                           </div>
 
@@ -1075,7 +1157,7 @@ export function LeadDossierWorkspaceClient({
                                   )}
                                 </div>
                                 <time className={styles.systemDeltaTime} dateTime={ev.activity.created_at}>
-                                  {formatRelativeTime(ev.activity.created_at)}
+                                  {formatRelativeTime(ev.activity.created_at, referenceDate)}
                                 </time>
                               </div>
                             ))}
@@ -1166,9 +1248,40 @@ export function LeadDossierWorkspaceClient({
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',
+                    timeZone: 'Asia/Kolkata',
                   })}
                 </span>
               </div>
+
+              {originatingInquiry && (
+                <div className={styles.metaCardRow}>
+                  <span className={styles.fieldLabel}>Originating Inquiry</span>
+                  <div className={styles.contactCoordinateRow}>
+                    {originatingInquiry.originLabel && (
+                      <span className={styles.badgePill}>{originatingInquiry.originLabel}</span>
+                    )}
+                    {canOpenIngestion ? (
+                      <Link
+                        href={originatingInquiry.href}
+                        className={styles.coordinateDeepLink}
+                        title="Open originating Stage 0 inquiry"
+                      >
+                        <span className={styles.timelineTimestamp}>
+                          {originatingInquiry.inquiryRef || 'View inquiry'}
+                        </span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                          <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                      </Link>
+                    ) : (
+                      <span className={styles.timelineTimestamp}>
+                        {originatingInquiry.inquiryRef || 'Inquiry linked'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1193,10 +1306,11 @@ export function LeadDossierWorkspaceClient({
                       day: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
+                      timeZone: 'Asia/Kolkata',
                     })}
                   </span>
                   <span className={styles.followUpRelativeBadge}>
-                    Due {formatRelativeTime(currentLead.next_follow_up)}
+                    Due {formatRelativeTime(currentLead.next_follow_up, referenceDate)}
                   </span>
                 </div>
                 {userRole !== 'viewer' && (

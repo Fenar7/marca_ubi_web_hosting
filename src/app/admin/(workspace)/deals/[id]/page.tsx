@@ -138,6 +138,12 @@ export default async function DealDossierPage(
     role: a.role,
   }));
 
+  const canOpenIngestion =
+    role === 'admin' ||
+    (Array.isArray(allowedTabs) && allowedTabs.length > 0
+      ? allowedTabs.includes('ingestion')
+      : Boolean(ROLE_DEFAULT_TABS[role]?.ingestion));
+
   // 3. Render Master Interactive Client Workspace in deals mode
   return (
     <LeadDossierWorkspaceClient
@@ -149,6 +155,8 @@ export default async function DealDossierPage(
       workspaceMode="deals"
       linkedWork={result.data.linkedWork || null}
       canViewFinancials={result.data.canViewFinancials ?? false}
+      canOpenIngestion={canOpenIngestion}
+      renderedAtIso={new Date().toISOString()}
     />
   );
 }

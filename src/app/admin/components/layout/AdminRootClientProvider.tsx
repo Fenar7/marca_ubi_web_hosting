@@ -18,6 +18,12 @@ interface AdminRootClientProviderProps {
   fontVariables?: string;
 }
 
+/**
+ * Master client boundary for `/admin` routes. Propagates `fontVariables` onto `document.body`
+ * alongside `data-admin-root="true"` so portaled modals, drawers, and dialogs outside the inner
+ * wrapper resolve all `--font-*` and `--admin-*` CSS variables, while cleaning up only the classes
+ * added by this provider on unmount.
+ */
 export function AdminRootClientProvider({
   children,
   fontVariables,
@@ -28,6 +34,21 @@ export function AdminRootClientProvider({
     // Flag documentElement & body so portaled modals/drawers inherit --admin-* tokens without escape
     document.documentElement.setAttribute('data-admin-route', 'true');
     document.body.setAttribute('data-admin-root', 'true');
+
+    const fontClasses = fontVariables
+      ? fontVariables
+          .split(/\s+/)
+          .map((cls) => cls.trim())
+          .filter(Boolean)
+      : [];
+    const addedFontClasses: string[] = [];
+
+    for (const cls of fontClasses) {
+      if (!document.body.classList.contains(cls)) {
+        document.body.classList.add(cls);
+        addedFontClasses.push(cls);
+      }
+    }
 
     // Purge any residual Lenis smooth-scroll class names that could impact admin scroll containers
     document.documentElement.classList.remove(
@@ -41,8 +62,11 @@ export function AdminRootClientProvider({
       if (typeof document === 'undefined') return;
       document.documentElement.removeAttribute('data-admin-route');
       document.body.removeAttribute('data-admin-root');
+      for (const cls of addedFontClasses) {
+        document.body.classList.remove(cls);
+      }
     };
-  }, []);
+  }, [fontVariables]);
 
   return (
     <div

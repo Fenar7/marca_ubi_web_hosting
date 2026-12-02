@@ -9,7 +9,7 @@ import { shouldUseMobileMotion } from "@/app/lib/motion";
 import { isOverlayScrollLocked, onOverlayScrollLockChange } from "@/app/lib/overlayScrollLock";
 
 type SmoothScrollProviderProps = Readonly<{
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }>;
 
 export default function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {

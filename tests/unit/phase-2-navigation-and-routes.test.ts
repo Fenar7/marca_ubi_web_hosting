@@ -58,10 +58,10 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     assert.deepStrictEqual(allKeys, [
       "command_center",
       "tasks",
+      "ingestion",
       "leads",
       "deals",
       "works",
-      "ingestion",
       "analytics",
       "users",
       "settings",

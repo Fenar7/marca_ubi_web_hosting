@@ -1,15 +1,15 @@
 /**
  * @file globals.scss
  * @description Dedicated Sass styling entrypoint for Marca Ubi Enterprise landing components.
- *              Contains pure Sass module imports and animations, compiled cleanly by Dart Sass
- *              with design tokens injected via next.config.ts sassOptions.additionalData.
+ *              Contains pure Sass module imports and animations compiled cleanly by Dart Sass `@use`
+ *              with zero deprecated `@import` directives.
  * @module app/globals.scss
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-@import "./styles/client-tokens.scss";
-@import "./components/StepSectionContainer/style.scss";
-@import "./components/WorksSection/style.scss";
-@import "./components/OurValuesSection/style.scss";
-@import "./components/ContactCtaSection/style.scss";
-@import "./components/Footer/style.scss";
+@use "./styles/client-tokens.scss";
+@use "./components/StepSectionContainer/style.scss" as stepSection;
+@use "./components/WorksSection/style.scss" as worksSection;
+@use "./components/OurValuesSection/style.scss" as ourValuesSection;
+@use "./components/ContactCtaSection/style.scss" as contactCtaSection;
+@use "./components/Footer/style.scss" as footerSection;

@@ -2,10 +2,9 @@
 
 /**
  * @file ConvertLeadToDealModal.tsx
- * @description Centered 1-click modal dialog for converting inbound leads into qualified pipeline deals.
- *              Allows setting expected deal valuation, target pipeline stage, designated sales representative,
- *              deal priority tier, and conversion rationale notes.
- *              Integrates with convertInboundLeadToDealAction with focus trap and dirty discard confirmation.
+ * @description Centered modal dialog for converting inbound leads into qualified pipeline deals.
+ *              Allows setting expected deal valuation, target pipeline stage, assignee, priority,
+ *              and handover notes with focus trapping and inline unsaved-changes confirmation.
  * @module app/admin/components/modals/ConvertLeadToDealModal
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -15,6 +14,7 @@ import { convertInboundLeadToDealAction } from '@/app/actions/leads';
 import { useModalAnimation } from './useModalAnimation';
 import { formatCrmCurrency } from '@/app/admin/lib/currency';
 import type { LeadPriority } from '@/types/crm';
+import unifiedStyles from './UnifiedModal.module.scss';
 import styles from './ConvertLeadToDealModal.module.scss';
 
 export interface LeadForConversion {
@@ -54,87 +54,145 @@ export function ConvertLeadToDealModal({
     exitDurationMs: 180,
   });
 
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
+
+  if (!shouldRender || !lead) return null;
+
+  return (
+    <ConvertLeadToDealModalInner
+      key={`${openSession}-${lead.id}`}
+      isOpen={isOpen}
+      isClosing={isClosing}
+      handleAnimationEnd={handleAnimationEnd}
+      onClose={onClose}
+      lead={lead}
+      availableAssignees={availableAssignees}
+      availableStatuses={availableStatuses}
+      onSuccess={onSuccess}
+    />
+  );
+}
+
+interface ConvertLeadToDealModalInnerProps extends Omit<ConvertLeadToDealModalProps, 'lead'> {
+  lead: NonNullable<ConvertLeadToDealModalProps['lead']>;
+  isClosing: boolean;
+  handleAnimationEnd: (e: React.AnimationEvent) => void;
+}
+
+function ConvertLeadToDealModalInner({
+  isOpen,
+  isClosing,
+  handleAnimationEnd,
+  onClose,
+  lead,
+  availableAssignees = [],
+  availableStatuses = [],
+  onSuccess,
+}: ConvertLeadToDealModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const valueInputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const promptKeepBtnRef = useRef<HTMLButtonElement>(null);
+  const promptDiscardBtnRef = useRef<HTMLButtonElement>(null);
+  const promptFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Form state
-  const [expectedValue, setExpectedValue] = useState<number>(lead?.expected_value || 500000);
-  const [targetStatusId, setTargetStatusId] = useState<string>('');
-  const [assignedTo, setAssignedTo] = useState<string>(lead?.assigned_to || '');
-  const [priority, setPriority] = useState<LeadPriority>('High');
-  const [notes, setNotes] = useState<string>('');
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  // Determine initial default target status
   const defaultTargetStatusId = useMemo(() => {
     const firstPotential = availableStatuses.find((s) => s.bucket === 'potential');
     return firstPotential?.id || availableStatuses[0]?.id || '';
   }, [availableStatuses]);
 
-  // Track if user has modified input fields
+  const [expectedValue, setExpectedValue] = useState<number>(lead.expected_value || 500000);
+  const [targetStatusId, setTargetStatusId] = useState<string>(defaultTargetStatusId);
+  const [assignedTo, setAssignedTo] = useState<string>(lead.assigned_to || '');
+  const [priority, setPriority] = useState<LeadPriority>((lead.priority as LeadPriority) || 'High');
+  const [notes, setNotes] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showDiscardPrompt, setShowDiscardPrompt] = useState<boolean>(false);
+
   const isDirty =
     notes.trim().length > 0 ||
-    expectedValue !== (lead?.expected_value || 500000) ||
-    assignedTo !== (lead?.assigned_to || '') ||
-    priority !== ((lead?.priority as LeadPriority) || 'High') ||
+    expectedValue !== (lead.expected_value || 500000) ||
+    assignedTo !== (lead.assigned_to || '') ||
+    priority !== ((lead.priority as LeadPriority) || 'High') ||
     (targetStatusId !== '' && targetStatusId !== defaultTargetStatusId);
 
   const handleSafeClose = useCallback((): void => {
     if (isPending) return;
     if (isDirty) {
-      const confirmDiscard = window.confirm(
-        'You have unsaved deal conversion details. Discard changes and close?'
-      );
-      if (!confirmDiscard) return;
+      setShowDiscardPrompt(true);
+      if (promptFocusTimerRef.current) {
+        clearTimeout(promptFocusTimerRef.current);
+      }
+      promptFocusTimerRef.current = setTimeout(() => {
+        promptKeepBtnRef.current?.focus();
+      }, 50);
+    } else {
+      onClose();
     }
-    onClose();
   }, [isPending, isDirty, onClose]);
 
-  // Auto-focus and pre-populate when opened
   useEffect(() => {
-    if (isOpen && lead) {
-      setExpectedValue(lead.expected_value || 500000);
-      setAssignedTo(lead.assigned_to || '');
-      setPriority((lead.priority as LeadPriority) || 'High');
-      setNotes('');
-      setErrorMsg(null);
-      setTargetStatusId(defaultTargetStatusId);
+    if (!isOpen) return undefined;
+    const focusTimer = setTimeout(() => {
+      valueInputRef.current?.focus();
+    }, 50);
+    return () => {
+      clearTimeout(focusTimer);
+      if (promptFocusTimerRef.current) {
+        clearTimeout(promptFocusTimerRef.current);
+      }
+    };
+  }, [isOpen]);
 
-      setTimeout(() => {
-        valueInputRef.current?.focus();
-      }, 50);
-    }
-  }, [isOpen, lead, defaultTargetStatusId]);
-
-  // Keyboard escape key and focus trap
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        handleSafeClose();
+        if (showDiscardPrompt) {
+          setShowDiscardPrompt(false);
+        } else {
+          handleSafeClose();
+        }
         return;
       }
 
-      // Accessible Focus Trap within modal dialog
-      if (e.key === 'Tab' && modalRef.current) {
-        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusableElements.length === 0) return;
-
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
-            e.preventDefault();
-            lastElement.focus();
+      if (e.key === 'Tab') {
+        if (showDiscardPrompt) {
+          e.preventDefault();
+          if (document.activeElement === promptKeepBtnRef.current) {
+            promptDiscardBtnRef.current?.focus();
+          } else {
+            promptKeepBtnRef.current?.focus();
           }
-        } else {
-          if (document.activeElement === lastElement) {
-            e.preventDefault();
-            firstElement.focus();
+          return;
+        }
+
+        if (modalRef.current) {
+          const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          );
+          if (focusableElements.length === 0) return;
+
+          const firstElement = focusableElements[0];
+          const lastElement = focusableElements[focusableElements.length - 1];
+
+          if (e.shiftKey) {
+            if (document.activeElement === firstElement) {
+              e.preventDefault();
+              lastElement.focus();
+            }
+          } else {
+            if (document.activeElement === lastElement) {
+              e.preventDefault();
+              firstElement.focus();
+            }
           }
         }
       }
@@ -144,9 +202,7 @@ export function ConvertLeadToDealModal({
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, handleSafeClose]);
-
-  if (!shouldRender || !lead) return null;
+  }, [isOpen, showDiscardPrompt, handleSafeClose]);
 
   const handleSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
@@ -172,7 +228,7 @@ export function ConvertLeadToDealModal({
           onClose();
         }
       } catch (err: unknown) {
-        setErrorMsg(err instanceof Error ? err.message : 'An unexpected network error occurred while converting lead.');
+        setErrorMsg(err instanceof Error ? err.message : 'An unexpected error occurred while converting lead.');
       }
     });
   };
@@ -194,10 +250,9 @@ export function ConvertLeadToDealModal({
         aria-labelledby="convert-deal-heading"
         aria-modal="true"
       >
-        {/* Header */}
-        <div className={styles.modalHeader}>
+        <header className={styles.modalHeader}>
           <div className={styles.titleArea}>
-            <span className={styles.eyebrow}>Speed-to-Lead Triage</span>
+            <span className={styles.eyebrow}>Pipeline Conversion</span>
             <h2 id="convert-deal-heading" className={styles.modalHeading}>
               Convert Lead to Deal.
             </h2>
@@ -224,10 +279,9 @@ export function ConvertLeadToDealModal({
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
-        </div>
+        </header>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit}>
+        <form className={styles.modalForm} onSubmit={handleSubmit}>
           <div className={styles.modalBody}>
             {errorMsg && (
               <div className={styles.generalErrorBanner} role="alert">
@@ -235,13 +289,12 @@ export function ConvertLeadToDealModal({
               </div>
             )}
 
-            {/* Target Account Summary Banner */}
             <div className={styles.leadInfoCard}>
               <div className={styles.leadDetails}>
                 <span className={styles.leadCode}>{lead.lead_id}</span>
                 <span className={styles.leadClient}>{lead.company || lead.name}</span>
                 <span className={styles.leadScope}>
-                  Scope: {lead.service_category || 'Commercial Inquiry'}
+                  Scope: {lead.service_category || 'Client Inquiry'}
                 </span>
               </div>
               <div className={styles.leadLiveEstimate}>
@@ -252,10 +305,9 @@ export function ConvertLeadToDealModal({
               </div>
             </div>
 
-            {/* Valuation Input */}
             <div className={styles.formGroup}>
               <label htmlFor="deal-expected-value" className={styles.fieldLabel}>
-                Contract Expected Valuation (₹ INR) <span className={styles.requiredMark}>*</span>
+                Deal Value (INR) <span className={styles.requiredMark}>*</span>
               </label>
               <div className={styles.inputWrapper}>
                 <span className={styles.currencyPrefix}>₹</span>
@@ -273,15 +325,14 @@ export function ConvertLeadToDealModal({
                 />
               </div>
               <span className={styles.fieldHelper}>
-                Active valuation for pipeline weighting and forecasting. Live: {formatCurrencyLive(expectedValue)}
+                Formatted: {formatCurrencyLive(expectedValue)}
               </span>
             </div>
 
-            {/* Stage & Assignee Row */}
             <div className={styles.formRowTwoCol}>
               <div className={styles.formGroup}>
                 <label htmlFor="deal-target-stage" className={styles.fieldLabel}>
-                  Target Pipeline Stage <span className={styles.requiredMark}>*</span>
+                  Target Stage <span className={styles.requiredMark}>*</span>
                 </label>
                 <select
                   id="deal-target-stage"
@@ -301,7 +352,7 @@ export function ConvertLeadToDealModal({
 
               <div className={styles.formGroup}>
                 <label htmlFor="deal-assigned-rep" className={styles.fieldLabel}>
-                  Assigned Commercial Lead
+                  Assigned To
                 </label>
                 <select
                   id="deal-assigned-rep"
@@ -320,10 +371,9 @@ export function ConvertLeadToDealModal({
               </div>
             </div>
 
-            {/* Priority Tier */}
             <div className={styles.formGroup}>
               <label htmlFor="deal-priority" className={styles.fieldLabel}>
-                Commercial Priority Tier
+                Priority
               </label>
               <select
                 id="deal-priority"
@@ -338,10 +388,9 @@ export function ConvertLeadToDealModal({
               </select>
             </div>
 
-            {/* Conversion Notes */}
             <div className={styles.formGroup}>
               <label htmlFor="deal-notes" className={styles.fieldLabel}>
-                Strategic Handover Notes
+                Handover Notes
               </label>
               <textarea
                 id="deal-notes"
@@ -355,8 +404,7 @@ export function ConvertLeadToDealModal({
             </div>
           </div>
 
-          {/* Footer Controls */}
-          <div className={styles.modalFooter}>
+          <footer className={styles.modalFooter}>
             <button
               type="button"
               className={styles.cancelBtn}
@@ -370,11 +418,56 @@ export function ConvertLeadToDealModal({
               className={styles.submitBtn}
               disabled={isPending || expectedValue < 0}
             >
-              {isPending ? 'Converting...' : 'Convert to Pipeline Deal'}
+              {isPending && <span className={styles.buttonSpinner} aria-hidden="true" />}
+              <span>{isPending ? 'Converting...' : 'Convert to Deal'}</span>
             </button>
-          </div>
+          </footer>
         </form>
       </div>
+
+      {showDiscardPrompt && (
+        <div
+          className={unifiedStyles.promptOverlay}
+          onClick={() => setShowDiscardPrompt(false)}
+        >
+          <div
+            className={unifiedStyles.promptModal}
+            onClick={(e) => e.stopPropagation()}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="convert-discard-title"
+            aria-describedby="convert-discard-message"
+          >
+            <h3 id="convert-discard-title" className={unifiedStyles.promptTitle}>
+              Discard unsaved changes?
+            </h3>
+            <p id="convert-discard-message" className={unifiedStyles.promptMessage}>
+              You have unsaved deal conversion details. Closing now will discard all entered fields.
+            </p>
+            <div className={unifiedStyles.promptActions}>
+              <button
+                ref={promptKeepBtnRef}
+                type="button"
+                className={unifiedStyles.promptKeepBtn}
+                onClick={() => setShowDiscardPrompt(false)}
+              >
+                Keep Editing
+              </button>
+              <button
+                ref={promptDiscardBtnRef}
+                type="button"
+                className={unifiedStyles.promptDiscardBtn}
+                onClick={() => {
+                  setShowDiscardPrompt(false);
+                  onClose();
+                }}
+              >
+                Discard &amp; Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,425 @@
+/**
+ * @file UnifiedModal.module.scss
+ * @description Canonical Marca Ubi Editorial Luxury modal sheet base styles.
+ *              Defines shared surface geometry (#ffffff card, 16px radius, 1px #e7e7e4 hairline),
+ *              sticky header/footer flex-column layout (.modalForm -> .modalBody + .modalFooter),
+ *              44px minimum touch targets with 8px control radii, Circular XX headings (weight 500),
+ *              Graphik working typography, #ea002a primary CTAs, and #9c001e focus rings.
+ * @module app/admin/components/modals/UnifiedModal
+ */
+
+@keyframes unifiedBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes unifiedBackdropFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes unifiedModalEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes unifiedModalExit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+@keyframes unifiedSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--admin-z-modal, 1000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  animation: unifiedBackdropFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  &.overlayClosing {
+    animation: unifiedBackdropFadeOut 0.16s ease-in forwards;
+  }
+
+  @media (max-width: 640px) {
+    padding: 0;
+    align-items: flex-end;
+  }
+}
+
+.modalOverlayNested {
+  z-index: var(--admin-z-modal-nested, 1100);
+}
+
+.modalDialog {
+  width: 100%;
+  max-width: 600px;
+  max-height: min(90vh, 860px);
+  background: var(--admin-card-bg, #ffffff);
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  border-radius: 16px;
+  box-shadow: var(--admin-shadow-modal, 0 18px 48px rgba(17, 17, 17, 0.14));
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  outline: none;
+  animation: unifiedModalEntrance 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  &.dialogClosing {
+    animation: unifiedModalExit 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  @media (max-width: 640px) {
+    max-width: 100vw;
+    max-height: 94vh;
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+.modalHeader {
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid var(--admin-border-subtle, #e7e7e4);
+  background: var(--admin-card-bg, #ffffff);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.headerMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-admin-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted, #696965);
+}
+
+.modalTitle {
+  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--admin-text-primary, #111111);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.modalSubtitle {
+  font-family: var(--font-admin-primary);
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: var(--admin-text-secondary, #454542);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.closeButton {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  background: var(--admin-surface-muted, #f5f5f3);
+  border: 1px solid #8c8c86;
+  border-radius: 8px;
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--admin-surface-active, #ececea);
+    border-color: var(--admin-text-primary, #111111);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.modalBody {
+  padding: 1.5rem 1.75rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: var(--admin-card-bg, #ffffff);
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--admin-border-default, #d8d8d4);
+    border-radius: 3px;
+  }
+}
+
+.sectionBand {
+  background: var(--admin-surface-muted, #f5f5f3);
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+
+.modalFooter {
+  padding: 1rem 1.75rem;
+  border-top: 1px solid var(--admin-border-subtle, #e7e7e4);
+  background: var(--admin-card-bg, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.cancelButton {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  background: var(--admin-card-bg, #ffffff);
+  border: 1px solid #8c8c86;
+  border-radius: 8px;
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--admin-surface-muted, #f5f5f3);
+    border-color: var(--admin-text-primary, #111111);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.submitButton {
+  min-height: 44px;
+  padding: 0 1.5rem;
+  background: var(--admin-btn-primary-bg, #ea002a);
+  border: 1px solid var(--admin-btn-primary-bg, #ea002a);
+  border-radius: 8px;
+  color: var(--admin-btn-primary-text, #ffffff);
+  font-family: var(--font-admin-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--admin-btn-primary-hover, #c40023);
+    border-color: var(--admin-btn-primary-hover, #c40023);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.buttonSpinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: unifiedSpin 0.7s linear infinite;
+}
+
+/* Nested unsaved-changes confirmation dialog */
+.promptOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: var(--admin-z-modal-nested, 1100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.promptModal {
+  background: var(--admin-card-bg, #ffffff);
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  border-radius: 16px;
+  padding: 1.5rem;
+  max-width: 440px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: var(--admin-shadow-modal, 0 18px 48px rgba(17, 17, 17, 0.14));
+}
+
+.promptTitle {
+  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--admin-text-primary, #111111);
+  margin: 0;
+}
+
+.promptMessage {
+  font-family: var(--font-admin-primary);
+  font-size: 0.85rem;
+  color: var(--admin-text-secondary, #454542);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.promptActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.promptKeepBtn {
+  min-height: 44px;
+  background: var(--admin-card-bg, #ffffff);
+  border: 1px solid #8c8c86;
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 0 1.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: var(--admin-surface-muted, #f5f5f3);
+    border-color: var(--admin-text-primary, #111111);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+}
+
+.promptDiscardBtn {
+  min-height: 44px;
+  background: var(--admin-btn-primary-bg, #ea002a);
+  border: 1px solid var(--admin-btn-primary-bg, #ea002a);
+  color: var(--admin-btn-primary-text, #ffffff);
+  font-family: var(--font-admin-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0 1.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: var(--admin-btn-primary-hover, #c40023);
+    border-color: var(--admin-btn-primary-hover, #c40023);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalOverlay,
+  .modalDialog {
+    animation-duration: 0.05s !important;
+    animation-timing-function: linear !important;
+    transform: none !important;
+  }
+}

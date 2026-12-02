@@ -790,7 +790,7 @@ export const CRM_TAB_REGISTRY: TabMetadata[] = [
   },
   {
     key: 'ingestion',
-    label: 'Website Inquiries',
+    label: 'Inquiries',
     route: '/admin/ingestion',
     description: 'Incoming website brief submissions, deduplication logs, and triage queue.',
     iconName: 'Webhook',
@@ -905,27 +905,70 @@ export interface ClientWorkMilestone {
   title: string;
   status: 'pending' | 'in_progress' | 'completed';
   completed_at?: string | null;
+  due_date?: string | null;
+  assignee_id?: string | null;
+  deliverable_url?: string | null;
+}
+
+export type WorkActivityEventType =
+  | 'created'
+  | 'stage_changed'
+  | 'health_changed'
+  | 'milestone_updated'
+  | 'directors_assigned'
+  | 'details_updated'
+  | 'archived'
+  | 'restored'
+  | 'upsell_linked';
+
+export interface WorkActivityItem {
+  id: string;
+  work_id: string;
+  actor_id: string | null;
+  actor_name: string | null;
+  event_type: WorkActivityEventType;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface WorksWorkspaceSummary {
+  total_active: number;
+  total_archived: number;
+  needs_attention: number;
+  due_soon_or_overdue: number;
+  delivered_count: number;
+  total_contract_value: number;
+  distinct_accounts_count: number;
+  filtered_total: number;
+  stage_counts: Record<ClientWorkDeliveryStage, number>;
 }
 
 export interface ClientWorkItem {
   id: string;
   project_code: string;
-  lead_id: string;
+  lead_id: string | null;
   client_name: string;
   company: string | null;
   service_scope: string;
   contract_value: number;
   delivery_stage: ClientWorkDeliveryStage;
   health_status: ClientWorkHealthStatus;
+  account_lead_id?: string | null;
   creative_lead_id: string | null;
   tech_lead_id: string | null;
   milestones: ClientWorkMilestone[];
   target_delivery_date: string | null;
   kickoff_date: string;
+  notes?: string | null;
+  deliverables_url?: string | null;
+  archived_at?: string | null;
+  is_sample?: boolean;
   created_at: string;
   updated_at: string;
+  account_lead?: { full_name: string } | null;
   creative_lead?: { full_name: string } | null;
   tech_lead?: { full_name: string } | null;
+  linked_lead?: { lead_id: string; status_name?: string | null } | null;
 }
 
 /**

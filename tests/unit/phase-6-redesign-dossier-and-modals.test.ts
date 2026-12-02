@@ -162,12 +162,12 @@ describe('Phase 6 Redesign: Dossier Drawer & Centered Modals Suite', () => {
       assert.ok(content.includes('Commercial Deal Dossier.'));
     });
 
-    it('verifies NewLeadModal has editorial trailing period on modal heading', () => {
+    it('verifies NewLeadModal uses updated editorial modal heading', () => {
       const content = fs.readFileSync(
         path.resolve(process.cwd(), 'src/app/admin/components/modals/NewLeadModal.tsx'),
         'utf8'
       );
-      assert.ok(content.includes('New Prospective Commercial Lead'));
+      assert.ok(content.includes('New Client Lead'));
     });
 
     it('verifies ConvertLeadToDealModal has editorial trailing period on modal heading', () => {
@@ -320,12 +320,12 @@ describe('Phase 6 Redesign: Dossier Drawer & Centered Modals Suite', () => {
       }
     });
 
-    it('verifies NewLeadModal styles match inputWithBadge and valuationBadge', () => {
+    it('verifies NewLeadModal styles match requiredStar and fieldHint', () => {
       const scss = fs.readFileSync(
         path.resolve(process.cwd(), 'src/app/admin/components/modals/NewLeadModal.module.scss'),
         'utf8'
       );
-      const required = ['requiredStar', 'fieldHint', 'inputWithBadge', 'valuationBadge'];
+      const required = ['requiredStar', 'fieldHint'];
       for (const cls of required) {
         assert.ok(scss.includes(cls), `Missing class ${cls} in NewLeadModal.module.scss`);
       }

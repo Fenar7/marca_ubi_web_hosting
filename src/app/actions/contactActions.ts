@@ -6,11 +6,7 @@ import {
   PublicInquiryError,
   publicInquiryKey,
 } from '@/app/lib/intake/publicInquiry';
-import {
-  normalizeEmail,
-  normalizePhone,
-  sanitizeHtml,
-} from '@/app/lib/normalization';
+import { normalizeEmail, normalizePhone } from '@/app/lib/normalization';
 import { checkRateLimit, extractClientIp } from '@/app/lib/rateLimit';
 import {
   contactInquirySchema,
@@ -23,6 +19,25 @@ const trackLabels = {
   partnerships: 'Partnerships',
   general: 'General Inquiries',
 };
+
+/**
+ * Strips NUL bytes and ASCII control characters without HTML-entity encoding
+ * so stored text retains authentic characters (`&`, `'`, `"`) across CRM views.
+ */
+function cleanText(
+  value?: string | null,
+  preserveNewlines = false,
+): string | null {
+  if (!value) return null;
+  const pattern = preserveNewlines
+    ? /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g
+    : /[\u0000-\u001F\u007F]/g;
+  const cleaned = value
+    .replaceAll('\0', '')
+    .replace(pattern, preserveNewlines ? '' : ' ')
+    .trim();
+  return cleaned || null;
+}
 
 /** Public Contact acknowledges only a committed inquiry, while the honeypot does not create records. */
 export async function submitContactInquiry(
@@ -59,8 +74,8 @@ export async function submitContactInquiry(
   }
 
   const input = parsed.data;
-  const name = sanitizeHtml(input.name.replaceAll('\0', '').trim());
-  const message = sanitizeHtml(input.message.replaceAll('\0', '').trim());
+  const name = cleanText(input.name);
+  const message = cleanText(input.message, true);
   if (!name || !message) {
     return { success: false, message: 'Enter a name and a message.' };
   }
@@ -70,7 +85,7 @@ export async function submitContactInquiry(
     if (key !== null && typeof key !== 'string') {
       return { success: false, message: 'Invalid inquiry request identifier.' };
     }
-    const budget = sanitizeHtml(input.budgetAmount?.replaceAll('\0', ''));
+    const budget = cleanText(input.budgetAmount);
     const phone = normalizePhone(input.phone).phone;
     const receipt = await persistPublicInquiry({
       origin: 'contact',
@@ -78,7 +93,7 @@ export async function submitContactInquiry(
       name,
       email: normalizeEmail(input.email),
       phone: phone && /^\+?[0-9]{7,15}$/.test(phone) ? phone : null,
-      company: sanitizeHtml(input.organization?.replaceAll('\0', '')),
+      company: cleanText(input.organization),
       preferred_channel: 'Email',
       service_category:
         input.track === 'new-business' ? 'Branding' : 'Full-Suite Advisory',

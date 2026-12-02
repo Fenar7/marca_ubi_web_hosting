@@ -1,56 +1,57 @@
-// SCSS Module: EditLeadModal.module.scss
-// Aesthetic: Marca Ubi Editorial Light Controls
-// Strict Anti-AI-Slop: Zero generic blue, 44px touch targets, tabular-nums
-
-$backdrop-bg: rgba(0, 0, 0, 0.6);
-$modal-bg: #ffffff;
-$border-color: var(--admin-border-default, #e2e5ea);
-$border-strong: var(--admin-border-strong, #1f242f);
-$text-primary: var(--admin-text-primary, #1f242f);
-$text-secondary: var(--admin-text-secondary, #525965);
-$surface-muted: var(--admin-surface-muted, #f8fafc);
-$btn-primary-bg: var(--admin-btn-primary-bg, #ea002a);
-$btn-primary-hover: var(--admin-btn-primary-hover, #c40023);
-$btn-primary-ink: var(--admin-btn-primary-text, #ffffff);
+/**
+ * @file EditLeadModal.module.scss
+ * @description Marca Ubi Editorial Luxury styling tokens for the nested Edit Lead Details modal.
+ *              Enforces #ffffff card surfaces, #f5f5f3 section bands, 1px #e7e7e4 hairlines,
+ *              #111111 primary ink, #454542 secondary ink, #8c8c86 control borders,
+ *              44px minimum touch targets, 8px control radii, and #ea002a primary CTA.
+ * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
+ */
 
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: $backdrop-bg;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  z-index: 1100; // Above ClientDossierDrawer (1050)
-  animation: overlayFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  z-index: var(--admin-z-modal-nested, 1100);
+  animation: overlayFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
   &.closing {
-    animation: overlayFadeOut 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: overlayFadeOut 0.16s ease-in forwards;
+  }
+
+  @media (max-width: 640px) {
+    padding: 0;
+    align-items: flex-end;
   }
 }
 
 .modalDialog {
   width: 100%;
   max-width: 640px;
-  max-height: calc(100vh - 4rem);
-  background: $modal-bg;
-  border: 1px solid $border-color;
+  max-height: min(90vh, 860px);
+  background: var(--admin-card-bg, #ffffff);
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--admin-shadow-modal, 0 18px 48px rgba(17, 17, 17, 0.14));
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: dialogScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: dialogScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
   &.closing {
-    animation: dialogScaleOut 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: dialogScaleOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
   }
 
   @media (max-width: 640px) {
-    max-height: 100vh;
-    border-radius: 0;
+    max-height: 94vh;
+    border-radius: 16px 16px 0 0;
     max-width: 100%;
   }
 }
@@ -59,9 +60,11 @@ $btn-primary-ink: var(--admin-btn-primary-text, #ffffff);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid $border-color;
-  background: #ffffff;
+  gap: 1rem;
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid var(--admin-border-subtle, #e7e7e4);
+  background: var(--admin-card-bg, #ffffff);
+  flex-shrink: 0;
 }
 
 .headerTitleGroup {
@@ -71,90 +74,99 @@ $btn-primary-ink: var(--admin-btn-primary-text, #ffffff);
 }
 
 .modalEyebrow {
-  font-family: var(--font-admin-sans, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: $text-secondary;
+  color: var(--admin-text-muted, #696965);
 }
 
 .modalTitle {
-  font-family: var(--font-admin-sans, sans-serif);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: $text-primary;
+  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--admin-text-primary, #111111);
   margin: 0;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .closeButton {
   position: relative;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
-  border: 1px solid $border-color;
-  background: #ffffff;
-  color: $text-secondary;
+  border: 1px solid #8c8c86;
+  background: var(--admin-surface-muted, #f5f5f3);
+  color: var(--admin-text-primary, #111111);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 44px;
-    min-height: 44px;
-    width: 100%;
-    height: 100%;
-  }
-
-  &:hover {
-    background: $surface-muted;
-    color: $text-primary;
-    border-color: $border-strong;
+  &:hover:not(:disabled) {
+    background: var(--admin-surface-active, #ececea);
+    border-color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
-    outline: 2px solid $border-strong;
-    outline-offset: 1px;
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
   }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .modalBody {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 1.5rem;
+  padding: 1.5rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.15rem;
+  background: var(--admin-card-bg, #ffffff);
 
   &::-webkit-scrollbar {
-    width: 5px;
+    width: 6px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: $border-color;
+    background: var(--admin-border-default, #d8d8d4);
     border-radius: 3px;
   }
 }
 
 .sectionHeading {
-  font-family: var(--font-admin-sans, sans-serif);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: $text-secondary;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid $border-color;
-  margin-top: 0.5rem;
+  font-family: var(--font-admin-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--admin-text-primary, #111111);
+  background: var(--admin-surface-muted, #f5f5f3);
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  border-radius: 8px;
+  margin-top: 0.35rem;
+
+  &:first-of-type {
+    margin-top: 0;
+  }
 }
 
 .formGrid {
@@ -170,7 +182,7 @@ $btn-primary-ink: var(--admin-btn-primary-text, #ffffff);
 .fieldGroup {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
 
   &.fullWidth {
     grid-column: 1 / -1;
@@ -178,52 +190,82 @@ $btn-primary-ink: var(--admin-btn-primary-text, #ffffff);
 }
 
 .fieldLabel {
-  font-family: var(--font-admin-sans, sans-serif);
-  font-size: 0.78rem;
+  font-family: var(--font-admin-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--admin-text-primary, #111111);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.requiredMark {
+  color: var(--admin-accent-brand, #ea002a);
   font-weight: 600;
-  color: $text-primary;
 }
 
 .inputField,
 .selectField,
 .textareaField {
-  font-family: var(--font-admin-sans, sans-serif);
-  font-size: 0.85rem;
-  color: $text-primary;
-  background: #ffffff;
-  border: 1px solid $border-color;
+  width: 100%;
+  min-height: 44px;
+  font-family: var(--font-admin-primary);
+  font-size: 0.875rem;
+  color: var(--admin-text-primary, #111111);
+  background: var(--admin-card-bg, #ffffff);
+  border: 1px solid #8c8c86;
   border-radius: 8px;
-  padding: 0.55rem 0.75rem;
+  padding: 0.6rem 0.85rem;
+  box-sizing: border-box;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
+  &::placeholder {
+    color: var(--admin-text-muted, #696965);
+  }
+
   &:focus {
-    border-color: $border-strong;
-    box-shadow: 0 0 0 2px rgba(31, 36, 47, 0.08);
+    border-color: var(--admin-focus-ring, #9c001e);
+    box-shadow: 0 0 0 2px rgba(156, 0, 30, 0.14);
+  }
+
+  &:disabled {
+    background: var(--admin-surface-muted, #f5f5f3);
+    color: var(--admin-text-muted, #696965);
+    cursor: not-allowed;
   }
 }
 
+.selectField {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23454542' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  padding-right: 2.25rem;
+}
+
 .textareaField {
-  min-height: 80px;
+  min-height: 84px;
   resize: vertical;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .valuationPreview {
-  font-family: var(--font-admin-sans, sans-serif);
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--admin-status-emerald-text, #065f46);
+  font-family: var(--font-admin-primary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--admin-text-secondary, #454542);
   font-variant-numeric: tabular-nums;
-  margin-top: 0.2rem;
+  margin-top: 0.1rem;
 }
 
 .errorBanner {
-  background: #fee2e2;
-  border: 1px solid #f87171;
-  color: #991b1b;
-  font-size: 0.8rem;
-  padding: 0.65rem 0.85rem;
+  background: var(--admin-status-rose-bg, #fff0f2);
+  border: 1px solid var(--admin-status-rose-border, #f5b7c0);
+  color: var(--admin-status-rose-text, #9c001e);
+  font-size: 0.84rem;
+  padding: 0.75rem 1rem;
   border-radius: 8px;
   font-weight: 500;
 }
@@ -233,104 +275,143 @@ $btn-primary-ink: var(--admin-btn-primary-text, #ffffff);
   align-items: center;
   justify-content: flex-end;
   gap: 0.75rem;
-  padding: 1.15rem 1.5rem;
-  border-top: 1px solid $border-color;
-  background: $surface-muted;
+  padding: 1rem 1.75rem;
+  border-top: 1px solid var(--admin-border-subtle, #e7e7e4);
+  background: var(--admin-card-bg, #ffffff);
+  flex-shrink: 0;
 }
 
 .cancelButton {
-  position: relative;
-  min-height: 38px;
-  padding: 0 1rem;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 1.25rem;
   border-radius: 8px;
-  border: 1px solid $border-color;
-  background: #ffffff;
-  color: $text-secondary;
-  font-family: var(--font-admin-btn, sans-serif);
-  font-size: 0.82rem;
-  font-weight: 600;
+  border: 1px solid #8c8c86;
+  background: var(--admin-card-bg, #ffffff);
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 44px;
-    min-height: 44px;
-    width: 100%;
-    height: 100%;
+  &:hover:not(:disabled) {
+    background: var(--admin-surface-muted, #f5f5f3);
+    border-color: var(--admin-text-primary, #111111);
   }
 
-  &:hover {
-    background: var(--admin-surface-muted, #f0f2f5);
-    color: $text-primary;
-    border-color: $border-strong;
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
 .saveButton {
-  position: relative;
   min-height: 44px;
-  padding: 0 1.25rem;
+  height: 44px;
+  padding: 0 1.5rem;
   border-radius: 8px;
-  border: 1px solid $btn-primary-hover;
-  background: $btn-primary-bg;
-  color: $btn-primary-ink;
-  font-family: var(--font-admin-btn, sans-serif);
-  font-size: 0.82rem;
-  font-weight: 700;
+  border: 1px solid var(--admin-btn-primary-bg, #ea002a);
+  background: var(--admin-btn-primary-bg, #ea002a);
+  color: var(--admin-btn-primary-text, #ffffff);
+  font-family: var(--font-admin-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  transition: all 0.15s ease;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 44px;
-    min-height: 44px;
-    width: 100%;
-    height: 100%;
-  }
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 
   &:hover:not(:disabled) {
-    background: $btn-primary-hover;
-    transform: translateY(-1px);
+    background: var(--admin-btn-primary-hover, #c40023);
+    border-color: var(--admin-btn-primary-hover, #c40023);
   }
 
   &:active:not(:disabled) {
     transform: scale(0.98);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 }
 
+.buttonSpinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes overlayFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes overlayFadeOut {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes dialogScaleIn {
-  from { opacity: 0; transform: scale(0.96) translateY(6px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 @keyframes dialogScaleOut {
-  from { opacity: 1; transform: scale(1) translateY(0); }
-  to { opacity: 0; transform: scale(0.96) translateY(6px); }
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalOverlay,
+  .modalDialog {
+    animation-duration: 0.05s !important;
+    animation-timing-function: linear !important;
+    transform: none !important;
+  }
 }

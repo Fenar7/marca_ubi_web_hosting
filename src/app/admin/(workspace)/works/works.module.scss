@@ -3,97 +3,121 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   min-width: 0;
-  color: #111;
-  font:
-    400 14px/1.5 var(--font-graphik),
-    sans-serif;
+  color: #111111;
+  font: 400 14px/1.5 var(--font-graphik), sans-serif;
 }
+
 .header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px 18px;
   flex-wrap: wrap;
-  padding-bottom: 4px;
 }
+
 .heading {
   margin: 0;
-  font:
-    500 clamp(26px, 2.25vw, 32px)/1.16 var(--font-circular),
-    sans-serif;
+  font: 500 clamp(26px, 2.25vw, 32px)/1.16 var(--font-circular), sans-serif;
   letter-spacing: -0.025em;
 }
+
 .subheading {
-  color: #55554f;
+  color: #454542;
   margin: 6px 0 0;
 }
-.dataError,
-.scopeNote {
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid #deded8;
-  border-radius: 8px;
-  background: #fff;
-  color: #55554f;
-}
+
 .dataError {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #991b1b;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  background: #fff0f3;
-  color: #85132a;
-  button {
+  gap: 10px 16px;
+
+  button,
+  a {
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
     border: 1px solid currentColor;
     border-radius: 8px;
-    background: #fff;
-    color: #85132a;
+    background: #ffffff;
+    color: #991b1b;
     font: inherit;
+    font-weight: 500;
+    text-decoration: none;
     cursor: pointer;
+
     &:focus-visible {
       outline: 2px solid #9c001e;
-      outline-offset: 3px;
+      outline-offset: 2px;
     }
   }
 }
-.sampleLink {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: 0 12px;
-  border: 1px solid #8e8e84;
-  border-radius: 8px;
-  background: #fff;
-  color: #111;
-  text-decoration: none;
-  font-size: 13px;
-  &:hover {
-    background: #f5f5f3;
-  }
-}
-.worksWorkspace a:focus-visible {
-  outline: 2px solid #9c001e;
-  outline-offset: 3px;
-}
-.skeleton {
+
+.skeletonPage {
   display: grid;
   gap: 18px;
-  > div {
-    min-height: 168px;
-    border: 1px solid #deded8;
-    border-radius: 12px;
-    background: #efefec;
+}
+
+.skeletonRibbon {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  > div:last-child {
-    min-height: 260px;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
   }
 }
-@media (max-width: 600px) {
-  .worksWorkspace {
-    gap: 16px;
+
+.skeletonCard {
+  height: 110px;
+  border: 1px solid #e3e3de;
+  border-radius: 12px;
+  background: #efefed;
+  animation: worksPulse 1.4s ease-in-out infinite;
+}
+
+.skeletonToolbar {
+  height: 108px;
+  border: 1px solid #e3e3de;
+  border-radius: 12px;
+  background: #efefed;
+  animation: worksPulse 1.4s ease-in-out infinite;
+}
+
+.skeletonTable {
+  height: 360px;
+  border: 1px solid #e3e3de;
+  border-radius: 12px;
+  background: #efefed;
+  animation: worksPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes worksPulse {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonCard,
+  .skeletonToolbar,
+  .skeletonTable {
+    animation: none;
   }
 }

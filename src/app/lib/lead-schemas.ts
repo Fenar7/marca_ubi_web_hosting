@@ -90,7 +90,7 @@ export const createManualLeadSchema = z
           if (!val || val.length === 0) return true;
           return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
         },
-        { message: 'Please provide a valid email coordinate' }
+        { message: 'Please provide a valid email address' }
       ),
     phone: z
       .string()

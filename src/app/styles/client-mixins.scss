@@ -6,6 +6,8 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
+@forward "./legacy-tokens";
+
 // SASS Font Families
 $font-circular: var(--font-circular), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 $font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;

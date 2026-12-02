@@ -22,6 +22,8 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
+@use "../styles/client-mixins.scss" as mixins;
+
 // Motion timings & easings
 $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 $ease-in: cubic-bezier(0.4, 0, 1, 1);
@@ -68,7 +70,7 @@ $surface: rgba(0, 0, 0, 0.03);
   color: #ffffff;
   cursor: pointer;
   display: flex;
-  font-family: $font-circular;
+  font-family: mixins.$font-circular;
   gap: 0.75rem;
   height: 52px;
   right: calc(#{$edge} + env(safe-area-inset-right, 0px));
@@ -232,7 +234,7 @@ $surface: rgba(0, 0, 0, 0.03);
   box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.16), 0 8px 24px -4px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
-  font-family: $font-circular;
+  font-family: mixins.$font-circular;
   // The floor of the clamp is 26rem, which is taller than a short desktop window: at 1280x400 the panel
   // asked for 416px with its bottom edge 80px off the floor (it floats above the launcher, which is what
   // `--pod-y` is), so its own header sat above the top of the screen. The cap is the room that is left

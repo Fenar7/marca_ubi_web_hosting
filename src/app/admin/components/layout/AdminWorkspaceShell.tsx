@@ -16,7 +16,10 @@ import { AdminHeader } from "./AdminHeader";
 import { AdminMobileDrawer } from "./AdminMobileDrawer";
 import { WorkspaceLauncher } from "./WorkspaceLauncher";
 import { isTabAuthorized } from "./navigationConfig";
-import { NewLeadModal } from "@/app/admin/components/modals/NewLeadModal";
+import {
+  NewLeadModal,
+  type NewLeadInitialDefaults,
+} from "@/app/admin/components/modals/NewLeadModal";
 import { AddTeamMemberModal } from "@/app/admin/components/modals/AddTeamMemberModal";
 import {
   CredentialRevealModal,
@@ -37,22 +40,43 @@ interface AdminWorkspaceShellProps {
 }
 
 /**
- * Synchronizes URL query parameters (?leadId=...) with the Centered Client 360 Modal.
+ * Synchronizes URL query parameters (?leadId=..., ?action=new&company=...) with
+ * the Centered Client 360 redirect or prefilled New Lead Modal.
  * Encapsulated inside a Suspense boundary to prevent App Router hydration mismatches.
  */
 function LeadUrlSync({
   onLeadIdFound,
+  onNewLeadRequested,
 }: {
   onLeadIdFound: (leadId: string) => void;
+  onNewLeadRequested: (defaults: NewLeadInitialDefaults) => void;
 }): null {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     const leadId = searchParams.get("id") || searchParams.get("leadId");
     if (leadId) {
       onLeadIdFound(leadId);
+      return;
     }
-  }, [searchParams, onLeadIdFound]);
+
+    if (pathname === "/admin/leads" && searchParams.get("action") === "new") {
+      const company = searchParams.get("company")?.trim().slice(0, 120) || undefined;
+      const name = searchParams.get("name")?.trim().slice(0, 100) || undefined;
+      const notes = searchParams.get("notes")?.trim().slice(0, 2000) || undefined;
+      onNewLeadRequested({ company, name, notes });
+
+      const nextParams = new URLSearchParams(searchParams.toString());
+      nextParams.delete("action");
+      nextParams.delete("company");
+      nextParams.delete("name");
+      nextParams.delete("notes");
+      const query = nextParams.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    }
+  }, [searchParams, pathname, router, onLeadIdFound, onNewLeadRequested]);
 
   return null;
 }
@@ -106,6 +130,9 @@ function AdminWorkspaceShellState({
       window.removeEventListener("open-command-palette", closeMobileNav);
   }, [closeMobileNav]);
   const [isNewLeadModalOpen, setIsNewLeadModalOpen] = useState<boolean>(false);
+  const [newLeadDefaults, setNewLeadDefaults] = useState<
+    NewLeadInitialDefaults | undefined
+  >(undefined);
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] =
     useState<boolean>(false);
   const [revealedCredentials, setRevealedCredentials] =
@@ -164,13 +191,28 @@ function AdminWorkspaceShellState({
     };
   }, [navigateToLeadCommandPage]);
 
-  // Listen to open-new-lead-modal and open-new-lead-drawer custom events dispatched by quick action buttons
-  useEffect(() => {
-    const handleOpenNewLead = (): void => {
+  const handleNewLeadUrlRequest = useCallback(
+    (defaults: NewLeadInitialDefaults) => {
       if (
         currentUser.role !== "viewer" &&
         isTabAuthorized("leads", currentUser)
       ) {
+        setNewLeadDefaults(defaults);
+        setIsNewLeadModalOpen(true);
+      }
+    },
+    [currentUser],
+  );
+
+  // Listen to open-new-lead-modal and open-new-lead-drawer custom events dispatched by quick action buttons
+  useEffect(() => {
+    const handleOpenNewLead = (e: Event): void => {
+      if (
+        currentUser.role !== "viewer" &&
+        isTabAuthorized("leads", currentUser)
+      ) {
+        const customEvt = e as CustomEvent<NewLeadInitialDefaults | undefined>;
+        setNewLeadDefaults(customEvt.detail);
         setIsNewLeadModalOpen(true);
       }
     };
@@ -224,6 +266,7 @@ function AdminWorkspaceShellState({
           currentUser.role !== "viewer" &&
           isTabAuthorized("leads", currentUser)
         ) {
+          setNewLeadDefaults(undefined);
           setIsNewLeadModalOpen(true);
         }
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "m") {
@@ -288,8 +331,11 @@ function AdminWorkspaceShellState({
         isTabAuthorized("leads", currentUser) && (
           <NewLeadModal
             isOpen={isNewLeadModalOpen}
-            onClose={() => setIsNewLeadModalOpen(false)}
+            onClose={() => {
+              setIsNewLeadModalOpen(false);
+            }}
             currentUser={currentUser}
+            initialDefaults={newLeadDefaults}
           />
         )}
 
@@ -315,9 +361,12 @@ function AdminWorkspaceShellState({
         }}
       />
 
-      {/* URL Synchronization Bridge redirecting legacy deep links to the Command Page */}
+      {/* URL Synchronization Bridge redirecting legacy deep links and upsell new-lead handoffs */}
       <Suspense fallback={null}>
-        <LeadUrlSync onLeadIdFound={navigateToLeadCommandPage} />
+        <LeadUrlSync
+          onLeadIdFound={navigateToLeadCommandPage}
+          onNewLeadRequested={handleNewLeadUrlRequest}
+        />
       </Suspense>
     </div>
   );

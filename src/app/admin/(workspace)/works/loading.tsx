@@ -1,16 +1,24 @@
 import styles from './works.module.scss';
 
-/** Preserve the heading and portfolio footprint while the authenticated project query resolves. */
+/** Structured loading skeleton preserving heading, KPI ribbon, toolbar, and table footprint. */
 export default function LoadingClientWorks() {
   return (
     <div className={styles.worksWorkspace} role="status" aria-busy="true">
-      <div>
-        <h1 className={styles.heading}>Client works</h1>
-        <p className={styles.subheading}>Loading projects…</p>
+      <div className={styles.header}>
+        <div>
+          <h1 className={styles.heading}>Client works</h1>
+          <p className={styles.subheading}>Loading client projects and delivery stages...</p>
+        </div>
       </div>
-      <div className={styles.skeleton} aria-hidden="true">
-        <div />
-        <div />
+      <div className={styles.skeletonPage} aria-hidden="true">
+        <div className={styles.skeletonRibbon}>
+          <div className={styles.skeletonCard} />
+          <div className={styles.skeletonCard} />
+          <div className={styles.skeletonCard} />
+          <div className={styles.skeletonCard} />
+        </div>
+        <div className={styles.skeletonToolbar} />
+        <div className={styles.skeletonTable} />
       </div>
     </div>
   );

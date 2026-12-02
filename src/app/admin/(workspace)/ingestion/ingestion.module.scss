@@ -1,29 +1,234 @@
 .loading {
   display: grid;
-  gap: 14px;
-  color: #111;
+  gap: 20px;
+  min-width: 0;
+  color: #111111;
   font-family: var(--font-graphik, Arial, sans-serif);
 
   h1 {
     margin: 0;
     font-family: var(--font-circular, Arial, sans-serif);
-    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-size: clamp(1.65rem, 2vw, 2.1rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: #55554f;
+    font-size: 0.875rem;
+  }
+}
+
+.loadingHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.buttonSkeleton,
+.kpiSkeleton,
+.skeletonLineShort,
+.skeletonLineMed,
+.skeletonValue,
+.skeletonPill,
+.skeletonSearch,
+.rowSkeleton {
+  background: linear-gradient(90deg, #efefed 25%, #f7f7f5 50%, #efefed 75%);
+  background-size: 200% 100%;
+  animation: pulseShimmer 1.6s ease-in-out infinite;
+}
+
+.buttonSkeleton {
+  width: 132px;
+  height: 44px;
+  border-radius: 8px;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.kpiSkeleton {
+  min-height: 108px;
+  border: 1px solid #e7e7e4;
+  border-radius: 12px;
+  padding: 16px 20px;
+  background: #ffffff;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+}
+
+.skeletonLineShort {
+  width: 45%;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.skeletonValue {
+  width: 34%;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.skeletonLineMed {
+  width: 68%;
+  height: 11px;
+  border-radius: 4px;
+}
+
+.surfaceSkeleton {
+  border: 1px solid #e7e7e4;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.toolbarSkeleton {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e7e7e4;
+}
+
+.skeletonPill {
+  width: 240px;
+  height: 44px;
+  border-radius: 8px;
+}
+
+.skeletonSearch {
+  width: min(340px, 100%);
+  height: 44px;
+  border-radius: 8px;
+}
+
+.rowsSkeleton {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.rowSkeleton {
+  height: 56px;
+  border-radius: 8px;
+}
+
+.errorBanner {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  padding: 24px;
+  border: 1px solid #e7e7e4;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-graphik, Arial, sans-serif);
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-circular, Arial, sans-serif);
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
   }
 
   p {
     margin: 0;
-    color: #54534f;
+    color: #55554f;
+    line-height: 1.5;
   }
 }
 
-.summaryPlaceholder,
-.queuePlaceholder {
-  min-height: 95px;
-  border: 1px solid #deddd7;
-  border-radius: 10px;
-  background: #fff;
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
 }
 
-.queuePlaceholder {
-  min-height: 340px;
+.retryButton,
+.retryLink,
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font: 500 0.875rem/1.2 var(--font-graphik, Arial, sans-serif);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: 2px;
+  }
+}
+
+.retryButton,
+.retryLink {
+  border: 1px solid #111111;
+  background: #111111;
+  color: #ffffff;
+
+  &:hover {
+    background: #222222;
+  }
+}
+
+.secondaryLink {
+  border: 1px solid #8c8c86;
+  background: #ffffff;
+  color: #111111;
+
+  &:hover {
+    background: #f5f5f3;
+    border-color: #111111;
+  }
+}
+
+.digest {
+  font-family: var(--font-admin-mono, monospace);
+  font-size: 0.75rem;
+  color: #55554f;
+}
+
+@keyframes pulseShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buttonSkeleton,
+  .kpiSkeleton,
+  .skeletonLineShort,
+  .skeletonLineMed,
+  .skeletonValue,
+  .skeletonPill,
+  .skeletonSearch,
+  .rowSkeleton {
+    animation: none;
+  }
 }

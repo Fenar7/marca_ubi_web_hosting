@@ -646,12 +646,12 @@ export function LeadsDataGrid({
                   className={styles.actionsCol}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {/* Inspect in Drawer CTA */}
+                  {/* Open Lead Command Page CTA */}
                   <button
                     type="button"
                     className={styles.drawerInspectBtn}
                     onClick={() => handleRowClick(lead.id)}
-                    title="Slide out Client 360 Dossier"
+                    title="Open Lead Command Page"
                     aria-label={`Open dossier for ${lead.name}`}
                   >
                     <span>Dossier</span>

@@ -82,8 +82,10 @@ describe('Leads KPI card filters & sibling workspace filter/clear parity', () =>
       'restricted Pipeline Value card must render as non-interactive div when financial access is absent',
     );
     assert.ok(
-      ribbon.includes("'Click again to clear'"),
-      'active toggleable KPI cards must show "Click again to clear" hint',
+      ribbon.includes("showClearButton = isActive && card.id !== 'all'") &&
+        ribbon.includes('clearBtn') &&
+        ribbon.includes('aria-label={`Clear ${card.label} filter`}'),
+      'active toggleable KPI cards must render an explicit on-card Clear button',
     );
     assert.ok(
       !/(border-left|border-top)\s*:\s*3px/i.test(ribbonCss),

@@ -1,43 +1,34 @@
 /**
  * @file NewLeadModal.module.scss
- * @description Accordion PE Advisory & Sypher Minimalist Light Canvas styling tokens for the
- *              Centered New Prospective Commercial Lead Creation Modal (680px).
- *              Enforces pure white card surfaces, 1px specular borders (#e2e5ea),
- *              high-contrast primary ink (#1f242f), secondary slate (#525965),
- *              44px minimum touch targets, Obsidian #0f172a primary buttons, and Marca Ubi Modern Luxury tokens.
+ * @description Marca Ubi Editorial Luxury styling tokens for the New Client Lead modal (680px).
+ *              Enforces #ffffff card surfaces, #f5f5f3 section bands, 1px #e7e7e4 borders,
+ *              #111111 primary ink, #454542 secondary ink, #8c8c86 control borders,
+ *              44px minimum touch targets, 8px control radii, and #ea002a primary CTA.
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
 @keyframes backdropFadeIn {
   0% {
     opacity: 0;
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
   }
   100% {
     opacity: 1;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
   }
 }
 
 @keyframes backdropFadeOut {
   0% {
     opacity: 1;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
   }
   100% {
     opacity: 0;
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
   }
 }
 
 @keyframes modalEntrance {
   0% {
     opacity: 0;
-    transform: scale(0.96) translateY(12px);
+    transform: scale(0.97) translateY(10px);
   }
   100% {
     opacity: 1;
@@ -52,26 +43,26 @@
   }
   100% {
     opacity: 0;
-    transform: scale(0.97) translateY(8px);
+    transform: scale(0.97) translateY(6px);
   }
 }
 
 .modalOverlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--admin-z-modal, 1000);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(1rem, 2.5vw, 2rem);
-  background: rgba(31, 36, 47, 0.45);
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
-  animation: backdropFadeIn 0.22s ease-out forwards;
+  animation: backdropFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
   &.overlayClosing {
-    animation: backdropFadeOut 0.18s ease-in forwards;
+    animation: backdropFadeOut 0.16s ease-in forwards;
   }
 
   @media (max-width: 640px) {
@@ -86,16 +77,18 @@
   max-height: min(90vh, 860px);
   background: var(--admin-card-bg, #ffffff);
   border-radius: 16px;
-  border: 1px solid var(--admin-border-default, #e2e5ea);
-  box-shadow: 0 24px 60px rgba(31, 36, 47, 0.16);
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  box-shadow: var(--admin-shadow-modal, 0 18px 48px rgba(17, 17, 17, 0.14));
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  animation: modalEntrance 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalEntrance 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
   &.dialogClosing {
-    animation: modalExit 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+    animation: modalExit 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
   }
 
   @media (max-width: 640px) {
@@ -108,11 +101,12 @@
 
 .modalHeader {
   padding: 1.25rem 1.75rem;
-  border-bottom: 1px solid var(--admin-border-default, #e2e5ea);
+  border-bottom: 1px solid var(--admin-border-subtle, #e7e7e4);
   background: var(--admin-card-bg, #ffffff);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   flex-shrink: 0;
 }
 
@@ -123,18 +117,21 @@
 }
 
 .eyebrow {
+  font-family: var(--font-admin-primary);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--admin-text-secondary, #525965);
+  color: var(--admin-text-muted, #696965);
 }
 
 .modalTitle {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--admin-text-primary, #1f242f);
-  letter-spacing: -0.01em;
+  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--admin-text-primary, #111111);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   margin: 0;
 }
 
@@ -142,53 +139,70 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 0.75rem;
-  background: var(--admin-surface-muted, #f0f2f5);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
-  border-radius: 9999px;
-  color: var(--admin-text-primary, #1f242f);
+  background: var(--admin-surface-muted, #f5f5f3);
+  border: 1px solid #8c8c86;
+  border-radius: 8px;
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  transition: all 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
-  &:hover {
-    background: var(--admin-surface-hover, #f4f6f9);
-    border-color: var(--admin-border-strong, #1f242f);
+  &:hover:not(:disabled) {
+    background: var(--admin-surface-active, #ececea);
+    border-color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--admin-border-strong, #1f242f);
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
     outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
 .escBadge {
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: 0.68rem;
+  font-weight: 500;
   padding: 0.15rem 0.35rem;
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
   border-radius: 4px;
-  color: var(--admin-text-secondary, #525965);
-  font-family: var(--font-admin-code, monospace);
+  color: var(--admin-text-secondary, #454542);
+  font-family: var(--font-admin-code, ui-monospace, monospace);
   line-height: 1;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .modalBody {
   padding: 1.5rem 1.75rem;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  background: var(--admin-canvas-bg, #f7f8fa);
+  gap: 1.15rem;
+  background: var(--admin-card-bg, #ffffff);
 
   &::-webkit-scrollbar {
     width: 6px;
   }
+
   &::-webkit-scrollbar-thumb {
-    background: var(--admin-border-default, #e2e5ea);
+    background: var(--admin-border-default, #d8d8d4);
     border-radius: 3px;
   }
 }
@@ -198,11 +212,11 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.75rem 1rem;
-  background: var(--admin-status-rose-bg, #fef2f2);
-  border: 1px solid var(--admin-status-rose-border, #fecaca);
+  background: var(--admin-status-rose-bg, #fff0f2);
+  border: 1px solid var(--admin-status-rose-border, #f5b7c0);
   border-radius: 8px;
-  color: var(--admin-status-rose-text, #991b1b);
-  font-size: 0.82rem;
+  color: var(--admin-status-rose-text, #9c001e);
+  font-size: 0.84rem;
   font-weight: 500;
 
   svg {
@@ -211,14 +225,15 @@
 }
 
 .formSectionHeader {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--admin-text-primary, #1f242f);
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--admin-border-default, #e2e5ea);
-  margin-top: 0.5rem;
+  font-family: var(--font-admin-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--admin-text-primary, #111111);
+  background: var(--admin-surface-muted, #f5f5f3);
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  border-radius: 8px;
+  margin-top: 0.35rem;
 
   &:first-of-type {
     margin-top: 0;
@@ -242,9 +257,10 @@
 }
 
 .label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--admin-text-primary, #1f242f);
+  font-family: var(--font-admin-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--admin-text-primary, #111111);
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -252,39 +268,48 @@
 
 .requiredIndicator,
 .requiredStar {
-  color: var(--admin-status-rose-text, #991b1b);
-  font-weight: 700;
+  color: var(--admin-accent-brand, #ea002a);
+  font-weight: 600;
 }
 
 .input,
 .select,
 .textarea {
+  width: 100%;
   min-height: 44px;
   padding: 0.6rem 0.85rem;
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
+  border: 1px solid #8c8c86;
   border-radius: 8px;
-  color: var(--admin-text-primary, #1f242f);
-  font-size: 0.84rem;
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
+  font-size: 0.875rem;
+  box-sizing: border-box;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
-    color: var(--admin-text-muted, #8a92a0);
+    color: var(--admin-text-muted, #696965);
   }
 
   &:focus {
-    border-color: var(--admin-border-strong, #1f242f);
-    box-shadow: 0 0 0 1px var(--admin-border-strong, #1f242f);
+    border-color: var(--admin-focus-ring, #9c001e);
+    box-shadow: 0 0 0 2px rgba(156, 0, 30, 0.14);
+  }
+
+  &:disabled {
+    background: var(--admin-surface-muted, #f5f5f3);
+    color: var(--admin-text-muted, #696965);
+    cursor: not-allowed;
   }
 
   &.inputError {
-    border-color: var(--admin-status-rose-text, #991b1b);
-    background: var(--admin-status-rose-bg, #fef2f2);
+    border-color: var(--admin-status-rose-text, #9c001e);
+    background: var(--admin-status-rose-bg, #fff0f2);
 
     &:focus {
-      border-color: var(--admin-status-rose-text, #991b1b);
-      box-shadow: 0 0 0 1px var(--admin-status-rose-text, #991b1b);
+      border-color: var(--admin-status-rose-text, #9c001e);
+      box-shadow: 0 0 0 2px rgba(156, 0, 30, 0.18);
     }
   }
 }
@@ -292,7 +317,7 @@
 .select {
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23525965' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23454542' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.85rem center;
   padding-right: 2.25rem;
@@ -302,69 +327,40 @@
   min-height: 84px;
   resize: vertical;
   line-height: 1.5;
-  font-family: inherit;
-}
-
-.currencyInputWrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.currencyPrefix {
-  position: absolute;
-  left: 0.85rem;
-  color: var(--admin-text-secondary, #525965);
-  font-weight: 600;
-  font-size: 0.85rem;
-  pointer-events: none;
-}
-
-.currencyInput {
-  padding-left: 2rem;
-  width: 100%;
+  font-family: var(--font-admin-primary);
 }
 
 .fieldError {
-  font-size: 0.72rem;
-  color: var(--admin-status-rose-text, #991b1b);
+  font-size: 0.78rem;
+  color: var(--admin-status-rose-text, #9c001e);
   font-weight: 500;
+  margin: 0;
 }
 
 .fieldHelper,
 .fieldHint {
-  font-size: 0.72rem;
-  color: var(--admin-text-secondary, #525965);
+  font-size: 0.78rem;
+  color: var(--admin-text-muted, #696965);
+  margin: 0;
 }
 
 .inputWithBadge {
-  position: relative;
   display: flex;
-  align-items: center;
-
-  .input {
-    width: 100%;
-    padding-right: 5.5rem;
-  }
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .valuationBadge {
-  position: absolute;
-  right: 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--admin-status-emerald-text, #065f46);
-  background: var(--admin-status-emerald-bg, #ecfdf5);
-  border: 1px solid var(--admin-status-emerald-border, #a7f3d0);
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  font-family: var(--font-admin-primary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--admin-text-secondary, #454542);
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
 
 .modalFooter {
   padding: 1rem 1.75rem;
-  border-top: 1px solid var(--admin-border-default, #e2e5ea);
+  border-top: 1px solid var(--admin-border-subtle, #e7e7e4);
   background: var(--admin-card-bg, #ffffff);
   display: flex;
   align-items: center;
@@ -376,26 +372,33 @@
 .cancelButton {
   min-height: 44px;
   height: 44px;
-  padding: 0 1.5rem;
+  padding: 0 1.25rem;
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-strong, #1f242f);
-  border-radius: 9999px;
-  color: var(--admin-text-primary, #1f242f);
-  font-size: 0.82rem;
-  font-weight: 600;
+  border: 1px solid #8c8c86;
+  border-radius: 8px;
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
-  &:hover {
-    background: var(--admin-surface-hover, #f4f6f9);
+  &:hover:not(:disabled) {
+    background: var(--admin-surface-muted, #f5f5f3);
+    border-color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--admin-border-strong, #1f242f);
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
     outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
@@ -403,27 +406,23 @@
   min-height: 44px;
   height: 44px;
   padding: 0 1.5rem;
-  background: var(--admin-btn-primary-bg, #0f172a);
-  border: 1px solid var(--admin-btn-primary-bg, #0f172a);
-  border-radius: 10px;
+  background: var(--admin-btn-primary-bg, #ea002a);
+  border: 1px solid var(--admin-btn-primary-bg, #ea002a);
+  border-radius: 8px;
   color: var(--admin-btn-primary-text, #ffffff);
-  font-family: var(--font-admin-primary, sans-serif);
-  font-size: 0.88rem;
+  font-family: var(--font-admin-primary);
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 
   &:hover:not(:disabled) {
-    background: var(--admin-btn-primary-hover, #1e293b);
-    border-color: var(--admin-btn-primary-hover, #1e293b);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    background: var(--admin-btn-primary-hover, #c40023);
+    border-color: var(--admin-btn-primary-hover, #c40023);
   }
 
   &:active:not(:disabled) {
@@ -431,7 +430,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--admin-border-strong, #1f242f);
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
     outline-offset: 2px;
   }
 
@@ -456,13 +455,14 @@
   }
 }
 
-/* Accidental Dismissal Confirmation Dialog */
+/* Nested unsaved-changes confirmation dialog */
 .promptOverlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: rgba(31, 36, 47, 0.5);
-  backdrop-filter: blur(8px);
-  z-index: 100;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: var(--admin-z-modal-nested, 1100);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -471,27 +471,29 @@
 
 .promptModal {
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
-  border-radius: 12px;
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  border-radius: 16px;
   padding: 1.5rem;
   max-width: 440px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  box-shadow: 0 16px 48px rgba(31, 36, 47, 0.18);
+  gap: 0.85rem;
+  box-shadow: var(--admin-shadow-modal, 0 18px 48px rgba(17, 17, 17, 0.14));
 }
 
 .promptTitle {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--admin-text-primary, #1f242f);
+  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--admin-text-primary, #111111);
   margin: 0;
 }
 
 .promptMessage {
-  font-size: 0.82rem;
-  color: var(--admin-text-secondary, #525965);
+  font-family: var(--font-admin-primary);
+  font-size: 0.85rem;
+  color: var(--admin-text-secondary, #454542);
   line-height: 1.5;
   margin: 0;
 }
@@ -506,38 +508,52 @@
 .promptKeepBtn {
   min-height: 44px;
   background: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-strong, #1f242f);
-  color: var(--admin-text-primary, #1f242f);
-  font-size: 0.8rem;
-  font-weight: 600;
+  border: 1px solid #8c8c86;
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-admin-primary);
+  font-size: 0.84rem;
+  font-weight: 500;
   padding: 0 1.25rem;
-  border-radius: 9999px;
+  border-radius: 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
   &:hover {
-    background: var(--admin-surface-hover, #f4f6f9);
+    background: var(--admin-surface-muted, #f5f5f3);
+    border-color: var(--admin-text-primary, #111111);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
   }
 }
 
 .promptDiscardBtn {
   min-height: 44px;
-  background: var(--admin-status-rose-text, #991b1b);
-  border: 1px solid var(--admin-status-rose-text, #991b1b);
-  color: #ffffff;
-  font-size: 0.8rem;
+  background: var(--admin-btn-primary-bg, #ea002a);
+  border: 1px solid var(--admin-btn-primary-bg, #ea002a);
+  color: var(--admin-btn-primary-text, #ffffff);
+  font-family: var(--font-admin-primary);
+  font-size: 0.84rem;
   font-weight: 600;
   padding: 0 1.25rem;
-  border-radius: 9999px;
+  border-radius: 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
   &:hover {
-    background: #7f1d1d;
+    background: var(--admin-btn-primary-hover, #c40023);
+    border-color: var(--admin-btn-primary-hover, #c40023);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
   }
 }
 

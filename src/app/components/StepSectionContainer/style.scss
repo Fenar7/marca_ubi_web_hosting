@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 .step-section-container-main {
   background: $black;
   overflow: hidden;

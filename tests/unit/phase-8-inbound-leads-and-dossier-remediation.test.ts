@@ -394,8 +394,8 @@ describe('Phase 8: Inbound Leads Triage, Stacking Contexts & Dossier Data Remedi
       const scss = fs.readFileSync(scssPath, 'utf8');
       assert.ok(!scss.includes('@use "tailwindcss"'), 'globals.scss must not contain @use "tailwindcss"');
       assert.ok(!scss.includes('@theme'), 'globals.scss must not contain @theme');
-      assert.ok(scss.includes('@import "./components/WorksSection/style.scss";'), 'WorksSection must have .scss extension');
-      assert.ok(scss.includes('@import "./components/Footer/style.scss";'), 'Footer must have .scss extension');
+      assert.ok(scss.includes('@use "./components/WorksSection/style.scss"'), 'WorksSection must use @use with .scss extension');
+      assert.ok(scss.includes('@use "./components/Footer/style.scss"'), 'Footer must use @use with .scss extension');
     });
 
     it('verifies src/app/layout.tsx imports both globals.css and globals.scss in sequence', () => {
