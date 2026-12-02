@@ -103,6 +103,12 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
         href: "/admin/works",
         icon: icon("M3 7V4h6l2 3h10v13H3z"),
       },
+      {
+        key: "works",
+        label: "Hub inbox",
+        href: "/admin/hub-inbox",
+        icon: icon("M4 4h16v12H7l-3 4V4z"),
+      },
     ],
   },
   {

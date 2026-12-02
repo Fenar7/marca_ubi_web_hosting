@@ -21,11 +21,14 @@ import {
 import { useHubRealtime } from '@/app/hub/lib/useHubRealtime';
 import type {
   HubChannelItem,
+  HubEscalationItem,
   HubMessageItem,
   HubParticipantDirectoryEntry,
   HubProjectSafe,
   WorkTaskItem,
 } from '@/types/client-hub';
+import { EscalationSlaCard } from './components/EscalationSlaCard';
+import { HubEscalationModal } from './components/HubEscalationModal';
 import { HubLeftRail } from './components/HubLeftRail';
 import { HubMessageFeed } from './components/HubMessageFeed';
 import { HubMilestonesView } from './components/HubMilestonesView';
@@ -37,6 +40,7 @@ export interface HubWorkspaceClientProps {
   initialChannels: HubChannelItem[];
   initialParticipants: HubParticipantDirectoryEntry[];
   initialTasks: WorkTaskItem[];
+  initialEscalations: HubEscalationItem[];
   initialActiveChannelId: string | null;
   initialMessages: HubMessageItem[];
   currentUserId: string;
@@ -51,6 +55,7 @@ export function HubWorkspaceClient({
   initialChannels,
   initialParticipants,
   initialTasks,
+  initialEscalations,
   initialActiveChannelId,
   initialMessages,
   currentUserId,
@@ -61,8 +66,10 @@ export function HubWorkspaceClient({
 }: HubWorkspaceClientProps): React.ReactElement {
   const router = useRouter();
   const [channels, setChannels] = useState<HubChannelItem[]>(initialChannels);
+  const [escalations, setEscalations] = useState<HubEscalationItem[]>(initialEscalations);
+  const [escalationModalOpen, setEscalationModalOpen] = useState(false);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(initialActiveChannelId);
-  const [activeView, setActiveView] = useState<'chat' | 'milestones'>('chat');
+  const [activeView, setActiveView] = useState<'chat' | 'milestones' | 'escalations'>('chat');
   const [messages, setMessages] = useState<HubMessageItem[]>(initialMessages);
   const [threadParent, setThreadParent] = useState<HubMessageItem | null>(null);
   const [threadReplies, setThreadReplies] = useState<HubMessageItem[]>([]);
@@ -93,6 +100,7 @@ export function HubWorkspaceClient({
   ) {
     setPrevProjectProps({ channels: initialChannels, messages: initialMessages });
     setChannels(initialChannels);
+    setEscalations(initialEscalations);
     if (activeChannelId === initialActiveChannelId) {
       setMessages(initialMessages);
     }
@@ -243,7 +251,7 @@ export function HubWorkspaceClient({
           project={project}
           channels={channels}
           activeChannelId={activeChannelId}
-          activeView={activeView}
+          activeView={activeView === 'milestones' ? 'milestones' : 'chat'}
           participants={initialParticipants}
           currentUserId={currentUserId}
           onSelectChannel={handleSelectChannel}
@@ -300,6 +308,22 @@ export function HubWorkspaceClient({
             >
               Milestones
             </button>
+            <button
+              type="button"
+              className={`${styles.modeBtn} ${
+                activeView === 'escalations' ? styles.modeBtnActive : ''
+              }`}
+              onClick={() => setActiveView('escalations')}
+            >
+              Escalations ({escalations.length})
+            </button>
+            <button
+              type="button"
+              className={styles.modeBtn}
+              onClick={() => setEscalationModalOpen(true)}
+            >
+              File Escalation
+            </button>
             {currentUserRole === 'admin' &&
               activeView === 'chat' &&
               activeChannel &&
@@ -347,6 +371,17 @@ export function HubWorkspaceClient({
             tasks={initialTasks}
             canApproveDeliverables={canApproveDeliverables}
           />
+        ) : activeView === 'escalations' ? (
+          <div className={styles.escalationsContainer}>
+            {escalations.length === 0 ? (
+              <p className={styles.channelSub}>
+                No active SLA escalations on this project. Use &ldquo;File Escalation&rdquo; above
+                if you need executive or delivery intervention.
+              </p>
+            ) : (
+              escalations.map((esc) => <EscalationSlaCard key={esc.id} escalation={esc} />)
+            )}
+          </div>
         ) : activeChannel ? (
           <HubMessageFeed
             workId={project.work_id}
@@ -382,6 +417,16 @@ export function HubWorkspaceClient({
           }}
         />
       )}
+
+      <HubEscalationModal
+        isOpen={escalationModalOpen}
+        workId={project.work_id}
+        onClose={() => setEscalationModalOpen(false)}
+        onEscalationCreated={(item) => {
+          setEscalations((prev) => [item, ...prev]);
+          setActiveView('escalations');
+        }}
+      />
     </div>
   );
 }

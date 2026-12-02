@@ -594,6 +594,10 @@ export function WorkDetailWorkspaceClient({
             <span>{hubMirrorOpen ? 'Hide Hub Mirror' : 'Open Hub Mirror'}</span>
           </button>
 
+          <Link href="/admin/hub-inbox" className={styles.secondaryButton}>
+            <span>Hub Inbox</span>
+          </Link>
+
           {userRole === 'admin' ? (
             <button
               type="button"

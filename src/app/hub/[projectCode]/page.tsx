@@ -14,6 +14,7 @@ import { createClient, getCachedCallerProfile } from '@/app/lib/supabase/server'
 import { isClientRole } from '@/app/lib/team-permissions-config';
 import type {
   HubChannelItem,
+  HubEscalationItem,
   HubMessageItem,
   HubParticipantDirectoryEntry,
   HubProjectSafe,
@@ -63,7 +64,7 @@ export default async function HubProjectPage({
     redirect('/hub/unavailable');
   }
 
-  const [channelsRes, directoryRes, tasksRes, memberRes] = await Promise.all([
+  const [channelsRes, directoryRes, tasksRes, memberRes, escalationsRes] = await Promise.all([
     supabase
       .from('hub_channels')
       .select('*')
@@ -84,6 +85,12 @@ export default async function HubProjectPage({
       .eq('work_id', project.work_id)
       .eq('user_id', user.id)
       .maybeSingle(),
+    supabase
+      .from('hub_escalations')
+      .select('*')
+      .eq('work_id', project.work_id)
+      .order('created_at', { ascending: false })
+      .limit(50),
   ]);
 
   const rawChannels = (channelsRes.data ?? []) as Array<Record<string, unknown>>;
@@ -128,6 +135,7 @@ export default async function HubProjectPage({
     (myMember?.status === 'active' && myMember?.member_role === 'manager');
   const canApproveDeliverables =
     myMember?.status === 'active' && myMember?.member_role === 'client_primary';
+  const initialEscalations = (escalationsRes.data ?? []) as HubEscalationItem[];
   const renderedAtMs = getRequestTimestampMs();
 
   return (
@@ -136,6 +144,7 @@ export default async function HubProjectPage({
       initialChannels={channels}
       initialParticipants={participants}
       initialTasks={tasks}
+      initialEscalations={initialEscalations}
       initialActiveChannelId={defaultChannel?.id ?? null}
       initialMessages={initialMessages}
       currentUserId={user.id}

@@ -21,6 +21,7 @@ import type {
   HubMessageItem as HubMessageRecord,
 } from '@/types/client-hub';
 import { GoogleDrivePreviewModal } from './GoogleDrivePreviewModal';
+import { HubComposerDlpBanner } from './HubComposerDlpBanner';
 import { HubMessageItem } from './HubMessageItem';
 import { VoiceRecorderComposer } from './VoiceRecorderComposer';
 import styles from './HubMessageFeed.module.scss';
@@ -212,6 +213,8 @@ export function HubMessageFeed({
               {errorMsg}
             </div>
           )}
+
+          <HubComposerDlpBanner draftText={body} />
 
           <form className={styles.composerForm} onSubmit={handleSend}>
             <input
