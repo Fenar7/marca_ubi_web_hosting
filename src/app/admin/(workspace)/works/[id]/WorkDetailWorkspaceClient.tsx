@@ -48,6 +48,15 @@ import {
   WORK_STAGES,
   type WorksStaffMember,
 } from '../components/worksModels';
+import type {
+  HubDlpClientMode,
+  HubTaskInternalNoteItem,
+  WorkMemberItem,
+  WorkTaskItem,
+} from '@/types/client-hub';
+import { HubProvisioningDrawer } from './components/HubProvisioningDrawer';
+import { SquadRosterPanel } from './components/SquadRosterPanel';
+import { WorkTasksAccordion } from './components/WorkTasksAccordion';
 import styles from './WorkDetail.module.scss';
 
 export interface WorkDetailWorkspaceClientProps {
@@ -60,6 +69,12 @@ export interface WorkDetailWorkspaceClientProps {
   canOpenLeads: boolean;
   canViewFinancials: boolean;
   renderedAtIso: string;
+  initialHubEnabled?: boolean;
+  initialDlpMode?: HubDlpClientMode;
+  initialClientProgressPercent?: number;
+  initialWorkMembers?: WorkMemberItem[];
+  initialWorkTasks?: WorkTaskItem[];
+  initialTaskNotes?: HubTaskInternalNoteItem[];
 }
 
 const ACTIVITY_LABELS: Record<WorkActivityEventType, string> = {
@@ -157,6 +172,12 @@ export function WorkDetailWorkspaceClient({
   canOpenLeads,
   canViewFinancials,
   renderedAtIso,
+  initialHubEnabled = false,
+  initialDlpMode = 'hard_redact',
+  initialClientProgressPercent = 0,
+  initialWorkMembers = [],
+  initialWorkTasks = [],
+  initialTaskNotes = [],
 }: WorkDetailWorkspaceClientProps): React.ReactElement {
   const router = useRouter();
   const [work, setWork] = useState<ClientWorkItem>(initialWork);
@@ -511,6 +532,19 @@ export function WorkDetailWorkspaceClient({
     });
   };
 
+  const [hubEnabled, setHubEnabled] = useState<boolean>(initialHubEnabled);
+  const [dlpMode, setDlpMode] = useState<HubDlpClientMode>(initialDlpMode);
+  const [prevHubProps, setPrevHubProps] = useState({
+    enabled: initialHubEnabled,
+    dlp: initialDlpMode,
+  });
+  if (prevHubProps.enabled !== initialHubEnabled || prevHubProps.dlp !== initialDlpMode) {
+    setPrevHubProps({ enabled: initialHubEnabled, dlp: initialDlpMode });
+    setHubEnabled(initialHubEnabled);
+    setDlpMode(initialDlpMode);
+  }
+  const [hubDrawerOpen, setHubDrawerOpen] = useState<boolean>(false);
+  const [hubMirrorOpen, setHubMirrorOpen] = useState<boolean>(false);
   const healthClass = styles[HEALTH_CLASS_MAP[work.health_status]] ?? styles.healthOnTrack;
   const upsellHref = canOpenDeals ? getUpsellHref(work.company || work.client_name) : null;
   const safeDeliverablesHref = isSafeHttpUrl(work.deliverables_url)
@@ -550,6 +584,24 @@ export function WorkDetailWorkspaceClient({
               <WorksIcon name="plus" size={15} />
               <span>Create Expansion Deal</span>
             </Link>
+          ) : null}
+
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => setHubMirrorOpen((prev) => !prev)}
+          >
+            <span>{hubMirrorOpen ? 'Hide Hub Mirror' : 'Open Hub Mirror'}</span>
+          </button>
+
+          {userRole === 'admin' ? (
+            <button
+              type="button"
+              className={styles.primaryAction}
+              onClick={() => setHubDrawerOpen(true)}
+            >
+              <span>Client Hub Controls</span>
+            </button>
           ) : null}
         </div>
       </nav>
@@ -600,6 +652,9 @@ export function WorkDetailWorkspaceClient({
             <span className={styles.stagePill}>{getStageLabel(work.delivery_stage)}</span>
             <span className={`${styles.healthBadge} ${healthClass}`}>
               {HEALTH_LABELS[work.health_status]}
+            </span>
+            <span className={hubEnabled ? styles.hubEnabledPill : styles.hubInactivePill}>
+              {hubEnabled ? `Hub Active · ${initialClientProgressPercent}%` : 'Hub Inactive'}
             </span>
             {isArchived ? <span className={styles.archivedBadge}>Archived</span> : null}
             {overdue ? <span className={styles.overduePill}>Overdue Target</span> : null}
@@ -657,6 +712,53 @@ export function WorkDetailWorkspaceClient({
 
       <div className={styles.workspaceGrid}>
         <div className={styles.mainColumn}>
+          {hubMirrorOpen ? (
+            <section className={styles.hubMirrorBox} aria-label="Client Hub Mirror Preview">
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Client Hub Mirror</h2>
+                <span className={hubEnabled ? styles.hubEnabledPill : styles.hubInactivePill}>
+                  {hubEnabled ? 'Portal Live' : 'Portal Locked'}
+                </span>
+              </div>
+              <p className={styles.sectionMeta}>
+                Client-visible progress: <strong>{initialClientProgressPercent}%</strong> · DLP
+                Mode: <strong>{dlpMode}</strong> · Visible deliverables:{' '}
+                <strong>{initialWorkTasks.filter((t) => t.is_client_visible).length}</strong> ·
+                Active Client Seats:{' '}
+                <strong>
+                  {
+                    initialWorkMembers.filter(
+                      (m) =>
+                        m.status === 'active' &&
+                        (m.member_role === 'client_primary' ||
+                          m.member_role === 'client_stakeholder')
+                    ).length
+                  }
+                </strong>
+              </p>
+            </section>
+          ) : null}
+
+          <SquadRosterPanel
+            key={initialWorkMembers.map((m) => `${m.id}:${m.status}:${m.updated_at}`).join('|')}
+            workId={work.id}
+            userId={userId}
+            userRole={userRole}
+            staffOptions={staffOptions}
+            initialMembers={initialWorkMembers}
+          />
+
+          <WorkTasksAccordion
+            key={`${initialWorkTasks.map((t) => `${t.id}:${t.status}:${t.updated_at}`).join('|')}__${initialTaskNotes.length}`}
+            workId={work.id}
+            userId={userId}
+            userRole={userRole}
+            milestones={work.milestones}
+            members={initialWorkMembers}
+            initialTasks={initialWorkTasks}
+            initialNotes={initialTaskNotes}
+          />
+
           <section className={styles.sectionCard} aria-labelledby="milestones-heading">
             <div className={styles.sectionHeader}>
               <h2 id="milestones-heading" className={styles.sectionTitle}>
@@ -1271,6 +1373,26 @@ export function WorkDetailWorkspaceClient({
           ) : null}
         </aside>
       </div>
+
+      {userRole === 'admin' ? (
+        <HubProvisioningDrawer
+          key={`${hubEnabled}:${dlpMode}:${initialWorkMembers.length}`}
+          isOpen={hubDrawerOpen}
+          onClose={() => setHubDrawerOpen(false)}
+          workId={work.id}
+          projectCode={work.project_code}
+          initialHubEnabled={hubEnabled}
+          initialDlpMode={dlpMode}
+          clientMembers={initialWorkMembers.filter(
+            (m) => m.member_role === 'client_primary' || m.member_role === 'client_stakeholder'
+          )}
+          onHubStateChanged={(nextEnabled, nextDlp) => {
+            setHubEnabled(nextEnabled);
+            setDlpMode(nextDlp);
+          }}
+          onMembersChanged={() => router.refresh()}
+        />
+      ) : null}
     </div>
   );
 }
