@@ -165,7 +165,7 @@ BEGIN
                         USING ERRCODE = '23514';
                 END IF;
                 IF NEW.allowed_tabs IS DISTINCT FROM OLD.allowed_tabs
-                   AND NEW.allowed_tabs <> '{}'::TEXT[] THEN
+                   AND NEW.allowed_tabs IS DISTINCT FROM '{}'::TEXT[] THEN
                     RAISE EXCEPTION 'Client Isolation Violation: Cannot grant CRM allowed_tabs while transitioning to client role.'
                         USING ERRCODE = '23514';
                 END IF;
@@ -212,7 +212,7 @@ BEGIN
                         USING ERRCODE = '23514';
                 END IF;
                 IF NEW.allowed_tabs IS DISTINCT FROM OLD.allowed_tabs
-                   AND NEW.allowed_tabs <> '{}'::TEXT[] THEN
+                   AND NEW.allowed_tabs IS DISTINCT FROM '{}'::TEXT[] THEN
                     RAISE EXCEPTION 'Delivery Role Isolation Violation: Cannot grant CRM allowed_tabs while transitioning to delivery contributor role.'
                         USING ERRCODE = '23514';
                 END IF;
@@ -232,6 +232,8 @@ CREATE TRIGGER trg_validate_client_isolation
     BEFORE INSERT OR UPDATE ON public.profiles
     FOR EACH ROW
     EXECUTE FUNCTION public.validate_client_isolation();
+
+REVOKE ALL ON FUNCTION public.validate_client_isolation() FROM PUBLIC, anon;
 
 -- 3. Authoritative STABLE SECURITY DEFINER base identity helpers
 CREATE OR REPLACE FUNCTION public.is_super_admin()
@@ -348,6 +350,55 @@ USING (
     )
 );
 
+CREATE OR REPLACE FUNCTION public.self_update_preserves_locked_fields(
+    p_id UUID,
+    p_email TEXT,
+    p_role TEXT,
+    p_account_domain TEXT,
+    p_status TEXT,
+    p_job_title TEXT,
+    p_invited_by UUID,
+    p_created_at TIMESTAMPTZ,
+    p_allowed_tabs TEXT[],
+    p_feature_permissions JSONB,
+    p_must_change_password BOOLEAN,
+    p_last_login_at TIMESTAMPTZ,
+    p_client_temp_password_expires_at TIMESTAMPTZ
+)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.profiles AS p
+        WHERE p.id = (SELECT auth.uid())
+          AND p.id = p_id
+          AND p.status = 'active'
+          AND p.email IS NOT DISTINCT FROM p_email
+          AND p.role IS NOT DISTINCT FROM p_role
+          AND p.account_domain IS NOT DISTINCT FROM p_account_domain
+          AND p.status IS NOT DISTINCT FROM p_status
+          AND p.job_title IS NOT DISTINCT FROM p_job_title
+          AND p.invited_by IS NOT DISTINCT FROM p_invited_by
+          AND p.created_at IS NOT DISTINCT FROM p_created_at
+          AND p.allowed_tabs IS NOT DISTINCT FROM p_allowed_tabs
+          AND p.feature_permissions IS NOT DISTINCT FROM p_feature_permissions
+          AND p.must_change_password IS NOT DISTINCT FROM p_must_change_password
+          AND p.last_login_at IS NOT DISTINCT FROM p_last_login_at
+          AND p.client_temp_password_expires_at IS NOT DISTINCT FROM p_client_temp_password_expires_at
+    );
+$$;
+
+REVOKE ALL ON FUNCTION public.self_update_preserves_locked_fields(
+    UUID, TEXT, TEXT, TEXT, TEXT, TEXT, UUID, TIMESTAMPTZ, TEXT[], JSONB, BOOLEAN, TIMESTAMPTZ, TIMESTAMPTZ
+) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.self_update_preserves_locked_fields(
+    UUID, TEXT, TEXT, TEXT, TEXT, TEXT, UUID, TIMESTAMPTZ, TEXT[], JSONB, BOOLEAN, TIMESTAMPTZ, TIMESTAMPTZ
+) TO authenticated, service_role;
+
 DROP POLICY IF EXISTS "profiles_update_policy" ON public.profiles;
 CREATE POLICY "profiles_update_policy" ON public.profiles
 FOR UPDATE TO authenticated
@@ -361,19 +412,21 @@ USING (
 WITH CHECK (
     (SELECT public.is_super_admin())
     OR (
-        id = (SELECT auth.uid())
-        AND (SELECT public.is_active_profile_self())
-        AND email = (SELECT p.email FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND role = (SELECT p.role FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND account_domain = (SELECT p.account_domain FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND status = (SELECT p.status FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND job_title = (SELECT p.job_title FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND invited_by IS NOT DISTINCT FROM (SELECT p.invited_by FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND created_at = (SELECT p.created_at FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND allowed_tabs = (SELECT p.allowed_tabs FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND feature_permissions = (SELECT p.feature_permissions FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND must_change_password = (SELECT p.must_change_password FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
-        AND client_temp_password_expires_at IS NOT DISTINCT FROM (SELECT p.client_temp_password_expires_at FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
+        SELECT public.self_update_preserves_locked_fields(
+            id,
+            email,
+            role,
+            account_domain,
+            status,
+            job_title,
+            invited_by,
+            created_at,
+            allowed_tabs,
+            feature_permissions,
+            must_change_password,
+            last_login_at,
+            client_temp_password_expires_at
+        )
     )
 );
 
@@ -590,7 +643,7 @@ BEGIN
     ORDER BY l.id ASC
     FOR UPDATE OF l
   LOOP
-    IF v_actor_role = 'sales_executive' AND v_lead.assigned_to != p_actor_id THEN
+    IF v_actor_role = 'sales_executive' AND v_lead.assigned_to IS DISTINCT FROM p_actor_id THEN
       RAISE EXCEPTION 'Privilege Violation: Sales executives may only update deals assigned to their portfolio. Deal ID: %', v_lead.id USING ERRCODE = '42501';
     END IF;
 
@@ -843,6 +896,7 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.get_works_workspace_summary(TEXT, TEXT, TEXT, UUID, TEXT, BOOLEAN);
 REVOKE ALL ON FUNCTION public.get_works_workspace_summary(TEXT, TEXT, TEXT, UUID, TEXT, BOOLEAN, BOOLEAN) FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION public.get_works_workspace_summary(TEXT, TEXT, TEXT, UUID, TEXT, BOOLEAN, BOOLEAN) TO authenticated;
 

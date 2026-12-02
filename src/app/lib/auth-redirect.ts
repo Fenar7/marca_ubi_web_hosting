@@ -31,8 +31,8 @@ export function sanitizeRedirectUrl(targetUrl?: string | null, defaultFallback: 
     return defaultFallback;
   }
 
-  // Reject CRLF injection vectors
-  if (/[\r\n]/.test(trimmed)) {
+  // Reject raw ASCII control chars and encoded CRLF/NUL vectors (%0d, %0a, %00)
+  if (/(?:[\x00-\x1f\x7f]|%0[0-9a-f])/i.test(trimmed)) {
     return defaultFallback;
   }
 
@@ -46,8 +46,8 @@ export function sanitizeRedirectUrl(targetUrl?: string | null, defaultFallback: 
     return defaultFallback;
   }
 
-  // Reject literal and percent-encoded dot-segment traversal (e.g. /admin/%2e%2e/hub or /admin/..%2fhub)
-  if (/(?:^|\/|\\|%2f|%5c)(?:\.\.|%2e%2e|%2e\.|\.%2e)(?:$|\/|\\|%2f|%5c|\?|#)/i.test(trimmed)) {
+  // Reject literal, percent-encoded, and double-encoded dot-segment traversal
+  if (/(?:^|\/|\\|%2f|%5c|%252f|%255c)(?:\.\.|%2e%2e|%2e\.|\.%2e|%252e)(?:$|\/|\\|%2f|%5c|%252f|%255c|\?|#)/i.test(trimmed)) {
     return defaultFallback;
   }
 

@@ -88,10 +88,11 @@ export default async function AdminDashboardPage({
   if (!user) redirect("/admin/login?next=%2Fadmin");
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("role, status, allowed_tabs, feature_permissions, full_name")
+    .select("role, account_domain, status, allowed_tabs, feature_permissions, full_name")
     .eq("id", user.id)
     .maybeSingle();
   if (profileError || !profile || profile.status !== "active") notFound();
+  if (profile.account_domain === "client_hub") redirect("/hub");
   const userName =
     profile.full_name?.trim() ||
     user.email?.split("@")[0] ||

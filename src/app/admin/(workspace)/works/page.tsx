@@ -184,6 +184,10 @@ export default async function AdminWorksPage({
     redirect('/admin/login?error=account_suspended');
   }
 
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
+  }
+
   if (!isCrmReadRole(profile.role)) {
     redirect('/admin/login?error=unauthorized_role_access');
   }

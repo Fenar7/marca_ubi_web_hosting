@@ -12,7 +12,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
-import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
+import { hasInternalCrmWriteAccess } from '@/app/lib/team-permissions-config';
 import type { LeadActionResult, LeadPriority, FunnelBucket } from '@/types/crm';
 import {
   inlineStatusSchema,
@@ -62,10 +62,10 @@ export async function updateLeadStatusInlineAction(
       };
     }
 
-    // 2. Query caller profile & enforce suspension check
+    // 2. Query caller profile & enforce commercial write authorization BEFORE reading deal rows
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('id, role, status, full_name')
+      .select('id, role, status, account_domain, full_name')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -80,6 +80,13 @@ export async function updateLeadStatusInlineAction(
       return {
         success: false,
         error: 'Forbidden: Inactive or suspended accounts are barred from commercial mutations.',
+      };
+    }
+
+    if (!hasInternalCrmWriteAccess(profile)) {
+      return {
+        success: false,
+        error: 'Forbidden: Insufficient privileges to modify commercial pipeline records.',
       };
     }
 
@@ -104,13 +111,6 @@ export async function updateLeadStatusInlineAction(
       return {
         success: false,
         error: 'Forbidden: Converted deals are locked. Use "Unlock & Revert" if stage rollback is required.',
-      };
-    }
-
-    if (!isCrmWriteRole(profile.role)) {
-      return {
-        success: false,
-        error: 'Forbidden: Insufficient privileges to modify commercial pipeline records.',
       };
     }
 
@@ -279,6 +279,13 @@ export async function updateLeadPriorityInlineAction(
       };
     }
 
+    if (!hasInternalCrmWriteAccess(profile)) {
+      return {
+        success: false,
+        error: 'Forbidden: Insufficient privileges to modify commercial pipeline records.',
+      };
+    }
+
     // 3. Inspect target lead and verify role isolation
     const { data: existingLead, error: leadFetchError } = await supabase
       .from('leads')
@@ -300,13 +307,6 @@ export async function updateLeadPriorityInlineAction(
       return {
         success: false,
         error: 'Forbidden: Converted deals are locked. Use "Unlock & Revert" if stage rollback is required.',
-      };
-    }
-
-    if (!isCrmWriteRole(profile.role)) {
-      return {
-        success: false,
-        error: 'Forbidden: Insufficient privileges to modify commercial pipeline records.',
       };
     }
 

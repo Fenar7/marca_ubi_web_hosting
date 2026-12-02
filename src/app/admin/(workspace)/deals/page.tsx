@@ -101,12 +101,13 @@ export default async function AdminDealsPage(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, status, allowed_tabs, feature_permissions")
+    .select("role, account_domain, status, allowed_tabs, feature_permissions")
     .eq("id", user.id)
     .maybeSingle();
 
   if (!profile || profile.status !== "active")
     redirect("/admin/login?error=account_suspended");
+  if (profile.account_domain === "client_hub") redirect("/hub");
   if (!isCrmReadRole(profile.role)) {
     redirect("/admin/login?error=unauthorized_role_access");
   }

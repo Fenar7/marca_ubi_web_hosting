@@ -34,6 +34,36 @@ export function isCrmReadRole(role: string | null | undefined): role is CrmUserR
 }
 
 /**
+ * Positive allowlist profile check verifying active commercial CRM read access
+ * and excluding external `client_hub` seats.
+ */
+export function hasInternalCrmReadAccess(
+  profile: { role?: string | null; status?: string | null; account_domain?: string | null } | null | undefined
+): profile is { role: CrmUserRole; status: 'active'; account_domain?: string | null } {
+  return Boolean(
+    profile &&
+      profile.status === 'active' &&
+      profile.account_domain !== 'client_hub' &&
+      isCrmReadRole(profile.role)
+  );
+}
+
+/**
+ * Positive allowlist profile check verifying active commercial CRM write privileges
+ * and excluding read-only viewers, delivery staff, and external `client_hub` seats.
+ */
+export function hasInternalCrmWriteAccess(
+  profile: { role?: string | null; status?: string | null; account_domain?: string | null } | null | undefined
+): profile is { role: CrmWriteRole; status: 'active'; account_domain?: string | null } {
+  return Boolean(
+    profile &&
+      profile.status === 'active' &&
+      profile.account_domain !== 'client_hub' &&
+      isCrmWriteRole(profile.role)
+  );
+}
+
+/**
  * Identifies delivery-only internal personnel restricted to `/admin/my-desk`.
  */
 export function isDeliveryStaffRole(role: string | null | undefined): role is DeliveryStaffRoleName {
@@ -119,7 +149,7 @@ export function getInitialAllowedTabs(role: CrmUserRole): CrmTabKey[] {
  * @returns {boolean} True if the user is authorized to inspect the team roster/workspace.
  */
 export function hasPersonnelDirectoryAccess(
-  role: CrmUserRole,
+  role: string | null | undefined,
   allowedTabs?: string[] | null
 ): boolean {
   if (!isCrmReadRole(role)) {

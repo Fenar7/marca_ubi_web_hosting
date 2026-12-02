@@ -198,6 +198,8 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
       assert.equal(sanitizeScopedRedirectUrl('//evil.com/hub', ['/hub'], '/hub'), '/hub');
       assert.equal(sanitizeScopedRedirectUrl('/\\evil.com', ['/hub'], '/hub'), '/hub');
       assert.equal(sanitizeScopedRedirectUrl('javascript:alert(1)', ['/hub'], '/hub'), '/hub');
+      assert.equal(sanitizeScopedRedirectUrl('/admin/%0d%0aSet-Cookie:x=1', ['/admin'], '/admin'), '/admin');
+      assert.equal(sanitizeScopedRedirectUrl('/hub/%00evil', ['/hub'], '/hub'), '/hub');
       assert.equal(sanitizeScopedRedirectUrl('/admin/%2e%2e/hub', ['/admin'], '/admin'), '/admin');
       assert.equal(sanitizeScopedRedirectUrl('/admin/..%2fhub', ['/admin'], '/admin'), '/admin');
     });
@@ -378,6 +380,63 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
       });
       assert.equal(missingRoleTrailingLogin.status, 200);
     });
+
+    it('neutralizes dot-segment, backslash, and double/single encoded path traversal fail-closed', async () => {
+      const strict400Payloads = [
+        { path: '/admin/my-desk/..%2fleads', role: 'freelancer', domain: 'internal_crm' },
+        { path: '/admin/my-desk/%252e%252e/leads', role: 'employee', domain: 'internal_crm' },
+        { path: '/admin/works/%252e%252e/hub-inbox', role: 'sales_executive', domain: 'internal_crm' },
+        { path: '/hub/..%5cadmin/leads', role: 'client', domain: 'client_hub' },
+        { path: '/admin/leads%5c..', role: 'admin', domain: 'internal_crm' },
+      ];
+      for (const p of strict400Payloads) {
+        const res = await runProxyWithMockedUser(p.path, {
+          role: p.role,
+          account_domain: p.domain,
+          status: 'active',
+          allowed_tabs: ['works'],
+        });
+        assert.equal(res.status, 400, `Expected 400 for raw traversal path ${p.path}`);
+      }
+
+      // WHATWG URL resolves single-encoded /%2e%2e/ prior to proxy() entry; verify post-resolution partition isolation holds
+      const empResolved = await runProxyWithMockedUser('/admin/my-desk/%2e%2e/leads', {
+        role: 'employee',
+        account_domain: 'internal_crm',
+        status: 'active',
+      });
+      assert.equal(empResolved.status, 307);
+      assert.equal(empResolved.headers.get('location'), 'http://localhost:3000/admin/my-desk');
+
+      const execResolved = await runProxyWithMockedUser('/admin/works/%2e%2e/hub-inbox', {
+        role: 'sales_executive',
+        account_domain: 'internal_crm',
+        status: 'active',
+        allowed_tabs: ['works'],
+      });
+      assert.equal(execResolved.status, 307);
+      const execLoc = execResolved.headers.get('location') || '';
+      assert.equal(execLoc.includes('hub-inbox'), false);
+      assert.ok(execLoc.includes('error=unauthorized_role_access'));
+
+      const clientResolved = await runProxyWithMockedUser('/hub/%2e%2e/admin/leads', {
+        role: 'client',
+        account_domain: 'client_hub',
+        status: 'active',
+      });
+      assert.equal(clientResolved.status, 307);
+      assert.equal(clientResolved.headers.get('location'), 'http://localhost:3000/hub');
+    });
+
+    it('ignores spoofed user_metadata status and must_change_password claims', async () => {
+      const spoofedActive = await runProxyWithMockedUser(
+        '/hub/PRJ-101',
+        { role: 'client', account_domain: 'client_hub', status: 'active' },
+        { status: 'suspended', must_change_password: true }
+      );
+      assert.equal(spoofedActive.status, 200);
+      assert.equal(spoofedActive.headers.get('location'), null);
+    });
   });
 
   describe('4. Route-Scoped Security Headers (next.config.ts)', () => {
@@ -537,18 +596,6 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
             { status: 200, headers: { 'content-type': 'application/json' } }
           );
         }
-        if (urlStr.includes('/rest/v1/leads')) {
-          return new Response(
-            JSON.stringify({
-              id: '11111111-1111-4111-8111-111111111111',
-              lead_id: 'LD-9001',
-              assigned_to: '00000000-0000-0000-0000-000000000099',
-              converted_at: null,
-              funnel_statuses: { bucket: 'open' },
-            }),
-            { status: 200, headers: { 'content-type': 'application/json' } }
-          );
-        }
         throw new Error(`Unexpected downstream call during mocked denial test: ${urlStr}`);
       };
 
@@ -608,12 +655,24 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
         { logLeadActivityAction },
         { scheduleFollowUpAction },
         { updateClientWorkDetailsAction },
+        { transitionToNegotiationAction },
+        { findInquiryMatchesAction },
+        { getAgencySettingsAction },
+        { getActiveLeadSourcesAction },
+        { getActiveTeamAssignees },
+        { getPersonnelProfile, getPersonnelDeals },
       ] = await Promise.all([
         import('../../src/app/actions/batchLeads'),
         import('../../src/app/actions/leadInlineActions'),
         import('../../src/app/actions/leadActivityActions'),
         import('../../src/app/actions/schedulerActions'),
         import('../../src/app/actions/works'),
+        import('../../src/app/actions/stageTransitionActions'),
+        import('../../src/app/actions/inquiries'),
+        import('../../src/app/actions/settings'),
+        import('../../src/app/actions/leads'),
+        import('../../src/app/actions/leads'),
+        import('../../src/app/actions/team'),
       ]);
       const dummyLeadId = '11111111-1111-4111-8111-111111111111';
       const dummyStatusId = '22222222-2222-4222-8222-222222222222';
@@ -666,6 +725,35 @@ describe('Client Hub Sprint 0: Security Baseline & Edge Partition Firewall', () 
             });
             assert.equal(workRes.success, false, `updateClientWorkDetailsAction must reject ${blocked.role}`);
             assert.match(workRes.error || '', /Forbidden/i);
+
+            const stageRes = await transitionToNegotiationAction({
+              leadId: dummyLeadId,
+              expectedValue: 10000,
+              anticipatedCloseDate: '2026-12-31',
+              notes: 'Unauthorized stage jump probe',
+            });
+            assert.equal(stageRes.success, false, `transitionToNegotiationAction must reject ${blocked.role}`);
+            assert.match(stageRes.error || '', /Forbidden/i);
+
+            const inquiryRes = await findInquiryMatchesAction({ email: 'test@example.com' });
+            assert.equal(inquiryRes.success, false, `findInquiryMatchesAction must reject ${blocked.role}`);
+
+            if (blocked.role !== 'viewer') {
+              const settingsRes = await getAgencySettingsAction();
+              assert.equal(settingsRes.success, false, `getAgencySettingsAction must reject ${blocked.role}`);
+
+              const sourcesRes = await getActiveLeadSourcesAction();
+              assert.deepStrictEqual(sourcesRes, []);
+
+              const assigneesRes = await getActiveTeamAssignees();
+              assert.deepStrictEqual(assigneesRes, []);
+
+              const profileRes = await getPersonnelProfile('00000000-0000-0000-0000-000000000099');
+              assert.equal(profileRes.success, false, `getPersonnelProfile (even self) must reject ${blocked.role}`);
+
+              const dealsRes = await getPersonnelDeals('00000000-0000-0000-0000-000000000099');
+              assert.equal(dealsRes.success, false, `getPersonnelDeals (even self) must reject ${blocked.role}`);
+            }
           }
         );
       }

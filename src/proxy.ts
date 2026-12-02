@@ -124,7 +124,18 @@ function resolveUnauthorizedCrmDestination(
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname: rawPathname, search } = request.nextUrl;
-  const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : rawPathname;
+
+  // Reject encoded/raw dot-segment traversal, backslashes, or double-encoded path delimiters fail-closed
+  if (
+    /(?:\\|%5c|%2f|%252f|%255c|%2e%2e|%2e\.|\.%2e|%252e)/i.test(rawPathname) ||
+    /(?:^|\/)\.\.?(?:$|\/)/.test(rawPathname.replace(/\/+/g, '/'))
+  ) {
+    return NextResponse.json({ error: 'Invalid request path.' }, { status: 400 });
+  }
+
+  const collapsedPathname = rawPathname.replace(/\/+/g, '/');
+  const pathname =
+    collapsedPathname.length > 1 ? collapsedPathname.replace(/\/+$/, '') : collapsedPathname;
 
   let supabaseResponse: NextResponse;
   let user: Awaited<
@@ -192,10 +203,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     : undefined;
   const isClientHubAccount = rawDomain === 'client_hub' || rawRole === 'client';
 
-  // Scenario 2: Suspended account perimeter lockout
+  // Scenario 2: Suspended account perimeter lockout (trust app_metadata exclusively)
   const userStatus =
-    (user.app_metadata?.status as string | undefined) ||
-    (user.user_metadata?.status as string | undefined);
+    typeof user.app_metadata?.status === 'string' ? user.app_metadata.status : undefined;
 
   if (userStatus === 'suspended') {
     if (isAdminAuthRoute || isHubPublicRoute) {
@@ -213,9 +223,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return redirectResponse;
   }
 
-  const mustChangePassword =
-    user.app_metadata?.must_change_password === true ||
-    user.user_metadata?.must_change_password === true;
+  const mustChangePassword = user.app_metadata?.must_change_password === true;
 
   // Scenario 3: External Client Hub domain partition (EC #11, EC #12)
   if (isClientHubAccount) {

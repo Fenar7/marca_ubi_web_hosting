@@ -41,12 +41,13 @@ async function verifyMigration1InPostgres(): Promise<void> {
 
   const testIds = {
     admin: randomUUID(),
+    salesExec: randomUUID(),
     viewer: randomUUID(),
     client: randomUUID(),
     employee: randomUUID(),
     freelancer: randomUUID(),
   };
-  const workFixtureIds: { leadId?: string; workId?: string } = {};
+  const workFixtureIds: { leadId?: string; unassignedLeadId?: string; workId?: string } = {};
 
   try {
     // Serialize with other DB suites using dedicated session advisory lock
@@ -59,23 +60,46 @@ async function verifyMigration1InPostgres(): Promise<void> {
     await client.query(migrationSql);
     console.log('  [PASS] Applied Migration 20261202000001 cleanly.');
 
-    // Verify helper functions security attributes
+    // Verify helper functions security attributes and execution ACLs
     const fnRes = await client.query(`
-      SELECT proname, prosecdef, provolatile, array_to_string(proconfig, ',') AS cfg
-      FROM pg_proc
-      JOIN pg_namespace n ON n.oid = pg_proc.pronamespace
+      SELECT
+        proname,
+        prosecdef,
+        provolatile,
+        array_to_string(proconfig, ',') AS cfg,
+        COALESCE(array_to_string(proacl, ','), '') AS acl,
+        has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_exec
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
       WHERE n.nspname = 'public'
-        AND proname IN ('is_super_admin', 'is_active_crm_staff', 'validate_client_isolation')
+        AND proname IN (
+          'is_super_admin',
+          'is_active_crm_staff',
+          'is_active_profile_self',
+          'self_update_preserves_locked_fields',
+          'current_user_role',
+          'current_user_has_tab',
+          'validate_client_isolation',
+          'batch_update_lead_status',
+          'inquiry_staff_role',
+          'inquiry_can_access_leads',
+          'get_works_workspace_summary'
+        )
       ORDER BY proname;
     `);
-    assertCondition(fnRes.rows.length === 3, 'All 3 Sprint 0 functions must exist in public schema');
+    assertCondition(fnRes.rows.length === 11, `All 11 Sprint 0 security functions must exist, got ${fnRes.rows.length}`);
     for (const row of fnRes.rows) {
       assertCondition(String(row.cfg).includes('search_path='), `${row.proname} must pin search_path`);
+      assertCondition(row.anon_exec === false, `${row.proname} must revoke EXECUTE from anon/PUBLIC`);
+      if (['is_super_admin', 'is_active_crm_staff', 'is_active_profile_self', 'current_user_role', 'current_user_has_tab'].includes(row.proname)) {
+        assertCondition(row.prosecdef === true && row.provolatile === 's', `${row.proname} must be STABLE SECURITY DEFINER`);
+      }
     }
 
     // Create isolated auth.users + public.profiles test fixtures
     const fixtures = [
       { id: testIds.admin, email: `s0_admin_${testIds.admin.slice(0, 8)}@marcaubi.test`, role: 'admin', domain: 'internal_crm' },
+      { id: testIds.salesExec, email: `s0_exec_${testIds.salesExec.slice(0, 8)}@marcaubi.test`, role: 'sales_executive', domain: 'internal_crm' },
       { id: testIds.viewer, email: `s0_view_${testIds.viewer.slice(0, 8)}@marcaubi.test`, role: 'viewer', domain: 'internal_crm' },
       { id: testIds.client, email: `s0_client_${testIds.client.slice(0, 8)}@marcaubi.test`, role: 'client', domain: 'client_hub' },
       { id: testIds.employee, email: `s0_emp_${testIds.employee.slice(0, 8)}@marcaubi.test`, role: 'employee', domain: 'internal_crm' },
@@ -153,17 +177,29 @@ async function verifyMigration1InPostgres(): Promise<void> {
       assertCondition(adminDir.rows[0].ok === true, 'is_active_crm_staff() must return true for active admin');
     }
 
-    // Test 4: Self-update policy blocks mutating account_domain or client_temp_password_expires_at
-    let selfDomainTamperBlocked = false;
-    try {
-      await queryAs(
-        testIds.client,
-        `UPDATE public.profiles SET account_domain = 'internal_crm' WHERE id = '${testIds.client}';`
-      );
-    } catch {
-      selfDomainTamperBlocked = true;
+    // Test 4: Self-update allows mutable display fields (full_name) without 42P17 recursion, while WITH CHECK blocks tampering (42501)
+    await queryAs(
+      testIds.client,
+      `UPDATE public.profiles SET full_name = 'Sprint0 Client Updated' WHERE id = '${testIds.client}';`
+    );
+
+    for (const colExpr of [
+      `client_temp_password_expires_at = now() + interval '30 days'`,
+      `last_login_at = now() - interval '10 days'`,
+      `email = 'tampered@marcaubi.test'`,
+      `job_title = 'Forcibly Elevated'`,
+    ]) {
+      let rlsBlocked = false;
+      try {
+        await queryAs(
+          testIds.client,
+          `UPDATE public.profiles SET ${colExpr} WHERE id = '${testIds.client}';`
+        );
+      } catch (err: unknown) {
+        rlsBlocked = (err as { code?: string }).code === '42501';
+      }
+      assertCondition(rlsBlocked, `profiles_update_policy WITH CHECK must raise 42501 for client altering ${colExpr}`);
     }
-    assertCondition(selfDomainTamperBlocked, 'profiles_update_policy must prevent client from changing account_domain');
 
     // Test 5: Non-object JSONB feature_permissions ('null'::jsonb, '[]'::jsonb) must fail CHECK (23514) without 22023 crash
     for (const invalidJson of [`'null'::jsonb`, `'[]'::jsonb`]) {
@@ -233,6 +269,14 @@ async function verifyMigration1InPostgres(): Promise<void> {
     );
     workFixtureIds.leadId = leadInsert.rows[0].id as string;
 
+    const unassignedInsert = await client.query(
+      `INSERT INTO public.leads (lead_id, name, company, email, phone, lead_source_id, status_id, assigned_to)
+       VALUES ($1, 'Sprint0 Unassigned Lead', 'Sprint0 Unassigned', $2, '+97150008888', $3, $4, NULL)
+       RETURNING id;`,
+      [`S0-UNAS-${testIds.admin.slice(0, 6)}`, `s0_unas_${testIds.admin.slice(0, 6)}@marcaubi.test`, sourceId, activeStatusId]
+    );
+    workFixtureIds.unassignedLeadId = unassignedInsert.rows[0].id as string;
+
     const workInsert = await client.query(
       `INSERT INTO public.client_works (lead_id, client_name, company, service_scope, account_lead_id, creative_lead_id, tech_lead_id, is_sample)
        VALUES ($1, 'Sprint0 Client', 'Sprint0 Co', 'Audit Probe', $2, $3, $4, true)
@@ -249,16 +293,17 @@ async function verifyMigration1InPostgres(): Promise<void> {
     );
 
     for (const blockedActor of [
-      { label: 'client', id: testIds.client },
-      { label: 'employee', id: testIds.employee },
-      { label: 'freelancer', id: testIds.freelancer },
-      { label: 'viewer', id: testIds.viewer },
+      { label: 'client', id: testIds.client, targetLeadId: workFixtureIds.leadId },
+      { label: 'employee', id: testIds.employee, targetLeadId: workFixtureIds.leadId },
+      { label: 'freelancer', id: testIds.freelancer, targetLeadId: workFixtureIds.leadId },
+      { label: 'viewer', id: testIds.viewer, targetLeadId: workFixtureIds.leadId },
+      { label: 'sales_executive (unassigned lead)', id: testIds.salesExec, targetLeadId: workFixtureIds.unassignedLeadId },
     ]) {
       let rpcDenied = false;
       try {
         await queryAs(
           blockedActor.id,
-          `SELECT public.batch_update_lead_status(ARRAY['${workFixtureIds.leadId}']::uuid[], '${activeStatusId}'::uuid, '${blockedActor.id}'::uuid, NULL, 'unauthorized probe');`
+          `SELECT public.batch_update_lead_status(ARRAY['${blockedActor.targetLeadId}']::uuid[], '${activeStatusId}'::uuid, '${blockedActor.id}'::uuid, NULL, 'unauthorized probe');`
         );
       } catch (err: unknown) {
         rpcDenied = (err as { code?: string }).code === '42501';
@@ -267,10 +312,23 @@ async function verifyMigration1InPostgres(): Promise<void> {
     }
 
     for (const isolatedId of [testIds.client, testIds.employee, testIds.freelancer]) {
-      const cwRes = await queryAs(isolatedId, `SELECT count(*)::int AS cnt FROM public.client_works WHERE id = '${workFixtureIds.workId}';`);
-      assertCondition(cwRes.rows[0].cnt === 0, `Isolated role ${isolatedId} must read 0 rows from public.client_works even when assigned as creative/tech lead`);
+      for (const table of ['client_works', 'leads', 'lead_activities', 'team_audit_logs', 'inquiries']) {
+        const res = await queryAs(isolatedId, `SELECT count(*)::int AS cnt FROM public.${table};`);
+        assertCondition(
+          res.rows[0].cnt === 0,
+          `Isolated role ${isolatedId} must read 0 rows from public.${table}, got ${res.rows[0].cnt}`
+        );
+      }
       const waRes = await queryAs(isolatedId, `SELECT count(*)::int AS cnt FROM public.work_activities WHERE work_id = '${workFixtureIds.workId}';`);
       assertCondition(waRes.rows[0].cnt === 0, `Isolated role ${isolatedId} must read 0 rows from public.work_activities`);
+
+      let summaryDenied = false;
+      try {
+        await queryAs(isolatedId, `SELECT public.get_works_workspace_summary();`);
+      } catch (err: unknown) {
+        summaryDenied = (err as { code?: string }).code === '42501';
+      }
+      assertCondition(summaryDenied, `get_works_workspace_summary must raise 42501 for isolated role ${isolatedId}`);
     }
 
     console.log('  [PASS] All Migration 1 constraints, triggers, RPCs, helpers & RLS isolation assertions passed.');
@@ -279,9 +337,10 @@ async function verifyMigration1InPostgres(): Promise<void> {
       await client.query(`DELETE FROM public.work_activities WHERE work_id = $1;`, [workFixtureIds.workId]).catch(() => {});
       await client.query(`DELETE FROM public.client_works WHERE id = $1;`, [workFixtureIds.workId]).catch(() => {});
     }
-    if (workFixtureIds.leadId) {
-      await client.query(`DELETE FROM public.lead_activities WHERE lead_id = $1;`, [workFixtureIds.leadId]).catch(() => {});
-      await client.query(`DELETE FROM public.leads WHERE id = $1;`, [workFixtureIds.leadId]).catch(() => {});
+    const leadCleanupIds = [workFixtureIds.leadId, workFixtureIds.unassignedLeadId].filter(Boolean) as string[];
+    if (leadCleanupIds.length > 0) {
+      await client.query(`DELETE FROM public.lead_activities WHERE lead_id = ANY($1::uuid[]);`, [leadCleanupIds]).catch(() => {});
+      await client.query(`DELETE FROM public.leads WHERE id = ANY($1::uuid[]);`, [leadCleanupIds]).catch(() => {});
     }
     const ids = Object.values(testIds);
     await client.query(`DELETE FROM public.profiles WHERE id = ANY($1::uuid[]);`, [ids]).catch(() => {});
@@ -366,7 +425,7 @@ async function main(): Promise<void> {
   // Block 4: Strict Typecheck & Scoped ESLint (Zero Warnings)
   runCommand('npm run typecheck', 'Block 4a: Strict TypeScript Compiler Gate');
   runCommand(
-    'npx eslint --max-warnings=0 src/proxy.ts src/types/crm.ts src/app/lib/team-permissions-config.ts src/app/lib/auth-redirect.ts src/app/lib/supabase/server.ts src/app/api/sales-funnel/kpis/route.ts src/app/admin/lib/dashboardContracts.ts src/app/admin/lib/crmDirectory.ts src/app/admin/components/layout/navigationConfig.tsx src/app/actions/works.ts src/app/actions/leads.ts src/app/actions/leadInlineActions.ts src/app/actions/leadActivityActions.ts src/app/actions/schedulerActions.ts src/app/actions/stageTransitionActions.ts src/app/actions/batchLeads.ts src/app/actions/inquiries.ts "src/app/admin/(workspace)/layout.tsx" "src/app/admin/(workspace)/page.tsx" "src/app/admin/(workspace)/analytics/page.tsx" "src/app/admin/(workspace)/deals/page.tsx" "src/app/admin/(workspace)/deals/[id]/page.tsx" "src/app/admin/(workspace)/deals/dealPresentation.ts" "src/app/admin/(workspace)/ingestion/page.tsx" "src/app/admin/(workspace)/ingestion/[id]/page.tsx" "src/app/admin/(workspace)/leads/page.tsx" "src/app/admin/(workspace)/leads/[id]/page.tsx" "src/app/admin/(workspace)/leads/LeadsWorkspaceClient.tsx" "src/app/admin/(workspace)/leads/NewLeadHeaderButton.tsx" "src/app/admin/(workspace)/settings/page.tsx" "src/app/admin/(workspace)/tasks/page.tsx" "src/app/admin/(workspace)/team/page.tsx" "src/app/admin/(workspace)/works/page.tsx" "src/app/admin/(workspace)/works/[id]/page.tsx" "src/app/admin/(workspace)/works/components/worksModels.ts" "src/app/admin/(workspace)/works/WorksWorkspaceClient.tsx" src/app/admin/components/DossierWorkspace/LeadDossierWorkspaceClient.tsx src/app/admin/components/layout/AdminWorkspaceShell.tsx src/app/admin/components/layout/WorkspaceLauncher.tsx src/app/admin/components/LeadsTable/LeadMobileCard.tsx src/app/admin/components/LeadsTable/LeadsDataGrid.tsx tests/auth/partition_firewall.test.ts tests/unit/phase-4-redesign-funnel-workspaces.test.ts scripts/verify-hub-sprint-0.ts',
+    'npx eslint --max-warnings=0 src/proxy.ts src/types/crm.ts src/app/lib/team-permissions-config.ts src/app/lib/auth-redirect.ts src/app/lib/supabase/server.ts src/app/api/sales-funnel/kpis/route.ts src/app/admin/lib/dashboardContracts.ts src/app/admin/lib/crmDirectory.ts src/app/admin/components/layout/navigationConfig.tsx src/app/actions/works.ts src/app/actions/leads.ts src/app/actions/leadInlineActions.ts src/app/actions/leadActivityActions.ts src/app/actions/schedulerActions.ts src/app/actions/stageTransitionActions.ts src/app/actions/batchLeads.ts src/app/actions/inquiries.ts src/app/actions/team.ts src/app/actions/avatarActions.ts src/app/actions/settings.ts src/app/actions/workloadActions.ts "src/app/admin/(workspace)/layout.tsx" "src/app/admin/(workspace)/page.tsx" "src/app/admin/(workspace)/analytics/page.tsx" "src/app/admin/(workspace)/deals/page.tsx" "src/app/admin/(workspace)/deals/[id]/page.tsx" "src/app/admin/(workspace)/deals/dealPresentation.ts" "src/app/admin/(workspace)/ingestion/page.tsx" "src/app/admin/(workspace)/ingestion/[id]/page.tsx" "src/app/admin/(workspace)/leads/page.tsx" "src/app/admin/(workspace)/leads/[id]/page.tsx" "src/app/admin/(workspace)/leads/LeadsWorkspaceClient.tsx" "src/app/admin/(workspace)/leads/NewLeadHeaderButton.tsx" "src/app/admin/(workspace)/settings/page.tsx" "src/app/admin/(workspace)/tasks/page.tsx" "src/app/admin/(workspace)/team/page.tsx" "src/app/admin/(workspace)/works/page.tsx" "src/app/admin/(workspace)/works/[id]/page.tsx" "src/app/admin/(workspace)/works/components/worksModels.ts" "src/app/admin/(workspace)/works/WorksWorkspaceClient.tsx" src/app/admin/components/DossierWorkspace/LeadDossierWorkspaceClient.tsx src/app/admin/components/layout/AdminWorkspaceShell.tsx src/app/admin/components/layout/WorkspaceLauncher.tsx src/app/admin/components/LeadsTable/LeadMobileCard.tsx src/app/admin/components/LeadsTable/LeadsDataGrid.tsx tests/auth/partition_firewall.test.ts tests/unit/phase-4-redesign-funnel-workspaces.test.ts scripts/verify-hub-sprint-0.ts',
     'Block 4b: ESLint Zero-Warnings Gate'
   );
 

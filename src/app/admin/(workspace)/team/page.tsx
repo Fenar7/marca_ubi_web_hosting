@@ -22,6 +22,7 @@ export default async function AdminTeamPage(): Promise<React.ReactElement> {
 
   if (error || !profile) redirect('/admin/login?error=profile_not_found');
   if (profile.status !== 'active') redirect('/admin/login?error=account_suspended');
+  if (profile.account_domain === 'client_hub') redirect('/hub');
   if (!isCrmReadRole(profile.role)) redirect('/admin/login?error=unauthorized_role_access');
 
   const role = profile.role;

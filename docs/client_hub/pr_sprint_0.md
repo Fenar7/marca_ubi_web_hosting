@@ -25,13 +25,13 @@ Sprint 0 hardens the existing Marca Ubi Enterprise CRM perimeter **before** any 
    - Replaces negative `'viewer'` checks in `batch_update_lead_status()` (`42501` for non-write roles) and tightens `inquiry_staff_role()`, `inquiry_can_access_leads()`, and `get_works_workspace_summary()` with `account_domain = 'internal_crm'` + positive commercial allowlists; extends `chk_team_audit_actions` for Client Hub lifecycle auditing.
 
 2. **Positive Role Allowlists & Redirect Sanitization:**
-   - Added `CRM_COMMERCIAL_ROLES`, `CRM_WRITE_ROLES`, `DELIVERY_STAFF_ROLES`, `isCrmWriteRole()`, `isCrmReadRole()`, `isDeliveryStaffRole()`, and `isClientRole()` in `src/app/lib/team-permissions-config.ts`.
-   - Added domain-prefix-enforced `sanitizeScopedRedirectUrl()` and literal/percent-encoded dot-segment traversal rejection (`/..`, `/%2e%2e/`, `/..%2f`, `/..%5c`) in `src/app/lib/auth-redirect.ts` (CWE-601 cross-portal redirect prevention).
-   - Extended `src/types/crm.ts` (`AccountDomain`, `DeliveryStaffRole`, `HubClientRole`, optional `hub_enabled` / `client_progress_percent` / `account_domain`) and `src/app/lib/supabase/server.ts` while preserving `CRM_TAB_REGISTRY` (9 items) and `ROLE_DEFAULT_TABS` verbatim.
+   - Added `CRM_COMMERCIAL_ROLES`, `CRM_WRITE_ROLES`, `DELIVERY_STAFF_ROLES`, `hasInternalCrmReadAccess()`, `hasInternalCrmWriteAccess()`, `isCrmWriteRole()`, `isCrmReadRole()`, `isDeliveryStaffRole()`, and `isClientRole()` in `src/app/lib/team-permissions-config.ts`.
+   - Added domain-prefix-enforced `sanitizeScopedRedirectUrl()` plus literal/single/double-encoded dot-segment traversal and control-char (`%0d`/`%0a`/`%00`) rejection in `src/app/lib/auth-redirect.ts` (CWE-601 prevention).
+   - Extended `src/types/crm.ts` (`AccountDomain`, `DeliveryStaffRole`, `HubClientRole`, optional `hub_enabled` / `client_progress_percent` / `account_domain`) and updated `CachedCallerProfile.role` in `src/app/lib/supabase/server.ts` to `AllProfileRole` while preserving `CRM_TAB_REGISTRY` (9 items) and `ROLE_DEFAULT_TABS` verbatim.
 
 3. **Fail-Closed Edge Partition Firewall (`src/proxy.ts` & `src/app/admin/(workspace)/layout.tsx`):**
-   - Expanded `proxy.ts` matcher to `['/admin', '/admin/:path*', '/hub', '/hub/:path*']` and normalized trailing slashes (`/admin/login/` $\rightarrow$ `/admin/login`) before policy evaluation.
-   - Enforces `app_metadata` domain & role partitions: `client_hub` / `client` $\rightarrow$ `/hub` (or `/hub/reset-password`); `employee` / `freelancer` $\rightarrow$ `/admin/my-desk`; non-leadership barred from `/hub*` and `/admin/hub-inbox`.
+   - Expanded `proxy.ts` matcher to `['/admin', '/admin/:path*', '/hub', '/hub/:path*']`, rejects backslash/encoded delimiter/double-encoded traversal fail-closed (`HTTP 400`), collapses repeated slashes (`///` $\rightarrow$ `/`), and normalizes trailing slashes (`/admin/login/` $\rightarrow$ `/admin/login`).
+   - Enforces non-client-writable `app_metadata` **exclusively** for role, domain, `status`, and `must_change_password` (no `user_metadata` trust): `client_hub` / `client` $\rightarrow$ `/hub` (or `/hub/reset-password`); `employee` / `freelancer` $\rightarrow$ `/admin/my-desk`; non-leadership barred from `/hub*` and `/admin/hub-inbox`.
    - Removed `'viewer'` fallback on missing `rawRole`, removed `ROLE_DEFAULT_TABS` fallback when `allowed_tabs` is explicitly `[]` (fail closed without redirect loops), and registered exact `/admin` (`command_center`).
 
 4. **Route-Scoped Browser Security Headers (`next.config.ts`):**
@@ -39,16 +39,16 @@ Sprint 0 hardens the existing Marca Ubi Enterprise CRM perimeter **before** any 
    - Appended route-scoped overrides after `/:path*` for both exact roots (`/hub`, `/admin/works`, `/admin/hub-inbox`, `/admin/my-desk`) and `/:path*` wildcards enabling `microphone=(self)`, `https://*.supabase.co` in `media-src`, and `frame-src 'self' https://drive.google.com https://docs.google.com`.
 
 5. **Elimination of Negative `!== 'viewer'` Guards & Tandem Verification:**
-   - Refactored Server Actions (`works.ts` preserving `validateNonViewerAssignees`, `leads.ts`, `leadInlineActions.ts`, `leadActivityActions.ts`, `schedulerActions.ts`, `stageTransitionActions.ts`, `batchLeads.ts` pre-RPC caller/domain guards, `inquiries.ts`), `/api/sales-funnel/kpis/route.ts`, `dashboardContracts.ts`, `navigationConfig.tsx`, `crmDirectory.ts`, `deals/dealPresentation.ts`, and CRM SSR/Client workspaces (including `analytics`, `ingestion`, `ingestion/[id]`, `settings`, `works`, `works/[id]`, and `team`) to use `isCrmReadRole()` / `isCrmWriteRole()`.
-   - Added runtime `HTTP 403` / Server Action denial coverage across `'viewer'`, `'employee'`, `'freelancer'`, and `'client'` roles in `tests/auth/partition_firewall.test.ts` (`19/19` tests passing) alongside `scripts/verify-hub-sprint-0.ts`.
+   - Refactored Server Actions (`works.ts` preserving `validateNonViewerAssignees`, `leads.ts`, `leadInlineActions.ts` pre-lead `hasInternalCrmWriteAccess` check, `leadActivityActions.ts`, `schedulerActions.ts`, `stageTransitionActions.ts`, `batchLeads.ts`, `inquiries.ts`, `team.ts` `getPersonnelProfile`/`getPersonnelDeals`/`updatePersonnelCoordinates`, `avatarActions.ts`, `settings.ts`, `workloadActions.ts`), `/api/sales-funnel/kpis/route.ts`, `dashboardContracts.ts`, `navigationConfig.tsx`, `crmDirectory.ts`, `deals/dealPresentation.ts`, and all CRM SSR/Client workspaces (`page`, `analytics`, `deals`, `ingestion`, `leads`, `settings`, `tasks`, `team`, `works`) to enforce `account_domain !== 'client_hub'` and positive CRM allowlists (`isCrmReadRole()` / `isCrmWriteRole()`).
+   - Added runtime `HTTP 403`, path traversal (`HTTP 400` + post-resolution isolation), `user_metadata` spoof resistance, and Server Action denial coverage across `'viewer'`, `'employee'`, `'freelancer'`, and `'client'` roles in `tests/auth/partition_firewall.test.ts` alongside `scripts/verify-hub-sprint-0.ts` (including `self_update_preserves_locked_fields` recursion-free `42501` verification and unassigned-lead `IS DISTINCT FROM` `42501` verification).
 
 ---
 
 ## Verification Evidence
 
 - `npm run test:boundaries`: Passed (`15` Server Action files, `68` valid async actions).
-- `npx tsx scripts/verify-hub-sprint-0.ts`: Passed all 4 Blocks (live PostgreSQL Migration 1 deployment + multi-role isolation matrix including `batch_update_lead_status` `42501`, `client_works`/`work_activities` isolation, cross-role downgrade scrubbing & non-object JSONB `23514`, static positive allowlist scan, `98/98` Block 3a unit & runtime firewall tests, `12/12` serialized Block 3b RLS tests).
-- `npx tsx --test tests/unit/deals-board-presentation.test.ts tests/unit/phase-5-brand-upgrade-deals-and-dossier.test.ts tests/actions/*.test.ts tests/auth/*.test.ts`: Passed (`124` passed, `0` failed).
+- `npx tsx scripts/verify-hub-sprint-0.ts`: Passed all 4 Blocks (live PostgreSQL Migration 1 deployment + 11/11 security functions + `42P17`-free self-update & `42501` column locks + `batch_update_lead_status` `42501` including unassigned lead for `sales_executive` + `client_works`/`work_activities`/`leads`/`lead_activities`/`team_audit_logs`/`inquiries` `0`-row isolation, static positive allowlist scan, `100/100` Block 3a unit & runtime firewall tests, `12/12` serialized Block 3b RLS tests).
+- `npx tsx --test tests/unit/deals-board-presentation.test.ts tests/unit/phase-5-brand-upgrade-deals-and-dossier.test.ts tests/actions/*.test.ts tests/auth/*.test.ts`: Passed (`126` passed, `0` failed).
 - `npm run test:rls`: Passed (`27` passed, `0` failed, `1` pre-existing skipped).
 - `npx eslint --max-warnings=0` across all Sprint 0 modified/created files: `0` errors, `0` warnings.
 - `npm run typecheck`: `0` errors.

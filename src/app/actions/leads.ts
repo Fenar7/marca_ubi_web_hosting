@@ -16,7 +16,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
 import { getCrmDirectoryList, getCrmDirectoryMap } from '@/app/admin/lib/crmDirectory';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
-import { isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config';
+import { hasInternalCrmReadAccess, isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import { normalizeEmail, normalizePhone, sanitizeHtml } from '@/app/lib/normalization';
 import {
   createManualLeadSchema,
@@ -252,6 +252,14 @@ export async function getActiveLeadSourcesAction(): Promise<Array<{ id: string; 
 
   if (authError || !user) return [];
 
+  const { data: callerProfile } = await supabase
+    .from('profiles')
+    .select('role, status, account_domain')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!hasInternalCrmReadAccess(callerProfile)) return [];
+
   const { data, error } = await supabase
     .from('lead_sources')
     .select('id, name, color_code')
@@ -274,6 +282,16 @@ export async function getActiveTeamAssignees(): Promise<AssigneeOption[]> {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
+    return [];
+  }
+
+  const { data: callerProfile } = await supabase
+    .from('profiles')
+    .select('role, status, account_domain')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!hasInternalCrmReadAccess(callerProfile)) {
     return [];
   }
 
@@ -1065,14 +1083,14 @@ export async function clearLeadFollowUp(
 
     const { data: callerProfile } = await supabase
       .from('profiles')
-      .select('role, status')
+      .select('role, status, account_domain')
       .eq('id', user.id)
       .maybeSingle();
 
     if (!callerProfile || callerProfile.status !== 'active') {
       return { success: false, error: 'Account suspended or unverified.' };
     }
-    if (!['admin', 'sales_manager', 'sales_executive'].includes(callerProfile.role)) {
+    if (callerProfile.account_domain === 'client_hub' || !isCrmWriteRole(callerProfile.role)) {
       return { success: false, error: 'Your role cannot complete follow-ups.' };
     }
     const cleanNote = note ? sanitizeHtml(note) : null;
@@ -1250,14 +1268,15 @@ export async function convertInboundLeadToDealAction(
     if (assignedTo && isValidUuid(assignedTo)) {
       const { data: assigneeProfile } = await supabase
         .from('profiles')
-        .select('id, role, status')
+        .select('id, role, status, account_domain')
         .eq('id', assignedTo)
         .maybeSingle();
 
       if (
         !assigneeProfile ||
         assigneeProfile.status !== 'active' ||
-        !['admin', 'sales_manager', 'sales_executive'].includes(assigneeProfile.role || '')
+        assigneeProfile.account_domain === 'client_hub' ||
+        !isCrmWriteRole(assigneeProfile.role)
       ) {
         return {
           success: false,

@@ -18,8 +18,9 @@ export default async function AdminSettingsPage(): Promise<React.ReactElement> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/admin/login?next=%2Fadmin%2Fsettings');
   const { data: profile } = await supabase.from('profiles')
-    .select('role, status, allowed_tabs').eq('id', user.id).maybeSingle();
+    .select('role, account_domain, status, allowed_tabs').eq('id', user.id).maybeSingle();
   if (!profile || profile.status !== 'active') redirect('/admin/login?error=account_suspended');
+  if (profile.account_domain === 'client_hub') redirect('/hub');
   if (!isCrmReadRole(profile.role)) redirect('/admin/login?error=unauthorized_role_access');
   const role = profile.role;
   const allowedTabs = profile.allowed_tabs;

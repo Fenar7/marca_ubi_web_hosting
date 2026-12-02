@@ -11,7 +11,7 @@ import { cache } from 'react';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { getEnv } from '@/app/lib/env';
-import type { AccountDomain, CrmUserRole, FeaturePermissions } from '@/types/crm';
+import type { AccountDomain, AllProfileRole, FeaturePermissions } from '@/types/crm';
 
 /**
  * Creates an authenticated Supabase client for Server Components, Server Actions,
@@ -112,7 +112,7 @@ export interface CachedCallerProfile {
   id: string;
   full_name: string | null;
   email: string | null;
-  role: CrmUserRole;
+  role: AllProfileRole;
   account_domain?: AccountDomain;
   status: string;
   job_title: string | null;

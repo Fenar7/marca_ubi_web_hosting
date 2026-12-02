@@ -80,6 +80,10 @@ export default async function ClientWorkDetailPage({
     redirect('/admin/login?error=account_suspended');
   }
 
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
+  }
+
   const { isCrmReadRole } = await import('@/app/lib/team-permissions-config');
   if (!isCrmReadRole(profile.role)) {
     redirect('/admin/login?error=unauthorized_role_access');

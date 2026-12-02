@@ -273,7 +273,7 @@ export default async function AdminTasksPage({
 
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
-    .select('role, status, allowed_tabs, feature_permissions')
+    .select('role, account_domain, status, allowed_tabs, feature_permissions')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -283,6 +283,7 @@ export default async function AdminTasksPage({
     return <WorkspaceError reference={reference} queue={queue} page={page} message="Your access could not be verified." />;
   }
   if (!profile || profile.status !== 'active') redirect('/admin/login?error=account_suspended');
+  if (profile.account_domain === 'client_hub') redirect('/hub');
   if (!isCrmReadRole(profile.role)) redirect('/admin/login?error=unauthorized_role_access');
 
   const role: CrmUserRole = profile.role;
