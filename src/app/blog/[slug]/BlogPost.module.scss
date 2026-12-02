@@ -1,4 +1,4 @@
-@import "../../styles/client-mixins.scss";
+@use "../../styles/client-mixins.scss" as *;
 
 /**
  * Article page shell (/blog/[slug]) as a light editorial reading surface.

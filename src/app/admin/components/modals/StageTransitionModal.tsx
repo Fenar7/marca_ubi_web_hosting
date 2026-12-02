@@ -2,11 +2,12 @@
 
 /**
  * @file StageTransitionModal.tsx
- * @description Master guarded stage advancement modal for the Marca Ubi CRM.
- *              Enforces required inputs for critical pipeline milestones (PRD §15.18):
+ * @description Stage advancement modal for the Marca Ubi CRM.
+ *              Enforces required inputs for critical pipeline milestones:
  *              - Negotiation: Requires positive numerical valuation (> 0) and target close date.
  *              - Lost: Delegates to LostReasonModal enforcing standardized loss attribution.
- *              - Converted: Delegates to ConvertedCelebrationModal with confetti and locking notice.
+ *              - Converted: Delegates to ConvertedCelebrationModal with contract terms and confetti.
+ *              - On Hold: Delegates to OnHoldModal requiring a future revisit date.
  * @module app/admin/components/modals/StageTransitionModal
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -53,9 +54,22 @@ export function StageTransitionModal({
   currentExpectedValue = 0,
   onSuccess,
 }: StageTransitionModalProps): React.ReactElement | null {
-  if (!isOpen) return null;
+  const { shouldRender, isClosing, handleAnimationEnd } = useModalAnimation({
+    isOpen,
+    exitDurationMs: 160,
+  });
 
-  // If target stage is Lost, delegate to LostReasonModal
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
+
+  if (!isOpen && !shouldRender) return null;
+
   if (targetStatus.bucket === 'lost' || targetStatus.name.toLowerCase() === 'lost') {
     return (
       <LostReasonModal
@@ -69,7 +83,6 @@ export function StageTransitionModal({
     );
   }
 
-  // If target stage is Converted, delegate to ConvertedCelebrationModal
   if (targetStatus.bucket === 'converted' || targetStatus.name.toLowerCase() === 'converted') {
     return (
       <ConvertedCelebrationModal
@@ -84,7 +97,6 @@ export function StageTransitionModal({
     );
   }
 
-  // If target stage is On Hold, delegate to OnHoldModal with mandatory future revisit date
   if (targetStatus.name.toLowerCase() === 'on hold') {
     return (
       <OnHoldModal
@@ -110,10 +122,14 @@ export function StageTransitionModal({
     );
   }
 
-  // Otherwise, render the Negotiation Stage Advancement Modal
+  if (!shouldRender) return null;
+
   return (
     <NegotiationModalInner
+      key={`${openSession}-${leadId}`}
       isOpen={isOpen}
+      isClosing={isClosing}
+      handleAnimationEnd={handleAnimationEnd}
       onClose={onClose}
       leadId={leadId}
       targetStatus={targetStatus}
@@ -125,10 +141,19 @@ export function StageTransitionModal({
   );
 }
 
-interface NegotiationModalInnerProps extends StageTransitionModalProps {}
+interface NegotiationModalInnerProps extends StageTransitionModalProps {
+  isClosing: boolean;
+  handleAnimationEnd: (e: React.AnimationEvent) => void;
+}
+
+function computeDefaultCloseDate(): string {
+  return new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+}
 
 function NegotiationModalInner({
   isOpen,
+  isClosing,
+  handleAnimationEnd,
   onClose,
   leadId,
   targetStatus,
@@ -136,22 +161,15 @@ function NegotiationModalInner({
   dealName,
   currentExpectedValue = 0,
   onSuccess,
-}: NegotiationModalInnerProps): React.ReactElement | null {
-  const { shouldRender, isClosing, handleAnimationEnd } = useModalAnimation({
-    isOpen,
-    exitDurationMs: 160,
-  });
-
+}: NegotiationModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const [expectedValue, setExpectedValue] = useState<number | ''>(
     currentExpectedValue > 0 ? currentExpectedValue : 500000
   );
 
-  // Default close date to 14 days from today
-  const defaultCloseDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split('T')[0];
-  const [anticipatedCloseDate, setAnticipatedCloseDate] = useState<string>(defaultCloseDate);
+  const [anticipatedCloseDate, setAnticipatedCloseDate] = useState<string>(() =>
+    computeDefaultCloseDate()
+  );
   const [notes, setNotes] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -159,26 +177,20 @@ function NegotiationModalInner({
   const valueInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      setExpectedValue(currentExpectedValue > 0 ? currentExpectedValue : 500000);
-      setAnticipatedCloseDate(defaultCloseDate);
-      setNotes('');
-      setErrorMessage(null);
+    if (!isOpen) return undefined;
+    const focusTimer = setTimeout(() => {
+      valueInputRef.current?.focus();
+    }, 50);
+    return () => clearTimeout(focusTimer);
+  }, [isOpen]);
 
-      setTimeout(() => {
-        valueInputRef.current?.focus();
-      }, 50);
-    }
-  }, [isOpen, currentExpectedValue, defaultCloseDate]);
-
-  // Trap focus & Escape dismissal
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        if (!isPending) onClose();
         return;
       }
 
@@ -203,7 +215,7 @@ function NegotiationModalInner({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isPending, onClose]);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent): void => {
@@ -212,12 +224,12 @@ function NegotiationModalInner({
 
       const numVal = typeof expectedValue === 'number' ? expectedValue : parseFloat(expectedValue);
       if (isNaN(numVal) || numVal <= 0) {
-        setErrorMessage('Advancing to Negotiation requires a positive deal valuation (> 0).');
+        setErrorMessage('Advancing to Negotiation requires a positive deal value.');
         return;
       }
 
       if (!anticipatedCloseDate) {
-        setErrorMessage('Anticipated close date is required.');
+        setErrorMessage('Target close date is required.');
         return;
       }
 
@@ -263,15 +275,13 @@ function NegotiationModalInner({
           onClose();
         } catch (err) {
           setErrorMessage(
-            err instanceof Error ? err.message : 'An unexpected exception occurred during stage advancement.'
+            err instanceof Error ? err.message : 'An unexpected error occurred during stage update.'
           );
         }
       });
     },
     [leadId, expectedValue, anticipatedCloseDate, notes, onSuccess, onClose]
   );
-
-  if (!shouldRender) return null;
 
   const numVal = typeof expectedValue === 'number' ? expectedValue : parseFloat(expectedValue) || 0;
 
@@ -298,10 +308,7 @@ function NegotiationModalInner({
             <div className={styles.badgeRow}>
               {dealIdCode && <span className={styles.dealIdPill}>{dealIdCode}</span>}
               <span className={`${styles.stageBadge} ${styles.negotiation}`}>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                </svg>
-                <span>Guarded Milestone</span>
+                <span>{targetStatus.name || 'Negotiation'}</span>
               </span>
             </div>
             <h2 id="negotiation-modal-title" className={styles.modalTitle}>
@@ -309,7 +316,7 @@ function NegotiationModalInner({
             </h2>
             {dealName && (
               <p className={styles.modalSubtitle}>
-                Structuring commercial deal parameters for <strong style={{ color: 'var(--admin-text-primary, #1f242f)' }}>{dealName}</strong>.
+                Updating deal parameters for <strong>{dealName}</strong>.
               </p>
             )}
           </div>
@@ -328,7 +335,7 @@ function NegotiationModalInner({
           </button>
         </header>
 
-        <form onSubmit={handleSubmit}>
+        <form className={styles.modalForm} onSubmit={handleSubmit}>
           <div className={styles.modalBody}>
             <div className={`${styles.infoBanner} ${styles.warning}`}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -337,15 +344,15 @@ function NegotiationModalInner({
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
               <span>
-                <strong>Pipeline Quality Policy:</strong> Advancing a deal into active Negotiation requires
-                a confirmed positive commercial valuation and a target close horizon.
+                <strong>Stage Requirement:</strong> Moving a deal into Negotiation requires a confirmed
+                deal value and an anticipated close date.
               </span>
             </div>
 
             <div className={styles.formGroup}>
               <div className={styles.labelRow}>
                 <label htmlFor="expected-value-input" className={styles.fieldLabel}>
-                  Expected Deal Valuation <span className={styles.required}>*</span>
+                  Deal Value (INR) <span className={styles.required}>*</span>
                 </label>
                 {numVal > 0 && (
                   <span className={styles.livePreviewPill}>
@@ -375,7 +382,7 @@ function NegotiationModalInner({
                 />
               </div>
               <span className={styles.fieldHint}>
-                Weighted into active Studio pipeline forecasts and executive KPI tallies.
+                Included in active pipeline forecasts and reporting.
               </span>
             </div>
 
@@ -393,20 +400,20 @@ function NegotiationModalInner({
                 required
               />
               <span className={styles.fieldHint}>
-                Target contract signing milestone. Drives overdue follow-up escalations.
+                Target contract signing date used for follow-up tracking.
               </span>
             </div>
 
             <div className={styles.formGroup}>
               <label htmlFor="negotiation-notes-textarea" className={styles.fieldLabel}>
-                Commercial Scope & Negotiation Strategy (Optional)
+                Negotiation Notes (Optional)
               </label>
               <textarea
                 id="negotiation-notes-textarea"
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Detail key contract stipulations, pricing adjustments, or decision-maker preferences..."
+                placeholder="Contract terms, pricing adjustments, or decision-maker notes..."
                 className={styles.textareaInput}
                 disabled={isPending}
               />
@@ -433,8 +440,8 @@ function NegotiationModalInner({
               className={`${styles.submitBtn} ${styles.brand}`}
               disabled={isPending || numVal <= 0}
             >
-              {isPending && <div className={styles.spinner} />}
-              <span>{isPending ? 'Advancing Stage...' : 'Confirm Negotiation Stage'}</span>
+              {isPending && <div className={styles.spinner} aria-hidden="true" />}
+              <span>{isPending ? 'Updating Stage...' : 'Confirm Negotiation Stage'}</span>
             </button>
           </footer>
         </form>

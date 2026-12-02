@@ -1,3 +1,5 @@
+@use "../../../styles/client-mixins.scss" as *;
+
 .sectionTitleBlock {
   display: grid;
   gap: clamp(1.5rem, 4vw, 4.5rem);

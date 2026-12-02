@@ -59,18 +59,18 @@
   min-width: 44px;
   min-height: 44px;
   border-radius: 8px;
-  background: var(--admin-accent-lemon, #ea002a);
-  border: 1px solid var(--admin-accent-lemon, #ea002a);
+  background: var(--admin-btn-primary-bg, #ea002a);
+  border: 1px solid var(--admin-btn-primary-hover, #c40023);
   color: var(--admin-btn-primary-text, #ffffff);
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: var(--admin-accent-lemon-hover, #c40023);
-    border-color: var(--admin-accent-lemon-hover, #c40023);
+    background: var(--admin-btn-primary-hover, #c40023);
+    border-color: var(--admin-btn-primary-hover, #c40023);
   }
 
   &:active:not(:disabled) {
@@ -90,6 +90,16 @@
   @media (max-width: 640px) {
     width: 100%;
   }
+}
+
+.memberShortcutBadge {
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  font: 400 0.625rem var(--font-admin-code, monospace);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  line-height: 1.2;
 }
 
 /* Error Notice Banner */

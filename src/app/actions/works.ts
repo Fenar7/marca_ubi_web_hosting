@@ -76,6 +76,14 @@ const DEFAULT_STARTER_MILESTONES: ReadonlyArray<{ title: string; status: ClientW
   { title: 'Production Handover & SLA Sign-off', status: 'pending' },
 ];
 
+function revalidateWorkPaths(workId?: string): void {
+  revalidatePath('/admin/works');
+  revalidatePath('/admin/works/[id]', 'page');
+  if (workId) {
+    revalidatePath(`/admin/works/${workId}`);
+  }
+}
+
 function collectZodErrors(issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }>): Record<string, string> {
   const validationErrors: Record<string, string> = {};
   for (const issue of issues) {
@@ -526,7 +534,7 @@ export async function createClientWorkAction(
   }
 
   const hydrated = await hydrateClientWorkRow(supabase, rowRecord, canViewFinancials);
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(createdId);
   if (data.leadId) {
     revalidatePath('/admin/leads');
     revalidatePath('/admin/deals');
@@ -721,7 +729,7 @@ export async function updateClientWorkDetailsAction(
     updatedRow as unknown as Record<string, unknown>,
     canViewFinancials
   );
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(data.workId);
 
   return { success: true, data: hydrated };
 }
@@ -860,7 +868,7 @@ export async function upsertWorkMilestonesAction(
     };
   }
 
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(workId);
   return { success: true, data: normalized };
 }
 
@@ -990,7 +998,7 @@ export async function updateClientWorkMilestoneAction(
     };
   }
 
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(workId);
   return {
     success: true,
     data: updatedMilestones,
@@ -1116,7 +1124,7 @@ export async function updateClientWorkStageAction(
     };
   }
 
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(workId);
   return {
     success: true,
     data: {
@@ -1228,7 +1236,7 @@ export async function updateClientWorkHealthAction(
     };
   }
 
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(workId);
   return {
     success: true,
     data: { healthStatus },
@@ -1378,7 +1386,7 @@ export async function assignClientWorkDirectorsAction(
     };
   }
 
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(workId);
   return {
     success: true,
     data: { accountLeadId, creativeLeadId, techLeadId },
@@ -1478,7 +1486,7 @@ export async function archiveClientWorkAction(
     };
   }
 
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(workId);
   return { success: true, data: { archivedAt: nextArchivedAt } };
 }
 
@@ -1564,7 +1572,7 @@ export async function deleteClientWorkAction(
     };
   }
 
-  revalidatePath('/admin/works');
+  revalidateWorkPaths(parsed.data.workId);
   return { success: true, data: { deletedId: parsed.data.workId } };
 }
 

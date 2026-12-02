@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type DragEvent } from "react";
+import { useId, useRef, type DragEvent } from "react";
 import Link from "next/link";
 import { formatCrmCurrency } from "@/app/admin/lib/currency";
 import { DealActionsMenu } from "./DealActionsMenu";
@@ -29,7 +29,7 @@ interface DealCardProps {
   onDragEnd?: () => void;
 }
 
-/** Compact identity and next-conversation context stay visible; administrative controls are progressive disclosure. */
+/** Compact identity and next-conversation context stay visible; inline stage picker enables 1-click transitions. */
 export function DealCard({
   deal,
   stages,
@@ -45,22 +45,10 @@ export function DealCard({
   const identity = dealIdentity(deal);
   const owner = ownerIdentity(deal);
   const due = followUpPresentation(deal, nowMs);
-  const [feedback, setFeedback] = useState("");
+  const stageSelectId = useId();
   const interactiveOrigin = useRef(false);
   const classification = deal.service_category || deal.source_name;
-
-  async function copyReference() {
-    try {
-      await navigator.clipboard.writeText(deal.lead_id);
-      setFeedback(`Copied ${deal.lead_id}`);
-    } catch (error: unknown) {
-      console.error(
-        "[deal-card] Copy failed",
-        error instanceof Error ? error.name : "UnknownError",
-      );
-      setFeedback("Could not copy reference");
-    }
-  }
+  const hasCurrentStage = stages.some((stage) => stage.id === deal.status_id);
 
   return (
     <article
@@ -139,6 +127,44 @@ export function DealCard({
         <DealIcon name="calendar" />
         <span>{due.label}</span>
       </p>
+      {canMove && stages.length > 0 && (
+        <div
+          className={styles.stageControl}
+          onClick={(event) => event.stopPropagation()}
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <label htmlFor={stageSelectId} className={styles.srOnly}>
+            Stage for {identity.title}
+          </label>
+          <select
+            id={stageSelectId}
+            className={styles.stageSelect}
+            value={deal.status_id}
+            disabled={moving || movePending}
+            aria-label={`Stage for ${identity.title}`}
+            onClick={(event) => event.stopPropagation()}
+            onPointerDown={(event) => event.stopPropagation()}
+            onChange={(event) => {
+              event.stopPropagation();
+              const targetStage = stages.find(
+                (stage) => stage.id === event.target.value,
+              );
+              if (targetStage && targetStage.id !== deal.status_id) {
+                onMove(deal, targetStage);
+              }
+            }}
+          >
+            {!hasCurrentStage && (
+              <option value={deal.status_id}>{deal.status_name}</option>
+            )}
+            {stages.map((stage) => (
+              <option key={stage.id} value={stage.id}>
+                {stage.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className={styles.footer}>
         <span className={styles.owner}>
           {owner.initials ? (
@@ -150,21 +176,8 @@ export function DealCard({
           )}
           <span>{owner.name}</span>
         </span>
-        <button
-          type="button"
-          className={styles.reference}
-          onClick={() => void copyReference()}
-          title="Copy reference"
-          aria-label={`Copy ${deal.lead_id}`}
-        >
-          {deal.lead_id}
-        </button>
+        <span className={styles.reference}>{deal.lead_id}</span>
       </div>
-      {feedback && (
-        <p role="status" className={styles.feedback}>
-          {feedback}
-        </p>
-      )}
       {moving && (
         <p className={styles.saving} role="status">
           Saving stage…

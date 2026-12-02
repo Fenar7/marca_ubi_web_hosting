@@ -18,7 +18,6 @@ export interface WorksAccountsViewProps {
   totalMatchingCount?: number;
   canViewFinancials: boolean;
   canCreateUpsell: boolean;
-  onOpenWork: (workId: string) => void;
   onFilterByAccount: (accountName: string) => void;
 }
 
@@ -40,7 +39,6 @@ export function WorksAccountsView({
   totalMatchingCount,
   canViewFinancials,
   canCreateUpsell,
-  onOpenWork,
   onFilterByAccount,
 }: WorksAccountsViewProps): React.ReactElement {
   const accounts = useMemo<AccountRollup[]>(() => {
@@ -151,10 +149,9 @@ export function WorksAccountsView({
                 const stats = getMilestoneStats(project);
                 return (
                   <li key={project.id} className={styles.accountProjectRow}>
-                    <button
-                      type="button"
+                    <Link
+                      href={`/admin/works/${project.id}`}
                       className={styles.accountProjectBtn}
-                      onClick={() => onOpenWork(project.id)}
                     >
                       <span className={styles.projectCode}>{project.project_code}</span>
                       <span className={styles.accountProjectScope}>
@@ -169,7 +166,7 @@ export function WorksAccountsView({
                       <span className={styles.accountProjectMilestones}>
                         {stats.completed}/{stats.total}
                       </span>
-                    </button>
+                    </Link>
                   </li>
                 );
               })}

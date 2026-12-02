@@ -3,21 +3,24 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 
-const SmoothScrollProvider = dynamic(() => import("./SmoothScrollProvider"), {
+const SmoothScrollMount = dynamic(() => import("./SmoothScrollProvider"), {
   ssr: false,
 });
 
 /**
- * Skips loading and hydrating Lenis/GSAP smooth-scroll bundles on `/admin/*` and `/studio/*`
- * routes so CRM workspace pages compile faster and retain native browser scrolling.
+ * Renders page children directly during SSR (avoiding `BAILOUT_TO_CLIENT_SIDE_RENDERING` on root
+ * boundaries like `/_not-found`) while mounting Lenis/GSAP smooth-scroll strictly on public routes.
  */
 export default function SmoothScrollGate({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname();
-  if (pathname?.startsWith("/admin") || pathname?.startsWith("/studio")) {
-    return <>{children}</>;
-  }
+  const skipSmoothScroll = pathname?.startsWith("/admin") || pathname?.startsWith("/studio");
 
-  return <SmoothScrollProvider>{children}</SmoothScrollProvider>;
+  return (
+    <>
+      {children}
+      {!skipSmoothScroll ? <SmoothScrollMount /> : null}
+    </>
+  );
 }

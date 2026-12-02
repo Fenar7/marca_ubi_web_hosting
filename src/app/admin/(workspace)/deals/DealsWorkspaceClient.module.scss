@@ -426,6 +426,28 @@
   font-size: 12px;
   white-space: nowrap;
 }
+.stageSelect {
+  min-height: 44px;
+  min-width: 144px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid #d5d5ce;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 140ms ease;
+
+  &:hover:not(:disabled) {
+    border-color: #8e8e88;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
 .amount {
   text-align: right;
   font:
@@ -567,7 +589,9 @@
   }
   .mobileSummary {
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     strong {
       font:

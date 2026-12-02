@@ -28,7 +28,7 @@
 }
 
 .engineEyebrow {
-  font-family: var(--font-admin-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--admin-text-primary, #1f242f);
@@ -82,7 +82,7 @@
 }
 
 .currencyBtn {
-  font-family: var(--font-admin-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.6875rem;
   font-weight: 600;
   height: 40px;
@@ -132,7 +132,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-admin-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.75rem;
   font-weight: 600;
   height: 44px;
@@ -287,7 +287,7 @@
 }
 
 .kpiLabel {
-  font-family: var(--font-admin-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.6875rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -365,7 +365,7 @@
 }
 
 .kpiValue {
-  font-family: var(--font-admin-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: clamp(1.25rem, 1.7vw + 0.2rem, 2.125rem);
   font-weight: 700;
   line-height: 1.1;
@@ -386,7 +386,7 @@
 }
 
 .weightedValuationBadge {
-  font-family: var(--font-admin-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.6875rem;
   padding: 2px 7px;
   border-radius: 4px;

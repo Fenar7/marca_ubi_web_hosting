@@ -1,4 +1,4 @@
-@import "../../styles/client-mixins.scss";
+@use "../../styles/client-mixins.scss" as *;
 
 /**
  * Journal teaser curtain (the approved 3-card editorial stack).

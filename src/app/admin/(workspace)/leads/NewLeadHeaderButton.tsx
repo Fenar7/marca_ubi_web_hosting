@@ -22,8 +22,12 @@ export function NewLeadHeaderButton({ userRole }: NewLeadHeaderButtonProps): Rea
   useEffect(() => {
     if (typeof window !== 'undefined' && typeof navigator !== 'undefined') {
       const isMac = /(Mac|iPhone|iPod|iPad)/i.test(navigator.userAgent || navigator.platform);
-      setShortcutText(isMac ? '⌘L' : 'Ctrl+L');
+      const frame = window.requestAnimationFrame(() => {
+        setShortcutText(isMac ? '⌘L' : 'Ctrl+L');
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
+    return undefined;
   }, []);
 
   const handleOpenModal = useCallback(() => {

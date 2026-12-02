@@ -792,7 +792,7 @@ export function LeadDossierWorkspaceClient({
           <Link
             href={
               currentLinkedWork?.id
-                ? `/admin/works?workId=${encodeURIComponent(currentLinkedWork.id)}`
+                ? `/admin/works/${encodeURIComponent(currentLinkedWork.id)}`
                 : '/admin/works'
             }
             className={styles.linkedWorkCta}

@@ -632,9 +632,10 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  table-layout: fixed;
 
   th {
-    padding: 12px 14px;
+    padding: 12px 12px;
     border-bottom: 1px solid var(--works-border);
     background: var(--works-bg);
     color: var(--works-secondary);
@@ -646,9 +647,33 @@
   }
 
   td {
-    padding: 14px;
+    padding: 12px;
     border-bottom: 1px solid var(--works-border);
     vertical-align: middle;
+  }
+
+  th:nth-child(1) {
+    width: 24%;
+  }
+
+  th:nth-child(2) {
+    width: 23%;
+  }
+
+  th:nth-child(3) {
+    width: 13%;
+  }
+
+  th:nth-child(4) {
+    width: 17%;
+  }
+
+  th:nth-child(5) {
+    width: 15%;
+  }
+
+  th:nth-child(6) {
+    width: 8%;
   }
 
   tbody tr:last-child td {
@@ -666,17 +691,16 @@
 
 .projectIdentityCell {
   display: grid;
-  gap: 2px;
-  min-width: 170px;
+  gap: 3px;
+  min-width: 0;
 }
 
-.projectTriggerBtn {
-  padding: 4px 0;
+.projectTriggerLink {
+  padding: 2px 0;
   min-height: 44px;
-  border: 0;
-  background: transparent;
-  text-align: left;
+  text-decoration: none;
   display: grid;
+  align-content: center;
   gap: 2px;
   color: var(--works-ink);
 
@@ -687,7 +711,7 @@
 }
 
 .projectCode {
-  font-family: var(--font-admin-mono, monospace);
+  font-family: var(--font-admin-code, monospace);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 500;
@@ -698,22 +722,53 @@
 .clientName {
   font-weight: 700;
   color: var(--works-ink);
+  overflow-wrap: anywhere;
 }
 
 .clientContactSub {
   font-size: 12px;
   color: var(--works-secondary);
-}
-
-.scopeCell {
-  display: grid;
-  gap: 4px;
-  min-width: 160px;
+  overflow-wrap: anywhere;
 }
 
 .scopeText {
+  font-size: 12px;
   font-weight: 500;
-  color: var(--works-ink);
+  color: var(--works-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.compactDealLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border: 1px solid var(--works-border);
+  border-radius: 6px;
+  background: var(--works-bg);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--works-focus);
+  text-decoration: none;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  &:hover {
+    border-color: var(--works-focus);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 
 .dealLink {
@@ -755,23 +810,37 @@
 
 .teamCell {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   font-size: 12px;
-  min-width: 170px;
+  min-width: 0;
 }
 
-.teamSubRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.teamRow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--works-ink);
+}
+
+.teamRoleLabel {
   color: var(--works-secondary);
+  font-weight: 500;
+}
+
+.stageHealthCell {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
 }
 
 .inlineStageSelect {
+  width: 100%;
+  max-width: 156px;
   min-height: 44px;
   padding: 0 8px;
   border: 1px solid var(--works-border-strong);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--works-surface);
   color: var(--works-ink);
   font-size: 13px;
@@ -823,7 +892,16 @@
 .milestoneCell {
   display: grid;
   gap: 5px;
-  min-width: 112px;
+  min-width: 0;
+}
+
+.targetDateMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
 }
 
 .milestoneNumbers {
@@ -879,15 +957,20 @@
   text-align: right;
 }
 
-.manageBtn {
+.openPillBtn {
   min-height: 44px;
   padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--works-border-strong);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--works-surface);
   color: var(--works-ink);
   font-size: 13px;
   font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
 
   &:hover {
     background: var(--works-ink);
@@ -1020,29 +1103,34 @@
   gap: 6px;
 }
 
-.projectCodeBtn {
+.projectCodeLink {
   min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-admin-mono, monospace);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-admin-code, monospace);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 500;
   color: var(--works-secondary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--works-ink);
+    text-decoration: underline;
+  }
 }
 
-.boardTitleBtn {
+.boardTitleLink {
   min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
+  display: inline-flex;
+  align-items: center;
   font-weight: 700;
   color: var(--works-ink);
+  text-decoration: none;
 
   &:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 
@@ -1081,9 +1169,9 @@
   min-height: 44px;
   flex: 1;
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 8px;
   border: 1px solid var(--works-border-strong);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--works-surface);
   font-size: 12px;
 }
@@ -1178,6 +1266,7 @@
 .accountProjectBtn {
   width: 100%;
   min-height: 44px;
+  box-sizing: border-box;
   padding: 8px 10px;
   border: 0;
   border-radius: 8px;
@@ -1187,6 +1276,7 @@
   align-items: center;
   gap: 8px;
   text-align: left;
+  text-decoration: none;
   font-size: 12px;
   color: var(--works-ink);
 
@@ -1697,7 +1787,7 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: var(--admin-z-modal, 1000);
   background: rgba(17, 17, 17, 0.48);
   display: flex;
   align-items: center;
@@ -1707,21 +1797,25 @@
 
 .modalDialog {
   width: min(680px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
+  max-height: min(90vh, 860px);
+  overflow: hidden;
   background: var(--works-surface);
   border: 1px solid var(--works-border);
-  border-radius: 14px;
-  padding: 22px 24px;
-  display: grid;
-  gap: 16px;
+  border-radius: 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .modalHeader {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--works-border);
+  background: var(--works-surface);
 
   h2 {
     margin: 0;
@@ -1736,7 +1830,20 @@
 }
 
 .modalForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.modalBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 24px;
   display: grid;
+  align-content: start;
   gap: 14px;
 }
 
@@ -1768,7 +1875,7 @@
     align-items: center;
     gap: 8px;
     padding: 6px 10px;
-    border-radius: 7px;
+    border-radius: 8px;
     background: var(--works-surface);
     border: 1px solid var(--works-border);
     font-size: 13px;
@@ -1780,6 +1887,7 @@
       align-items: center;
       justify-content: center;
       border: 0;
+      border-radius: 8px;
       background: transparent;
       color: var(--works-secondary);
     }
@@ -1787,11 +1895,13 @@
 }
 
 .modalFooter {
+  flex-shrink: 0;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding-top: 8px;
+  padding: 14px 24px 18px;
   border-top: 1px solid var(--works-border);
+  background: var(--works-surface);
 }
 
 @media (prefers-reduced-motion: reduce) {

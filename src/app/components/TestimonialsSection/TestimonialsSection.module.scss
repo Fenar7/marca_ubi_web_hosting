@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 .testimonialSectionContainerMain {
   background: $black;
   padding: clamp(6rem, 8vw, 7.5rem) 0 clamp(2.8rem, 5vw, 6rem);

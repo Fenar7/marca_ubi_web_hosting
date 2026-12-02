@@ -2,10 +2,9 @@
 
 /**
  * @file LostReasonModal.tsx
- * @description Guarded modal component enforcing standardized loss attribution
- *              and explanatory notes before marking a deal as Lost (Terminal Inactive).
- *              Enforces PRD Section 15.18 & Section 5 compliance, requiring minimum 10
- *              characters of explanatory notes when selecting 'Other'.
+ * @description Modal component enforcing standardized loss attribution
+ *              and explanatory notes before marking a deal as Lost.
+ *              Requires at least 10 characters of explanation when selecting 'Other'.
  * @module app/admin/components/modals/LostReasonModal
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -42,6 +41,47 @@ export function LostReasonModal({
     exitDurationMs: 160,
   });
 
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenSession((prev) => prev + 1);
+    }
+  }
+
+  if (!shouldRender) return null;
+
+  return (
+    <LostReasonModalInner
+      key={`${openSession}-${leadId}`}
+      isOpen={isOpen}
+      isClosing={isClosing}
+      handleAnimationEnd={handleAnimationEnd}
+      onClose={onClose}
+      leadId={leadId}
+      dealIdCode={dealIdCode}
+      dealName={dealName}
+      onSuccess={onSuccess}
+    />
+  );
+}
+
+interface LostReasonModalInnerProps extends LostReasonModalProps {
+  isClosing: boolean;
+  handleAnimationEnd: (e: React.AnimationEvent) => void;
+}
+
+function LostReasonModalInner({
+  isOpen,
+  isClosing,
+  handleAnimationEnd,
+  onClose,
+  leadId,
+  dealIdCode,
+  dealName,
+  onSuccess,
+}: LostReasonModalInnerProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const [lostReason, setLostReason] = useState<LostReasonEnum>('Budget Incompatible');
   const [lostNotes, setLostNotes] = useState<string>('');
@@ -50,26 +90,21 @@ export function LostReasonModal({
   const containerRef = useRef<HTMLDivElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
 
-  // Reset form upon opening
   useEffect(() => {
-    if (isOpen) {
-      setLostReason('Budget Incompatible');
-      setLostNotes('');
-      setErrorMessage(null);
-      setTimeout(() => {
-        selectRef.current?.focus();
-      }, 50);
-    }
+    if (!isOpen) return undefined;
+    const focusTimer = setTimeout(() => {
+      selectRef.current?.focus();
+    }, 50);
+    return () => clearTimeout(focusTimer);
   }, [isOpen]);
 
-  // Trap focus & Escape dismissal
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        if (!isPending) onClose();
         return;
       }
 
@@ -94,16 +129,15 @@ export function LostReasonModal({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isPending, onClose]);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent): void => {
       e.preventDefault();
       setErrorMessage(null);
 
-      // Client validation for 'Other' reason requiring >= 10 chars
       if (lostReason === 'Other' && lostNotes.trim().length < 10) {
-        setErrorMessage('Detailed explanatory notes (minimum 10 characters) are required when selecting "Other".');
+        setErrorMessage('Explanatory notes (minimum 10 characters) are required when selecting "Other".');
         return;
       }
 
@@ -116,7 +150,7 @@ export function LostReasonModal({
           });
 
           if (!result.success || !result.data) {
-            setErrorMessage(result.error || 'Failed to update deal status to Lost.');
+            setErrorMessage(result.error || 'Failed to mark deal as Lost.');
             return;
           }
 
@@ -148,7 +182,7 @@ export function LostReasonModal({
           onClose();
         } catch (err) {
           setErrorMessage(
-            err instanceof Error ? err.message : 'An unexpected exception occurred.'
+            err instanceof Error ? err.message : 'An unexpected error occurred.'
           );
         }
       });
@@ -156,9 +190,8 @@ export function LostReasonModal({
     [leadId, lostReason, lostNotes, onSuccess, onClose]
   );
 
-  if (!shouldRender) return null;
-
   const requiresNotes = lostReason === 'Other';
+  const charCountValid = lostNotes.trim().length >= 10;
 
   return (
     <div
@@ -183,12 +216,7 @@ export function LostReasonModal({
             <div className={styles.badgeRow}>
               {dealIdCode && <span className={styles.dealIdPill}>{dealIdCode}</span>}
               <span className={`${styles.stageBadge} ${styles.lost}`}>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="15" y1="9" x2="9" y2="15" />
-                  <line x1="9" y1="9" x2="15" y2="15" />
-                </svg>
-                <span>Terminal Inactive</span>
+                <span>Closed Lost</span>
               </span>
             </div>
             <h2 id="lost-modal-title" className={styles.modalTitle}>
@@ -196,7 +224,7 @@ export function LostReasonModal({
             </h2>
             {dealName && (
               <p className={styles.modalSubtitle}>
-                Attributing commercial loss for <strong style={{ color: 'var(--admin-text-primary, #1f242f)' }}>{dealName}</strong>.
+                Recording loss details for <strong>{dealName}</strong>.
               </p>
             )}
           </div>
@@ -215,7 +243,7 @@ export function LostReasonModal({
           </button>
         </header>
 
-        <form onSubmit={handleSubmit}>
+        <form className={styles.modalForm} onSubmit={handleSubmit}>
           <div className={styles.modalBody}>
             <div className={`${styles.infoBanner} ${styles.danger}`}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -224,15 +252,15 @@ export function LostReasonModal({
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
               <span>
-                Closing a deal as Lost archives it from active pipeline metrics and marks it terminal.
-                Standardized loss attribution is mandatory for agency intelligence.
+                Closing a deal as Lost removes it from active pipeline forecasts and logs the selected
+                reason to the activity timeline.
               </span>
             </div>
 
             <div className={styles.formGroup}>
               <div className={styles.labelRow}>
                 <label htmlFor="lost-reason-select" className={styles.fieldLabel}>
-                  Standardized Lost Reason <span className={styles.required}>*</span>
+                  Lost Reason <span className={styles.required}>*</span>
                 </label>
               </div>
               <select
@@ -254,16 +282,13 @@ export function LostReasonModal({
             <div className={styles.formGroup}>
               <div className={styles.labelRow}>
                 <label htmlFor="lost-notes-textarea" className={styles.fieldLabel}>
-                  Explanatory Notes {requiresNotes ? <span className={styles.required}>* (Min 10 characters)</span> : '(Optional)'}
+                  Notes {requiresNotes ? <span className={styles.required}>* (Min 10 characters)</span> : '(Optional)'}
                 </label>
                 {requiresNotes && (
                   <span
-                    style={{
-                      fontSize: '0.72rem',
-                      color: lostNotes.trim().length >= 10 ? 'var(--admin-status-emerald-text, #065f46)' : 'var(--admin-status-rose-text, #991b1b)',
-                      fontFamily: 'var(--font-admin-code, monospace)',
-                      fontWeight: 600,
-                    }}
+                    className={`${styles.charCounter} ${
+                      charCountValid ? styles.charCounterValid : styles.charCounterError
+                    }`}
                   >
                     {lostNotes.trim().length}/10 chars
                   </span>
@@ -276,11 +301,11 @@ export function LostReasonModal({
                 onChange={(e) => setLostNotes(e.target.value)}
                 placeholder={
                   requiresNotes
-                    ? 'Specify detailed context explaining why this engagement could not be closed...'
-                    : 'Provide additional feedback or commercial rationale for future retrospective...'
+                    ? 'Explain why this deal did not close...'
+                    : 'Additional feedback or context for future review...'
                 }
                 className={`${styles.textareaInput} ${
-                  requiresNotes && lostNotes.trim().length > 0 && lostNotes.trim().length < 10
+                  requiresNotes && lostNotes.trim().length > 0 && !charCountValid
                     ? styles.hasError
                     : ''
                 }`}
@@ -288,8 +313,8 @@ export function LostReasonModal({
               />
               <span className={styles.fieldHint}>
                 {requiresNotes
-                  ? 'Policy Requirement: Selecting "Other" requires a minimum of 10 characters detailing the rationale.'
-                  : 'Recorded to the client timeline and executive deal notes.'}
+                  ? 'Selecting "Other" requires at least 10 characters explaining the reason.'
+                  : 'Recorded to the lead timeline and notes.'}
               </span>
             </div>
 
@@ -312,9 +337,9 @@ export function LostReasonModal({
             <button
               type="submit"
               className={`${styles.submitBtn} ${styles.danger}`}
-              disabled={isPending || (requiresNotes && lostNotes.trim().length < 10)}
+              disabled={isPending || (requiresNotes && !charCountValid)}
             >
-              {isPending && <div className={styles.spinner} />}
+              {isPending && <div className={styles.spinner} aria-hidden="true" />}
               <span>{isPending ? 'Closing Deal...' : 'Confirm Deal Lost'}</span>
             </button>
           </footer>

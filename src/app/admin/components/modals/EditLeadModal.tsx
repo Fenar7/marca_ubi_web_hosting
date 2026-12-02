@@ -2,8 +2,8 @@
 
 /**
  * @file EditLeadModal.tsx
- * @description Centered modal dialog for editing client contact coordinates, commercial scope,
- *              deal valuation, budget tier, and executive notes directly from the Client 360° Dossier.
+ * @description Nested centered modal dialog for editing client contact details, company info,
+ *              deal valuation, budget tier, and notes from the Client Dossier.
  *              Integrates with Server Action updateLeadDetailsAction.
  * @module app/admin/components/modals/EditLeadModal
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
@@ -124,11 +124,11 @@ function EditLeadModalInner({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isPending, onClose]);
 
-  // Focus Trapping: Confines keyboard Tab navigation to modal dialog when open
+  // Focus Trapping: Confines keyboard Tab navigation to enabled elements inside dialog
   useEffect(() => {
     if (!isOpen || !dialogRef.current) return;
     const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
     );
     if (focusables.length > 0) {
       focusables[0].focus();
@@ -137,7 +137,7 @@ function EditLeadModalInner({
     const handleTabKey = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || !dialogRef.current) return;
       const elements = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
       if (elements.length === 0) return;
       const first = elements[0];
@@ -158,11 +158,10 @@ function EditLeadModalInner({
 
   /**
    * Dispatches the atomic lead parameter update through updateLeadDetailsAction.
-   * Enforces non-destructive rollbacks on failure and updates local drawer cache optimistically.
+   * Propagates updated fields optimistically to the parent dossier on success.
    */
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
     setErrorMessage(null);
 
     startTransition(async () => {
@@ -196,7 +195,7 @@ function EditLeadModalInner({
           new CustomEvent('crm-toast', {
             detail: {
               type: 'success',
-              message: `Lead details updated successfully for ${lead.lead_id}`,
+              message: `Lead details updated for ${lead.lead_id}`,
             },
           })
         );
@@ -237,7 +236,7 @@ function EditLeadModalInner({
       }}
       role="dialog"
       aria-modal="true"
-      aria-label="Edit Commercial Scope & Lead Details"
+      aria-labelledby="edit-lead-modal-title"
     >
       <div
         ref={dialogRef}
@@ -247,7 +246,9 @@ function EditLeadModalInner({
         <header className={styles.modalHeader}>
           <div className={styles.headerTitleGroup}>
             <span className={styles.modalEyebrow}>Lead {lead.lead_id}</span>
-            <h3 className={styles.modalTitle}>Edit Commercial Scope & Details</h3>
+            <h2 id="edit-lead-modal-title" className={styles.modalTitle}>
+              Edit Lead Details
+            </h2>
           </div>
           <button
             type="button"
@@ -256,218 +257,231 @@ function EditLeadModalInner({
             className={styles.closeButton}
             aria-label="Close dialog"
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
         </header>
 
-        <form onSubmit={handleSubmit} className={styles.modalBody}>
-          {errorMessage && (
-            <div className={styles.errorBanner} role="alert">
-              {errorMessage}
-            </div>
-          )}
-
-          <div className={styles.sectionHeading}>Contact Coordinates</div>
-          <div className={styles.formGrid}>
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel} htmlFor="edit-name">
-                Primary Contact Name *
-              </label>
-              <input
-                id="edit-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={styles.inputField}
-                placeholder="e.g. Zayd Al-Hadi"
-              />
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel} htmlFor="edit-email">
-                Business Email
-              </label>
-              <input
-                id="edit-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={styles.inputField}
-                placeholder="zayd@client.com"
-              />
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel} htmlFor="edit-phone">
-                Direct Phone
-              </label>
-              <CountryPhoneInput
-                id="edit-phone"
-                value={phone}
-                onChange={setPhone}
-                defaultCountry="AE"
-                variant="admin"
-                disabled={isPending}
-              />
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel} htmlFor="edit-channel">
-                Preferred Channel
-              </label>
-              <select
-                id="edit-channel"
-                value={preferredChannel}
-                onChange={(e) => setPreferredChannel(e.target.value as PreferredChannel)}
-                className={styles.selectField}
-              >
-                {PREFERRED_CHANNELS.map((ch) => (
-                  <option key={ch} value={ch}>
-                    {ch}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className={styles.sectionHeading}>Organization & Market</div>
-          <div className={styles.formGrid}>
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel} htmlFor="edit-company">
-                Company Name
-              </label>
-              <input
-                id="edit-company"
-                type="text"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                className={styles.inputField}
-                placeholder="e.g. Acme Luxury Holdings"
-              />
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel} htmlFor="edit-website">
-                Company Website / Domain
-              </label>
-              <input
-                id="edit-website"
-                type="text"
-                value={companyWebsite}
-                onChange={(e) => setCompanyWebsite(e.target.value)}
-                className={styles.inputField}
-                placeholder="https://client.ae"
-              />
-            </div>
-
-            <div className={`${styles.fieldGroup} ${styles.fullWidth}`}>
-              <label className={styles.fieldLabel} htmlFor="edit-industry">
-                Industry / Sector
-              </label>
-              <input
-                id="edit-industry"
-                type="text"
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                className={styles.inputField}
-                placeholder="e.g. Luxury Real Estate, Private Equity"
-              />
-            </div>
-          </div>
-
-          <div className={styles.sectionHeading}>Commercial Scope & Terms</div>
-          <div className={styles.formGrid}>
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel} htmlFor="edit-category">
-                Service Scope Category
-              </label>
-              <select
-                id="edit-category"
-                value={serviceCategory}
-                onChange={(e) => setServiceCategory(e.target.value as ServiceCategory)}
-                className={styles.selectField}
-              >
-                {SERVICE_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel} htmlFor="edit-priority">
-                Commercial Priority
-              </label>
-              <select
-                id="edit-priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as LeadPriority)}
-                className={styles.selectField}
-              >
-                {LEAD_PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {p} Priority
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {canViewFinancials && (
-              <>
-                <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel} htmlFor="edit-valuation">
-                    Expected Valuation (₹)
-                  </label>
-                  <input
-                    id="edit-valuation"
-                    type="number"
-                    min="0"
-                    step="10000"
-                    value={expectedValue}
-                    onChange={(e) => setExpectedValue(Number(e.target.value) || 0)}
-                    className={styles.inputField}
-                  />
-                  <span className={styles.valuationPreview}>
-                    Formatted: {formatCurrencyLive(expectedValue)}
-                  </span>
-                </div>
-
-                <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel} htmlFor="edit-budget">
-                    Budget Tier Bracket
-                  </label>
-                  <select
-                    id="edit-budget"
-                    value={budgetBracket}
-                    onChange={(e) => setBudgetBracket(e.target.value)}
-                    className={styles.selectField}
-                  >
-                    {BUDGET_TIERS.map((tier) => (
-                      <option key={tier} value={tier}>
-                        {formatBudgetTierLabel(tier)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </>
+        <form onSubmit={handleSubmit} className={styles.modalForm}>
+          <div className={styles.modalBody}>
+            {errorMessage && (
+              <div className={styles.errorBanner} role="alert">
+                {errorMessage}
+              </div>
             )}
 
-            <div className={`${styles.fieldGroup} ${styles.fullWidth}`}>
-              <label className={styles.fieldLabel} htmlFor="edit-notes">
-                Executive Deal Notes
-              </label>
-              <textarea
-                id="edit-notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className={styles.textareaField}
-                placeholder="Key discovery takeaways, client motivations, budget flexibility, timeline requirements..."
-              />
+            <div className={styles.sectionHeading}>Contact Details</div>
+            <div className={styles.formGrid}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="edit-name">
+                  Contact Name <span className={styles.requiredMark}>*</span>
+                </label>
+                <input
+                  id="edit-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={styles.inputField}
+                  placeholder="Contact name"
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="edit-email">
+                  Email
+                </label>
+                <input
+                  id="edit-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={styles.inputField}
+                  placeholder="name@company.com"
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="edit-phone">
+                  Phone / WhatsApp
+                </label>
+                <CountryPhoneInput
+                  id="edit-phone"
+                  value={phone}
+                  onChange={setPhone}
+                  defaultCountry="IN"
+                  variant="admin"
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="edit-channel">
+                  Preferred Channel
+                </label>
+                <select
+                  id="edit-channel"
+                  value={preferredChannel}
+                  onChange={(e) => setPreferredChannel(e.target.value as PreferredChannel)}
+                  className={styles.selectField}
+                  disabled={isPending}
+                >
+                  {PREFERRED_CHANNELS.map((ch) => (
+                    <option key={ch} value={ch}>
+                      {ch}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className={styles.sectionHeading}>Company &amp; Market</div>
+            <div className={styles.formGrid}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="edit-company">
+                  Company
+                </label>
+                <input
+                  id="edit-company"
+                  type="text"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  className={styles.inputField}
+                  placeholder="Company name"
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="edit-website">
+                  Website
+                </label>
+                <input
+                  id="edit-website"
+                  type="text"
+                  value={companyWebsite}
+                  onChange={(e) => setCompanyWebsite(e.target.value)}
+                  className={styles.inputField}
+                  placeholder="https://company.com"
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className={`${styles.fieldGroup} ${styles.fullWidth}`}>
+                <label className={styles.fieldLabel} htmlFor="edit-industry">
+                  Industry
+                </label>
+                <input
+                  id="edit-industry"
+                  type="text"
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  className={styles.inputField}
+                  placeholder="Industry or sector"
+                  disabled={isPending}
+                />
+              </div>
+            </div>
+
+            <div className={styles.sectionHeading}>Deal Scope &amp; Terms</div>
+            <div className={styles.formGrid}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="edit-category">
+                  Service Category
+                </label>
+                <select
+                  id="edit-category"
+                  value={serviceCategory}
+                  onChange={(e) => setServiceCategory(e.target.value as ServiceCategory)}
+                  className={styles.selectField}
+                  disabled={isPending}
+                >
+                  {SERVICE_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="edit-priority">
+                  Priority
+                </label>
+                <select
+                  id="edit-priority"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as LeadPriority)}
+                  className={styles.selectField}
+                  disabled={isPending}
+                >
+                  {LEAD_PRIORITIES.map((p) => (
+                    <option key={p} value={p}>
+                      {p} Priority
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {canViewFinancials && (
+                <>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor="edit-valuation">
+                      Deal Value (INR)
+                    </label>
+                    <input
+                      id="edit-valuation"
+                      type="number"
+                      min="0"
+                      step="10000"
+                      value={expectedValue}
+                      onChange={(e) => setExpectedValue(Number(e.target.value) || 0)}
+                      className={styles.inputField}
+                      disabled={isPending}
+                    />
+                    <span className={styles.valuationPreview}>
+                      Formatted: {formatCurrencyLive(expectedValue)}
+                    </span>
+                  </div>
+
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor="edit-budget">
+                      Budget Bracket
+                    </label>
+                    <select
+                      id="edit-budget"
+                      value={budgetBracket}
+                      onChange={(e) => setBudgetBracket(e.target.value)}
+                      className={styles.selectField}
+                      disabled={isPending}
+                    >
+                      {BUDGET_TIERS.map((tier) => (
+                        <option key={tier} value={tier}>
+                          {formatBudgetTierLabel(tier)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
+
+              <div className={`${styles.fieldGroup} ${styles.fullWidth}`}>
+                <label className={styles.fieldLabel} htmlFor="edit-notes">
+                  Notes
+                </label>
+                <textarea
+                  id="edit-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className={styles.textareaField}
+                  placeholder="Discovery takeaways, budget flexibility, or timeline requirements..."
+                  disabled={isPending}
+                />
+              </div>
             </div>
           </div>
 
@@ -485,7 +499,8 @@ function EditLeadModalInner({
               disabled={isPending}
               className={styles.saveButton}
             >
-              {isPending ? 'Saving Changes...' : 'Save Lead Scope'}
+              {isPending && <span className={styles.buttonSpinner} aria-hidden="true" />}
+              <span>{isPending ? 'Saving...' : 'Save Changes'}</span>
             </button>
           </footer>
         </form>

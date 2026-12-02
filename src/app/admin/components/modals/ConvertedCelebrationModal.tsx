@@ -2,11 +2,10 @@
 
 /**
  * @file ConvertedCelebrationModal.tsx
- * @description Guarded modal component enforcing commercial contract terms,
- *              final signed revenue valuation, and payment schedules before
- *              transitioning a deal to Converted (Won).
- *              Triggers 60fps luxury canvas celebration confetti and enforces
- *              post-conversion record locking for non-admin roles (PRD §15.18).
+ * @description Modal component capturing signed contract value, contract date,
+ *              and payment terms before converting a deal to Won.
+ *              Triggers canvas confetti on conversion and links directly to the
+ *              provisioned Client Work record.
  * @module app/admin/components/modals/ConvertedCelebrationModal
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -59,7 +58,6 @@ export function ConvertedCelebrationModal({
     exitDurationMs: 160,
   });
 
-  // Monotonic session counter incremented only on false -> true open transitions so closing preserves key during exit animation
   const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
   const [openSession, setOpenSession] = useState<number>(isOpen ? 1 : 0);
   if (isOpen !== prevIsOpen) {
@@ -137,14 +135,13 @@ function ConvertedCelebrationModalInner({
     };
   }, [isOpen]);
 
-  // Trap focus & Escape dismissal
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        if (!isPending) onClose();
         return;
       }
 
@@ -169,9 +166,8 @@ function ConvertedCelebrationModalInner({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isPending, onClose]);
 
-  // High-performance canvas particle confetti animation
   const triggerConfetti = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -181,7 +177,7 @@ function ConvertedCelebrationModalInner({
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
 
-    const colors = ['#ea002a', '#10b981', '#f97316', '#4f46e5', '#d97706'];
+    const colors = ['#ea002a', '#111111', '#454542', '#d97706', '#065f46'];
     const particles: Particle[] = [];
     const count = 75;
 
@@ -208,7 +204,7 @@ function ConvertedCelebrationModalInner({
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.22; // gravity
+        p.vy += 0.22;
         p.rotation += p.rotationSpeed;
         p.alpha -= 0.012;
 
@@ -249,7 +245,7 @@ function ConvertedCelebrationModalInner({
 
       const numRevenue = typeof finalRevenue === 'number' ? finalRevenue : parseFloat(finalRevenue);
       if (isNaN(numRevenue) || numRevenue <= 0) {
-        setErrorMessage('Final contract value must be a positive number greater than zero.');
+        setErrorMessage('Final contract value must be greater than zero.');
         return;
       }
 
@@ -259,7 +255,7 @@ function ConvertedCelebrationModalInner({
       }
 
       if (!paymentTerms || paymentTerms.trim().length < 3) {
-        setErrorMessage('Commercial payment terms are required (minimum 3 characters).');
+        setErrorMessage('Payment terms are required (minimum 3 characters).');
         return;
       }
 
@@ -281,7 +277,6 @@ function ConvertedCelebrationModalInner({
           setIsConvertedSuccess(true);
           setSpawnedProjectCode(result.data.projectCode || null);
           setSpawnedWorkId(result.data.workId || null);
-          // Trigger celebratory confetti animation
           triggerConfetti();
 
           if (typeof window !== 'undefined') {
@@ -290,8 +285,8 @@ function ConvertedCelebrationModalInner({
                 detail: {
                   type: 'success',
                   message: result.data.projectCode
-                    ? `Deal Won for ${formatCurrency(numRevenue)}! Spawned Project ${result.data.projectCode}.`
-                    : `Deal Won for ${formatCurrency(numRevenue)}! Record locked.`,
+                    ? `Deal Won for ${formatCurrency(numRevenue)}! Project ${result.data.projectCode} created.`
+                    : `Deal Won for ${formatCurrency(numRevenue)}!`,
                 },
               })
             );
@@ -321,7 +316,7 @@ function ConvertedCelebrationModalInner({
           }, 3200);
         } catch (err) {
           setErrorMessage(
-            err instanceof Error ? err.message : 'An unexpected exception occurred during conversion.'
+            err instanceof Error ? err.message : 'An unexpected error occurred during conversion.'
           );
         }
       });
@@ -356,11 +351,7 @@ function ConvertedCelebrationModalInner({
             <div className={styles.badgeRow}>
               {dealIdCode && <span className={styles.dealIdPill}>{dealIdCode}</span>}
               <span className={`${styles.stageBadge} ${styles.converted}`}>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                  <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
-                <span>Terminal Won</span>
+                <span>Deal Won</span>
               </span>
             </div>
             <h2 id="converted-modal-title" className={styles.modalTitle}>
@@ -368,7 +359,7 @@ function ConvertedCelebrationModalInner({
             </h2>
             {dealName && (
               <p className={styles.modalSubtitle}>
-                Finalizing agency engagement agreement for <strong>{dealName}</strong>.
+                Finalizing agreement details for <strong>{dealName}</strong>.
               </p>
             )}
           </div>
@@ -387,25 +378,24 @@ function ConvertedCelebrationModalInner({
           </button>
         </header>
 
-        <form onSubmit={handleSubmit}>
+        <form className={styles.modalForm} onSubmit={handleSubmit}>
           <div className={styles.modalBody}>
-            {/* Post-Conversion Lock Notice */}
             <div className={`${styles.infoBanner} ${styles.lockNotice}`}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
               <span>
-                <strong>State Machine Record Locking:</strong> Converting this deal marks it read-only
-                for Sales Executives and Sales Managers. Only System Administrators can modify terms
-                post-conversion.
+                <strong>Post-Conversion Lock:</strong> Converting this deal makes commercial terms
+                read-only for Sales Executives and Sales Managers. Only Administrators can edit terms
+                after conversion.
               </span>
             </div>
 
             <div className={styles.formGroup}>
               <div className={styles.labelRow}>
                 <label htmlFor="final-revenue-input" className={styles.fieldLabel}>
-                  Final Signed Contract Value <span className={styles.required}>*</span>
+                  Final Contract Value (INR) <span className={styles.required}>*</span>
                 </label>
                 {numericRev > 0 && (
                   <span className={styles.livePreviewPill}>
@@ -435,7 +425,7 @@ function ConvertedCelebrationModalInner({
                 />
               </div>
               <span className={styles.fieldHint}>
-                Enter the exact agreed contract amount before taxation.
+                Enter the agreed contract amount before tax.
               </span>
             </div>
 
@@ -456,45 +446,45 @@ function ConvertedCelebrationModalInner({
 
             <div className={styles.formGroup}>
               <label htmlFor="payment-terms-input" className={styles.fieldLabel}>
-                Commercial Payment Terms <span className={styles.required}>*</span>
+                Payment Terms <span className={styles.required}>*</span>
               </label>
               <input
                 id="payment-terms-input"
                 type="text"
                 value={paymentTerms}
                 onChange={(e) => setPaymentTerms(e.target.value)}
-                placeholder="e.g. 50% upfront retainer, 50% upon deployment"
+                placeholder="50% upfront retainer, 50% upon deployment"
                 className={styles.textInput}
                 disabled={isPending || isConvertedSuccess}
                 required
               />
               <span className={styles.fieldHint}>
-                Milestone or retainer schedules governing agency billing.
+                Milestone or retainer schedule for billing.
               </span>
             </div>
 
             <div className={styles.formGroup}>
               <label htmlFor="conversion-notes-textarea" className={styles.fieldLabel}>
-                Executive Conversion Notes (Optional)
+                Handover Notes (Optional)
               </label>
               <textarea
                 id="conversion-notes-textarea"
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Include commercial stipulations, kickoff milestones, or executive handover instructions..."
+                placeholder="Contract notes, kickoff milestones, or delivery instructions..."
                 className={styles.textareaInput}
                 disabled={isPending || isConvertedSuccess}
               />
             </div>
 
             {isConvertedSuccess && (
-              <div className={styles.infoBanner} role="status">
+              <div className={`${styles.infoBanner} ${styles.lockNotice}`} role="status">
                 <span>
-                  <strong>Client Work Provisioned{spawnedProjectCode ? ` (${spawnedProjectCode})` : ''}:</strong>{' '}
-                  Project board initialized cleanly.{' '}
+                  <strong>Client Work Created{spawnedProjectCode ? ` (${spawnedProjectCode})` : ''}:</strong>{' '}
+                  Project board initialized.{' '}
                   <Link
-                    href={spawnedWorkId ? `/admin/works?workId=${encodeURIComponent(spawnedWorkId)}` : '/admin/works'}
+                    href={spawnedWorkId ? `/admin/works/${encodeURIComponent(spawnedWorkId)}` : '/admin/works'}
                     className={styles.celebrationWorksLink}
                   >
                     <span>View Project in Client Works</span>
@@ -538,8 +528,8 @@ function ConvertedCelebrationModalInner({
                   className={`${styles.submitBtn} ${styles.success}`}
                   disabled={isPending || numericRev <= 0}
                 >
-                  {isPending && <div className={styles.spinner} />}
-                  <span>{isPending ? 'Converting Deal...' : 'Confirm Conversion & Lock'}</span>
+                  {isPending && <div className={styles.spinner} aria-hidden="true" />}
+                  <span>{isPending ? 'Converting Deal...' : 'Confirm Conversion'}</span>
                 </button>
               </>
             )}

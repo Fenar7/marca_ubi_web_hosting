@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 .headerContainerMain {
   border: 0.0625rem solid rgba($white, 0);
   border-left: 0;

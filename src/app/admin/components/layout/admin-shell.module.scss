@@ -36,6 +36,8 @@
 }
 
 .contentContainer {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: var(--admin-page-max-width, 1720px);
   min-width: 0;

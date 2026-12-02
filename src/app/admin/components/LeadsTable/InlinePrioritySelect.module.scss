@@ -14,7 +14,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: var(--font-admin-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.2rem 0.55rem;
@@ -138,7 +138,7 @@
 }
 
 .popoverHeader {
-  font-family: var(--font-admin-sans, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -160,7 +160,7 @@
   background: transparent;
   border: none;
   color: var(--admin-text-primary, #1f242f);
-  font-family: var(--font-admin-sans, sans-serif);
+  font-family: var(--font-admin-primary);
   font-size: 0.74rem;
   cursor: pointer;
   text-align: left;

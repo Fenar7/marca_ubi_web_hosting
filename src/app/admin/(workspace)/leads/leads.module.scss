@@ -60,23 +60,23 @@
 }
 
 .newLeadHeaderBtn {
-  background: #111111;
-  border-color: #111111;
-  color: #ffffff;
+  background: var(--admin-btn-primary-bg, #ea002a);
+  border-color: var(--admin-btn-primary-hover, #c40023);
+  color: var(--admin-btn-primary-text, #ffffff);
 
-  &:hover {
-    background: #222222;
-    border-color: #222222;
+  &:hover:not(:disabled) {
+    background: var(--admin-btn-primary-hover, #c40023);
+    border-color: var(--admin-btn-primary-hover, #c40023);
   }
 }
 
 .leadShortcutBadge {
   padding: 3px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 4px;
-  font: 400 0.625rem var(--font-admin-mono, monospace);
+  font: 400 0.625rem var(--font-admin-code, monospace);
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .inboxWorkspace {

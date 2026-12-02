@@ -1,3 +1,5 @@
+@use "../../styles/client-mixins.scss" as *;
+
 .our-values-section-container {
   background-color: #121212;
   isolation: isolate;
