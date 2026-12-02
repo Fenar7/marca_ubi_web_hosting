@@ -36,6 +36,10 @@ export default function RootNotFound(): React.ReactElement {
       <div
         className={styles.card}
         style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          gap: '16px',
           width: '100%',
           maxWidth: '460px',
           boxSizing: 'border-box',

@@ -20,19 +20,29 @@ export default function WorkspaceNotFound(): React.ReactElement {
       aria-labelledby="workspace-not-found-title"
       style={{
         display: 'flex',
+        flex: '1 1 auto',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: '60vh',
         width: '100%',
+        padding: '24px 16px',
         boxSizing: 'border-box',
       }}
     >
       <div
         className={styles.card}
         style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          gap: '16px',
           width: '100%',
           maxWidth: '460px',
+          backgroundColor: '#ffffff',
+          border: '1px solid #e5e5e1',
+          borderRadius: '12px',
+          padding: 'clamp(20px, 4vw, 32px)',
           boxSizing: 'border-box',
         }}
       >

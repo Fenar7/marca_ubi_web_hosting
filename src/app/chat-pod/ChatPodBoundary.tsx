@@ -24,7 +24,11 @@ export default async function ChatPodBoundary() {
     headerList.get("x-matched-path") ||
     headerList.get("next-url") ||
     "";
-  if (requestPath.startsWith("/admin")) {
+  if (
+    requestPath.startsWith("/admin") ||
+    requestPath.includes("_not-found") ||
+    headerList.get("x-matched-path")?.includes("_not-found")
+  ) {
     return null;
   }
 
