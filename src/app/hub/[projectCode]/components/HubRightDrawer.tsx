@@ -8,7 +8,7 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
 import { sendHubMessageAction } from '@/app/actions/client-hub-messaging';
 import type { HubMessageItem as HubMessageRecord } from '@/types/client-hub';
 import { HubMessageItem } from './HubMessageItem';
@@ -38,6 +38,17 @@ export function HubRightDrawer({
   const [replyBody, setReplyBody] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   function handleSendReply(event: React.FormEvent): void {
     event.preventDefault();

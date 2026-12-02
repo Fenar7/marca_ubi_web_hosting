@@ -10,7 +10,7 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useCallback, useState, useTransition } from 'react';
+import React, { useCallback, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   createMonitoredDirectThreadAction,
@@ -69,6 +69,18 @@ export function HubWorkspaceClient({
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!mobileRailOpen) return;
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileRailOpen(false);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileRailOpen]);
 
   // Sync updated server props on router.refresh() cleanly using React 19 render-time check.
   const [prevProjectProps, setPrevProjectProps] = useState({

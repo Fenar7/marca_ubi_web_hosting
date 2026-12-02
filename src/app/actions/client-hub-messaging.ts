@@ -1026,6 +1026,18 @@ export async function loadHubChannelFeedAction(rawInput: {
     return { success: false, code: 'VALIDATION_ERROR', error: 'Invalid project or channel ID.' };
   }
 
+  let actor: ActiveHubActor;
+  try {
+    actor = await resolveActiveHubActor();
+  } catch (err) {
+    return { success: false, code: 'UNAUTHORIZED', error: (err as Error).message };
+  }
+
+  const access = await resolveChannelAccess(rawInput.workId, rawInput.channelId, actor);
+  if (!access.ok) {
+    return access.error;
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('get_hub_channel_feed', {
     p_channel_id: rawInput.channelId,
@@ -1058,6 +1070,18 @@ export async function loadHubThreadRepliesAction(rawInput: {
     !UUID_PATTERN.test(rawInput.parentMessageId)
   ) {
     return { success: false, code: 'VALIDATION_ERROR', error: 'Invalid thread identifiers.' };
+  }
+
+  let actor: ActiveHubActor;
+  try {
+    actor = await resolveActiveHubActor();
+  } catch (err) {
+    return { success: false, code: 'UNAUTHORIZED', error: (err as Error).message };
+  }
+
+  const access = await resolveChannelAccess(rawInput.workId, rawInput.channelId, actor);
+  if (!access.ok) {
+    return access.error;
   }
 
   const supabase = await createClient();
