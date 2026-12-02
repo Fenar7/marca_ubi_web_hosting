@@ -67,6 +67,14 @@ export function VoiceRecorderComposer({
         token?: string;
       };
 
+      if (slotRes.status === 413) {
+        setErrorMsg(
+          slotJson.error ??
+            'Storage quota exceeded (800 MiB limit). Contact Marca Ubi Support or clear old media.'
+        );
+        return;
+      }
+
       if (!slotRes.ok || !slotJson.storagePath || !slotJson.token) {
         setErrorMsg(slotJson.error ?? 'Voice upload slot denied.');
         return;

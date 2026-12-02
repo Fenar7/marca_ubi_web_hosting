@@ -47,6 +47,13 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const { workId, channelId, mimeType, byteSize } = parsed.data;
+  const { data: canWrite } = await supabase.rpc('can_write_hub_channel', {
+    p_channel_id: channelId,
+  });
+  if (!canWrite) {
+    return NextResponse.json({ error: 'Forbidden: channel write access denied.' }, { status: 403 });
+  }
+
   const ext = extensionForMime(mimeType);
   const storagePath = `${workId.toLowerCase()}/${channelId.toLowerCase()}/${crypto.randomUUID()}.${ext}`;
 

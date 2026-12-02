@@ -41,7 +41,10 @@ export function VoiceWaveformPlayer({
       setIsPlaying(false);
     } else {
       audio.playbackRate = SPEEDS[speedIndex];
-      void audio.play();
+      void audio.play().catch((err) => {
+        console.error('[VoiceWaveformPlayer] Playback failed:', err);
+        setIsPlaying(false);
+      });
       setIsPlaying(true);
     }
   }
@@ -56,7 +59,12 @@ export function VoiceWaveformPlayer({
 
   return (
     <div className={styles.playerBox}>
-      <button type="button" className={styles.playBtn} onClick={togglePlay}>
+      <button
+        type="button"
+        className={styles.playBtn}
+        onClick={togglePlay}
+        aria-label={isPlaying ? 'Pause voice note' : 'Play voice note'}
+      >
         {isPlaying ? 'Pause' : 'Play'}
       </button>
 
@@ -71,7 +79,12 @@ export function VoiceWaveformPlayer({
       </div>
 
       <span className={styles.duration}>{label}</span>
-      <button type="button" className={styles.speedBtn} onClick={cycleSpeed}>
+      <button
+        type="button"
+        className={styles.speedBtn}
+        onClick={cycleSpeed}
+        aria-label={`Playback speed ${SPEEDS[speedIndex]}x`}
+      >
         {SPEEDS[speedIndex]}x
       </button>
 

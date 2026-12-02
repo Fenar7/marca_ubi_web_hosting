@@ -7872,9 +7872,9 @@
     "semantic_hash": ""
   },
   "src/app/api/hub/media/upload-url/route.ts": {
-    "mtime": 1796243357.2941008,
-    "seen": 1796243841.94861,
-    "ast_hash": "27518311690cc3663cea12d6ae963bb7",
+    "mtime": 1796244033.769143,
+    "seen": 1796244420.905823,
+    "ast_hash": "4d0dd80080659573aa2345f487e9bad9",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/GoogleDriveCard.tsx": {
@@ -7890,15 +7890,15 @@
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/VoiceRecorderComposer.tsx": {
-    "mtime": 1796243400.3842995,
-    "seen": 1796243841.9744408,
-    "ast_hash": "b4e717fe91ad3012fc9a1cdcb7524abb",
+    "mtime": 1796244031.1933155,
+    "seen": 1796244420.9353774,
+    "ast_hash": "d67e597af87e1628d44f6d37c0076476",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/VoiceWaveformPlayer.tsx": {
-    "mtime": 1796243407.0278409,
-    "seen": 1796243841.9744408,
-    "ast_hash": "110ac2cfb21af8c5ca34b76497005e7c",
+    "mtime": 1796244027.5066936,
+    "seen": 1796244420.9353774,
+    "ast_hash": "4092bc1c22070a28077e582fa02987e4",
     "semantic_hash": ""
   },
   "src/app/hub/lib/voice-recorder.ts": {
@@ -7935,6 +7935,18 @@
     "mtime": 1796243577.3880906,
     "seen": 1796243842.0299168,
     "ast_hash": "fce0a59e20b149745d89e23f0fdd3488",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/pr_sprint_5.md": {
+    "mtime": 1796243811.163308,
+    "seen": 1796244421.0176558,
+    "ast_hash": "4e305eb5ca97905c7ca2d8e8f44c38e6",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/sprint_5_forensic_audit_report.md": {
+    "mtime": 1796244094.4911373,
+    "seen": 1796244421.0186944,
+    "ast_hash": "f341be6d44276b39161e99c017b4a9eb",
     "semantic_hash": ""
   },
   "package-lock.json": {
