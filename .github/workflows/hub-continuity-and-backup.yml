@@ -1,0 +1,58 @@
+name: Client Hub Continuity & Encrypted Backup
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    # Keepalive & stale media sweep every 48 hours at 03:00 UTC
+    - cron: '0 3 */2 * *'
+    # Weekly encrypted PostgreSQL custom backup every Sunday at 04:00 UTC
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+jobs:
+  keepalive-and-sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invoke Hub Keepalive & Stale Media Sweep
+        env:
+          SITE_URL: ${{ secrets.PRODUCTION_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Skipping remote ping: PRODUCTION_SITE_URL or CRON_SECRET secret not configured."
+            exit 0
+          fi
+          curl -fsS -X POST "${SITE_URL%/}/api/hub/cron/keepalive-and-sweep" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Content-Type: application/json"
+
+  weekly-encrypted-backup:
+    runs-on: ubuntu-latest
+    if: github.event.schedule == '0 4 * * 0' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Install PostgreSQL Client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Run pg_dump --format=custom and Encrypt Backup
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.HUB_BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "Skipping backup: SUPABASE_DB_URL or HUB_BACKUP_PASSPHRASE secret not configured."
+            exit 0
+          fi
+          STAMP=$(date -u +%Y%m%d_%H%M%S)
+          pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl -f "hub_backup_${STAMP}.dump"
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in "hub_backup_${STAMP}.dump" -out "hub_backup_${STAMP}.dump.enc" -pass env:BACKUP_PASSPHRASE
+          rm -f "hub_backup_${STAMP}.dump"
+
+      - name: Upload Encrypted Backup Artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        if: hashFiles('hub_backup_*.dump.enc') != ''
+        with:
+          name: client-hub-weekly-backup
+          path: hub_backup_*.dump.enc
+          retention-days: 30
