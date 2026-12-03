@@ -680,7 +680,7 @@ export async function clientRespondDeliverableAction(
     const cardBody =
       decision === 'client_approved'
         ? `${actionLabel}: "${taskRow.title}" signed off by ${memberRow.public_display_alias}.`
-        : `${actionLabel}: "${taskRow.title}" — ${revisionFeedback?.trim()}`;
+        : `${actionLabel}: "${taskRow.title}": ${revisionFeedback?.trim()}`;
 
     await adminClient.from('hub_messages').insert({
       channel_id: generalChannel.id,
@@ -753,6 +753,17 @@ export async function addTaskInternalNoteAction(
         error: 'Only active project squad staff may write internal task notes.',
       };
     }
+  }
+
+  const { data: taskRow } = await adminClient
+    .from('work_tasks')
+    .select('id')
+    .eq('id', taskId)
+    .eq('work_id', workId)
+    .maybeSingle();
+
+  if (!taskRow) {
+    return { success: false, code: 'NOT_FOUND', error: 'Task not found for this project.' };
   }
 
   const { data: created, error: insErr } = await adminClient

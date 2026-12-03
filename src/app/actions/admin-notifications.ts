@@ -315,7 +315,7 @@ export async function getAdminHubNotificationsFeedAction(): Promise<
       title: `${esc.escalation_code} · ${esc.subject}`,
       preview: truncatePreview(esc.description),
       severity: esc.severity === 'critical' || esc.severity === 'high' ? 'critical' : 'warning',
-      href: '/admin/hub-inbox',
+      href: `/admin/client-hub?tab=escalations&workId=${esc.work_id}`,
       created_at: esc.created_at,
     });
   }
@@ -338,7 +338,7 @@ export async function getAdminHubNotificationsFeedAction(): Promise<
         title: `DLP ${incidentLabel} (${actionLabel})`,
         preview: truncatePreview(dlp.raw_excerpt),
         severity: dlp.action_taken === 'blocked' ? 'critical' : 'warning',
-        href: '/admin/hub-inbox',
+        href: `/admin/client-hub?tab=dlp&workId=${dlp.work_id}`,
         created_at: dlp.created_at,
       });
     }

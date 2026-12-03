@@ -9,11 +9,12 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useEffect, useState, useTransition } from 'react';
+import React, { useEffect, useRef, useState, useTransition } from 'react';
 import {
   provisionClientHubSeatAction,
   toggleClientHubAction,
 } from '@/app/actions/client-hub-admin';
+import { HubInviteCard } from '@/app/admin/components/client-hub/HubInviteCard';
 import { generateStrongHubPassword } from '@/app/admin/components/client-hub/hub-password-utils';
 import unifiedStyles from '@/app/admin/components/modals/UnifiedModal.module.scss';
 import type {
@@ -38,12 +39,21 @@ export function ClientHubGuidedWizardModal({
   onClose,
   onCompleted,
 }: ClientHubGuidedWizardModalProps): React.ReactElement | null {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  const resolvedInitialWorkId = initialWorkId || projects[0]?.work_id || '';
+  const initialProject =
+    projects.find((p) => p.work_id === resolvedInitialWorkId) ?? projects[0] ?? null;
+
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [selectedWorkId, setSelectedWorkId] = useState<string>(
-    initialWorkId || projects[0]?.work_id || ''
+  const [selectedWorkId, setSelectedWorkId] = useState<string>(resolvedInitialWorkId);
+  const [dlpMode, setDlpMode] = useState<HubDlpClientMode>(
+    initialProject?.dlp_client_mode ?? 'hard_redact'
   );
-  const [dlpMode, setDlpMode] = useState<HubDlpClientMode>('hard_redact');
-  const [canSeeFullTeamNames, setCanSeeFullTeamNames] = useState(false);
+  const [canSeeFullTeamNames, setCanSeeFullTeamNames] = useState(
+    initialProject?.can_see_full_team_names ?? false
+  );
 
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
@@ -52,20 +62,72 @@ export function ClientHubGuidedWizardModal({
     'client_primary'
   );
   const [password, setPassword] = useState(() => generateStrongHubPassword(14));
-  const [canAccessFinancials, setCanAccessFinancials] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [canAccessFinancials, setCanAccessFinancials] = useState(true);
   const [canFileEscalations, setCanFileEscalations] = useState(true);
 
   const [credentials, setCredentials] = useState<ClientInviteCredentials | null>(null);
-  const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  const [prevInitialWorkId, setPrevInitialWorkId] = useState(initialWorkId);
+  const [prevSelectedWorkId, setPrevSelectedWorkId] = useState(selectedWorkId);
+
+  if (isOpen !== prevIsOpen || initialWorkId !== prevInitialWorkId) {
+    setPrevIsOpen(isOpen);
+    setPrevInitialWorkId(initialWorkId);
+    if (isOpen) {
+      const nextWorkId = initialWorkId || projects[0]?.work_id || '';
+      const nextProject = projects.find((p) => p.work_id === nextWorkId) ?? projects[0] ?? null;
+      setStep(1);
+      setSelectedWorkId(nextWorkId);
+      setPrevSelectedWorkId(nextWorkId);
+      setDlpMode(nextProject?.dlp_client_mode ?? 'hard_redact');
+      setCanSeeFullTeamNames(nextProject?.can_see_full_team_names ?? false);
+      setEmail('');
+      setFullName('');
+      setPublicDisplayAlias('');
+      setMemberRole('client_primary');
+      setPassword(generateStrongHubPassword(14));
+      setShowPassword(false);
+      setCanAccessFinancials(true);
+      setCanFileEscalations(true);
+      setCredentials(null);
+      setErrorMsg(null);
+    }
+  } else if (isOpen && selectedWorkId !== prevSelectedWorkId) {
+    setPrevSelectedWorkId(selectedWorkId);
+    const nextProject = projects.find((p) => p.work_id === selectedWorkId) ?? projects[0] ?? null;
+    setDlpMode(nextProject?.dlp_client_mode ?? 'hard_redact');
+    setCanSeeFullTeamNames(nextProject?.can_see_full_team_names ?? false);
+  }
+
   useEffect(() => {
     if (!isOpen) return;
+    closeBtnRef.current?.focus();
+
     function handleKeyDown(event: KeyboardEvent): void {
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -77,6 +139,7 @@ export function ClientHubGuidedWizardModal({
   }
 
   const activeProject = projects.find((p) => p.work_id === selectedWorkId) ?? projects[0] ?? null;
+  const isPrimaryRole = memberRole === 'client_primary';
 
   function handleActivateHub(): void {
     if (!activeProject) {
@@ -104,6 +167,14 @@ export function ClientHubGuidedWizardModal({
     if (!activeProject) return;
     setErrorMsg(null);
 
+    if (password.length < 10) {
+      setErrorMsg('Password must be at least 10 characters.');
+      return;
+    }
+
+    const effectiveFinancials = isPrimaryRole ? true : canAccessFinancials;
+    const effectiveEscalations = isPrimaryRole ? true : canFileEscalations;
+
     startTransition(async () => {
       const res = await provisionClientHubSeatAction({
         workId: activeProject.work_id,
@@ -112,8 +183,8 @@ export function ClientHubGuidedWizardModal({
         publicDisplayAlias: publicDisplayAlias.trim() || fullName.trim(),
         memberRole,
         password,
-        canAccessFinancials,
-        canFileEscalations,
+        canAccessFinancials: effectiveFinancials,
+        canFileEscalations: effectiveEscalations,
       });
 
       if (!res.success || !res.data) {
@@ -127,23 +198,6 @@ export function ClientHubGuidedWizardModal({
     });
   }
 
-  async function handleCopyCredentials(): Promise<void> {
-    if (!credentials) return;
-    const text = [
-      `Marca Ubi Client Hub Access (${credentials.projectCode})`,
-      `Portal URL: ${credentials.hubLoginUrl}`,
-      `Email: ${credentials.email}`,
-      `Password: ${credentials.password}`,
-    ].join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setErrorMsg('Clipboard unavailable. Copy the credentials manually.');
-    }
-  }
-
   return (
     <div
       className={unifiedStyles.modalOverlay}
@@ -153,6 +207,7 @@ export function ClientHubGuidedWizardModal({
       }}
     >
       <div
+        ref={dialogRef}
         className={unifiedStyles.modalDialog}
         role="dialog"
         aria-modal="true"
@@ -166,6 +221,7 @@ export function ClientHubGuidedWizardModal({
             </h2>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             className={unifiedStyles.closeButton}
             onClick={onClose}
@@ -232,7 +288,7 @@ export function ClientHubGuidedWizardModal({
                   value={dlpMode}
                   onChange={(e) => setDlpMode(e.target.value as HubDlpClientMode)}
                 >
-                  <option value="hard_redact">Hard Redact (Replace PII automatically)</option>
+                  <option value="hard_redact">Hard Redact (Block &amp; Mask Contact Info)</option>
                   <option value="flag_and_alert">Flag &amp; Alert (Log incident for review)</option>
                 </select>
               </div>
@@ -303,11 +359,16 @@ export function ClientHubGuidedWizardModal({
                   id="wizard-client-role"
                   className={styles.select}
                   value={memberRole}
-                  onChange={(e) =>
-                    setMemberRole(e.target.value as 'client_primary' | 'client_stakeholder')
-                  }
+                  onChange={(e) => {
+                    const nextRole = e.target.value as 'client_primary' | 'client_stakeholder';
+                    setMemberRole(nextRole);
+                    if (nextRole === 'client_primary') {
+                      setCanAccessFinancials(true);
+                      setCanFileEscalations(true);
+                    }
+                  }}
                 >
-                  <option value="client_primary">Client Primary (Lead Decision Maker)</option>
+                  <option value="client_primary">Client Primary (Sign-Off Authority)</option>
                   <option value="client_stakeholder">Client Stakeholder (Observer / Reviewer)</option>
                 </select>
               </div>
@@ -319,18 +380,30 @@ export function ClientHubGuidedWizardModal({
                 <div className={styles.passwordRow}>
                   <input
                     id="wizard-client-password"
-                    type="text"
+                    type={showPassword ? 'text' : 'password'}
                     required
                     minLength={10}
-                    className={styles.input}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    className={`${styles.input} ${styles.passwordInput}`}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    style={{ flex: 1 }}
                   />
                   <button
                     type="button"
                     className={styles.secondaryBtn}
-                    onClick={() => setPassword(generateStrongHubPassword(14))}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? 'Hide' : 'Reveal'}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => {
+                      setPassword(generateStrongHubPassword(14));
+                      setShowPassword(true);
+                    }}
                   >
                     Regenerate
                   </button>
@@ -340,19 +413,27 @@ export function ClientHubGuidedWizardModal({
               <label className={styles.checkRow}>
                 <input
                   type="checkbox"
-                  checked={canAccessFinancials}
+                  checked={isPrimaryRole ? true : canAccessFinancials}
+                  disabled={isPending || isPrimaryRole}
                   onChange={(e) => setCanAccessFinancials(e.target.checked)}
                 />
-                <span>Grant access to confidential #financials channel</span>
+                <span>
+                  Grant access to confidential #financials channel
+                  {isPrimaryRole ? ' (locked for Primary)' : ''}
+                </span>
               </label>
 
               <label className={styles.checkRow}>
                 <input
                   type="checkbox"
-                  checked={canFileEscalations}
+                  checked={isPrimaryRole ? true : canFileEscalations}
+                  disabled={isPending || isPrimaryRole}
                   onChange={(e) => setCanFileEscalations(e.target.checked)}
                 />
-                <span>Allow filing SLA escalations</span>
+                <span>
+                  Allow filing SLA escalations
+                  {isPrimaryRole ? ' (locked for Primary)' : ''}
+                </span>
               </label>
             </form>
           )}
@@ -363,24 +444,10 @@ export function ClientHubGuidedWizardModal({
                 Client Hub is active and the seat is provisioned. Copy and share these credentials
                 with your client contact.
               </p>
-              <div className={styles.credentialsBox}>
-                <div className={styles.credRow}>
-                  <span className={styles.credLabel}>Project</span>
-                  <span>{credentials.projectCode}</span>
-                </div>
-                <div className={styles.credRow}>
-                  <span className={styles.credLabel}>Portal URL</span>
-                  <span>{credentials.hubLoginUrl}</span>
-                </div>
-                <div className={styles.credRow}>
-                  <span className={styles.credLabel}>Email</span>
-                  <span>{credentials.email}</span>
-                </div>
-                <div className={styles.credRow}>
-                  <span className={styles.credLabel}>Password</span>
-                  <span>{credentials.password}</span>
-                </div>
-              </div>
+              <HubInviteCard
+                credentials={credentials}
+                clientName={fullName.trim() || undefined}
+              />
             </div>
           )}
         </div>
@@ -438,18 +505,9 @@ export function ClientHubGuidedWizardModal({
             )}
 
             {step === 3 && (
-              <>
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  onClick={() => void handleCopyCredentials()}
-                >
-                  {copied ? 'Copied Credentials' : 'Copy Credentials'}
-                </button>
-                <button type="button" className={styles.primaryBtn} onClick={onClose}>
-                  Done
-                </button>
-              </>
+              <button type="button" className={styles.primaryBtn} onClick={onClose}>
+                Done
+              </button>
             )}
           </div>
         </footer>

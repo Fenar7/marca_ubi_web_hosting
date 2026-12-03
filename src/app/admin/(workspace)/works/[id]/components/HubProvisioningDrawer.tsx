@@ -53,6 +53,22 @@ interface SeatPermissionDraft {
   canFileEscalations: boolean;
 }
 
+function buildSeatDrafts(
+  clientMembers: WorkMemberItem[]
+): Record<string, SeatPermissionDraft> {
+  const drafts: Record<string, SeatPermissionDraft> = {};
+  for (const member of clientMembers) {
+    const role: 'client_primary' | 'client_stakeholder' =
+      member.member_role === 'client_primary' ? 'client_primary' : 'client_stakeholder';
+    drafts[member.id] = {
+      memberRole: role,
+      canAccessFinancials: role === 'client_primary' ? true : member.can_access_financials,
+      canFileEscalations: role === 'client_primary' ? true : member.can_file_escalations,
+    };
+  }
+  return drafts;
+}
+
 function formatRevokedTimestamp(isoString: string | null): string {
   if (!isoString) {
     return 'Revoked';
@@ -103,19 +119,9 @@ export function HubProvisioningDrawer({
   const [canAccessFinancials, setCanAccessFinancials] = useState(false);
   const [canFileEscalations, setCanFileEscalations] = useState(true);
 
-  const [seatDrafts, setSeatDrafts] = useState<Record<string, SeatPermissionDraft>>(() => {
-    const initialDrafts: Record<string, SeatPermissionDraft> = {};
-    for (const member of clientMembers) {
-      const role: 'client_primary' | 'client_stakeholder' =
-        member.member_role === 'client_primary' ? 'client_primary' : 'client_stakeholder';
-      initialDrafts[member.id] = {
-        memberRole: role,
-        canAccessFinancials: role === 'client_primary' ? true : member.can_access_financials,
-        canFileEscalations: role === 'client_primary' ? true : member.can_file_escalations,
-      };
-    }
-    return initialDrafts;
-  });
+  const [seatDrafts, setSeatDrafts] = useState<Record<string, SeatPermissionDraft>>(() =>
+    buildSeatDrafts(clientMembers)
+  );
   const [prevClientMembers, setPrevClientMembers] = useState(clientMembers);
   const [resettingUserId, setResettingUserId] = useState<string | null>(null);
   const [resetPasswordValue, setResetPasswordValue] = useState('');
@@ -130,17 +136,7 @@ export function HubProvisioningDrawer({
 
   if (clientMembers !== prevClientMembers) {
     setPrevClientMembers(clientMembers);
-    const nextDrafts: Record<string, SeatPermissionDraft> = {};
-    for (const member of clientMembers) {
-      const role: 'client_primary' | 'client_stakeholder' =
-        member.member_role === 'client_primary' ? 'client_primary' : 'client_stakeholder';
-      nextDrafts[member.id] = {
-        memberRole: role,
-        canAccessFinancials: role === 'client_primary' ? true : member.can_access_financials,
-        canFileEscalations: role === 'client_primary' ? true : member.can_file_escalations,
-      };
-    }
-    setSeatDrafts(nextDrafts);
+    setSeatDrafts(buildSeatDrafts(clientMembers));
   }
 
   useEffect(() => {

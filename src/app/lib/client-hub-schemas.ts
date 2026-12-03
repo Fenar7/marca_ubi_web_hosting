@@ -33,7 +33,7 @@ export const VOICE_WAVEFORM_BAR_COUNT = 64;
 export const HUB_STORAGE_ALERT_BYTES = 681_574_400;
 export const HUB_STORAGE_SOFT_CAP_BYTES = 838_860_800;
 export const DLP_REDACTION_PLACEHOLDER =
-  '[Contact info redacted — keep project communication inside Marca Ubi Hub]';
+  '[Contact info redacted: keep project communication inside Marca Ubi Hub]';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DRIVE_ID_PATTERN = /^[A-Za-z0-9_-]{10,128}$/;

@@ -238,6 +238,28 @@ export function AuditLogTab({
               </table>
             </div>
 
+            <div className={styles.mobileList}>
+              {filteredEntries.map((entry) => (
+                <div key={entry.id} className={styles.mobileRow}>
+                  <div className={styles.mobileHeader}>
+                    <span className={styles.utcCell}>
+                      {new Date(entry.created_at).toISOString().replace('T', ' ').slice(0, 19)} UTC
+                    </span>
+                    <span className={styles.mobileActor}>{entry.actor_name || 'System'}</span>
+                  </div>
+                  <div className={styles.mobileBadges}>
+                    <span className={styles.eventBadge}>
+                      {entry.event_type.replace(/_/g, ' ')}
+                    </span>
+                    {entry.confidential_scope === 'super_admin_only' && (
+                      <span className={styles.confidentialBadge}>EXEC ONLY</span>
+                    )}
+                  </div>
+                  <div className={styles.metaText}>{formatMetadataSummary(entry.metadata)}</div>
+                </div>
+              ))}
+            </div>
+
             {hasMore && (
               <div className={styles.footerBar}>
                 <button

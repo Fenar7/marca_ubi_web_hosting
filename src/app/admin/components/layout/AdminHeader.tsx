@@ -21,6 +21,8 @@ export function AdminHeader({
   initialHubNotificationsCount,
   className,
 }: AdminHeaderProps): React.ReactElement {
+  const canViewHubNotifications = userRole === "admin" || userRole === "sales_manager";
+
   return (
     <header className={`${styles.executiveToolbar} ${className || ""}`} role="banner">
       <div className={styles.toolbarLeft}>
@@ -42,10 +44,12 @@ export function AdminHeader({
       </div>
 
       <div className={styles.toolbarRight}>
-        <AdminNotificationBell
-          userRole={userRole}
-          initialCount={initialHubNotificationsCount}
-        />
+        {canViewHubNotifications ? (
+          <AdminNotificationBell
+            userRole={userRole}
+            initialCount={initialHubNotificationsCount}
+          />
+        ) : null}
         <button
           type="button"
           className={styles.searchPill}

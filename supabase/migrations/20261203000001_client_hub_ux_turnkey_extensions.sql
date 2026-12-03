@@ -202,8 +202,8 @@ BEGIN
     SELECT p.id AS user_id,
            CASE
                WHEN cw.can_see_full_team_names = true
-                   THEN COALESCE(NULLIF(btrim(p.full_name), ''), split_part(btrim(p.full_name), ' ', 1) || ' · Marca Ubi Leadership')
-               ELSE split_part(btrim(p.full_name), ' ', 1) || ' · Marca Ubi Leadership'
+                   THEN COALESCE(NULLIF(btrim(p.full_name), ''), COALESCE(NULLIF(split_part(btrim(p.full_name), ' ', 1), ''), 'Admin') || ' · Marca Ubi Leadership')
+               ELSE COALESCE(NULLIF(split_part(btrim(p.full_name), ' ', 1), ''), 'Admin') || ' · Marca Ubi Leadership'
            END AS public_display_alias,
            p.avatar_url,
            'admin'::TEXT,
@@ -265,6 +265,31 @@ ALTER TABLE public.hub_audit_logs
         'storage_quota_blocked_800mb'
     ));
 
+ALTER TABLE public.team_audit_logs
+    DROP CONSTRAINT IF EXISTS chk_team_audit_actions;
+
+ALTER TABLE public.team_audit_logs
+    ADD CONSTRAINT chk_team_audit_actions CHECK (action IN (
+        'user_created',
+        'role_changed',
+        'user_suspended',
+        'user_activated',
+        'leads_bulk_reassigned',
+        'password_reset_dispatched',
+        'password_reset_completed',
+        'permissions_updated',
+        'update_agency_settings',
+        'user_login',
+        'sessions_revoked',
+        'client_hub_provisioned',
+        'client_hub_revoked',
+        'hub_toggled',
+        'hub_seat_provisioned',
+        'hub_seat_revoked',
+        'hub_kill_switch',
+        'hub_seat_reactivated'
+    ));
+
 -- 4. Role-Scoped Admin Hub Notification Counts RPC
 CREATE OR REPLACE FUNCTION public.get_admin_hub_notification_counts(p_user_id UUID)
 RETURNS TABLE (
@@ -284,7 +309,8 @@ DECLARE
     v_caller UUID;
 BEGIN
     v_caller := auth.uid();
-    IF v_caller IS NOT NULL AND v_caller <> p_user_id AND NOT public.is_super_admin() THEN
+    IF (v_caller IS NULL AND current_setting('role', true) = 'authenticated')
+       OR (v_caller IS NOT NULL AND v_caller <> p_user_id AND NOT public.is_super_admin()) THEN
         RAISE EXCEPTION 'Forbidden' USING ERRCODE = '42501';
     END IF;
 
@@ -384,6 +410,7 @@ BEGIN
         (
             SELECT COUNT(*)
             FROM public.hub_dlp_incidents AS dlp
+            JOIN public.hub_channels AS ch ON ch.id = dlp.channel_id
             JOIN public.client_works AS cw ON cw.id = dlp.work_id
             JOIN public.work_members AS wm
                 ON wm.work_id = cw.id
@@ -392,6 +419,7 @@ BEGIN
                AND wm.status = 'active'
                AND (wm.expires_at IS NULL OR wm.expires_at > now())
             WHERE dlp.reviewed_at IS NULL
+              AND ch.channel_type <> 'super_admin_client_only'
               AND cw.archived_at IS NULL
               AND cw.is_sample = false
         )::BIGINT AS unreviewed_dlp;
@@ -416,7 +444,8 @@ DECLARE
     v_caller UUID;
 BEGIN
     v_caller := auth.uid();
-    IF v_caller IS NOT NULL AND v_caller <> p_user_id AND NOT public.is_super_admin() THEN
+    IF (v_caller IS NULL AND current_setting('role', true) = 'authenticated')
+       OR (v_caller IS NOT NULL AND v_caller <> p_user_id AND NOT public.is_super_admin()) THEN
         RAISE EXCEPTION 'Forbidden' USING ERRCODE = '42501';
     END IF;
 
@@ -443,6 +472,8 @@ BEGIN
       AND ch.is_archived = false
       AND cw.is_sample = false
       AND COALESCE(hcm.access_mode, 'allow') <> 'deny'
+      AND public.can_access_hub_project(p_work_id)
+      AND public.can_read_hub_channel(ch.id)
     GROUP BY ch.id;
 END;
 $$;

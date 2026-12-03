@@ -127,7 +127,7 @@ async function revokeOrphanedClientSessions(candidateUserIds: string[]): Promise
 /**
  * Super-Admin Kill Switch & Hub Activation action.
  * Enables Hub + bootstraps default channels, or disables Hub + broadcasts `access_revoked`
- * + kills orphaned client sessions globally + dispatches Kill Switch SMTP notices.
+ * + kills orphaned client sessions globally + dispatches Kill Switch notices.
  */
 export async function toggleClientHubAction(
   rawInput: unknown
@@ -449,6 +449,8 @@ export async function provisionClientHubSeatAction(
       if (authUpdateErr) {
         throw new Error(`Auth password update failed: ${authUpdateErr.message}`);
       }
+
+      await adminClient.auth.admin.signOut(targetUserId, 'global');
 
       const { error: profileUpdateErr } = await adminClient
         .from('profiles')

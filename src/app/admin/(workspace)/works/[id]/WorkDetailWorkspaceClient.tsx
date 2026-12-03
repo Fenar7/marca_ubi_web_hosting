@@ -816,12 +816,14 @@ export function WorkDetailWorkspaceClient({
                   Manage Hub, Seats &amp; Passwords
                 </button>
               ) : null}
-              <Link
-                href={`/admin/client-hub?tab=chat&workId=${work.id}`}
-                className={styles.secondaryButton}
-              >
-                Open Live Chat
-              </Link>
+              {userRole === 'admin' || userRole === 'sales_manager' ? (
+                <Link
+                  href={`/admin/client-hub?tab=chat&workId=${work.id}`}
+                  className={styles.secondaryButton}
+                >
+                  Open Live Chat
+                </Link>
+              ) : null}
               <a
                 href={`/hub/${work.project_code}`}
                 target="_blank"

@@ -336,13 +336,30 @@ export async function redactDlpMessageAction(
   const adminClient = getAdminClient();
   const { data: incident } = await adminClient
     .from('hub_dlp_incidents')
-    .select('id, message_id')
+    .select('id, message_id, channel_id')
     .eq('id', incidentId)
     .eq('work_id', workId)
     .maybeSingle();
 
   if (!incident) {
     return { success: false, code: 'NOT_FOUND', error: 'DLP incident not found.' };
+  }
+
+  if (actor.role !== 'admin' && incident.channel_id) {
+    const { data: channel } = await adminClient
+      .from('hub_channels')
+      .select('channel_type')
+      .eq('id', incident.channel_id)
+      .eq('work_id', workId)
+      .maybeSingle();
+
+    if (channel?.channel_type === 'super_admin_client_only') {
+      return {
+        success: false,
+        code: 'FORBIDDEN',
+        error: 'Confidential executive channel DLP incidents may only be moderated by Super Admins.',
+      };
+    }
   }
 
   if (incident.message_id) {
@@ -419,6 +436,36 @@ export async function whitelistDlpPatternAction(
   }
 
   const adminClient = getAdminClient();
+  if (incidentId) {
+    const { data: incident } = await adminClient
+      .from('hub_dlp_incidents')
+      .select('id, channel_id')
+      .eq('id', incidentId)
+      .eq('work_id', workId)
+      .maybeSingle();
+
+    if (!incident) {
+      return { success: false, code: 'NOT_FOUND', error: 'DLP incident not found.' };
+    }
+
+    if (actor.role !== 'admin' && incident.channel_id) {
+      const { data: channel } = await adminClient
+        .from('hub_channels')
+        .select('channel_type')
+        .eq('id', incident.channel_id)
+        .eq('work_id', workId)
+        .maybeSingle();
+
+      if (channel?.channel_type === 'super_admin_client_only') {
+        return {
+          success: false,
+          code: 'FORBIDDEN',
+          error: 'Confidential executive channel DLP incidents may only be moderated by Super Admins.',
+        };
+      }
+    }
+  }
+
   const { error: wlErr } = await adminClient.from('hub_dlp_whitelist').upsert(
     {
       work_id: workId,

@@ -161,7 +161,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const isAdminMyDeskRoute =
     pathname === '/admin/my-desk' || pathname.startsWith('/admin/my-desk/');
   const isAdminHubInboxRoute =
-    pathname === '/admin/hub-inbox' || pathname.startsWith('/admin/hub-inbox/');
+    pathname === '/admin/hub-inbox' ||
+    pathname.startsWith('/admin/hub-inbox/') ||
+    pathname === '/admin/client-hub' ||
+    pathname.startsWith('/admin/client-hub/');
   const isAdminRoute =
     (pathname === '/admin' || pathname.startsWith('/admin/')) && !isAdminAuthRoute;
 

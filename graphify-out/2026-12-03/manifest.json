@@ -7698,9 +7698,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/works/[id]/components/HubProvisioningDrawer.tsx": {
-    "mtime": 1796311289.7202687,
-    "seen": 1796311971.296387,
-    "ast_hash": "623e46eefc5fe6d2fa88b15ff141bd7a",
+    "mtime": 1796312334.2793381,
+    "seen": 1796312719.4290261,
+    "ast_hash": "04fe4b688cba14ff16f2d0a9ad191a69",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/works/[id]/components/SquadRosterPanel.tsx": {
@@ -7776,9 +7776,9 @@
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/HubWorkspaceClient.tsx": {
-    "mtime": 1796311792.572878,
-    "seen": 1796311971.500713,
-    "ast_hash": "797d8f3b3c7a7e6ee9eb7ae95ff25c63",
+    "mtime": 1796312338.2322936,
+    "seen": 1796312719.489919,
+    "ast_hash": "988a17f5e8e33d23c123902d65e43bc8",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubLeftRail.tsx": {
@@ -7812,9 +7812,9 @@
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/page.tsx": {
-    "mtime": 1796311790.324916,
-    "seen": 1796311971.500713,
-    "ast_hash": "8c87172048aa6943bb33662ea00cd74f",
+    "mtime": 1796312341.5995653,
+    "seen": 1796312719.49447,
+    "ast_hash": "ad102491cd1a60c5cafe96e38c7d5afd",
     "semantic_hash": ""
   },
   "src/app/hub/lib/useHubRealtime.ts": {
@@ -7824,9 +7824,9 @@
     "semantic_hash": ""
   },
   "src/app/hub/page.tsx": {
-    "mtime": 1796311882.9806092,
-    "seen": 1796311971.500713,
-    "ast_hash": "9ce9e4d2522d2526aeef2e1187117436",
+    "mtime": 1796312347.761494,
+    "seen": 1796312719.4960651,
+    "ast_hash": "0c09cc4fd345f96e6b86affa80c266f7",
     "semantic_hash": ""
   },
   "tests/actions/hub-chat-and-threads.test.ts": {
@@ -8129,12 +8129,6 @@
     "ast_hash": "0c891d43c0630c13ef04f0bc061d2b4f",
     "semantic_hash": ""
   },
-  "src/app/admin/(workspace)/client-hub/components/ClientHubGuidedWizardModal.tsx": {
-    "mtime": 1796311324.993783,
-    "seen": 1796311971.2148142,
-    "ast_hash": "8d6063922d88ccf87ee8d472fcf8e3fc",
-    "semantic_hash": ""
-  },
   "src/app/admin/(workspace)/client-hub/components/DlpComplianceTab.tsx": {
     "mtime": 1796311469.8770835,
     "seen": 1796311971.2148142,
@@ -8172,9 +8166,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/page.tsx": {
-    "mtime": 1796311536.56121,
-    "seen": 1796311971.2148142,
-    "ast_hash": "c3cb4f904800b6c8e7200fed89c6e221",
+    "mtime": 1796312364.411635,
+    "seen": 1796312719.40571,
+    "ast_hash": "a0f4c0563d4df0634bd7d0798d94425c",
     "semantic_hash": ""
   },
   "src/app/admin/components/client-hub/ClientHubGuidedWizardModal.tsx": {
@@ -8202,9 +8196,9 @@
     "semantic_hash": ""
   },
   "src/app/hub/components/HubWelcomeBanner.tsx": {
-    "mtime": 1796311747.7988956,
-    "seen": 1796311971.500713,
-    "ast_hash": "3b52a9017ee087cf40174cfa743d1a09",
+    "mtime": 1796312344.6266172,
+    "seen": 1796312719.495483,
+    "ast_hash": "93409396e411d7699d2681e0f98cdaf0",
     "semantic_hash": ""
   },
   "docs/client_hub/ux_redesign_audit_and_plan.md": {

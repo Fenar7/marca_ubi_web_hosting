@@ -9,7 +9,7 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useMemo, useState, useTransition } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { toggleClientHubAction } from '@/app/actions/client-hub-admin';
 import { loadProjectMembersForProvisioningAction } from '@/app/actions/client-hub-control-center';
@@ -21,7 +21,7 @@ import type {
 } from '@/types/client-hub';
 import styles from './ProjectHubsTab.module.scss';
 
-type ProjectFilterMode = 'all' | 'enabled' | 'disabled' | 'archived';
+type ProjectFilterMode = 'all' | 'enabled' | 'disabled' | 'delivered';
 
 export interface ProjectHubsTabProps {
   projects: HubControlCenterProjectRow[];
@@ -35,6 +35,7 @@ interface DrawerState {
   projectCode: string;
   hubEnabled: boolean;
   dlpMode: HubDlpClientMode;
+  canSeeFullTeamNames: boolean;
   clientMembers: WorkMemberItem[];
 }
 
@@ -51,13 +52,69 @@ export function ProjectHubsTab({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const killSwitchDialogRef = useRef<HTMLDivElement | null>(null);
+  const killSwitchCancelRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!killSwitchTarget) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    killSwitchCancelRef.current?.focus();
+
+    function handleKeyDown(e: KeyboardEvent): void {
+      if (e.key === 'Escape') {
+        if (!isPending) {
+          e.preventDefault();
+          setKillSwitchTarget(null);
+        }
+        return;
+      }
+
+      if (e.key === 'Tab' && killSwitchDialogRef.current) {
+        const focusable = Array.from(
+          killSwitchDialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !killSwitchDialogRef.current.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !killSwitchDialogRef.current.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [killSwitchTarget, isPending]);
 
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return projects.filter((p) => {
       if (filterMode === 'enabled' && !p.hub_enabled) return false;
       if (filterMode === 'disabled' && p.hub_enabled) return false;
-      if (filterMode === 'archived' && p.delivery_stage !== 'delivered') return false;
+      if (filterMode === 'delivered' && p.delivery_stage !== 'delivered') return false;
 
       if (!q) return true;
       return (
@@ -151,6 +208,7 @@ export function ProjectHubsTab({
         projectCode: res.data.project.project_code,
         hubEnabled: res.data.project.hub_enabled,
         dlpMode: res.data.project.dlp_client_mode,
+        canSeeFullTeamNames: res.data.project.can_see_full_team_names,
         clientMembers,
       });
     });
@@ -174,7 +232,7 @@ export function ProjectHubsTab({
               { id: 'all', label: 'All' },
               { id: 'enabled', label: 'Hub Enabled' },
               { id: 'disabled', label: 'Hub Disabled' },
-              { id: 'archived', label: 'Archived' },
+              { id: 'delivered', label: 'Delivered' },
             ] as const
           ).map((item) => (
             <button
@@ -410,6 +468,7 @@ export function ProjectHubsTab({
           }}
         >
           <div
+            ref={killSwitchDialogRef}
             className={styles.modalDialog}
             role="dialog"
             aria-modal="true"
@@ -425,6 +484,7 @@ export function ProjectHubsTab({
             </p>
             <div className={styles.modalFooter}>
               <button
+                ref={killSwitchCancelRef}
                 type="button"
                 className={styles.actionBtn}
                 disabled={isPending}
@@ -453,6 +513,7 @@ export function ProjectHubsTab({
           projectCode={drawerState.projectCode}
           initialHubEnabled={drawerState.hubEnabled}
           initialDlpMode={drawerState.dlpMode}
+          initialCanSeeFullTeamNames={drawerState.canSeeFullTeamNames}
           clientMembers={drawerState.clientMembers}
           onHubStateChanged={() => {
             onDataMutated();

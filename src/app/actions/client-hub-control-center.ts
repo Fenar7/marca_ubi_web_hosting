@@ -262,6 +262,45 @@ export async function loadControlCenterTabDataAction(): Promise<
 
   const isSuperAdmin = actor.role === 'admin';
   const adminClient = getAdminClient();
+  const nowMs = Date.now();
+
+  let managedWorkIds: string[] | null = null;
+  const managerSeatCreatedAtByWork = new Map<string, string>();
+  if (!isSuperAdmin) {
+    const { data: mySeats, error: seatsErr } = await adminClient
+      .from('work_members')
+      .select('work_id, expires_at, created_at')
+      .eq('user_id', actor.userId)
+      .eq('member_role', 'manager')
+      .eq('status', 'active');
+
+    if (seatsErr) {
+      return { success: false, code: 'INTERNAL_ERROR', error: seatsErr.message };
+    }
+
+    const activeSeats = (mySeats ?? []).filter(
+      (s) => !s.expires_at || new Date(String(s.expires_at)).getTime() > nowMs
+    );
+    for (const s of activeSeats) {
+      if (typeof s.created_at === 'string') {
+        managerSeatCreatedAtByWork.set(String(s.work_id), s.created_at);
+      }
+    }
+    managedWorkIds = activeSeats.map((s) => String(s.work_id));
+
+    if (managedWorkIds.length === 0) {
+      return {
+        success: true,
+        data: {
+          projects: [],
+          escalations: [],
+          incidents: [],
+          whitelist: [],
+          assignees: [],
+        },
+      };
+    }
+  }
 
   let escalationsQuery = supabase
     .from('hub_escalations')
@@ -270,6 +309,37 @@ export async function loadControlCenterTabDataAction(): Promise<
     .limit(200);
   if (!isSuperAdmin) {
     escalationsQuery = escalationsQuery.neq('target_scope', 'super_admin_only');
+  }
+
+  let worksQuery = adminClient
+    .from('client_works')
+    .select(
+      'id, project_code, client_name, company, service_scope, delivery_stage, health_status, client_progress_percent, hub_enabled, dlp_client_mode, hub_enabled_at, updated_at'
+    )
+    .is('archived_at', null)
+    .eq('is_sample', false)
+    .order('updated_at', { ascending: false });
+
+  let safeProjectsQuery = adminClient
+    .from('hub_projects_safe')
+    .select('work_id, can_see_full_team_names, dlp_client_mode, hub_enabled, hub_enabled_at');
+
+  let membersQuery = adminClient
+    .from('work_members')
+    .select('work_id, member_role, status, expires_at')
+    .eq('status', 'active');
+
+  let whitelistQuery = adminClient
+    .from('hub_dlp_whitelist')
+    .select('id, work_id, pattern_type, pattern_value, reason, created_by, created_at')
+    .order('created_at', { ascending: false })
+    .limit(500);
+
+  if (managedWorkIds !== null) {
+    worksQuery = worksQuery.in('id', managedWorkIds);
+    safeProjectsQuery = safeProjectsQuery.in('work_id', managedWorkIds);
+    membersQuery = membersQuery.in('work_id', managedWorkIds);
+    whitelistQuery = whitelistQuery.in('work_id', managedWorkIds);
   }
 
   const [
@@ -281,21 +351,9 @@ export async function loadControlCenterTabDataAction(): Promise<
     whitelistRes,
     assigneesRes,
   ] = await Promise.all([
-    adminClient
-      .from('client_works')
-      .select(
-        'id, project_code, client_name, company, service_scope, delivery_stage, health_status, client_progress_percent, hub_enabled, dlp_client_mode, hub_enabled_at, updated_at'
-      )
-      .is('archived_at', null)
-      .eq('is_sample', false)
-      .order('updated_at', { ascending: false }),
-    adminClient
-      .from('hub_projects_safe')
-      .select('work_id, can_see_full_team_names, dlp_client_mode, hub_enabled, hub_enabled_at'),
-    adminClient
-      .from('work_members')
-      .select('work_id, member_role, status, expires_at')
-      .eq('status', 'active'),
+    worksQuery,
+    safeProjectsQuery,
+    membersQuery,
     escalationsQuery,
     supabase
       .from('hub_dlp_incidents')
@@ -304,11 +362,7 @@ export async function loadControlCenterTabDataAction(): Promise<
       )
       .order('created_at', { ascending: false })
       .limit(200),
-    adminClient
-      .from('hub_dlp_whitelist')
-      .select('id, work_id, pattern_type, pattern_value, reason, created_by, created_at')
-      .order('created_at', { ascending: false })
-      .limit(500),
+    whitelistQuery,
     adminClient
       .from('profiles')
       .select('id, full_name, email, role, avatar_url')
@@ -340,7 +394,6 @@ export async function loadControlCenterTabDataAction(): Promise<
     });
   }
 
-  const nowMs = Date.now();
   const seatCountsByWork = new Map<string, { clients: number; staff: number }>();
   for (const row of membersRes.data ?? []) {
     if (row.expires_at && new Date(String(row.expires_at)).getTime() <= nowMs) {
@@ -410,7 +463,87 @@ export async function loadControlCenterTabDataAction(): Promise<
     };
   });
 
-  const projects: HubControlCenterProjectRow[] = (worksRes.data ?? []).map((cw) => {
+  const workRows = worksRes.data ?? [];
+  const activeHubWorkIds = workRows
+    .filter((cw) => safeMap.get(String(cw.id))?.hub_enabled ?? Boolean(cw.hub_enabled))
+    .map((cw) => String(cw.id));
+
+  const unreadClientMessagesByWork = new Map<string, number>();
+  if (activeHubWorkIds.length > 0) {
+    let chQuery = adminClient
+      .from('hub_channels')
+      .select('id, work_id')
+      .in('work_id', activeHubWorkIds)
+      .eq('is_archived', false);
+    if (!isSuperAdmin) {
+      chQuery = chQuery.neq('channel_type', 'super_admin_client_only');
+    }
+
+    const [channelsForUnreadRes, channelMembersRes, clientMessagesRes] = await Promise.all([
+      chQuery,
+      adminClient
+        .from('hub_channel_members')
+        .select('channel_id, access_mode, last_read_at')
+        .eq('user_id', actor.userId)
+        .in('work_id', activeHubWorkIds),
+      adminClient
+        .from('hub_messages')
+        .select('work_id, channel_id, sender_id, created_at')
+        .in('work_id', activeHubWorkIds)
+        .in('sender_role_snapshot', ['client_primary', 'client_stakeholder'])
+        .is('deleted_at', null),
+    ]);
+
+    const visibleChannelIds = new Set(
+      (channelsForUnreadRes.data ?? []).map((c) => String(c.id))
+    );
+    const channelMemberMap = new Map<
+      string,
+      { access_mode: string | null; last_read_at: string | null }
+    >();
+    for (const cm of channelMembersRes.data ?? []) {
+      channelMemberMap.set(String(cm.channel_id), {
+        access_mode: typeof cm.access_mode === 'string' ? cm.access_mode : null,
+        last_read_at: typeof cm.last_read_at === 'string' ? cm.last_read_at : null,
+      });
+    }
+
+    const hubEnabledAtByWork = new Map<string, string | null>();
+    for (const cw of workRows) {
+      const workId = String(cw.id);
+      const safe = safeMap.get(workId);
+      hubEnabledAtByWork.set(
+        workId,
+        safe?.hub_enabled_at ?? (typeof cw.hub_enabled_at === 'string' ? cw.hub_enabled_at : null)
+      );
+    }
+
+    for (const msg of clientMessagesRes.data ?? []) {
+      const channelId = String(msg.channel_id);
+      if (!visibleChannelIds.has(channelId)) {
+        continue;
+      }
+      if (typeof msg.sender_id === 'string' && msg.sender_id === actor.userId) {
+        continue;
+      }
+      const cm = channelMemberMap.get(channelId);
+      if (cm?.access_mode === 'deny') {
+        continue;
+      }
+      const workId = String(msg.work_id);
+      const baseline =
+        cm?.last_read_at ??
+        (!isSuperAdmin ? (managerSeatCreatedAtByWork.get(workId) ?? null) : null) ??
+        hubEnabledAtByWork.get(workId) ??
+        null;
+
+      if (!baseline || new Date(String(msg.created_at)).getTime() > new Date(baseline).getTime()) {
+        unreadClientMessagesByWork.set(workId, (unreadClientMessagesByWork.get(workId) ?? 0) + 1);
+      }
+    }
+  }
+
+  const projects: HubControlCenterProjectRow[] = workRows.map((cw) => {
     const workId = String(cw.id);
     const safe = safeMap.get(workId);
     const seats = seatCountsByWork.get(workId) ?? { clients: 0, staff: 0 };
@@ -435,7 +568,7 @@ export async function loadControlCenterTabDataAction(): Promise<
       active_staff_members: seats.staff,
       open_escalations_count: openEscByWork.get(workId) ?? 0,
       unreviewed_dlp_count: unreviewedDlpByWork.get(workId) ?? 0,
-      unread_client_messages_count: 0,
+      unread_client_messages_count: unreadClientMessagesByWork.get(workId) ?? 0,
       updated_at: String(cw.updated_at),
     };
   });
@@ -507,8 +640,7 @@ export async function loadProjectChatSnapshotAction(
     };
   }
 
-  const adminClient = getAdminClient();
-  let channelsQuery = adminClient
+  let channelsQuery = supabase
     .from('hub_channels')
     .select(
       'id, work_id, slug, name, description, channel_type, discipline_tag, dm_participant_a, dm_participant_b, is_archived, last_message_at'
@@ -573,7 +705,7 @@ export async function loadProjectChatSnapshotAction(
         .map((row) => hydrateDbMessage(row as Record<string, unknown>))
         .reverse();
     } else {
-      const fallbackRes = await adminClient
+      const fallbackRes = await supabase
         .from('hub_messages')
         .select('*')
         .eq('channel_id', defaultChannel.id)
@@ -823,6 +955,29 @@ export async function markHubChannelReadAction(
 
   const { workId, channelId } = parsed.data;
   const adminClient = getAdminClient();
+
+  const { data: channelRow } = await adminClient
+    .from('hub_channels')
+    .select('id, channel_type')
+    .eq('id', channelId)
+    .eq('work_id', workId)
+    .maybeSingle();
+
+  if (!channelRow) {
+    return {
+      success: false,
+      code: 'NOT_FOUND',
+      error: 'Channel not found for this project.',
+    };
+  }
+
+  if (actor.role !== 'admin' && channelRow.channel_type === 'super_admin_client_only') {
+    return {
+      success: false,
+      code: 'FORBIDDEN',
+      error: 'Confidential executive channels may only be accessed by Super Admins.',
+    };
+  }
 
   if (actor.role !== 'admin') {
     const { data: wm } = await adminClient
