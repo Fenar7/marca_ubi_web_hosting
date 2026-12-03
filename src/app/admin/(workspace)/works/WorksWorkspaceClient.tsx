@@ -132,6 +132,9 @@ export function WorksWorkspaceClient({
   const selectedDue = searchParams.get('due') || '';
   const selectedMemberId = searchParams.get('member') || '';
   const selectedAccount = searchParams.get('account') || '';
+  const rawHubParam = searchParams.get('hub');
+  const selectedHub =
+    rawHubParam === 'active' || rawHubParam === 'off' ? rawHubParam : 'all';
   const includeArchived = searchParams.get('archived') === '1';
   const rawSort = searchParams.get('sort');
   const sortMode: WorksSortMode =
@@ -147,6 +150,7 @@ export function WorksWorkspaceClient({
         selectedStage !== 'all' ||
         selectedMemberId ||
         selectedAccount ||
+        selectedHub !== 'all' ||
         includeArchived
     );
     if (hasUnrelatedFilters) return null;
@@ -174,6 +178,7 @@ export function WorksWorkspaceClient({
     selectedStage,
     selectedMemberId,
     selectedAccount,
+    selectedHub,
     includeArchived,
   ]);
 
@@ -207,6 +212,7 @@ export function WorksWorkspaceClient({
       due: null,
       member: null,
       account: null,
+      hub: null,
       archived: null,
       sort: null,
     });
@@ -326,6 +332,16 @@ export function WorksWorkspaceClient({
     [router, setWorks]
   );
 
+  const filteredWorks = useMemo(() => {
+    if (selectedHub === 'active') {
+      return works.filter((w) => Boolean(w.hub_enabled));
+    }
+    if (selectedHub === 'off') {
+      return works.filter((w) => !w.hub_enabled);
+    }
+    return works;
+  }, [selectedHub, works]);
+
   const canCreateUpsell = Boolean(isCrmWriteRole(userRole) && canOpenLeads);
   const hasActiveFilters = Boolean(
     searchQuery.trim() ||
@@ -334,6 +350,7 @@ export function WorksWorkspaceClient({
       selectedDue === 'soon' ||
       selectedMemberId ||
       selectedAccount ||
+      selectedHub !== 'all' ||
       includeArchived
   );
 
@@ -375,6 +392,7 @@ export function WorksWorkspaceClient({
         selectedDue={selectedDue}
         selectedMemberId={selectedMemberId}
         selectedAccount={selectedAccount}
+        selectedHub={selectedHub}
         includeArchived={includeArchived}
         sortMode={sortMode}
         canViewFinancials={canViewFinancials}
@@ -422,7 +440,7 @@ export function WorksWorkspaceClient({
         </div>
       )}
 
-      {works.length === 0 ? (
+      {filteredWorks.length === 0 ? (
         totalMatchingCount > 0 ? (
           <section className={styles.emptyState}>
             <h2>No projects on this page</h2>
@@ -478,7 +496,7 @@ export function WorksWorkspaceClient({
         <>
           {viewMode === 'table' && (
             <WorksTableView
-              works={works}
+              works={filteredWorks}
               userRole={userRole}
               userId={userId}
               canOpenDeals={canOpenDeals}
@@ -492,7 +510,7 @@ export function WorksWorkspaceClient({
 
           {viewMode === 'board' && (
             <WorksBoardView
-              works={works}
+              works={filteredWorks}
               summary={summary}
               userRole={userRole}
               userId={userId}
@@ -507,7 +525,7 @@ export function WorksWorkspaceClient({
 
           {viewMode === 'accounts' && (
             <WorksAccountsView
-              works={works}
+              works={filteredWorks}
               totalMatchingCount={totalMatchingCount}
               canViewFinancials={canViewFinancials}
               canCreateUpsell={canCreateUpsell}

@@ -12,12 +12,14 @@
 
 import React, { useCallback, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { markHubChannelReadAction } from '@/app/actions/client-hub-control-center';
 import {
   createMonitoredDirectThreadAction,
   loadHubChannelFeedAction,
   loadHubThreadRepliesAction,
   reclassifyChannelAction,
 } from '@/app/actions/client-hub-messaging';
+import { HubWelcomeBanner, type HubSeatRole } from '@/app/hub/components/HubWelcomeBanner';
 import { useHubRealtime } from '@/app/hub/lib/useHubRealtime';
 import type {
   HubChannelItem,
@@ -47,6 +49,8 @@ export interface HubWorkspaceClientProps {
   currentUserRole: string;
   isProjectManager: boolean;
   canApproveDeliverables: boolean;
+  canFileEscalations: boolean;
+  seatRole: HubSeatRole;
   renderedAtMs: number;
 }
 
@@ -62,6 +66,8 @@ export function HubWorkspaceClient({
   currentUserRole,
   isProjectManager,
   canApproveDeliverables,
+  canFileEscalations,
+  seatRole,
   renderedAtMs,
 }: HubWorkspaceClientProps): React.ReactElement {
   const router = useRouter();
@@ -133,6 +139,11 @@ export function HubWorkspaceClient({
     [project.work_id, threadParent]
   );
 
+  useEffect(() => {
+    if (activeView !== 'chat' || !activeChannelId) return;
+    void markHubChannelReadAction({ workId: project.work_id, channelId: activeChannelId });
+  }, [activeView, activeChannelId, project.work_id]);
+
   const handleSelectChannel = useCallback(
     (channelId: string) => {
       setActiveChannelId(channelId);
@@ -140,11 +151,17 @@ export function HubWorkspaceClient({
       setThreadParent(null);
       setThreadReplies([]);
       setMobileRailOpen(false);
+      setChannels((prev) =>
+        prev.map((c) => (c.id === channelId ? { ...c, unread_count: 0 } : c))
+      );
       startTransition(async () => {
-        await refreshActiveFeed(channelId);
+        await Promise.all([
+          refreshActiveFeed(channelId),
+          markHubChannelReadAction({ workId: project.work_id, channelId }),
+        ]);
       });
     },
-    [refreshActiveFeed]
+    [project.work_id, refreshActiveFeed]
   );
 
   const handleChannelReclassified = useCallback(
@@ -251,12 +268,18 @@ export function HubWorkspaceClient({
           project={project}
           channels={channels}
           activeChannelId={activeChannelId}
-          activeView={activeView === 'milestones' ? 'milestones' : 'chat'}
+          activeView={activeView}
+          escalationsCount={escalations.length}
           participants={initialParticipants}
           currentUserId={currentUserId}
           onSelectChannel={handleSelectChannel}
           onSelectMilestones={() => {
             setActiveView('milestones');
+            setThreadParent(null);
+            setMobileRailOpen(false);
+          }}
+          onSelectEscalations={() => {
+            setActiveView('escalations');
             setThreadParent(null);
             setMobileRailOpen(false);
           }}
@@ -279,14 +302,18 @@ export function HubWorkspaceClient({
               <h1 className={styles.channelHeading}>
                 {activeView === 'milestones'
                   ? 'Milestones & Deliverable Sign-Off'
-                  : activeChannel
-                    ? `# ${activeChannel.slug}`
-                    : project.project_code}
+                  : activeView === 'escalations'
+                    ? 'Project Escalations'
+                    : activeChannel
+                      ? `# ${activeChannel.slug}`
+                      : project.project_code}
               </h1>
               <p className={styles.channelSub}>
                 {activeView === 'milestones'
                   ? `${project.client_progress_percent}% signed off · ${project.delivery_stage.replace(/_/g, ' ')}`
-                  : activeChannel?.description ?? project.service_scope}
+                  : activeView === 'escalations'
+                    ? 'SLA-tracked executive and delivery intervention requests'
+                    : activeChannel?.description ?? project.service_scope}
               </p>
             </div>
           </div>
@@ -317,13 +344,15 @@ export function HubWorkspaceClient({
             >
               Escalations ({escalations.length})
             </button>
-            <button
-              type="button"
-              className={styles.modeBtn}
-              onClick={() => setEscalationModalOpen(true)}
-            >
-              File Escalation
-            </button>
+            {canFileEscalations && (
+              <button
+                type="button"
+                className={styles.modeBtn}
+                onClick={() => setEscalationModalOpen(true)}
+              >
+                File Escalation
+              </button>
+            )}
             {currentUserRole === 'admin' &&
               activeView === 'chat' &&
               activeChannel &&
@@ -350,6 +379,8 @@ export function HubWorkspaceClient({
           </div>
         </header>
 
+        <HubWelcomeBanner seatRole={seatRole} compact />
+
         {activeView === 'chat' && activeChannel?.channel_type === 'direct_monitored' && (
           <div className={styles.monitoredBanner} role="note">
             <span>Monitored by Project Manager · Quality &amp; Audit Protected</span>
@@ -375,8 +406,9 @@ export function HubWorkspaceClient({
           <div className={styles.escalationsContainer}>
             {escalations.length === 0 ? (
               <p className={styles.channelSub}>
-                No active SLA escalations on this project. Use &ldquo;File Escalation&rdquo; above
-                if you need executive or delivery intervention.
+                {canFileEscalations
+                  ? 'No active SLA escalations on this project. Use "File Escalation" above if you need executive or delivery intervention.'
+                  : 'No active SLA escalations on this project.'}
               </p>
             ) : (
               escalations.map((esc) => <EscalationSlaCard key={esc.id} escalation={esc} />)

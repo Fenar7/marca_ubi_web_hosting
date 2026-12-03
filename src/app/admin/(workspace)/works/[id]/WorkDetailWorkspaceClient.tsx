@@ -72,7 +72,9 @@ export interface WorkDetailWorkspaceClientProps {
   initialHubEnabled?: boolean;
   initialDlpMode?: HubDlpClientMode;
   initialClientProgressPercent?: number;
+  initialCanSeeFullTeamNames?: boolean;
   initialWorkMembers?: WorkMemberItem[];
+  clientEmailByUserId?: Record<string, string>;
   initialWorkTasks?: WorkTaskItem[];
   initialTaskNotes?: HubTaskInternalNoteItem[];
 }
@@ -137,14 +139,14 @@ function formatActivitySummary(activity: WorkActivityItem): string {
   if (activity.event_type === 'stage_changed') {
     const fromStage = typeof meta.from_stage === 'string' ? meta.from_stage : null;
     const toStage = typeof meta.to_stage === 'string' ? meta.to_stage : null;
-    const note = typeof meta.notes === 'string' && meta.notes ? ` — ${meta.notes}` : '';
+    const note = typeof meta.notes === 'string' && meta.notes ? ` · ${meta.notes}` : '';
     if (fromStage && toStage) {
       return `Stage moved from ${fromStage} to ${toStage}${note}`;
     }
   }
   if (activity.event_type === 'health_changed') {
     const nextHealth = typeof meta.to_health === 'string' ? meta.to_health : null;
-    const reason = typeof meta.reason === 'string' && meta.reason ? ` — ${meta.reason}` : '';
+    const reason = typeof meta.reason === 'string' && meta.reason ? ` · ${meta.reason}` : '';
     if (nextHealth) {
       return `Health set to ${nextHealth}${reason}`;
     }
@@ -175,7 +177,9 @@ export function WorkDetailWorkspaceClient({
   initialHubEnabled = false,
   initialDlpMode = 'hard_redact',
   initialClientProgressPercent = 0,
+  initialCanSeeFullTeamNames = false,
   initialWorkMembers = [],
+  clientEmailByUserId = {},
   initialWorkTasks = [],
   initialTaskNotes = [],
 }: WorkDetailWorkspaceClientProps): React.ReactElement {
@@ -534,17 +538,40 @@ export function WorkDetailWorkspaceClient({
 
   const [hubEnabled, setHubEnabled] = useState<boolean>(initialHubEnabled);
   const [dlpMode, setDlpMode] = useState<HubDlpClientMode>(initialDlpMode);
+  const [canSeeFullTeamNames, setCanSeeFullTeamNames] = useState<boolean>(
+    initialCanSeeFullTeamNames
+  );
   const [prevHubProps, setPrevHubProps] = useState({
     enabled: initialHubEnabled,
     dlp: initialDlpMode,
+    canSeeNames: initialCanSeeFullTeamNames,
   });
-  if (prevHubProps.enabled !== initialHubEnabled || prevHubProps.dlp !== initialDlpMode) {
-    setPrevHubProps({ enabled: initialHubEnabled, dlp: initialDlpMode });
+  if (
+    prevHubProps.enabled !== initialHubEnabled ||
+    prevHubProps.dlp !== initialDlpMode ||
+    prevHubProps.canSeeNames !== initialCanSeeFullTeamNames
+  ) {
+    setPrevHubProps({
+      enabled: initialHubEnabled,
+      dlp: initialDlpMode,
+      canSeeNames: initialCanSeeFullTeamNames,
+    });
     setHubEnabled(initialHubEnabled);
     setDlpMode(initialDlpMode);
+    setCanSeeFullTeamNames(initialCanSeeFullTeamNames);
   }
   const [hubDrawerOpen, setHubDrawerOpen] = useState<boolean>(false);
-  const [hubMirrorOpen, setHubMirrorOpen] = useState<boolean>(false);
+  const clientSeats = useMemo(
+    () =>
+      initialWorkMembers.filter(
+        (m) => m.member_role === 'client_primary' || m.member_role === 'client_stakeholder'
+      ),
+    [initialWorkMembers]
+  );
+  const visibleDeliverablesCount = useMemo(
+    () => initialWorkTasks.filter((t) => t.is_client_visible).length,
+    [initialWorkTasks]
+  );
   const healthClass = styles[HEALTH_CLASS_MAP[work.health_status]] ?? styles.healthOnTrack;
   const upsellHref = canOpenDeals ? getUpsellHref(work.company || work.client_name) : null;
   const safeDeliverablesHref = isSafeHttpUrl(work.deliverables_url)
@@ -574,7 +601,7 @@ export function WorkDetailWorkspaceClient({
               rel="noopener noreferrer"
               className={styles.secondaryButton}
             >
-              <span>Deliverables Hub</span>
+              <span>Deliverables Drive</span>
               <WorksIcon name="external" size={14} />
             </a>
           ) : null}
@@ -586,27 +613,16 @@ export function WorkDetailWorkspaceClient({
             </Link>
           ) : null}
 
-          <button
-            type="button"
-            className={styles.secondaryButton}
-            onClick={() => setHubMirrorOpen((prev) => !prev)}
+          <a
+            href="#client-hub-panel"
+            className={hubEnabled ? styles.hubNavPillActive : styles.hubNavPillOff}
           >
-            <span>{hubMirrorOpen ? 'Hide Hub Mirror' : 'Open Hub Mirror'}</span>
-          </button>
-
-          <Link href="/admin/hub-inbox" className={styles.secondaryButton}>
-            <span>Hub Inbox</span>
-          </Link>
-
-          {userRole === 'admin' ? (
-            <button
-              type="button"
-              className={styles.primaryAction}
-              onClick={() => setHubDrawerOpen(true)}
-            >
-              <span>Client Hub Controls</span>
-            </button>
-          ) : null}
+            <span
+              className={hubEnabled ? styles.hubNavDotActive : styles.hubNavDotOff}
+              aria-hidden="true"
+            />
+            <span>{hubEnabled ? 'Hub Active' : 'Hub Off'}</span>
+          </a>
         </div>
       </nav>
 
@@ -667,7 +683,7 @@ export function WorkDetailWorkspaceClient({
           <h1 className={styles.heroTitle}>{work.service_scope}</h1>
           <p className={styles.heroSubtitle}>
             {work.client_name}
-            {work.company ? ` — ${work.company}` : ''}
+            {work.company ? ` · ${work.company}` : ''}
           </p>
         </div>
       </header>
@@ -716,32 +732,106 @@ export function WorkDetailWorkspaceClient({
 
       <div className={styles.workspaceGrid}>
         <div className={styles.mainColumn}>
-          {hubMirrorOpen ? (
-            <section className={styles.hubMirrorBox} aria-label="Client Hub Mirror Preview">
-              <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Client Hub Mirror</h2>
-                <span className={hubEnabled ? styles.hubEnabledPill : styles.hubInactivePill}>
-                  {hubEnabled ? 'Portal Live' : 'Portal Locked'}
-                </span>
+          <section
+            id="client-hub-panel"
+            className={styles.clientHubPanel}
+            aria-label="Client Hub"
+          >
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>Client Hub</h2>
+              <span className={hubEnabled ? styles.hubEnabledPill : styles.hubInactivePill}>
+                {hubEnabled ? 'Portal Live' : 'Portal Locked'}
+              </span>
+            </div>
+
+            <dl className={styles.clientHubTelemetry}>
+              <div className={styles.clientHubMetric}>
+                <dt>Portal Status</dt>
+                <dd>{hubEnabled ? 'Portal Live' : 'Portal Locked'}</dd>
               </div>
-              <p className={styles.sectionMeta}>
-                Client-visible progress: <strong>{initialClientProgressPercent}%</strong> · DLP
-                Mode: <strong>{dlpMode}</strong> · Visible deliverables:{' '}
-                <strong>{initialWorkTasks.filter((t) => t.is_client_visible).length}</strong> ·
-                Active Client Seats:{' '}
-                <strong>
-                  {
-                    initialWorkMembers.filter(
-                      (m) =>
-                        m.status === 'active' &&
-                        (m.member_role === 'client_primary' ||
-                          m.member_role === 'client_stakeholder')
-                    ).length
-                  }
-                </strong>
-              </p>
-            </section>
-          ) : null}
+              <div className={styles.clientHubMetric}>
+                <dt>DLP Mode</dt>
+                <dd>{dlpMode === 'flag_and_alert' ? 'Flag & Alert' : 'Hard Redact'}</dd>
+              </div>
+              <div className={styles.clientHubMetric}>
+                <dt>Client Progress</dt>
+                <dd>{initialClientProgressPercent}%</dd>
+              </div>
+              <div className={styles.clientHubMetric}>
+                <dt>Visible Deliverables</dt>
+                <dd>{visibleDeliverablesCount}</dd>
+              </div>
+            </dl>
+
+            <div className={styles.clientSeatsSection}>
+              <h3 className={styles.clientSeatsHeading}>
+                Provisioned Client Seats ({clientSeats.length})
+              </h3>
+              {clientSeats.length === 0 ? (
+                <p className={styles.sectionMeta}>No external client seats provisioned yet.</p>
+              ) : (
+                <ul className={styles.clientSeatsList}>
+                  {clientSeats.map((seat) => {
+                    const seatEmail = clientEmailByUserId[seat.user_id] ?? null;
+                    const roleLabel =
+                      seat.member_role === 'client_primary' ? 'Primary Client' : 'Stakeholder';
+                    return (
+                      <li key={seat.id} className={styles.clientSeatRow}>
+                        <div className={styles.clientSeatIdentity}>
+                          <span className={styles.clientSeatEmail}>
+                            {seatEmail || seat.public_display_alias}
+                          </span>
+                          {seatEmail && seat.public_display_alias ? (
+                            <span className={styles.clientSeatAlias}>
+                              {seat.public_display_alias}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className={styles.clientSeatBadges}>
+                          <span className={styles.clientSeatRole}>{roleLabel}</span>
+                          <span
+                            className={
+                              seat.status === 'active'
+                                ? styles.clientSeatStatusActive
+                                : styles.clientSeatStatusRevoked
+                            }
+                          >
+                            {seat.status === 'active' ? 'Active' : 'Revoked'}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+
+            <div className={styles.clientHubActions}>
+              {userRole === 'admin' ? (
+                <button
+                  type="button"
+                  className={styles.primaryAction}
+                  onClick={() => setHubDrawerOpen(true)}
+                >
+                  Manage Hub, Seats &amp; Passwords
+                </button>
+              ) : null}
+              <Link
+                href={`/admin/client-hub?tab=chat&workId=${work.id}`}
+                className={styles.secondaryButton}
+              >
+                Open Live Chat
+              </Link>
+              <a
+                href={`/hub/${work.project_code}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondaryButton}
+              >
+                Open Client Portal ↗
+              </a>
+            </div>
+          </section>
 
           <SquadRosterPanel
             key={initialWorkMembers.map((m) => `${m.id}:${m.status}:${m.updated_at}`).join('|')}
@@ -1380,19 +1470,21 @@ export function WorkDetailWorkspaceClient({
 
       {userRole === 'admin' ? (
         <HubProvisioningDrawer
-          key={`${hubEnabled}:${dlpMode}:${initialWorkMembers.length}`}
+          key={`${hubEnabled}:${dlpMode}:${canSeeFullTeamNames}:${initialWorkMembers.length}`}
           isOpen={hubDrawerOpen}
           onClose={() => setHubDrawerOpen(false)}
           workId={work.id}
           projectCode={work.project_code}
           initialHubEnabled={hubEnabled}
           initialDlpMode={dlpMode}
-          clientMembers={initialWorkMembers.filter(
-            (m) => m.member_role === 'client_primary' || m.member_role === 'client_stakeholder'
-          )}
-          onHubStateChanged={(nextEnabled, nextDlp) => {
+          initialCanSeeFullTeamNames={canSeeFullTeamNames}
+          clientMembers={clientSeats}
+          onHubStateChanged={(nextEnabled, nextDlp, nextCanSeeNames) => {
             setHubEnabled(nextEnabled);
             setDlpMode(nextDlp);
+            if (typeof nextCanSeeNames === 'boolean') {
+              setCanSeeFullTeamNames(nextCanSeeNames);
+            }
           }}
           onMembersChanged={() => router.refresh()}
         />

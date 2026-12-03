@@ -11,7 +11,9 @@
 import React, { useEffect, useState, useTransition } from 'react';
 import { sendHubMessageAction } from '@/app/actions/client-hub-messaging';
 import type { HubMessageItem as HubMessageRecord } from '@/types/client-hub';
+import { HubComposerDlpBanner } from './HubComposerDlpBanner';
 import { HubMessageItem } from './HubMessageItem';
+import { VoiceRecorderComposer } from './VoiceRecorderComposer';
 import styles from './HubRightDrawer.module.scss';
 
 export interface HubRightDrawerProps {
@@ -36,6 +38,7 @@ export function HubRightDrawer({
   onReplySent,
 }: HubRightDrawerProps): React.ReactElement {
   const [replyBody, setReplyBody] = useState('');
+  const [driveUrl, setDriveUrl] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -52,17 +55,22 @@ export function HubRightDrawer({
 
   function handleSendReply(event: React.FormEvent): void {
     event.preventDefault();
-    if (!replyBody.trim()) return;
+    const trimmedBody = replyBody.trim();
+    const trimmedDrive = driveUrl.trim();
+    if (!trimmedBody && !trimmedDrive) return;
     setErrorMsg(null);
+
+    const kind = trimmedDrive ? 'drive_share' : 'text';
 
     startTransition(async () => {
       const res = await sendHubMessageAction({
         workId,
         channelId: parentMessage.channel_id,
-        messageKind: 'text',
-        body: replyBody.trim(),
+        messageKind: kind,
+        body: trimmedBody || 'Shared Google Drive link',
         parentMessageId: parentMessage.id,
         clientNonce: crypto.randomUUID(),
+        driveUrls: trimmedDrive ? [trimmedDrive] : undefined,
       });
 
       if (!res.success) {
@@ -71,6 +79,7 @@ export function HubRightDrawer({
       }
 
       setReplyBody('');
+      setDriveUrl('');
       onReplySent();
     });
   }
@@ -120,23 +129,43 @@ export function HubRightDrawer({
         </div>
       )}
 
-      <form className={styles.composer} onSubmit={handleSendReply}>
-        <input
-          type="text"
-          aria-label="Reply in thread"
-          className={styles.input}
-          placeholder="Reply in thread..."
-          value={replyBody}
-          onChange={(e) => setReplyBody(e.target.value)}
-        />
-        <button
-          type="submit"
-          className={styles.sendBtn}
-          disabled={isPending || !replyBody.trim()}
-        >
-          Reply
-        </button>
-      </form>
+      <div className={styles.composerDock}>
+        <HubComposerDlpBanner draftText={replyBody} />
+
+        <form className={styles.composer} onSubmit={handleSendReply}>
+          <input
+            type="text"
+            aria-label="Reply in thread"
+            className={styles.input}
+            placeholder="Reply in thread..."
+            value={replyBody}
+            onChange={(e) => setReplyBody(e.target.value)}
+          />
+          <input
+            type="url"
+            aria-label="Optional Google Drive URL"
+            className={styles.driveInput}
+            placeholder="Google Drive link (optional)"
+            value={driveUrl}
+            onChange={(e) => setDriveUrl(e.target.value)}
+          />
+          <div className={styles.composerActions}>
+            <VoiceRecorderComposer
+              workId={workId}
+              channelId={parentMessage.channel_id}
+              parentMessageId={parentMessage.id}
+              onVoiceSent={onReplySent}
+            />
+            <button
+              type="submit"
+              className={styles.sendBtn}
+              disabled={isPending || (!replyBody.trim() && !driveUrl.trim())}
+            >
+              {isPending ? 'Sending...' : 'Reply'}
+            </button>
+          </div>
+        </form>
+      </div>
     </aside>
   );
 }

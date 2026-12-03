@@ -32,6 +32,7 @@ export interface AdminSidebarProps {
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   dueTasksCount?: number;
+  hubNotificationsCount?: number;
 }
 
 export function AdminSidebar({
@@ -39,6 +40,7 @@ export function AdminSidebar({
   isCollapsed,
   onToggleCollapse,
   dueTasksCount,
+  hubNotificationsCount,
 }: AdminSidebarProps): React.ReactElement {
   const pathname = usePathname() || "/admin";
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
@@ -220,8 +222,11 @@ export function AdminSidebar({
                         ? pathname === item.href
                         : pathname === item.href ||
                           pathname.startsWith(`${item.href}/`);
-                    const badge = item.getBadge?.({ dueTasksCount });
-                    const isFollowUp = item.key === "tasks";
+                    const badge = item.getBadge?.({
+                      dueTasksCount,
+                      hubNotificationsCount,
+                    });
+                    const isUrgent = badge?.variant === "urgent";
 
                     return (
                       <li key={item.key}>
@@ -237,8 +242,12 @@ export function AdminSidebar({
                           <span className={styles.itemLabel}>{item.label}</span>
                           {badge && (
                             <span
-                              className={`${styles.counterBadge} ${isFollowUp ? styles.urgencyPill : ""}`}
-                              aria-label={`${badge.text} follow-ups due`}
+                              className={`${styles.counterBadge} ${isUrgent ? styles.urgencyPill : ""}`}
+                              aria-label={
+                                item.key === "client_hub"
+                                  ? `${badge.text} Client Hub notifications`
+                                  : `${badge.text} follow-ups due`
+                              }
                             >
                               {badge.text}
                             </span>

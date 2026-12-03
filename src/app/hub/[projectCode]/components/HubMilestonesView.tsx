@@ -12,8 +12,26 @@
 import React, { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { clientRespondDeliverableAction } from '@/app/actions/client-hub-tasks';
-import type { HubProjectSafe, WorkTaskItem } from '@/types/client-hub';
+import { parseGoogleDriveUrl } from '@/app/lib/client-hub-schemas';
+import type { HubDriveLinkMetadata, HubProjectSafe, WorkTaskItem } from '@/types/client-hub';
+import { GoogleDrivePreviewModal } from './GoogleDrivePreviewModal';
 import styles from './HubMilestonesView.module.scss';
+
+function buildDrivePreviewMetadata(rawUrl: string, title: string): HubDriveLinkMetadata | null {
+  const parsed = parseGoogleDriveUrl(rawUrl);
+  if (!parsed) {
+    return null;
+  }
+  return {
+    id: parsed.drive_file_id,
+    drive_file_id: parsed.drive_file_id,
+    resource_type: parsed.resource_type,
+    canonical_url: parsed.canonical_url,
+    preview_embed_url: parsed.preview_embed_url,
+    title,
+    is_restricted_hint: false,
+  };
+}
 
 export interface HubMilestonesViewProps {
   project: HubProjectSafe;
@@ -28,14 +46,31 @@ export function HubMilestonesView({
 }: HubMilestonesViewProps): React.ReactElement {
   const router = useRouter();
   const [feedbackByTask, setFeedbackByTask] = useState<Record<string, string>>({});
+  const [previewDriveLink, setPreviewDriveLink] = useState<HubDriveLinkMetadata | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const milestones =
-    project.milestones.length > 0
-      ? project.milestones
-      : [{ id: 'general', title: 'Project Deliverables', status: 'in_progress' as const }];
+  const knownMilestoneIds = new Set(project.milestones.map((m) => m.id));
+  const unmatchedTasks = tasks.filter((t) => !knownMilestoneIds.has(t.milestone_id));
+  const milestoneSections = [
+    ...project.milestones.map((ms) => ({
+      id: ms.id,
+      title: ms.title,
+      status: ms.status,
+      tasks: tasks.filter((t) => t.milestone_id === ms.id),
+    })),
+    ...(project.milestones.length === 0 || unmatchedTasks.length > 0
+      ? [
+          {
+            id: '__general_deliverables__',
+            title: 'General Deliverables',
+            status: 'in_progress' as const,
+            tasks: unmatchedTasks,
+          },
+        ]
+      : []),
+  ];
 
   function handleRespond(taskId: string, decision: 'client_approved' | 'revision_requested'): void {
     setErrorMsg(null);
@@ -67,9 +102,16 @@ export function HubMilestonesView({
   return (
     <div className={styles.container}>
       <section className={styles.summaryCard}>
-        <h2 className={styles.summaryTitle}>
-          Deliverable Progress: {project.client_progress_percent}%
-        </h2>
+        <div className={styles.summaryTop}>
+          <h2 className={styles.summaryTitle}>
+            Deliverable Progress: {project.client_progress_percent}%
+          </h2>
+          {!canApproveDeliverables && (
+            <span className={styles.readOnlyBadge}>
+              Read-Only View · Sign-off reserved for Client Primary
+            </span>
+          )}
+        </div>
         <div className={styles.progressTrack} aria-hidden="true">
           <div
             className={styles.progressFill}
@@ -89,8 +131,8 @@ export function HubMilestonesView({
         </div>
       )}
 
-      {milestones.map((ms) => {
-        const msTasks = tasks.filter((t) => t.milestone_id === ms.id);
+      {milestoneSections.map((ms) => {
+        const msTasks = ms.tasks;
         return (
           <section key={ms.id} className={styles.milestoneCard}>
             <header className={styles.milestoneHeader}>
@@ -106,27 +148,42 @@ export function HubMilestonesView({
                   </span>
                 </div>
               ) : (
-                msTasks.map((task) => (
-                  <article key={task.id} className={styles.taskRow}>
-                    <div className={styles.taskTop}>
-                      <h4 className={styles.taskTitle}>{task.title}</h4>
-                      <span className={styles.statusPill}>{task.status.replace(/_/g, ' ')}</span>
-                    </div>
+                msTasks.map((task) => {
+                  const previewMeta = task.deliverable_drive_url
+                    ? buildDrivePreviewMetadata(task.deliverable_drive_url, task.title)
+                    : null;
+                  return (
+                    <article key={task.id} className={styles.taskRow}>
+                      <div className={styles.taskTop}>
+                        <h4 className={styles.taskTitle}>{task.title}</h4>
+                        <span className={styles.statusPill}>{task.status.replace(/_/g, ' ')}</span>
+                      </div>
 
-                    {task.client_summary && (
-                      <p className={styles.clientSummary}>{task.client_summary}</p>
-                    )}
+                      {task.client_summary && (
+                        <p className={styles.clientSummary}>{task.client_summary}</p>
+                      )}
 
-                    {task.deliverable_drive_url && (
-                      <a
-                        href={task.deliverable_drive_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.driveLink}
-                      >
-                        Open Deliverable on Google Drive ↗
-                      </a>
-                    )}
+                      {task.deliverable_drive_url && (
+                        <div className={styles.driveActions}>
+                          {previewMeta && (
+                            <button
+                              type="button"
+                              className={styles.previewDriveBtn}
+                              onClick={() => setPreviewDriveLink(previewMeta)}
+                            >
+                              Preview Deliverable
+                            </button>
+                          )}
+                          <a
+                            href={task.deliverable_drive_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.driveLink}
+                          >
+                            Open in Drive ↗
+                          </a>
+                        </div>
+                      )}
 
                     {canApproveDeliverables && task.status === 'client_approval' && (
                       <div className={styles.actionRow}>
@@ -158,13 +215,19 @@ export function HubMilestonesView({
                         </button>
                       </div>
                     )}
-                  </article>
-                ))
+                    </article>
+                  );
+                })
               )}
             </div>
           </section>
         );
       })}
+
+      <GoogleDrivePreviewModal
+        driveLink={previewDriveLink}
+        onClose={() => setPreviewDriveLink(null)}
+      />
     </div>
   );
 }

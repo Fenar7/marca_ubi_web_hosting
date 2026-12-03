@@ -1,0 +1,265 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scopePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pillBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #e4e4e0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #454542;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #f5f5f3;
+    color: #111111;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+.pillBtnActive {
+  background-color: #111111;
+  border-color: #111111;
+  color: #ffffff;
+
+  &:hover {
+    background-color: #111111;
+    color: #ffffff;
+  }
+}
+
+.pillBtnConfidentialActive {
+  background-color: #ea002a;
+  border-color: #ea002a;
+  color: #ffffff;
+
+  &:hover {
+    background-color: #c80024;
+    color: #ffffff;
+  }
+}
+
+.bannerError {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 13.5px;
+}
+
+.bannerSuccess {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 13.5px;
+}
+
+.surface {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.rowItem {
+  padding: 18px 20px;
+  border-bottom: 1px solid #efefed;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.rowConfidential {
+  background-color: #fffafa;
+}
+
+.rowTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metaCluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.codePill {
+  font-family: var(--font-admin-code), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ea002a;
+  font-variant-numeric: tabular-nums;
+}
+
+.projectBadge {
+  font-family: var(--font-admin-code), ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: #f5f5f3;
+  color: #111111;
+}
+
+.confidentialBadge {
+  font-family: var(--font-admin-code), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.slaBadge {
+  font-family: var(--font-admin-code), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background-color: #f5f5f3;
+  color: #111111;
+}
+
+.slaBreached {
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.slaResolved {
+  background-color: #f0fdf4;
+  color: #166534;
+}
+
+.subject {
+  margin: 0;
+  font-family: var(--font-circular), sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.description {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #454542;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.select,
+.input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #d4d4cf;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #111111;
+  font-size: 13px;
+
+  &:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+.input {
+  flex: 1 1 220px;
+}
+
+.primaryBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: #2c2c2a;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+.secondaryBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d4d4cf;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #111111;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #f5f5f3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+.emptyState {
+  padding: 44px 24px;
+  text-align: center;
+  color: #454542;
+  font-size: 14px;
+}

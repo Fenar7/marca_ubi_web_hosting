@@ -12,6 +12,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import { getAdminClient } from '@/app/lib/supabase/admin';
 import { getCachedCallerProfile } from '@/app/lib/supabase/server';
 import {
   ROLE_DEFAULT_TABS,
@@ -220,7 +221,7 @@ export default async function ClientWorkDetailPage({
         : Promise.resolve({ data: null, error: null }),
       supabase
         .from('hub_projects_safe')
-        .select('hub_enabled, dlp_client_mode, client_progress_percent')
+        .select('hub_enabled, dlp_client_mode, client_progress_percent, can_see_full_team_names')
         .eq('work_id', id)
         .maybeSingle(),
       supabase
@@ -321,9 +322,37 @@ export default async function ClientWorkDetailPage({
   const initialDlpMode: HubDlpClientMode =
     hubSafeRes.data?.dlp_client_mode === 'flag_and_alert' ? 'flag_and_alert' : 'hard_redact';
   const initialClientProgressPercent = Number(hubSafeRes.data?.client_progress_percent ?? 0);
+  const initialCanSeeFullTeamNames = Boolean(hubSafeRes.data?.can_see_full_team_names);
   const initialWorkMembers = (membersRes.data ?? []) as WorkMemberItem[];
   const initialWorkTasks = (tasksRes.data ?? []) as WorkTaskItem[];
   const initialTaskNotes = (notesRes.data ?? []) as HubTaskInternalNoteItem[];
+
+  const clientMemberUserIds = [
+    ...new Set(
+      initialWorkMembers
+        .filter(
+          (m) =>
+            m.member_role === 'client_primary' || m.member_role === 'client_stakeholder'
+        )
+        .map((m) => m.user_id)
+        .filter((uid): uid is string => typeof uid === 'string' && uid.length > 0)
+    ),
+  ];
+
+  const clientEmailByUserId: Record<string, string> = {};
+  if (clientMemberUserIds.length > 0) {
+    const adminClient = getAdminClient();
+    const { data: clientProfiles } = await adminClient
+      .from('profiles')
+      .select('id, email')
+      .in('id', clientMemberUserIds);
+
+    for (const row of clientProfiles ?? []) {
+      if (typeof row.id === 'string' && typeof row.email === 'string' && row.email.trim()) {
+        clientEmailByUserId[row.id] = row.email.trim();
+      }
+    }
+  }
 
   return (
     <WorkDetailWorkspaceClient
@@ -339,7 +368,9 @@ export default async function ClientWorkDetailPage({
       initialHubEnabled={initialHubEnabled}
       initialDlpMode={initialDlpMode}
       initialClientProgressPercent={initialClientProgressPercent}
+      initialCanSeeFullTeamNames={initialCanSeeFullTeamNames}
       initialWorkMembers={initialWorkMembers}
+      clientEmailByUserId={clientEmailByUserId}
       initialWorkTasks={initialWorkTasks}
       initialTaskNotes={initialTaskNotes}
     />

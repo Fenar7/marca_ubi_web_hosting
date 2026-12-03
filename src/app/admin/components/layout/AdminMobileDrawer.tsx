@@ -24,6 +24,7 @@ interface AdminMobileDrawerProps {
   onClose: () => void;
   currentUser: CurrentUserSession;
   dueTasksCount?: number;
+  hubNotificationsCount?: number;
 }
 
 export function AdminMobileDrawer({
@@ -31,6 +32,7 @@ export function AdminMobileDrawer({
   onClose,
   currentUser,
   dueTasksCount,
+  hubNotificationsCount,
 }: AdminMobileDrawerProps): React.ReactElement {
   const pathname = usePathname() || "/admin";
   const drawerRef = useRef<HTMLElement>(null);
@@ -183,7 +185,10 @@ export function AdminMobileDrawer({
                 <ul className={styles.navList}>
                   {authorizedItems.map((item) => {
                     const active = isRouteActive(item.href);
-                    const badgeInfo = item.getBadge?.({ dueTasksCount });
+                    const badgeInfo = item.getBadge?.({
+                      dueTasksCount,
+                      hubNotificationsCount,
+                    });
                     const badgeClass =
                       badgeInfo?.variant === "emerald"
                         ? styles.badgeEmerald

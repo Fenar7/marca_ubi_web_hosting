@@ -16,11 +16,29 @@
   gap: 10px;
 }
 
+.summaryTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .summaryTitle {
   margin: 0;
   font-family: var(--font-hub-display), sans-serif;
   font-size: 18px;
   color: #111111;
+}
+
+.readOnlyBadge {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: #efefed;
+  color: #454542;
 }
 
 .progressTrack {
@@ -177,7 +195,39 @@
   color: #454542;
 }
 
+.driveActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.previewDriveBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #d8d8d4;
+  background-color: #ffffff;
+  color: #111111;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #efefed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: 2px;
+  }
+}
+
 .driveLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
   font-size: 13px;
   font-weight: 500;
   color: #ea002a;

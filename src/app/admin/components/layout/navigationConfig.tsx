@@ -10,6 +10,7 @@ export interface NavigationItem {
   icon: (props: { active: boolean }) => React.ReactNode;
   getBadge?: (counts?: {
     dueTasksCount?: number;
+    hubNotificationsCount?: number;
   }) => { text: string; variant: "urgent" | "emerald" | "amber" } | null;
 }
 
@@ -24,6 +25,9 @@ export function isTabAuthorized(
   user: CurrentUserSession | null | undefined,
 ): boolean {
   if (!user || !isCrmReadRole(user.role)) return false;
+  if (tabKey === "client_hub") {
+    return user.role === "admin" || user.role === "sales_manager";
+  }
   if (user.role === "admin") return true;
   if (Array.isArray(user.allowed_tabs) && user.allowed_tabs.length > 0)
     return user.allowed_tabs.includes(tabKey);
@@ -104,10 +108,17 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
         icon: icon("M3 7V4h6l2 3h10v13H3z"),
       },
       {
-        key: "works",
-        label: "Hub inbox",
-        href: "/admin/hub-inbox",
+        key: "client_hub",
+        label: "Client Hub",
+        href: "/admin/client-hub",
         icon: icon("M4 4h16v12H7l-3 4V4z"),
+        getBadge: (counts) =>
+          counts?.hubNotificationsCount && counts.hubNotificationsCount > 0
+            ? {
+                text: counts.hubNotificationsCount.toLocaleString("en-IN"),
+                variant: "urgent",
+              }
+            : null,
       },
     ],
   },
@@ -154,6 +165,7 @@ const QUICK_SEARCH_TARGETS: ReadonlyArray<{
   { key: "leads", label: "leads", href: "/admin/leads", param: "search" },
   { key: "deals", label: "deals", href: "/admin/deals", param: "search" },
   { key: "works", label: "works", href: "/admin/works", param: "q" },
+  { key: "client_hub", label: "Client Hub", href: "/admin/client-hub", param: "q" },
 ];
 
 /** Records are searched by existing authorized lists rather than a fabricated global index. */

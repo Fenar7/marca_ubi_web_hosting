@@ -297,6 +297,7 @@ export async function updateEscalationStatusAction(
 
   try {
     revalidatePath('/admin/hub-inbox');
+    revalidatePath('/admin/client-hub');
     revalidatePath('/hub');
   } catch {
     // Safe no-op
@@ -365,8 +366,22 @@ export async function redactDlpMessageAction(
     .eq('id', incidentId)
     .eq('work_id', workId);
 
+  await adminClient.from('hub_audit_logs').insert({
+    work_id: workId,
+    actor_id: actor.userId,
+    event_type: 'dlp_redacted',
+    target_type: 'message',
+    target_id: incident.message_id ?? null,
+    confidential_scope: 'standard',
+    metadata: {
+      incident_id: incidentId,
+      review_notes: reviewNotes?.trim() || 'Redacted PII via Moderation Inbox',
+    },
+  });
+
   try {
     revalidatePath('/admin/hub-inbox');
+    revalidatePath('/admin/client-hub');
     revalidatePath('/hub');
   } catch {
     // Safe no-op
@@ -431,8 +446,24 @@ export async function whitelistDlpPatternAction(
       .eq('work_id', workId);
   }
 
+  await adminClient.from('hub_audit_logs').insert({
+    work_id: workId,
+    actor_id: actor.userId,
+    event_type: 'dlp_pattern_whitelisted',
+    target_type: 'project',
+    target_id: workId,
+    confidential_scope: 'standard',
+    metadata: {
+      incident_id: incidentId ?? null,
+      pattern_type: patternType,
+      pattern_value: patternValue.trim(),
+      reason: reason.trim(),
+    },
+  });
+
   try {
     revalidatePath('/admin/hub-inbox');
+    revalidatePath('/admin/client-hub');
   } catch {
     // Safe no-op
   }

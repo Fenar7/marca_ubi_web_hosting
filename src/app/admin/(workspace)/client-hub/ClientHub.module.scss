@@ -1,0 +1,234 @@
+.workspace {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: #f5f5f3;
+  min-height: 100%;
+}
+
+.headerRail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eyebrow {
+  display: block;
+  font-family: var(--font-admin-code), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #454542;
+  margin-bottom: 4px;
+}
+
+.title {
+  margin: 0 0 4px;
+  font-family: var(--font-circular), sans-serif;
+  font-size: clamp(24px, 2.4vw, 32px);
+  letter-spacing: -0.025em;
+  color: #111111;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #454542;
+}
+
+.wizardBtn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: #ea002a;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: #c80024;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+.metricsStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background-color: #ffffff;
+  border: 1px solid #e4e4e0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.metricCell {
+  padding: 16px 18px;
+  border-right: 1px solid #e4e4e0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &:last-child {
+    border-right: none;
+  }
+}
+
+.metricLabel {
+  font-family: var(--font-admin-code), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #454542;
+}
+
+.metricValue {
+  font-family: var(--font-circular), sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricAccent {
+  color: #ea002a;
+}
+
+.tabBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid #e4e4e0;
+  padding-bottom: 10px;
+}
+
+.tabBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #454542;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &:hover {
+    background-color: #e9e9e5;
+    color: #111111;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+.tabBtnActive {
+  background-color: #111111;
+  color: #ffffff;
+
+  &:hover {
+    background-color: #111111;
+    color: #ffffff;
+  }
+}
+
+.tabCount {
+  font-family: var(--font-admin-code), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabBtn:not(.tabBtnActive) .tabCount {
+  background-color: #e4e4e0;
+  color: #111111;
+}
+
+.tabPanel {
+  outline: none;
+}
+
+.skeletonStrip {
+  height: 78px;
+  border-radius: 12px;
+  background-color: #eaeae6;
+}
+
+.skeletonTabs {
+  height: 48px;
+  border-radius: 8px;
+  background-color: #eaeae6;
+}
+
+.skeletonBody {
+  height: 380px;
+  border-radius: 12px;
+  background-color: #eaeae6;
+}
+
+.errorBox {
+  padding: 20px;
+  border-radius: 12px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.retryBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #991b1b;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #991b1b;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+
+  &:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    padding: 20px 14px 48px;
+  }
+
+  .metricsStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metricCell:nth-child(2n) {
+    border-right: none;
+  }
+
+  .metricCell:nth-child(-n + 2) {
+    border-bottom: 1px solid #e4e4e0;
+  }
+}

@@ -12,6 +12,7 @@ import React from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { createClient, getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { isClientRole } from '@/app/lib/team-permissions-config';
+import type { HubSeatRole } from '@/app/hub/components/HubWelcomeBanner';
 import type {
   HubChannelItem,
   HubEscalationItem,
@@ -64,50 +65,65 @@ export default async function HubProjectPage({
     redirect('/hub/unavailable');
   }
 
-  const [channelsRes, directoryRes, tasksRes, memberRes, escalationsRes] = await Promise.all([
-    supabase
-      .from('hub_channels')
-      .select('*')
-      .eq('work_id', project.work_id)
-      .order('created_at', { ascending: true }),
-    supabase.rpc('hub_participant_directory', { p_work_id: project.work_id }),
-    supabase
-      .from('work_tasks')
-      .select(
-        'id, work_id, milestone_id, assignee_id, assignee_alias, title, description, status, is_client_visible, client_summary, deliverable_drive_url, brand_assets_meta, revision_feedback, sort_order, due_date, client_approved_at, completed_at, created_at, updated_at'
-      )
-      .eq('work_id', project.work_id)
-      .eq('is_client_visible', true)
-      .order('sort_order', { ascending: true }),
-    supabase
-      .from('work_members')
-      .select('member_role, status, expires_at')
-      .eq('work_id', project.work_id)
-      .eq('user_id', user.id)
-      .maybeSingle(),
-    supabase
-      .from('hub_escalations')
-      .select('*')
-      .eq('work_id', project.work_id)
-      .order('created_at', { ascending: false })
-      .limit(50),
-  ]);
+  const [channelsRes, unreadRes, directoryRes, tasksRes, memberRes, escalationsRes] =
+    await Promise.all([
+      supabase
+        .from('hub_channels')
+        .select('*')
+        .eq('work_id', project.work_id)
+        .order('created_at', { ascending: true }),
+      supabase.rpc('get_hub_channel_unread_counts', {
+        p_user_id: user.id,
+        p_work_id: project.work_id,
+      }),
+      supabase.rpc('hub_participant_directory', { p_work_id: project.work_id }),
+      supabase
+        .from('work_tasks')
+        .select(
+          'id, work_id, milestone_id, assignee_id, assignee_alias, title, description, status, is_client_visible, client_summary, deliverable_drive_url, brand_assets_meta, revision_feedback, sort_order, due_date, client_approved_at, completed_at, created_at, updated_at'
+        )
+        .eq('work_id', project.work_id)
+        .eq('is_client_visible', true)
+        .order('sort_order', { ascending: true }),
+      supabase
+        .from('work_members')
+        .select('member_role, status, expires_at, can_file_escalations')
+        .eq('work_id', project.work_id)
+        .eq('user_id', user.id)
+        .maybeSingle(),
+      supabase
+        .from('hub_escalations')
+        .select('*')
+        .eq('work_id', project.work_id)
+        .order('created_at', { ascending: false })
+        .limit(50),
+    ]);
+
+  const unreadByChannel = new Map<string, number>();
+  if (!unreadRes.error && Array.isArray(unreadRes.data)) {
+    for (const row of unreadRes.data as Array<Record<string, unknown>>) {
+      unreadByChannel.set(String(row.channel_id), Math.max(0, Number(row.unread_count ?? 0) || 0));
+    }
+  }
 
   const rawChannels = (channelsRes.data ?? []) as Array<Record<string, unknown>>;
-  const channels: HubChannelItem[] = rawChannels.map((c) => ({
-    id: String(c.id),
-    work_id: String(c.work_id),
-    slug: String(c.slug),
-    name: String(c.name),
-    description: typeof c.description === 'string' ? c.description : null,
-    channel_type: c.channel_type as HubChannelItem['channel_type'],
-    discipline_tag: (c.discipline_tag as HubChannelItem['discipline_tag']) ?? null,
-    dm_participant_a: typeof c.dm_participant_a === 'string' ? c.dm_participant_a : null,
-    dm_participant_b: typeof c.dm_participant_b === 'string' ? c.dm_participant_b : null,
-    is_archived: Boolean(c.is_archived),
-    unread_count: 0,
-    last_message_at: typeof c.last_message_at === 'string' ? c.last_message_at : null,
-  }));
+  const channels: HubChannelItem[] = rawChannels.map((c) => {
+    const channelId = String(c.id);
+    return {
+      id: channelId,
+      work_id: String(c.work_id),
+      slug: String(c.slug),
+      name: String(c.name),
+      description: typeof c.description === 'string' ? c.description : null,
+      channel_type: c.channel_type as HubChannelItem['channel_type'],
+      discipline_tag: (c.discipline_tag as HubChannelItem['discipline_tag']) ?? null,
+      dm_participant_a: typeof c.dm_participant_a === 'string' ? c.dm_participant_a : null,
+      dm_participant_b: typeof c.dm_participant_b === 'string' ? c.dm_participant_b : null,
+      is_archived: Boolean(c.is_archived),
+      unread_count: unreadByChannel.get(channelId) ?? 0,
+      last_message_at: typeof c.last_message_at === 'string' ? c.last_message_at : null,
+    };
+  });
 
   const defaultChannel = channels.find((c) => c.slug === 'general') ?? channels[0] ?? null;
   let initialMessages: HubMessageItem[] = [];
@@ -130,11 +146,24 @@ export default async function HubProjectPage({
   const tasks = (tasksRes.data ?? []) as WorkTaskItem[];
 
   const myMember = memberRes.data;
+  const isActiveMember = Boolean(
+    myMember &&
+      myMember.status === 'active' &&
+      (!myMember.expires_at ||
+        Date.parse(String(myMember.expires_at)) > Date.parse(new Date().toISOString()))
+  );
   const isProjectManager =
+    profile.role === 'admin' || (isActiveMember && myMember?.member_role === 'manager');
+  const canApproveDeliverables = isActiveMember && myMember?.member_role === 'client_primary';
+  const canFileEscalations =
     profile.role === 'admin' ||
-    (myMember?.status === 'active' && myMember?.member_role === 'manager');
-  const canApproveDeliverables =
-    myMember?.status === 'active' && myMember?.member_role === 'client_primary';
+    (isActiveMember &&
+      (myMember?.member_role === 'client_primary' || Boolean(myMember?.can_file_escalations)));
+  const seatRole: HubSeatRole = canApproveDeliverables
+    ? 'client_primary'
+    : isClientCaller
+      ? 'client_stakeholder'
+      : 'agency_staff';
   const initialEscalations = (escalationsRes.data ?? []) as HubEscalationItem[];
   const renderedAtMs = getRequestTimestampMs();
 
@@ -151,6 +180,8 @@ export default async function HubProjectPage({
       currentUserRole={String(profile.role)}
       isProjectManager={isProjectManager}
       canApproveDeliverables={canApproveDeliverables}
+      canFileEscalations={canFileEscalations}
+      seatRole={seatRole}
       renderedAtMs={renderedAtMs}
     />
   );

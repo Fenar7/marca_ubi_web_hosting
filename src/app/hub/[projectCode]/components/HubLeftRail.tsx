@@ -23,11 +23,13 @@ export interface HubLeftRailProps {
   project: HubProjectSafe;
   channels: HubChannelItem[];
   activeChannelId: string | null;
-  activeView: 'chat' | 'milestones';
+  activeView: 'chat' | 'milestones' | 'escalations';
+  escalationsCount?: number;
   participants: HubParticipantDirectoryEntry[];
   currentUserId: string;
   onSelectChannel: (channelId: string) => void;
   onSelectMilestones: () => void;
+  onSelectEscalations?: () => void;
   onStartDirectThread: (targetUserId: string) => void;
 }
 
@@ -36,10 +38,12 @@ export function HubLeftRail({
   channels,
   activeChannelId,
   activeView,
+  escalationsCount = 0,
   participants,
   currentUserId,
   onSelectChannel,
   onSelectMilestones,
+  onSelectEscalations,
   onStartDirectThread,
 }: HubLeftRailProps): React.ReactElement {
   const publicChannels = channels.filter((c) => c.channel_type === 'public_project');
@@ -66,6 +70,18 @@ export function HubLeftRail({
         >
           <span>Milestones &amp; Sign-Off</span>
         </button>
+        {onSelectEscalations && (
+          <button
+            type="button"
+            className={`${styles.channelBtn} ${
+              activeView === 'escalations' ? styles.channelBtnActive : ''
+            }`}
+            onClick={onSelectEscalations}
+          >
+            <span>Project Escalations</span>
+            {escalationsCount > 0 && <span className={styles.badgePill}>{escalationsCount}</span>}
+          </button>
+        )}
       </div>
 
       {publicChannels.length > 0 && (

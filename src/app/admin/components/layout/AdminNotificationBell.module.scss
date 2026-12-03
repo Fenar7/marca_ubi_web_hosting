@@ -1,0 +1,420 @@
+/**
+ * @file AdminNotificationBell.module.scss
+ * @description Editorial Luxury styling for the global Client Hub notification bell and popover.
+ *              Uses Marca Ubi surface (#ffffff), hairline (#e4e4e0), ink (#111111/#454542),
+ *              and crimson (#ea002a) tokens with 44px minimum touch targets.
+ */
+
+.bellRoot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bellTrigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #e4e4e0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #454542;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+
+  &:hover {
+    background: #f5f5f3;
+    color: #111111;
+    border-color: #d4d4cf;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: 2px;
+  }
+}
+
+.bellTriggerActive {
+  background: #f5f5f3;
+  color: #111111;
+  border-color: #d4d4cf;
+}
+
+.countPill {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: #ea002a;
+  color: #ffffff;
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 220;
+  width: min(400px, calc(100vw - 24px));
+  max-height: min(540px, calc(100vh - 84px));
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e4e4e0;
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(17, 17, 17, 0.1);
+  overflow: hidden;
+}
+
+.popoverHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid #e4e4e0;
+  background: #ffffff;
+}
+
+.popoverTitleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.popoverTitle {
+  margin: 0;
+  font-family: var(--font-circular, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: #111111;
+  letter-spacing: -0.01em;
+}
+
+.popoverCountMeta {
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #454542;
+}
+
+.refreshButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #454542;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+
+  &:hover:not(:disabled) {
+    background: #f5f5f3;
+    color: #111111;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: 2px;
+  }
+}
+
+.spinning {
+  animation: bellSpin 720ms linear infinite;
+}
+
+@keyframes bellSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #e4e4e0;
+  background: #f5f5f3;
+  overflow-x: auto;
+}
+
+.filterTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #454542;
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+
+  &:hover {
+    color: #111111;
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: 1px;
+  }
+}
+
+.filterTabActive {
+  background: #ffffff;
+  color: #111111;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.06);
+}
+
+.filterCount {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #454542;
+}
+
+.feedBody {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 160px;
+}
+
+.feedList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.feedRow {
+  border-bottom: 1px solid #efefed;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.feedItemButton {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 0;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+
+  &:hover {
+    background: #f5f5f3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: -2px;
+  }
+}
+
+.itemMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.itemBadges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kindTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kindMessage {
+  background: #f5f5f3;
+  color: #111111;
+}
+
+.kindEscalation {
+  background: #fef2f2;
+  color: #9c001e;
+}
+
+.kindDlp {
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.projectCode {
+  font-family: var(--font-admin-code, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #454542;
+}
+
+.timestamp {
+  flex-shrink: 0;
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #454542;
+}
+
+.itemTitle {
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+  line-height: 1.35;
+}
+
+.itemPreview {
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 12px;
+  color: #454542;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stateBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 20px;
+  text-align: center;
+  color: #454542;
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 13px;
+}
+
+.stateError {
+  color: #9c001e;
+}
+
+.retryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #e4e4e0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #f5f5f3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: 2px;
+  }
+}
+
+.popoverFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+  border-top: 1px solid #e4e4e0;
+  background: #f5f5f3;
+}
+
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  font-family: var(--font-graphik, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  color: #111111;
+  text-decoration: none;
+
+  &:hover {
+    color: #ea002a;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bellTrigger,
+  .refreshButton,
+  .filterTab,
+  .feedItemButton {
+    transition: none;
+  }
+
+  .spinning {
+    animation: none;
+  }
+}

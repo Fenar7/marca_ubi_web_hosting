@@ -548,6 +548,7 @@ export const toggleClientHubSchema = z.object({
   workId: uuidField('Work ID'),
   enabled: z.boolean(),
   dlpClientMode: z.enum(['hard_redact', 'flag_and_alert']).optional(),
+  canSeeFullTeamNames: z.boolean().optional(),
 });
 
 export const provisionClientHubSeatSchema = z.object({
@@ -556,6 +557,10 @@ export const provisionClientHubSeatSchema = z.object({
   fullName: z.string().trim().min(2, 'Client full name is required.').max(120),
   publicDisplayAlias: z.string().trim().min(2).max(80),
   memberRole: z.enum(['client_primary', 'client_stakeholder']),
+  password: z
+    .string()
+    .min(10, 'Password must be at least 10 characters.')
+    .max(128, 'Password must not exceed 128 characters.'),
   canAccessFinancials: z.boolean().default(false),
   canFileEscalations: z.boolean().default(true),
 });
@@ -569,6 +574,42 @@ export const revokeHubMemberSchema = z.object({
 export const issueHubPasswordResetSchema = z.object({
   workId: uuidField('Work ID'),
   userId: uuidField('User ID'),
+  password: z
+    .string()
+    .min(10, 'Password must be at least 10 characters.')
+    .max(128, 'Password must not exceed 128 characters.'),
+});
+
+export const setClientHubPasswordSchema = issueHubPasswordResetSchema;
+
+export const updateClientSeatPermissionsSchema = z.object({
+  workId: uuidField('Work ID'),
+  memberId: uuidField('Member ID'),
+  memberRole: z.enum(['client_primary', 'client_stakeholder']),
+  canAccessFinancials: z.boolean(),
+  canFileEscalations: z.boolean(),
+});
+
+export const reactivateHubMemberSchema = z.object({
+  workId: uuidField('Work ID'),
+  memberId: uuidField('Member ID'),
+});
+
+export const removeDlpWhitelistSchema = z.object({
+  workId: uuidField('Work ID'),
+  whitelistId: uuidField('Whitelist Entry ID'),
+});
+
+export const auditLogFilterSchema = z.object({
+  workId: uuidField('Work ID'),
+  eventType: z.string().trim().min(1).max(64).optional(),
+  limit: z.number().int().min(1).max(200).default(50),
+  offset: z.number().int().min(0).max(5000).default(0),
+});
+
+export const markChannelReadSchema = z.object({
+  workId: uuidField('Work ID'),
+  channelId: uuidField('Channel ID'),
 });
 
 export const assignWorkMemberSchema = z

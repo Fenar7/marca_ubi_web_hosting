@@ -20,6 +20,7 @@ const ROUTE_NAME_MAP: Record<string, string> = {
   leads: 'Inbound Leads',
   deals: 'Pipeline Deals',
   works: 'Client Works',
+  'client-hub': 'Client Hub',
   tasks: 'Follow-up Tasks',
   team: 'Team',
   users: 'User Management',

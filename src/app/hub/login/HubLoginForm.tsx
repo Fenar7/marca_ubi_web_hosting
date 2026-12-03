@@ -164,7 +164,8 @@ export function HubLoginForm(): React.ReactElement {
 
       <p className={styles.helperNote}>
         New client seats receive a 72-hour temporary password from{' '}
-        <strong>notifications@hub.marcaubi.com</strong>. Need a reset? Contact your project lead.
+        <strong>notifications@hub.marcaubi.com</strong>. Need a password reset? Contact your Marca
+        Ubi administrator.
       </p>
     </div>
   );
