@@ -1,0 +1,145 @@
+.statusViewport {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background-color: var(--hub-canvas-bg, #f5f5f3);
+  color: var(--hub-ink-primary, #111111);
+}
+
+.statusCard {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--hub-surface-bg, #ffffff);
+  border: 1px solid var(--hub-border-hairline, #d8d8d4);
+  border-radius: 12px;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.statusHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--hub-border-hairline, #d8d8d4);
+  padding-bottom: 18px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-hub-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: var(--hub-surface-quiet, #efefed);
+  color: var(--hub-ink-primary, #111111);
+}
+
+.statusDotPaused {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #b45309;
+}
+
+.statusDotRevoked {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--hub-accent-brand, #ea002a);
+}
+
+.statusTitle {
+  margin: 0;
+  font-family: var(--font-hub-display);
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--hub-ink-primary, #111111);
+}
+
+.statusBody {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--hub-ink-secondary, #454542);
+}
+
+.statusActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.primaryActionBtn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: none;
+  background-color: var(--hub-ink-primary, #111111);
+  color: #ffffff;
+  font-family: var(--font-hub-sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background-color: var(--hub-accent-brand, #ea002a);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hub-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.secondaryLink {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--hub-border-hairline, #d8d8d4);
+  background-color: var(--hub-surface-bg, #ffffff);
+  color: var(--hub-ink-primary, #111111);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background-color: var(--hub-surface-quiet, #efefed);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hub-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryActionBtn {
+    transition: none;
+  }
+}

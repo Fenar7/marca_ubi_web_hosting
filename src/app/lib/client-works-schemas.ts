@@ -9,6 +9,7 @@
  */
 
 import { z } from 'zod';
+import { isSafeHttpUrl } from '@/app/lib/client-hub-schemas';
 
 export const clientWorkDeliveryStages = [
   'kickoff',
@@ -29,24 +30,29 @@ export const clientWorkHealthStatuses = [
 const UUID_PATTERN =
   /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
-const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
 /**
  * Validates calendar dates strictly so impossible dates such as 2026-02-31 are rejected
  * instead of silently rolling over in Date constructors.
  */
+const ISO_DATETIME_PREFIX_PATTERN =
+  /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2}))?$/;
+
 function isValidCalendarDate(val: string): boolean {
-  if (DATE_ONLY_PATTERN.test(val)) {
-    const [yearStr, monthStr, dayStr] = val.split('-');
-    const year = Number(yearStr);
-    const month = Number(monthStr);
-    const day = Number(dayStr);
-    const parsed = new Date(Date.UTC(year, month - 1, day));
-    return (
-      parsed.getUTCFullYear() === year &&
-      parsed.getUTCMonth() === month - 1 &&
-      parsed.getUTCDate() === day
-    );
+  const match = ISO_DATETIME_PREFIX_PATTERN.exec(val);
+  if (!match) {
+    return false;
+  }
+  const [yearStr, monthStr, dayStr] = match[1].split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return false;
   }
   return !Number.isNaN(Date.parse(val));
 }
@@ -101,17 +107,9 @@ const optionalHttpUrlSchema = (label: string) =>
     z
       .string()
       .max(500, `${label} must not exceed 500 characters.`)
-      .refine(
-        (val) => {
-          try {
-            const parsed = new URL(val);
-            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-          } catch {
-            return false;
-          }
-        },
-        { message: `${label} must be a valid http:// or https:// URL.` }
-      )
+      .refine((val) => isSafeHttpUrl(val), {
+        message: `${label} must be a valid http:// or https:// URL without embedded credentials or control characters.`,
+      })
       .nullable()
       .optional()
   );
@@ -146,10 +144,26 @@ export const workMilestoneItemSchema = z.object({
     .min(1, 'Milestone title is required.')
     .max(160, 'Milestone title must not exceed 160 characters.'),
   status: clientWorkMilestoneStatusEnum,
-  completed_at: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  completed_at: z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .max(64, 'Milestone completion timestamp must not exceed 64 characters.')
+      .refine(isValidCalendarDate, {
+        message: 'Milestone completion timestamp must be a valid ISO date or timestamp.',
+      })
+      .nullable()
+      .optional()
+  ),
   due_date: optionalDateSchema('Milestone due date'),
   assignee_id: nullableUuidSchema,
   deliverable_url: optionalHttpUrlSchema('Deliverable link'),
+  is_client_visible: z.boolean().optional(),
+  weight_percent: z
+    .number({ message: 'Milestone weight must be numeric.' })
+    .min(0, 'Milestone weight cannot be negative.')
+    .max(100, 'Milestone weight cannot exceed 100.')
+    .optional(),
 });
 
 export type WorkMilestoneItemFormData = z.infer<typeof workMilestoneItemSchema>;
@@ -196,11 +210,27 @@ export type UpdateClientWorkMilestoneFormData = z.infer<
 /**
  * Validation schema for full milestone list CRUD (create, rename, reorder, assign, remove).
  */
+const milestonesListSchema = z
+  .array(workMilestoneItemSchema)
+  .max(40, 'Projects may contain at most 40 milestones.')
+  .superRefine((milestones, ctx) => {
+    const seen = new Set<string>();
+    for (let i = 0; i < milestones.length; i += 1) {
+      const id = milestones[i].id;
+      if (seen.has(id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [i, 'id'],
+          message: `Duplicate milestone identifier "${id}" is not allowed.`,
+        });
+      }
+      seen.add(id);
+    }
+  });
+
 export const upsertWorkMilestonesSchema = z.object({
   workId: workIdSchema,
-  milestones: z
-    .array(workMilestoneItemSchema)
-    .max(40, 'Projects may contain at most 40 milestones.'),
+  milestones: milestonesListSchema,
 });
 
 export type UpsertWorkMilestonesFormData = z.infer<
@@ -271,10 +301,7 @@ export const createClientWorkSchema = z
     targetDeliveryDate: optionalDateSchema('Target delivery date'),
     deliverablesUrl: optionalHttpUrlSchema('Deliverables URL'),
     notes: optionalNullableString(4000, 'Project notes'),
-    milestones: z
-      .array(workMilestoneItemSchema)
-      .max(40, 'Starter milestones cannot exceed 40 items.')
-      .optional(),
+    milestones: milestonesListSchema.optional(),
   })
   .superRefine(validateKickoffDeliveryOrder);
 

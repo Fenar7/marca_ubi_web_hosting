@@ -38,6 +38,7 @@ import {
 import { FollowUpScheduler } from '@/app/admin/components/Scheduler';
 import { calculateOverdueTier } from '@/app/admin/components/Badges';
 import { exportLeadsCsvAction } from '@/app/actions/batchLeads';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import type { OverdueLeadSummary } from '@/app/lib/workload-schemas';
 import type { GuardedTransitionResultPayload } from '@/app/lib/stage-transition-schemas';
 import type { LeadPriority } from '@/types/crm';
@@ -110,7 +111,7 @@ function LeadsWorkspaceContent({
   availableSources: initialSources,
   availableAssignees: initialAssignees,
   availableStatuses: initialStatuses,
-  userRole = 'viewer',
+  userRole,
   telemetryMetrics,
   globalBucketCounts,
   canViewFinancials = true,
@@ -1029,7 +1030,7 @@ function LeadsWorkspaceContent({
   );
 
   const conversionCandidate =
-    selectedBucket === 'open' && userRole !== 'viewer'
+    selectedBucket === 'open' && isCrmWriteRole(userRole)
       ? filteredLeads.find((lead) => lead.bucket === 'open')
       : undefined;
 
@@ -1079,7 +1080,7 @@ function LeadsWorkspaceContent({
         </div>
       )}
 
-      {selectedBucket === 'overdue' && counts.overdue > 0 && userRole !== 'viewer' && (
+      {selectedBucket === 'overdue' && counts.overdue > 0 && isCrmWriteRole(userRole) && (
         <div className={styles.queueAction}>
           <span>Batch actions apply to overdue leads on this page.</span>
           <button

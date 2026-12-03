@@ -12,13 +12,13 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCachedCallerProfile } from '@/app/lib/supabase/server';
+import { isCrmReadRole } from '@/app/lib/team-permissions-config';
 import {
   ROLE_DEFAULT_TABS,
   type ClientWorkDeliveryStage,
   type ClientWorkHealthStatus,
   type ClientWorkItem,
   type ClientWorkMilestone,
-  type CrmUserRole,
   type WorksWorkspaceSummary,
 } from '@/types/crm';
 import {
@@ -184,7 +184,15 @@ export default async function AdminWorksPage({
     redirect('/admin/login?error=account_suspended');
   }
 
-  const role = profile.role as CrmUserRole;
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
+  }
+
+  if (!isCrmReadRole(profile.role)) {
+    redirect('/admin/login?error=unauthorized_role_access');
+  }
+
+  const role = profile.role;
   const allowedTabs = profile.allowed_tabs as string[] | null | undefined;
 
   const hasWorksAccess =

@@ -19,7 +19,6 @@ import {
   type ClientWorkHealthStatus,
   type ClientWorkItem,
   type ClientWorkMilestone,
-  type CrmUserRole,
   type WorkActivityEventType,
   type WorkActivityItem,
 } from '@/types/crm';
@@ -29,10 +28,23 @@ import {
   getCrmDirectoryMap,
 } from '@/app/admin/lib/crmDirectory';
 import type { WorksStaffMember } from '../components/worksModels';
+import type {
+  HubDlpClientMode,
+  HubTaskInternalNoteItem,
+  WorkMemberItem,
+  WorkTaskItem,
+} from '@/types/client-hub';
 import { WorkDetailWorkspaceClient } from './WorkDetailWorkspaceClient';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ASSIGNABLE_STAFF_ROLES = ['admin', 'sales_manager', 'sales_executive'];
+const ASSIGNABLE_STAFF_ROLES = [
+  'admin',
+  'manager',
+  'sales_manager',
+  'sales_executive',
+  'employee',
+  'freelancer',
+];
 
 interface WorkDetailPageProps {
   params: Promise<{ id: string }>;
@@ -81,7 +93,16 @@ export default async function ClientWorkDetailPage({
     redirect('/admin/login?error=account_suspended');
   }
 
-  const role = profile.role as CrmUserRole;
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
+  }
+
+  const { isCrmReadRole } = await import('@/app/lib/team-permissions-config');
+  if (!isCrmReadRole(profile.role)) {
+    redirect('/admin/login?error=unauthorized_role_access');
+  }
+
+  const role = profile.role;
   const allowedTabs = profile.allowed_tabs as string[] | null | undefined;
 
   const hasWorksAccess =
@@ -189,14 +210,36 @@ export default async function ClientWorkDetailPage({
     ]),
   ];
 
-  const [extraStaffMap, linkedLeadResult] = await Promise.all([
-    activityActorIds.length > 0
-      ? getCrmDirectoryMap(supabase, activityActorIds)
-      : Promise.resolve(new Map<string, string>()),
-    leadId && (canOpenDeals || canOpenLeads)
-      ? supabase.from('leads').select('id, lead_id').eq('id', leadId).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
-  ]);
+  const [extraStaffMap, linkedLeadResult, hubSafeRes, membersRes, tasksRes, notesRes] =
+    await Promise.all([
+      activityActorIds.length > 0
+        ? getCrmDirectoryMap(supabase, activityActorIds)
+        : Promise.resolve(new Map<string, string>()),
+      leadId && (canOpenDeals || canOpenLeads)
+        ? supabase.from('leads').select('id, lead_id').eq('id', leadId).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      supabase
+        .from('hub_projects_safe')
+        .select('hub_enabled, dlp_client_mode, client_progress_percent')
+        .eq('work_id', id)
+        .maybeSingle(),
+      supabase
+        .from('work_members')
+        .select('*')
+        .eq('work_id', id)
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('work_tasks')
+        .select('*')
+        .eq('work_id', id)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('hub_task_internal_notes')
+        .select('id, task_id, work_id, author_id, internal_note, created_at')
+        .eq('work_id', id)
+        .order('created_at', { ascending: true }),
+    ]);
 
   for (const [staffId, fullName] of extraStaffMap.entries()) {
     staffNameById.set(staffId, fullName);
@@ -274,6 +317,14 @@ export default async function ClientWorkDetailPage({
     role: m.role,
   }));
 
+  const initialHubEnabled = Boolean(hubSafeRes.data?.hub_enabled);
+  const initialDlpMode: HubDlpClientMode =
+    hubSafeRes.data?.dlp_client_mode === 'flag_and_alert' ? 'flag_and_alert' : 'hard_redact';
+  const initialClientProgressPercent = Number(hubSafeRes.data?.client_progress_percent ?? 0);
+  const initialWorkMembers = (membersRes.data ?? []) as WorkMemberItem[];
+  const initialWorkTasks = (tasksRes.data ?? []) as WorkTaskItem[];
+  const initialTaskNotes = (notesRes.data ?? []) as HubTaskInternalNoteItem[];
+
   return (
     <WorkDetailWorkspaceClient
       initialWork={work}
@@ -285,6 +336,12 @@ export default async function ClientWorkDetailPage({
       canOpenLeads={canOpenLeads}
       canViewFinancials={canViewFinancials}
       renderedAtIso={new Date().toISOString()}
+      initialHubEnabled={initialHubEnabled}
+      initialDlpMode={initialDlpMode}
+      initialClientProgressPercent={initialClientProgressPercent}
+      initialWorkMembers={initialWorkMembers}
+      initialWorkTasks={initialWorkTasks}
+      initialTaskNotes={initialTaskNotes}
     />
   );
 }

@@ -17,6 +17,7 @@ import type {
   WorksWorkspaceSummary,
 } from '@/types/crm';
 import { updateClientWorkStageAction } from '@/app/actions/works';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import { WorksIcon } from './components/WorksIcons';
 import { WorksKpiRibbon } from './components/WorksKpiRibbon';
 import { WorksToolbar } from './components/WorksToolbar';
@@ -325,7 +326,7 @@ export function WorksWorkspaceClient({
     [router, setWorks]
   );
 
-  const canCreateUpsell = Boolean(userRole && userRole !== 'viewer' && canOpenLeads);
+  const canCreateUpsell = Boolean(isCrmWriteRole(userRole) && canOpenLeads);
   const hasActiveFilters = Boolean(
     searchQuery.trim() ||
       selectedStage !== 'all' ||

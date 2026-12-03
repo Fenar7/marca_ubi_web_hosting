@@ -13,11 +13,9 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
 import { getAdminClient } from '@/app/lib/supabase/admin';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import { calculateOverdueTier, type OverdueTier } from '@/app/admin/components/Badges/badgeUtils';
-import {
-  batchReassignSchema,
-  type BatchReassignInput,
-} from '@/app/lib/workload-schemas';
+import { batchReassignSchema } from '@/app/lib/workload-schemas';
 
 export interface OverdueLeadSummary {
   id: string;
@@ -414,11 +412,7 @@ export async function batchReassignOverdueLeadsAction(
       };
     }
 
-    if (
-      destProfile.role !== 'admin' &&
-      destProfile.role !== 'sales_manager' &&
-      destProfile.role !== 'sales_executive'
-    ) {
+    if (!isCrmWriteRole(destProfile.role)) {
       return {
         success: false,
         error: 'Destination representative must hold an operational sales role (Executive, Manager, or Admin).',

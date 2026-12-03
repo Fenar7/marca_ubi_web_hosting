@@ -1,0 +1,162 @@
+.card {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.systemBanner {
+  background-color: #fafaf9;
+  border: 1px dashed #d8d8d4;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #454542;
+}
+
+.milestoneBanner {
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  color: #065f46;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.authorGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.authorName {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.roleBadge {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background-color: #efefed;
+  color: #454542;
+}
+
+.timestamp {
+  font-size: 11.5px;
+  color: #595954;
+  font-variant-numeric: tabular-nums;
+}
+
+.quoteBox {
+  padding: 6px 10px;
+  border-left: 3px solid #ea002a;
+  background-color: #fafaf9;
+  font-size: 12px;
+  color: #454542;
+}
+
+.body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #111111;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.driveLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #ea002a;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.reactionBtn {
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid #d8d8d4;
+  background-color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #efefed;
+  }
+}
+
+.reactionActive {
+  border-color: #111111;
+  background-color: #efefed;
+  font-weight: 600;
+}
+
+.actionBtn {
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #454542;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #efefed;
+    color: #111111;
+  }
+}
+
+.editForm {
+  display: flex;
+  gap: 8px;
+}
+
+.editInput {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #d8d8d4;
+  font-size: 13px;
+}
+
+.saveBtn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: none;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+}

@@ -1,0 +1,32 @@
+/**
+ * @file hub-tokens.scss
+ * @description Marca Ubi Editorial Luxury Design Tokens scoped strictly to `[data-hub-root="true"]`
+ *              for the external Client Hub portal (`/hub/*`).
+ */
+
+[data-hub-root='true'] {
+  --hub-canvas-bg: #f5f5f3;
+  --hub-surface-bg: #ffffff;
+  --hub-surface-quiet: #efefed;
+  --hub-ink-primary: #111111;
+  --hub-ink-secondary: #454542;
+  --hub-ink-muted: #595954;
+  --hub-border-hairline: #d8d8d4;
+  --hub-accent-brand: #ea002a;
+  --hub-accent-hover: #c40023;
+  --hub-focus-ring: #9c001e;
+  --hub-emerald: #065f46;
+  --hub-emerald-bg: #ecfdf5;
+  --hub-danger: #991b1b;
+  --hub-danger-bg: #fef2f2;
+
+  --font-hub-display: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hub-sans: var(--font-graphik), var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hub-mono: var(--font-admin-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  min-height: 100vh;
+  background-color: var(--hub-canvas-bg);
+  color: var(--hub-ink-primary);
+  font-family: var(--font-hub-sans);
+  -webkit-font-smoothing: antialiased;
+}

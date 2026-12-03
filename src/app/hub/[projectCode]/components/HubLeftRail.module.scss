@@ -1,0 +1,146 @@
+.rail {
+  padding: 18px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.projectCard {
+  padding: 12px;
+  border-radius: 10px;
+  background-color: #fafaf9;
+  border: 1px solid #e4e4e0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.projectCode {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ea002a;
+}
+
+.projectName {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.progressMeta {
+  font-size: 12px;
+  color: #454542;
+  font-variant-numeric: tabular-nums;
+}
+
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupLabel {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #595954;
+  padding: 0 8px 4px;
+}
+
+.channelBtn {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #111111;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  &:hover {
+    background-color: #efefed;
+  }
+}
+
+.channelBtnActive {
+  background-color: #111111;
+  color: #ffffff;
+
+  &:hover {
+    background-color: #111111;
+  }
+}
+
+.badgePill {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background-color: #ea002a;
+  color: #ffffff;
+}
+
+.memberBtn {
+  min-height: 44px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #111111;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &:hover:not(:disabled) {
+    background-color: #fafaf9;
+    border-color: #e4e4e0;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+.memberAlias {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.memberRole {
+  font-size: 11px;
+  color: #454542;
+}
+
+.footerLinks {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #e4e4e0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.backLink {
+  font-size: 12.5px;
+  color: #454542;
+  text-decoration: none;
+  padding: 6px 8px;
+
+  &:hover {
+    color: #111111;
+  }
+}

@@ -11,6 +11,7 @@
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isCrmReadRole } from '@/app/lib/team-permissions-config';
 
 export interface CrmDirectoryMember {
   id: string;
@@ -36,7 +37,7 @@ export interface CrmDirectoryListResult {
  * RLS, which hides peer rows from non-admin/non-manager callers or when callerRole is unknown.
  */
 function isScopedFallbackRole(callerRole?: string): boolean {
-  return !callerRole || callerRole === 'sales_executive' || callerRole === 'viewer';
+  return !isCrmReadRole(callerRole) || callerRole === 'sales_executive' || callerRole === 'viewer';
 }
 
 /**

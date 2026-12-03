@@ -21,6 +21,26 @@
 export type CrmUserRole = 'admin' | 'sales_manager' | 'sales_executive' | 'viewer';
 
 /**
+ * Portal partitioning boundary isolating internal agency personnel from external Client Hub seats.
+ */
+export type AccountDomain = 'internal_crm' | 'client_hub';
+
+/**
+ * Delivery-contributor roles isolated from commercial CRM pipeline routes and tables.
+ */
+export type DeliveryStaffRole = 'employee' | 'freelancer';
+
+/**
+ * External client portal role confined to `client_hub`.
+ */
+export type HubClientRole = 'client';
+
+/**
+ * Complete profile role taxonomy persisted in `public.profiles.role`.
+ */
+export type AllProfileRole = CrmUserRole | DeliveryStaffRole | HubClientRole;
+
+/**
  * Operational state of an agency staff account.
  */
 export type ProfileAccountStatus = 'active' | 'suspended' | 'invited';
@@ -80,7 +100,16 @@ export type TeamAuditAction =
   | 'leads_bulk_reassigned'
   | 'password_reset_dispatched'
   | 'password_reset_completed'
-  | 'permissions_updated';
+  | 'permissions_updated'
+  | 'update_agency_settings'
+  | 'user_login'
+  | 'sessions_revoked'
+  | 'client_hub_provisioned'
+  | 'client_hub_revoked'
+  | 'hub_toggled'
+  | 'hub_seat_provisioned'
+  | 'hub_seat_revoked'
+  | 'hub_kill_switch';
 
 /**
  * Relational Entity Models
@@ -101,6 +130,8 @@ export interface Profile {
   invited_by: string | null;
   last_login_at: string | null;
   must_change_password: boolean;
+  account_domain?: AccountDomain;
+  client_temp_password_expires_at?: string | null;
   allowed_tabs?: string[];
   feature_permissions?: FeaturePermissions;
   created_at: string;
@@ -534,6 +565,7 @@ export interface SignupActionResult {
  */
 export interface ResetPasswordResult {
   success: boolean;
+  redirectTo?: string;
   error?: string;
   validationErrors?: Record<string, string>;
 }
@@ -908,6 +940,8 @@ export interface ClientWorkMilestone {
   due_date?: string | null;
   assignee_id?: string | null;
   deliverable_url?: string | null;
+  is_client_visible?: boolean;
+  weight_percent?: number;
 }
 
 export type WorkActivityEventType =
@@ -962,6 +996,11 @@ export interface ClientWorkItem {
   notes?: string | null;
   deliverables_url?: string | null;
   archived_at?: string | null;
+  hub_enabled?: boolean;
+  hub_enabled_at?: string | null;
+  hub_enabled_by?: string | null;
+  dlp_client_mode?: 'hard_redact' | 'flag_and_alert';
+  client_progress_percent?: number;
   is_sample?: boolean;
   created_at: string;
   updated_at: string;
@@ -980,6 +1019,7 @@ export interface CurrentUserSession {
   fullName?: string;
   email: string;
   role: CrmUserRole;
+  account_domain?: AccountDomain;
   jobTitle?: string;
   avatarUrl?: string | null;
   allowed_tabs?: string[];

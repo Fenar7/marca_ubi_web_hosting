@@ -12,7 +12,6 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCachedCallerProfile } from '@/app/lib/supabase/server';
-import { type CrmUserRole } from '@/types/crm';
 import {
   analyticsQuerySchema,
   type AnalyticsTimeframeSlug,
@@ -67,7 +66,16 @@ export default async function AdminAnalyticsPage(
     redirect('/admin/login?error=account_suspended');
   }
 
-  const role = profile.role as CrmUserRole;
+  if (profile.account_domain === 'client_hub') {
+    redirect('/hub');
+  }
+
+  const { isCrmReadRole } = await import('@/app/lib/team-permissions-config');
+  if (!isCrmReadRole(profile.role)) {
+    redirect('/admin/login?error=unauthorized_role_access');
+  }
+
+  const role = profile.role;
   const { dashboardFeature, dashboardTab } = await import('@/app/admin/lib/dashboardContracts');
   const hasAnalyticsAccess = dashboardTab(role, profile.allowed_tabs, 'analytics');
 

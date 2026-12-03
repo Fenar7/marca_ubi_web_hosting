@@ -4,6 +4,7 @@ import {
   type CrmTabKey,
   type CrmUserRole,
 } from "@/types/crm";
+import { isCrmReadRole } from "@/app/lib/team-permissions-config";
 
 export type OverviewQueue = "overdue" | "today" | "unassigned";
 
@@ -70,6 +71,7 @@ export function dashboardFeature(
   permissions: unknown,
   key: "can_view_financials" | "can_export_data",
 ): boolean {
+  if (!isCrmReadRole(role)) return false;
   if (role === "admin") return true;
   if (permissions === null || permissions === undefined)
     return ROLE_DEFAULT_FEATURES[role]?.[key] === true;
@@ -85,6 +87,7 @@ export function dashboardTab(
   allowedTabs: unknown,
   key: CrmTabKey,
 ): boolean {
+  if (!isCrmReadRole(role)) return false;
   if (role === "admin") return true;
   if (Array.isArray(allowedTabs) && allowedTabs.length > 0)
     return allowedTabs.includes(key);

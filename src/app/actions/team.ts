@@ -27,7 +27,9 @@ import type {
 } from '@/types/crm';
 
 import {
+  createDeliveryStaffSchema,
   createTeamUserSchema,
+  type CreateDeliveryStaffFormData,
   suspendTeamUserSchema,
   updateUserPermissionsSchema,
   adminResetPasswordSchema,
@@ -42,7 +44,7 @@ import {
 } from '@/app/lib/team-schemas';
 import { generateHighEntropyPassword } from '@/app/lib/team-utils';
 import { ROLE_DEFAULT_TABS, ROLE_DEFAULT_FEATURES, type CrmTabKey } from '@/types/crm';
-import { hasPersonnelDirectoryAccess } from '@/app/lib/team-permissions-config';
+import { hasInternalCrmReadAccess, hasPersonnelDirectoryAccess } from '@/app/lib/team-permissions-config';
 
 /**
  * Verifies that the active request session belongs to an active administrator.
@@ -278,6 +280,151 @@ export async function createTeamUser(
 }
 
 /**
+ * Provisions Delivery Personnel (`employee` or `freelancer`) with zero commercial CRM tab access
+ * (`allowed_tabs: []` and all `feature_permissions: false`), restricting their workspace strictly
+ * to `/admin/my-desk` and assigned `work_tasks` (PRD Sprint 3 / EC #11).
+ */
+export async function createDeliveryStaffUser(
+  input: CreateDeliveryStaffFormData
+): Promise<TeamActionResult<Profile>> {
+  const parsed = createDeliveryStaffSchema.safeParse(input);
+  if (!parsed.success) {
+    const validationErrors: Record<string, string> = {};
+    parsed.error.issues.forEach((issue) => {
+      const field = issue.path[0] ? String(issue.path[0]) : 'form';
+      validationErrors[field] = issue.message;
+    });
+    return {
+      success: false,
+      error: 'Validation failed. Please correct the highlighted errors.',
+      validationErrors,
+    };
+  }
+
+  const { fullName, email, role, jobTitle, phone, tempPassword } = parsed.data;
+
+  let caller: { callerId: string; callerEmail: string };
+  try {
+    caller = await assertActiveAdmin();
+  } catch (authErr: unknown) {
+    const message = authErr instanceof Error ? authErr.message : 'Authorization check failed.';
+    return { success: false, error: message };
+  }
+
+  const adminClient = getAdminClient();
+  const { data: existingProfile } = await adminClient
+    .from('profiles')
+    .select('id')
+    .eq('email', email)
+    .maybeSingle();
+
+  if (existingProfile) {
+    return {
+      success: false,
+      error: 'A user with this email address already exists in the directory.',
+    };
+  }
+
+  const lockedFeaturePermissions = {
+    can_view_financials: false,
+    can_export_data: false,
+    can_reassign_leads: false,
+    can_delete_records: false,
+    can_manage_team: false,
+  };
+
+  let newUserId = '';
+  try {
+    const { data: authData, error: authError } = await adminClient.auth.admin.createUser({
+      email,
+      password: tempPassword,
+      email_confirm: true,
+      user_metadata: {
+        full_name: fullName,
+        role,
+        job_title: jobTitle,
+        must_change_password: true,
+        allowed_tabs: [],
+      },
+      app_metadata: {
+        role,
+        account_domain: 'internal_crm',
+        status: 'active',
+        must_change_password: true,
+        allowed_tabs: [],
+      },
+    });
+
+    if (authError || !authData.user) {
+      return {
+        success: false,
+        error: authError?.message || 'Failed to provision delivery staff Auth identity.',
+      };
+    }
+
+    newUserId = authData.user.id;
+
+    const { data: newProfile, error: profileErr } = await adminClient
+      .from('profiles')
+      .insert({
+        id: newUserId,
+        email,
+        full_name: fullName,
+        role,
+        account_domain: 'internal_crm',
+        job_title: jobTitle,
+        phone,
+        status: 'active',
+        must_change_password: true,
+        allowed_tabs: [],
+        feature_permissions: lockedFeaturePermissions,
+      })
+      .select()
+      .single();
+
+    if (profileErr || !newProfile) {
+      throw new Error(profileErr?.message || 'Failed to insert delivery staff profile.');
+    }
+
+    await adminClient.from('team_audit_logs').insert({
+      actor_id: caller.callerId,
+      action: 'user_provisioned',
+      target_user_email: email,
+      details: {
+        target_user_id: newUserId,
+        assigned_role: role,
+        delivery_staff_isolated: true,
+        invited_by_email: caller.callerEmail,
+        created_at: new Date().toISOString(),
+      },
+    });
+
+    try {
+      revalidatePath('/admin/team');
+    } catch {
+      // Safe no-op outside Next.js request context
+    }
+
+    return {
+      success: true,
+      data: newProfile as Profile,
+    };
+  } catch (err: unknown) {
+    if (newUserId) {
+      try {
+        await adminClient.auth.admin.deleteUser(newUserId);
+      } catch (rollbackErr: unknown) {
+        console.error('[DELIVERY_PROVISION_ROLLBACK_ERROR]', newUserId, rollbackErr);
+      }
+    }
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Delivery staff provisioning failed.',
+    };
+  }
+}
+
+/**
  * Updates a team member's commercial role.
  * Enforces dual governance invariants:
  * 1. Blocks administrator self-demotion (accidental or unilateral administrative lockout defense).
@@ -365,25 +512,49 @@ export async function updateTeamUserRole(
       throw updateError || new Error('Failed to update profile role.');
     }
 
-    // Synchronize role metadata in Supabase Auth
+    // Synchronize full authoritative metadata in Supabase Auth & revoke active sessions globally (EC #6)
+    const { data: existingAuthUser } = await adminClient.auth.admin.getUserById(sanitizedUserId);
     await adminClient.auth.admin.updateUserById(sanitizedUserId, {
-      app_metadata: { role: newRole },
-      user_metadata: { role: newRole },
-    });
-
-    // Record audit event
-    await adminClient.from('team_audit_logs').insert({
-      actor_id: caller.callerId,
-      action: 'role_changed',
-      target_user_email: targetProfile.email,
-      details: {
-        target_user_id: sanitizedUserId,
-        previous_role: targetProfile.role,
-        new_role: newRole,
-        actor_email: caller.callerEmail,
-        timestamp: new Date().toISOString(),
+      app_metadata: {
+        ...(existingAuthUser?.user?.app_metadata ?? {}),
+        role: updatedProfile.role,
+        account_domain: updatedProfile.account_domain ?? 'internal_crm',
+        allowed_tabs: updatedProfile.allowed_tabs ?? [],
+        status: updatedProfile.status,
+      },
+      user_metadata: {
+        ...(existingAuthUser?.user?.user_metadata ?? {}),
+        role: updatedProfile.role,
       },
     });
+
+    await adminClient.auth.admin.signOut(sanitizedUserId, 'global');
+
+    // Record audit events
+    await adminClient.from('team_audit_logs').insert([
+      {
+        actor_id: caller.callerId,
+        action: 'role_changed',
+        target_user_email: targetProfile.email,
+        details: {
+          target_user_id: sanitizedUserId,
+          previous_role: targetProfile.role,
+          new_role: newRole,
+          actor_email: caller.callerEmail,
+          timestamp: new Date().toISOString(),
+        },
+      },
+      {
+        actor_id: caller.callerId,
+        action: 'sessions_revoked',
+        target_user_email: targetProfile.email,
+        details: {
+          target_user_id: sanitizedUserId,
+          reason: 'role_change_global_revocation',
+          timestamp: new Date().toISOString(),
+        },
+      },
+    ]);
 
     try {
       revalidatePath('/admin/team');
@@ -1005,13 +1176,13 @@ export async function getPersonnelProfile(
       return { success: false, error: 'Caller profile could not be verified in the agency directory.' };
     }
 
-    if (callerProfile.status !== 'active') {
-      return { success: false, error: 'Access Denied: Suspended accounts cannot view personnel dossiers.' };
+    if (!hasInternalCrmReadAccess(callerProfile)) {
+      return { success: false, error: 'Access Denied: Suspended or non-commercial accounts cannot view personnel dossiers.' };
     }
 
     const isSelf = callerProfile.id === userId;
     const hasDirectoryPrivilege = hasPersonnelDirectoryAccess(
-      callerProfile.role as CrmUserRole,
+      callerProfile.role,
       callerProfile.allowed_tabs
     );
 
@@ -1332,7 +1503,7 @@ export async function getPersonnelDeals(
 
     const { data: callerProfile, error: callerProfileError } = await supabase
       .from('profiles')
-      .select('id, role, status, allowed_tabs, feature_permissions')
+      .select('id, role, account_domain, status, allowed_tabs, feature_permissions')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -1340,13 +1511,13 @@ export async function getPersonnelDeals(
       return { success: false, error: 'Caller profile could not be verified.' };
     }
 
-    if (callerProfile.status !== 'active') {
-      return { success: false, error: 'Access Denied: Suspended accounts cannot inspect deals.' };
+    if (!hasInternalCrmReadAccess(callerProfile)) {
+      return { success: false, error: 'Access Denied: Suspended or non-commercial accounts cannot inspect deals.' };
     }
 
     const isSelf = callerProfile.id === userId;
     const hasDirectoryPrivilege = hasPersonnelDirectoryAccess(
-      callerProfile.role as CrmUserRole,
+      callerProfile.role,
       callerProfile.allowed_tabs
     );
 
@@ -1681,7 +1852,7 @@ export async function updatePersonnelCoordinates(
 
   const { data: callerProfile, error: callerProfileError } = await supabase
     .from('profiles')
-    .select('id, email, role, status')
+    .select('id, email, role, account_domain, status')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -1689,8 +1860,8 @@ export async function updatePersonnelCoordinates(
     return { success: false, error: 'Caller profile could not be verified.' };
   }
 
-  if (callerProfile.status !== 'active') {
-    return { success: false, error: 'Access Denied: Suspended accounts cannot modify personnel coordinates.' };
+  if (!hasInternalCrmReadAccess(callerProfile)) {
+    return { success: false, error: 'Access Denied: Suspended or non-commercial accounts cannot modify personnel coordinates.' };
   }
 
   const isSelf = callerProfile.id === userId;

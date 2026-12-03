@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
 import { getCrmDirectoryListWithMeta } from "@/app/admin/lib/crmDirectory";
+import { isCrmReadRole, isCrmWriteRole } from "@/app/lib/team-permissions-config";
 import { ROLE_DEFAULT_TABS, type CrmUserRole } from "@/types/crm";
 import {
   dashboardAmount,
@@ -100,20 +101,24 @@ export default async function AdminDealsPage(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, status, allowed_tabs, feature_permissions")
+    .select("role, account_domain, status, allowed_tabs, feature_permissions")
     .eq("id", user.id)
     .maybeSingle();
 
   if (!profile || profile.status !== "active")
     redirect("/admin/login?error=account_suspended");
-  const role = profile.role as CrmUserRole;
+  if (profile.account_domain === "client_hub") redirect("/hub");
+  if (!isCrmReadRole(profile.role)) {
+    redirect("/admin/login?error=unauthorized_role_access");
+  }
+  const role: CrmUserRole = profile.role;
   const canViewFinancials = dashboardFeature(
     role,
     profile.feature_permissions,
     "can_view_financials",
   );
   const canCreate =
-    role !== "viewer" && dashboardTab(role, profile.allowed_tabs, "leads");
+    isCrmWriteRole(role) && dashboardTab(role, profile.allowed_tabs, "leads");
   const allowedTabs = profile.allowed_tabs as string[] | undefined;
   const hasDealsAccess =
     role === "admin" ||

@@ -9,6 +9,7 @@
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import styles from './leads.module.scss';
 
 export interface NewLeadHeaderButtonProps {
@@ -16,7 +17,7 @@ export interface NewLeadHeaderButtonProps {
 }
 
 export function NewLeadHeaderButton({ userRole }: NewLeadHeaderButtonProps): React.ReactElement | null {
-  const isViewer = userRole === 'viewer';
+  const canCreateLead = isCrmWriteRole(userRole);
   const [shortcutText, setShortcutText] = useState('⌘L');
 
   useEffect(() => {
@@ -31,12 +32,12 @@ export function NewLeadHeaderButton({ userRole }: NewLeadHeaderButtonProps): Rea
   }, []);
 
   const handleOpenModal = useCallback(() => {
-    if (typeof window !== 'undefined' && !isViewer) {
+    if (typeof window !== 'undefined' && canCreateLead) {
       window.dispatchEvent(new CustomEvent('open-new-lead-modal'));
     }
-  }, [isViewer]);
+  }, [canCreateLead]);
 
-  if (isViewer) {
+  if (!canCreateLead) {
     return null;
   }
 

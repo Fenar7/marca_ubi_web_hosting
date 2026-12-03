@@ -75,7 +75,7 @@ export function ResetPasswordForm(): React.ReactElement {
 
         setTimeout(() => {
           // Hard navigation to force Edge Middleware and Server Components to consume updated credentials
-          window.location.href = '/admin';
+          window.location.href = result.redirectTo || '/admin';
         }, 1200);
       } catch (err: unknown) {
         console.error('[admin-password-reset] Unexpected failure:', err);

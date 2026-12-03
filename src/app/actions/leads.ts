@@ -16,6 +16,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/app/lib/supabase/server';
 import { getCrmDirectoryList, getCrmDirectoryMap } from '@/app/admin/lib/crmDirectory';
 import { dashboardFeature } from '@/app/admin/lib/dashboardContracts';
+import { hasInternalCrmReadAccess, isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import { normalizeEmail, normalizePhone, sanitizeHtml } from '@/app/lib/normalization';
 import {
   createManualLeadSchema,
@@ -97,7 +98,7 @@ export async function createManualLead(input: unknown): Promise<LeadActionResult
       };
     }
 
-    if (!['admin', 'sales_manager', 'sales_executive'].includes(callerProfile.role || '')) {
+    if (!isCrmWriteRole(callerProfile.role)) {
       return {
         success: false,
         error: 'Privilege Violation: Caller role is not permitted to create client records.',
@@ -152,7 +153,7 @@ export async function createManualLead(input: unknown): Promise<LeadActionResult
         if (
           !assigneeProfile ||
           assigneeProfile.status !== 'active' ||
-          !['admin', 'sales_manager', 'sales_executive'].includes(assigneeProfile.role || '')
+          !isCrmWriteRole(assigneeProfile.role)
         ) {
           return {
             success: false,
@@ -251,6 +252,14 @@ export async function getActiveLeadSourcesAction(): Promise<Array<{ id: string; 
 
   if (authError || !user) return [];
 
+  const { data: callerProfile } = await supabase
+    .from('profiles')
+    .select('role, status, account_domain')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!hasInternalCrmReadAccess(callerProfile)) return [];
+
   const { data, error } = await supabase
     .from('lead_sources')
     .select('id, name, color_code')
@@ -273,6 +282,16 @@ export async function getActiveTeamAssignees(): Promise<AssigneeOption[]> {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
+    return [];
+  }
+
+  const { data: callerProfile } = await supabase
+    .from('profiles')
+    .select('role, status, account_domain')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!hasInternalCrmReadAccess(callerProfile)) {
     return [];
   }
 
@@ -338,7 +357,14 @@ export async function getLeadDetails(
       };
     }
 
-    const callerRole = (callerProfile.role as CrmUserRole) || 'viewer';
+    if (!isCrmReadRole(callerProfile.role)) {
+      return {
+        success: false,
+        error: 'Forbidden: Caller role is not permitted to inspect commercial dossiers.',
+      };
+    }
+
+    const callerRole = callerProfile.role;
     const canViewFinancials = dashboardFeature(
       callerRole,
       callerProfile.feature_permissions,
@@ -540,7 +566,7 @@ export async function getLeadDetails(
       const actorMeta = act.actor_id ? rosterById.get(act.actor_id) : undefined;
       const fallbackName = act.actor_id ? extraNamesById.get(act.actor_id) : undefined;
       const resolvedName = actorMeta?.full_name || fallbackName || 'System Staff';
-      const resolvedRole = (actorMeta?.role as CrmUserRole) || 'viewer';
+      const resolvedRole: CrmUserRole = isCrmReadRole(actorMeta?.role) ? actorMeta.role : 'viewer';
 
       return {
         id: act.id,
@@ -765,10 +791,10 @@ export async function updateLeadAssignee(
       };
     }
 
-    if (destUser.role === 'viewer') {
+    if (!isCrmWriteRole(destUser.role)) {
       return {
         success: false,
-        error: 'Cannot assign deal to read-only personnel.',
+        error: 'Cannot assign deal to read-only, delivery, or non-commercial personnel.',
       };
     }
 
@@ -918,10 +944,10 @@ export async function updateLeadDealParameters(
       };
     }
 
-    if (callerProfile.role === 'viewer') {
+    if (!isCrmWriteRole(callerProfile.role)) {
       return {
         success: false,
-        error: 'Privilege Violation: Read-only personnel cannot modify deal parameters.',
+        error: 'Privilege Violation: Caller role cannot modify deal parameters.',
       };
     }
 
@@ -1057,14 +1083,14 @@ export async function clearLeadFollowUp(
 
     const { data: callerProfile } = await supabase
       .from('profiles')
-      .select('role, status')
+      .select('role, status, account_domain')
       .eq('id', user.id)
       .maybeSingle();
 
     if (!callerProfile || callerProfile.status !== 'active') {
       return { success: false, error: 'Account suspended or unverified.' };
     }
-    if (!['admin', 'sales_manager', 'sales_executive'].includes(callerProfile.role)) {
+    if (callerProfile.account_domain === 'client_hub' || !isCrmWriteRole(callerProfile.role)) {
       return { success: false, error: 'Your role cannot complete follow-ups.' };
     }
     const cleanNote = note ? sanitizeHtml(note) : null;
@@ -1242,14 +1268,15 @@ export async function convertInboundLeadToDealAction(
     if (assignedTo && isValidUuid(assignedTo)) {
       const { data: assigneeProfile } = await supabase
         .from('profiles')
-        .select('id, role, status')
+        .select('id, role, status, account_domain')
         .eq('id', assignedTo)
         .maybeSingle();
 
       if (
         !assigneeProfile ||
         assigneeProfile.status !== 'active' ||
-        !['admin', 'sales_manager', 'sales_executive'].includes(assigneeProfile.role || '')
+        assigneeProfile.account_domain === 'client_hub' ||
+        !isCrmWriteRole(assigneeProfile.role)
       ) {
         return {
           success: false,
@@ -1376,10 +1403,10 @@ export async function updateLeadDetailsAction(
       };
     }
 
-    if (callerProfile.role === 'viewer') {
+    if (!isCrmWriteRole(callerProfile.role)) {
       return {
         success: false,
-        error: 'Privilege Violation: Read-only personnel cannot modify lead parameters.',
+        error: 'Privilege Violation: Caller role cannot modify lead parameters.',
       };
     }
 
