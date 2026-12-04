@@ -3,9 +3,10 @@
 /**
  * @file ClientHubShell.tsx
  * @description Unified 5-tab Control Center shell for `/admin/client-hub`.
- *              Coordinates inline operational metrics, Super-Admin Guided Wizard lazy-loading,
- *              WAI-ARIA keyboard tab navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`),
- *              URL query sync (`tab`, `workId`, `channelId`), and cross-tab deep jumps.
+ *              Coordinates the 4-card editorial KPI ribbon, Super-Admin provisioning wizard,
+ *              Swiss Editorial Underline Tab Bar with WAI-ARIA keyboard navigation
+ *              (`ArrowLeft`/`ArrowRight`/`Home`/`End`), URL query sync (`tab`, `workId`,
+ *              `channelId`), and cross-tab deep jumps.
  * @module admin/client-hub/ClientHubShell
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -62,6 +63,37 @@ const TAB_ITEMS: ReadonlyArray<{ id: ClientHubTabId; label: string }> = [
   { id: 'dlp', label: 'DLP Compliance' },
   { id: 'audit', label: 'Activity & Audit Log' },
 ];
+
+function KpiLineIcon({
+  name,
+}: {
+  name: 'layers' | 'users' | 'message' | 'shield' | 'plus';
+}): React.ReactElement {
+  const paths: Record<typeof name, string> = {
+    layers: 'M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5',
+    users:
+      'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+    message: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+    shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10ZM12 8v4M12 16h.01',
+    plus: 'M12 5v14M5 12h14',
+  };
+
+  return (
+    <svg
+      width={18}
+      height={18}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
 
 export interface ClientHubShellProps {
   currentUserId: string;
@@ -175,28 +207,32 @@ export function ClientHubShell({
 
   const metrics = useMemo(() => {
     const activeHubs = projects.filter((p) => p.hub_enabled).length;
-    const provisionedSeats = projects.reduce(
-      (sum, p) => sum + p.active_client_seats + p.active_staff_members,
-      0
-    );
+    const clientSeats = projects.reduce((sum, p) => sum + p.active_client_seats, 0);
+    const staffSeats = projects.reduce((sum, p) => sum + p.active_staff_members, 0);
+    const provisionedSeats = clientSeats + staffSeats;
     const unreadThreads = projects.reduce((sum, p) => sum + p.unread_client_messages_count, 0);
     const openEscCount = escalations.filter((e) => e.status !== 'resolved').length;
     const unreviewedDlpCount = incidents.filter((i) => !i.reviewed_at).length;
+    const governanceTotal = openEscCount + unreviewedDlpCount;
 
     return {
       activeHubs,
+      clientSeats,
+      staffSeats,
       provisionedSeats,
       unreadThreads,
       openEscCount,
       unreviewedDlpCount,
+      governanceTotal,
     };
   }, [projects, escalations, incidents]);
+
+  const hasGovernanceAlert = metrics.governanceTotal > 0;
 
   return (
     <div className={styles.workspace}>
       <header className={styles.headerRail}>
-        <div>
-          <span className={styles.eyebrow}>Enterprise Client Hub</span>
+        <div className={styles.headerCopy}>
           <h1 className={styles.title}>Client Hub Control Center</h1>
           <p className={styles.subtitle}>
             Govern client portals, live channel oversight, SLA escalations, DLP compliance, and
@@ -210,128 +246,179 @@ export function ClientHubShell({
             className={styles.wizardBtn}
             onClick={() => setWizardOpen(true)}
           >
-            Launch Guided Wizard
+            <KpiLineIcon name="plus" />
+            <span>Provision New Hub</span>
           </button>
         )}
       </header>
 
-      <section className={styles.metricsStrip} aria-label="Control Center snapshot metrics">
-        <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Active Hubs</span>
-          <span className={styles.metricValue}>
-            {metrics.activeHubs} / {projects.length}
+      <section className={styles.kpiRibbon} aria-label="Control Center snapshot metrics">
+        <div className={styles.kpiCard}>
+          <div className={styles.kpiCardHeader}>
+            <span className={styles.kpiLabel}>Active Hubs</span>
+            <span className={`${styles.kpiIconBadge} ${styles.kpiIconNeutral}`} aria-hidden="true">
+              <KpiLineIcon name="layers" />
+            </span>
+          </div>
+          <strong className={styles.kpiValue}>
+            {metrics.activeHubs.toLocaleString('en-IN')} / {projects.length.toLocaleString('en-IN')}
+          </strong>
+          <span className={styles.kpiSubtext}>
+            {projects.length.toLocaleString('en-IN')} total client workspaces
           </span>
         </div>
-        <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Provisioned Seats</span>
-          <span className={styles.metricValue}>{metrics.provisionedSeats}</span>
+
+        <div className={styles.kpiCard}>
+          <div className={styles.kpiCardHeader}>
+            <span className={styles.kpiLabel}>Provisioned Seats</span>
+            <span className={`${styles.kpiIconBadge} ${styles.kpiIconEmerald}`} aria-hidden="true">
+              <KpiLineIcon name="users" />
+            </span>
+          </div>
+          <strong className={styles.kpiValue}>
+            {metrics.provisionedSeats.toLocaleString('en-IN')}
+          </strong>
+          <span className={styles.kpiSubtext}>
+            {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
+            {metrics.staffSeats.toLocaleString('en-IN')} staff
+          </span>
         </div>
-        <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Unread Threads</span>
-          <span className={styles.metricValue}>{metrics.unreadThreads}</span>
+
+        <div className={styles.kpiCard}>
+          <div className={styles.kpiCardHeader}>
+            <span className={styles.kpiLabel}>Unread Threads</span>
+            <span className={`${styles.kpiIconBadge} ${styles.kpiIconAmber}`} aria-hidden="true">
+              <KpiLineIcon name="message" />
+            </span>
+          </div>
+          <strong className={styles.kpiValue}>
+            {metrics.unreadThreads.toLocaleString('en-IN')}
+          </strong>
+          <span className={styles.kpiSubtext}>
+            {metrics.unreadThreads > 0
+              ? 'Client messages awaiting reply'
+              : 'All client channels caught up'}
+          </span>
         </div>
-        <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Open Escalations / DLP</span>
-          <span
-            className={`${styles.metricValue} ${
-              metrics.openEscCount + metrics.unreviewedDlpCount > 0 ? styles.metricAccent : ''
-            }`}
-          >
-            {metrics.openEscCount} / {metrics.unreviewedDlpCount}
+
+        <div className={`${styles.kpiCard} ${hasGovernanceAlert ? styles.kpiCardAlert : ''}`}>
+          <div className={styles.kpiCardHeader}>
+            <span className={`${styles.kpiLabel} ${hasGovernanceAlert ? styles.kpiLabelAlert : ''}`}>
+              Governance Queue
+            </span>
+            <span className={`${styles.kpiIconBadge} ${styles.kpiIconRose}`} aria-hidden="true">
+              <KpiLineIcon name="shield" />
+            </span>
+          </div>
+          <strong className={`${styles.kpiValue} ${hasGovernanceAlert ? styles.kpiValueAlert : ''}`}>
+            {metrics.governanceTotal.toLocaleString('en-IN')}
+          </strong>
+          <span className={styles.kpiSubtext}>
+            {hasGovernanceAlert
+              ? `${metrics.openEscCount.toLocaleString('en-IN')} escalations · ${metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP alerts`
+              : 'Escalations and DLP queue clear'}
           </span>
         </div>
       </section>
 
-      <div className={styles.tabBar} role="tablist" aria-label="Client Hub Control Center tabs">
-        {TAB_ITEMS.map((tab, idx) => {
-          const isSelected = activeTab === tab.id;
-          let countBadge: number | null = null;
-          if (tab.id === 'escalations' && metrics.openEscCount > 0) {
-            countBadge = metrics.openEscCount;
-          } else if (tab.id === 'dlp' && metrics.unreviewedDlpCount > 0) {
-            countBadge = metrics.unreviewedDlpCount;
-          }
+      <div className={styles.directorySurface}>
+        <div className={styles.directoryTabsRow}>
+          <div className={styles.tabBar} role="tablist" aria-label="Client Hub Control Center tabs">
+            {TAB_ITEMS.map((tab, idx) => {
+              const isSelected = activeTab === tab.id;
+              let countBadge: number | null = null;
+              if (tab.id === 'projects') {
+                countBadge = projects.length;
+              } else if (tab.id === 'escalations' && metrics.openEscCount > 0) {
+                countBadge = metrics.openEscCount;
+              } else if (tab.id === 'dlp' && metrics.unreviewedDlpCount > 0) {
+                countBadge = metrics.unreviewedDlpCount;
+              }
 
-          return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              id={`hub-tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              aria-controls={`hub-tabpanel-${tab.id}`}
-              tabIndex={isSelected ? 0 : -1}
-              className={`${styles.tabBtn} ${isSelected ? styles.tabBtnActive : ''}`}
-              onClick={() => handleSelectTab(tab.id)}
-              onKeyDown={(e) => handleTabKeyDown(e, idx)}
-            >
-              <span>{tab.label}</span>
-              {countBadge !== null && <span className={styles.tabCount}>{countBadge}</span>}
-            </button>
-          );
-        })}
-      </div>
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`hub-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`hub-tabpanel-${tab.id}`}
+                  tabIndex={isSelected ? 0 : -1}
+                  className={`${styles.tabBtn} ${isSelected ? styles.tabBtnActive : ''}`}
+                  onClick={() => handleSelectTab(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                >
+                  <span>{tab.label}</span>
+                  {countBadge !== null && (
+                    <span className={styles.tabCount}>{countBadge.toLocaleString('en-IN')}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-      <div
-        id={`hub-tabpanel-${activeTab}`}
-        role="tabpanel"
-        aria-labelledby={`hub-tab-${activeTab}`}
-        className={styles.tabPanel}
-      >
-        {activeTab === 'projects' && (
-          <ProjectHubsTab
-            projects={projects}
-            isSuperAdmin={isSuperAdmin}
-            onJumpToChat={(workId) => handleJumpToChat(workId)}
-            onDataMutated={() => router.refresh()}
-          />
-        )}
+        <div
+          id={`hub-tabpanel-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`hub-tab-${activeTab}`}
+          className={`${styles.tabPanel} ${activeTab !== 'projects' ? styles.tabPanelPadded : ''}`}
+        >
+          {activeTab === 'projects' && (
+            <ProjectHubsTab
+              projects={projects}
+              isSuperAdmin={isSuperAdmin}
+              onJumpToChat={(workId) => handleJumpToChat(workId)}
+              onDataMutated={() => router.refresh()}
+            />
+          )}
 
-        {activeTab === 'chat' && (
-          <LiveChatMirrorTab
-            projects={projects}
-            selectedWorkId={selectedWorkId}
-            selectedChannelId={selectedChannelId}
-            currentUserId={currentUserId}
-            currentUserRole={currentUserRole}
-            renderedAtMs={renderedAtMs}
-            onSelectProject={handleSelectProject}
-            onSelectChannel={handleSelectChannel}
-          />
-        )}
+          {activeTab === 'chat' && (
+            <LiveChatMirrorTab
+              projects={projects}
+              selectedWorkId={selectedWorkId}
+              selectedChannelId={selectedChannelId}
+              currentUserId={currentUserId}
+              currentUserRole={currentUserRole}
+              renderedAtMs={renderedAtMs}
+              onSelectProject={handleSelectProject}
+              onSelectChannel={handleSelectChannel}
+            />
+          )}
 
-        {activeTab === 'escalations' && (
-          <SlaEscalationsTab
-            escalations={escalations}
-            projects={projects}
-            assignees={assignees}
-            isSuperAdmin={isSuperAdmin}
-            initialNowMs={renderedAtMs}
-            onJumpToChat={handleJumpToChat}
-            onDataMutated={() => router.refresh()}
-          />
-        )}
+          {activeTab === 'escalations' && (
+            <SlaEscalationsTab
+              escalations={escalations}
+              projects={projects}
+              assignees={assignees}
+              isSuperAdmin={isSuperAdmin}
+              initialNowMs={renderedAtMs}
+              onJumpToChat={handleJumpToChat}
+              onDataMutated={() => router.refresh()}
+            />
+          )}
 
-        {activeTab === 'dlp' && (
-          <DlpComplianceTab
-            incidents={incidents}
-            whitelist={whitelist}
-            projects={projects}
-            onJumpToChat={handleJumpToChat}
-            onDataMutated={() => router.refresh()}
-          />
-        )}
+          {activeTab === 'dlp' && (
+            <DlpComplianceTab
+              incidents={incidents}
+              whitelist={whitelist}
+              projects={projects}
+              onJumpToChat={handleJumpToChat}
+              onDataMutated={() => router.refresh()}
+            />
+          )}
 
-        {activeTab === 'audit' && (
-          <AuditLogTab
-            projects={projects}
-            initialWorkId={selectedWorkId || projects[0]?.work_id || ''}
-            initialEntries={initialAuditEntries}
-          />
-        )}
+          {activeTab === 'audit' && (
+            <AuditLogTab
+              projects={projects}
+              initialWorkId={selectedWorkId || projects[0]?.work_id || ''}
+              initialEntries={initialAuditEntries}
+            />
+          )}
+        </div>
       </div>
 
       {isSuperAdmin && wizardOpen && (

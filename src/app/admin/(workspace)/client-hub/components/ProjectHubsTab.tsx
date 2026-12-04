@@ -2,9 +2,11 @@
 
 /**
  * @file ProjectHubsTab.tsx
- * @description Tab 1 of `/admin/client-hub`: Searchable, filterable Project Hubs directory
- *              with inline Kill Switch confirmation modal, DLP mode badge, seat telemetry,
- *              `HubProvisioningDrawer` hydration, and direct portal / live-chat jump actions.
+ * @description Tab 1 of `/admin/client-hub`: Searchable, filterable 5-column Project Hubs
+ *              directory inside the unified `.directorySurface` with inline Kill Switch
+ *              confirmation modal, DLP mode badge, seat and signal telemetry, primary
+ *              `Manage Hub` link to `/admin/client-hub/[workId]`, and a 44x44px overflow
+ *              action menu.
  * @module admin/client-hub/components/ProjectHubsTab
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -12,13 +14,7 @@
 import React, { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { toggleClientHubAction } from '@/app/actions/client-hub-admin';
-import { loadProjectMembersForProvisioningAction } from '@/app/actions/client-hub-control-center';
-import { HubProvisioningDrawer } from '@/app/admin/(workspace)/works/[id]/components/HubProvisioningDrawer';
-import type {
-  HubControlCenterProjectRow,
-  HubDlpClientMode,
-  WorkMemberItem,
-} from '@/types/client-hub';
+import type { HubControlCenterProjectRow } from '@/types/client-hub';
 import styles from './ProjectHubsTab.module.scss';
 
 type ProjectFilterMode = 'all' | 'enabled' | 'disabled' | 'delivered';
@@ -30,13 +26,43 @@ export interface ProjectHubsTabProps {
   onDataMutated: () => void;
 }
 
-interface DrawerState {
-  workId: string;
-  projectCode: string;
-  hubEnabled: boolean;
-  dlpMode: HubDlpClientMode;
-  canSeeFullTeamNames: boolean;
-  clientMembers: WorkMemberItem[];
+function SearchLineIcon(): React.ReactElement {
+  return (
+    <svg
+      width={16}
+      height={16}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx={11} cy={11} r={7} />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+function MoreHorizontalIcon(): React.ReactElement {
+  return (
+    <svg
+      width={18}
+      height={18}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx={12} cy={12} r={1} fill="currentColor" />
+      <circle cx={19} cy={12} r={1} fill="currentColor" />
+      <circle cx={5} cy={12} r={1} fill="currentColor" />
+    </svg>
+  );
 }
 
 export function ProjectHubsTab({
@@ -47,18 +73,49 @@ export function ProjectHubsTab({
 }: ProjectHubsTabProps): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<ProjectFilterMode>('all');
+  const [openMenuWorkId, setOpenMenuWorkId] = useState<string | null>(null);
   const [killSwitchTarget, setKillSwitchTarget] = useState<HubControlCenterProjectRow | null>(null);
-  const [drawerState, setDrawerState] = useState<DrawerState | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
   const isPendingRef = useRef(isPending);
   useEffect(() => {
     isPendingRef.current = isPending;
   }, [isPending]);
+
   const killSwitchDialogRef = useRef<HTMLDivElement | null>(null);
   const killSwitchCancelRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const openMenuWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenuWorkId) return;
+
+    function handlePointerDown(event: MouseEvent): void {
+      if (
+        openMenuWrapRef.current &&
+        event.target instanceof Node &&
+        !openMenuWrapRef.current.contains(event.target)
+      ) {
+        setOpenMenuWorkId(null);
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpenMenuWorkId(null);
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [openMenuWorkId]);
 
   useEffect(() => {
     if (!killSwitchTarget) return;
@@ -131,6 +188,7 @@ export function ProjectHubsTab({
 
   function handleToggleHubClick(project: HubControlCenterProjectRow): void {
     if (!isSuperAdmin) return;
+    setOpenMenuWorkId(null);
     setErrorMsg(null);
     setSuccessMsg(null);
 
@@ -178,57 +236,20 @@ export function ProjectHubsTab({
     });
   }
 
-  function handleOpenProvisioning(project: HubControlCenterProjectRow): void {
-    setErrorMsg(null);
-    startTransition(async () => {
-      const res = await loadProjectMembersForProvisioningAction(project.work_id);
-      if (!res.success || !res.data) {
-        setErrorMsg(res.error ?? 'Failed to load project seat roster.');
-        return;
-      }
-
-      const clientMembers: WorkMemberItem[] = res.data.members
-        .filter((m) => m.member_role === 'client_primary' || m.member_role === 'client_stakeholder')
-        .map((m) => ({
-          id: m.id,
-          work_id: m.work_id,
-          user_id: m.user_id,
-          member_role: m.member_role,
-          discipline_tag: m.discipline_tag,
-          public_display_alias: m.public_display_alias,
-          can_access_financials: m.can_access_financials,
-          can_direct_message_client: m.can_direct_message_client,
-          can_file_escalations: m.can_file_escalations,
-          status: m.status,
-          expires_at: m.expires_at,
-          revoked_at: m.revoked_at,
-          revoked_by: null,
-          created_at: m.created_at,
-          updated_at: m.created_at,
-        }));
-
-      setDrawerState({
-        workId: res.data.project.work_id,
-        projectCode: res.data.project.project_code,
-        hubEnabled: res.data.project.hub_enabled,
-        dlpMode: res.data.project.dlp_client_mode,
-        canSeeFullTeamNames: res.data.project.can_see_full_team_names,
-        clientMembers,
-      });
-    });
-  }
-
   return (
     <div className={styles.container}>
       <div className={styles.toolbar}>
-        <input
-          type="search"
-          aria-label="Search projects by code, client, or company"
-          className={styles.searchInput}
-          placeholder="Search PRJ-XXXX, client, or company..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+        <label className={styles.searchBox}>
+          <SearchLineIcon />
+          <input
+            type="search"
+            aria-label="Search projects by code, client, or company"
+            className={styles.searchInput}
+            placeholder="Search PRJ-XXXX, client, or company..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </label>
 
         <div className={styles.filterGroup} role="group" aria-label="Filter projects by Hub status">
           {(
@@ -242,6 +263,7 @@ export function ProjectHubsTab({
             <button
               key={item.id}
               type="button"
+              aria-pressed={filterMode === item.id}
               className={`${styles.filterBtn} ${
                 filterMode === item.id ? styles.filterBtnActive : ''
               }`}
@@ -264,188 +286,244 @@ export function ProjectHubsTab({
         </div>
       )}
 
-      <div className={styles.surface}>
-        {filteredProjects.length === 0 ? (
-          <div className={styles.emptyState}>
-            No projects match the selected Hub filter. Adjust your search or filter criteria.
-          </div>
-        ) : (
-          <>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Project</th>
-                    <th>Stage &amp; Progress</th>
-                    <th>Hub &amp; DLP</th>
-                    <th>Seats</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredProjects.map((project) => (
+      {filteredProjects.length === 0 ? (
+        <div className={styles.emptyState}>
+          No projects match the selected Hub filter. Adjust your search or filter criteria.
+        </div>
+      ) : (
+        <>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Stage &amp; Progress</th>
+                  <th>Hub &amp; DLP</th>
+                  <th>Seats &amp; Signals</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProjects.map((project) => {
+                  const clampedProgress = Math.max(
+                    0,
+                    Math.min(100, project.client_progress_percent)
+                  );
+                  const isMenuOpen = openMenuWorkId === project.work_id;
+
+                  return (
                     <tr key={project.work_id}>
                       <td>
-                        <div className={styles.projectCode}>{project.project_code}</div>
-                        <div className={styles.projectTitle}>
-                          {project.company || project.client_name}
-                        </div>
-                        {project.company && (
-                          <div className={styles.projectSub}>{project.client_name}</div>
-                        )}
+                        <Link
+                          href={`/admin/client-hub/${project.work_id}`}
+                          className={styles.projectLink}
+                        >
+                          <span className={styles.projectCode}>{project.project_code}</span>
+                          <span className={styles.projectTitle}>
+                            {project.company || project.client_name}
+                          </span>
+                          {project.company && (
+                            <span className={styles.projectSub}>{project.client_name}</span>
+                          )}
+                        </Link>
                       </td>
+
                       <td>
                         <div className={styles.stageMeta}>
-                          <span className={styles.stageText}>
-                            {project.delivery_stage.replace(/_/g, ' ')}
-                          </span>
-                          <span className={styles.progressNum}>
-                            {project.client_progress_percent}% complete
-                          </span>
+                          <div className={styles.stageHeader}>
+                            <span className={styles.stageText}>
+                              {project.delivery_stage.replace(/_/g, ' ')}
+                            </span>
+                            <span className={styles.progressNum}>{clampedProgress}%</span>
+                          </div>
+                          <div
+                            className={styles.progressTrack}
+                            role="progressbar"
+                            aria-valuenow={clampedProgress}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={`${project.project_code} progress`}
+                          >
+                            <div
+                              className={styles.progressFill}
+                              style={{ width: `${clampedProgress}%` }}
+                            />
+                          </div>
                         </div>
                       </td>
+
                       <td>
                         <div className={styles.hubCell}>
-                          {isSuperAdmin ? (
-                            <button
-                              type="button"
-                              className={`${styles.toggleBtn} ${
-                                project.hub_enabled ? styles.toggleBtnEnabled : ''
-                              }`}
-                              disabled={isPending}
-                              onClick={() => handleToggleHubClick(project)}
-                            >
-                              <span
-                                className={`${styles.statusDot} ${
-                                  project.hub_enabled ? styles.statusDotActive : ''
-                                }`}
-                              />
-                              {project.hub_enabled ? 'Hub Enabled' : 'Hub Disabled'}
-                            </button>
-                          ) : (
+                          <span
+                            className={`${styles.statusPill} ${
+                              project.hub_enabled ? styles.statusPillActive : ''
+                            }`}
+                          >
                             <span
-                              className={`${styles.toggleBtn} ${
-                                project.hub_enabled ? styles.toggleBtnEnabled : ''
+                              className={`${styles.statusDot} ${
+                                project.hub_enabled ? styles.statusDotActive : ''
                               }`}
-                            >
-                              <span
-                                className={`${styles.statusDot} ${
-                                  project.hub_enabled ? styles.statusDotActive : ''
-                                }`}
-                              />
-                              {project.hub_enabled ? 'Hub Enabled' : 'Hub Disabled'}
-                            </span>
-                          )}
+                            />
+                            {project.hub_enabled ? 'Hub Active' : 'Hub Disabled'}
+                          </span>
                           <span className={styles.dlpBadge}>
-                            DLP: {project.dlp_client_mode === 'hard_redact' ? 'Hard Redact' : 'Flag & Alert'}
+                            {project.dlp_client_mode === 'hard_redact'
+                              ? 'Hard Redact'
+                              : 'Flag & Alert'}
                           </span>
                         </div>
                       </td>
+
                       <td>
                         <div className={styles.seatsCell}>
                           <span className={styles.seatsCount}>
-                            {project.active_client_seats} client · {project.active_staff_members} staff
+                            {project.active_client_seats} client · {project.active_staff_members}{' '}
+                            staff
                           </span>
                           <span className={styles.seatsSub}>
-                            {project.open_escalations_count} esc · {project.unreviewed_dlp_count} DLP
+                            {project.open_escalations_count} esc · {project.unreviewed_dlp_count}{' '}
+                            DLP · {project.unread_client_messages_count} unread
                           </span>
                         </div>
                       </td>
+
                       <td>
-                        <div className={styles.actionRow}>
-                          {isSuperAdmin && (
+                        <div className={styles.actionsCell}>
+                          <Link
+                            href={`/admin/client-hub/${project.work_id}`}
+                            className={styles.primaryRowCta}
+                          >
+                            Manage Hub
+                          </Link>
+
+                          <div
+                            ref={isMenuOpen ? openMenuWrapRef : null}
+                            className={styles.overflowWrap}
+                          >
                             <button
                               type="button"
-                              className={styles.actionBtn}
-                              disabled={isPending}
-                              onClick={() => handleOpenProvisioning(project)}
+                              className={styles.overflowBtn}
+                              aria-label={`More actions for ${project.project_code}`}
+                              aria-haspopup="menu"
+                              aria-expanded={isMenuOpen}
+                              onClick={() =>
+                                setOpenMenuWorkId((prev) =>
+                                  prev === project.work_id ? null : project.work_id
+                                )
+                              }
                             >
-                              Manage Seats
+                              <MoreHorizontalIcon />
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
-                            onClick={() => onJumpToChat(project.work_id)}
-                          >
-                            Live Chat
-                          </button>
-                          <Link
-                            href={`/hub/${project.project_code}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.actionBtn}
-                          >
-                            Open Portal ↗
-                          </Link>
+
+                            {isMenuOpen && (
+                              <div className={styles.overflowMenu} role="menu">
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className={styles.overflowMenuItem}
+                                  onClick={() => {
+                                    setOpenMenuWorkId(null);
+                                    onJumpToChat(project.work_id);
+                                  }}
+                                >
+                                  <span>Open Live Chat</span>
+                                </button>
+                                <Link
+                                  href={`/hub/${project.project_code}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  role="menuitem"
+                                  className={styles.overflowMenuItem}
+                                  onClick={() => setOpenMenuWorkId(null)}
+                                >
+                                  <span>Open Client Portal</span>
+                                  <span aria-hidden="true">↗</span>
+                                </Link>
+                                {isSuperAdmin && (
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    disabled={isPending}
+                                    className={`${styles.overflowMenuItem} ${
+                                      project.hub_enabled ? styles.overflowMenuItemDanger : ''
+                                    }`}
+                                    onClick={() => handleToggleHubClick(project)}
+                                  >
+                                    <span>
+                                      {project.hub_enabled ? 'Disable Hub' : 'Enable Hub'}
+                                    </span>
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-            <div className={styles.mobileList}>
-              {filteredProjects.map((project) => (
+          <div className={styles.mobileList}>
+            {filteredProjects.map((project) => {
+              const clampedProgress = Math.max(0, Math.min(100, project.client_progress_percent));
+              return (
                 <div key={project.work_id} className={styles.mobileRow}>
                   <div className={styles.mobileHeader}>
-                    <div>
-                      <div className={styles.projectCode}>{project.project_code}</div>
-                      <div className={styles.projectTitle}>
+                    <Link
+                      href={`/admin/client-hub/${project.work_id}`}
+                      className={styles.projectLink}
+                    >
+                      <span className={styles.projectCode}>{project.project_code}</span>
+                      <span className={styles.projectTitle}>
                         {project.company || project.client_name}
-                      </div>
-                      <div className={styles.projectSub}>
+                      </span>
+                      <span className={styles.projectSub}>
                         {project.delivery_stage.replace(/_/g, ' ')} ·{' '}
-                        <span className={styles.progressNum}>
-                          {project.client_progress_percent}%
-                        </span>
-                      </div>
-                    </div>
-                    <span className={styles.dlpBadge}>
-                      {project.dlp_client_mode === 'hard_redact' ? 'Hard Redact' : 'Flag & Alert'}
-                    </span>
-                  </div>
+                        <span className={styles.progressNum}>{clampedProgress}%</span>
+                      </span>
+                    </Link>
 
-                  <div className={styles.seatsSub}>
-                    {project.active_client_seats} client seats · {project.active_staff_members} staff
-                    · {project.open_escalations_count} open esc
-                  </div>
-
-                  <div className={styles.actionRow}>
-                    {isSuperAdmin && (
-                      <button
-                        type="button"
-                        className={`${styles.toggleBtn} ${
-                          project.hub_enabled ? styles.toggleBtnEnabled : ''
+                    <div className={styles.mobileBadges}>
+                      <span
+                        className={`${styles.statusPill} ${
+                          project.hub_enabled ? styles.statusPillActive : ''
                         }`}
-                        disabled={isPending}
-                        onClick={() => handleToggleHubClick(project)}
                       >
                         <span
                           className={`${styles.statusDot} ${
                             project.hub_enabled ? styles.statusDotActive : ''
                           }`}
                         />
-                        {project.hub_enabled ? 'Hub Enabled' : 'Hub Disabled'}
-                      </button>
-                    )}
-                    {isSuperAdmin && (
-                      <button
-                        type="button"
-                        className={styles.actionBtn}
-                        disabled={isPending}
-                        onClick={() => handleOpenProvisioning(project)}
-                      >
-                        Manage Seats
-                      </button>
-                    )}
+                        {project.hub_enabled ? 'Hub Active' : 'Hub Disabled'}
+                      </span>
+                      <span className={styles.dlpBadge}>
+                        {project.dlp_client_mode === 'hard_redact' ? 'Hard Redact' : 'Flag & Alert'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className={styles.seatsSub}>
+                    {project.active_client_seats} client · {project.active_staff_members} staff ·{' '}
+                    {project.open_escalations_count} esc · {project.unreviewed_dlp_count} DLP ·{' '}
+                    {project.unread_client_messages_count} unread
+                  </div>
+
+                  <div className={styles.mobileActions}>
+                    <Link
+                      href={`/admin/client-hub/${project.work_id}`}
+                      className={styles.primaryRowCta}
+                    >
+                      Manage Hub
+                    </Link>
                     <button
                       type="button"
-                      className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
+                      className={styles.actionBtn}
                       onClick={() => onJumpToChat(project.work_id)}
                     >
-                      Live Chat
+                      Open Live Chat
                     </button>
                     <Link
                       href={`/hub/${project.project_code}`}
@@ -453,15 +531,25 @@ export function ProjectHubsTab({
                       rel="noopener noreferrer"
                       className={styles.actionBtn}
                     >
-                      Open Portal ↗
+                      Open Client Portal ↗
                     </Link>
+                    {isSuperAdmin && (
+                      <button
+                        type="button"
+                        className={styles.actionBtn}
+                        disabled={isPending}
+                        onClick={() => handleToggleHubClick(project)}
+                      >
+                        {project.hub_enabled ? 'Disable Hub' : 'Enable Hub'}
+                      </button>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+              );
+            })}
+          </div>
+        </>
+      )}
 
       {killSwitchTarget && (
         <div
@@ -507,29 +595,6 @@ export function ProjectHubsTab({
             </div>
           </div>
         </div>
-      )}
-
-      {drawerState && (
-        <HubProvisioningDrawer
-          isOpen
-          onClose={() => setDrawerState(null)}
-          workId={drawerState.workId}
-          projectCode={drawerState.projectCode}
-          initialHubEnabled={drawerState.hubEnabled}
-          initialDlpMode={drawerState.dlpMode}
-          initialCanSeeFullTeamNames={drawerState.canSeeFullTeamNames}
-          clientMembers={drawerState.clientMembers}
-          onHubStateChanged={() => {
-            onDataMutated();
-          }}
-          onMembersChanged={() => {
-            const targetProject = projects.find((p) => p.work_id === drawerState.workId);
-            if (targetProject) {
-              handleOpenProvisioning(targetProject);
-            }
-            onDataMutated();
-          }}
-        />
       )}
     </div>
   );

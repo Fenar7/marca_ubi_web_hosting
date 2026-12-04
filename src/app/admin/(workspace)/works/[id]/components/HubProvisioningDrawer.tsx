@@ -116,8 +116,9 @@ export function HubProvisioningDrawer({
   );
   const [password, setPassword] = useState('');
   const [showProvisionPassword, setShowProvisionPassword] = useState(false);
-  const [canAccessFinancials, setCanAccessFinancials] = useState(false);
+  const [canAccessFinancials, setCanAccessFinancials] = useState(true);
   const [canFileEscalations, setCanFileEscalations] = useState(true);
+  const isProvisionPrimary = memberRole === 'client_primary';
 
   const [seatDrafts, setSeatDrafts] = useState<Record<string, SeatPermissionDraft>>(() =>
     buildSeatDrafts(clientMembers)
@@ -221,8 +222,8 @@ export function HubProvisioningDrawer({
         publicDisplayAlias: publicDisplayAlias.trim() || trimmedName,
         memberRole,
         password,
-        canAccessFinancials,
-        canFileEscalations,
+        canAccessFinancials: isProvisionPrimary ? true : canAccessFinancials,
+        canFileEscalations: isProvisionPrimary ? true : canFileEscalations,
       });
 
       if (!res.success || !res.data) {
@@ -545,9 +546,14 @@ export function HubProvisioningDrawer({
                 id="hub-client-role"
                 className={styles.select}
                 value={memberRole}
-                onChange={(e) =>
-                  setMemberRole(e.target.value as 'client_primary' | 'client_stakeholder')
-                }
+                onChange={(e) => {
+                  const nextRole = e.target.value as 'client_primary' | 'client_stakeholder';
+                  setMemberRole(nextRole);
+                  if (nextRole === 'client_primary') {
+                    setCanAccessFinancials(true);
+                    setCanFileEscalations(true);
+                  }
+                }}
               >
                 <option value="client_primary">Client Primary (Sign-Off Authority)</option>
                 <option value="client_stakeholder">Client Stakeholder</option>
@@ -556,19 +562,27 @@ export function HubProvisioningDrawer({
               <label className={styles.checkRow}>
                 <input
                   type="checkbox"
-                  checked={canAccessFinancials}
+                  checked={isProvisionPrimary ? true : canAccessFinancials}
+                  disabled={isPending || isProvisionPrimary}
                   onChange={(e) => setCanAccessFinancials(e.target.checked)}
                 />
-                <span>Allow access to #financials channel</span>
+                <span>
+                  Allow access to #financials channel
+                  {isProvisionPrimary ? ' (locked for Primary)' : ''}
+                </span>
               </label>
 
               <label className={styles.checkRow}>
                 <input
                   type="checkbox"
-                  checked={canFileEscalations}
+                  checked={isProvisionPrimary ? true : canFileEscalations}
+                  disabled={isPending || isProvisionPrimary}
                   onChange={(e) => setCanFileEscalations(e.target.checked)}
                 />
-                <span>Allow filing SLA escalations</span>
+                <span>
+                  Allow filing SLA escalations
+                  {isProvisionPrimary ? ' (locked for Primary)' : ''}
+                </span>
               </label>
 
               <button type="submit" className={styles.primaryBtn} disabled={isPending}>

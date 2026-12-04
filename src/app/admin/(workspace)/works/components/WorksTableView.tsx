@@ -213,7 +213,7 @@ export function WorksTableView({
                   <td>
                     {work.hub_enabled ? (
                       <Link
-                        href={`/admin/client-hub?tab=chat&workId=${work.id}`}
+                        href={`/admin/client-hub/${work.id}`}
                         className={styles.hubActivePill}
                       >
                         <span className={styles.hubDotActive} aria-hidden="true" />
@@ -325,7 +325,7 @@ export function WorksTableView({
                   <span className={styles.mobileMetaLabel}>Client Hub</span>
                   {work.hub_enabled ? (
                     <Link
-                      href={`/admin/client-hub?tab=chat&workId=${work.id}`}
+                      href={`/admin/client-hub/${work.id}`}
                       className={styles.hubActivePill}
                     >
                       <span className={styles.hubDotActive} aria-hidden="true" />

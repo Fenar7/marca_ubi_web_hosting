@@ -39,8 +39,13 @@ import type {
   HubPlatformRole,
   WorkMemberRole,
   WorkMemberStatus,
+  WorkTaskStatus,
 } from '@/types/client-hub';
-import type { ClientWorkDeliveryStage, ClientWorkHealthStatus } from '@/types/crm';
+import type {
+  ClientWorkDeliveryStage,
+  ClientWorkHealthStatus,
+  ClientWorkMilestone,
+} from '@/types/crm';
 
 const workIdUuidSchema = z.string().trim().uuid('Valid Work ID is required.');
 
@@ -92,6 +97,41 @@ interface ProjectMembersForProvisioningData {
     can_see_full_team_names: boolean;
   };
   members: ProvisioningMemberRow[];
+}
+
+interface SingleProjectHubProject {
+  id: string;
+  project_code: string;
+  client_name: string;
+  company: string | null;
+  delivery_stage: ClientWorkDeliveryStage;
+  milestones: ClientWorkMilestone[];
+  hub_enabled: boolean;
+  hub_enabled_at: string | null;
+  dlp_client_mode: HubDlpClientMode;
+  can_see_full_team_names: boolean;
+  client_progress_percent: number;
+}
+
+interface SingleProjectHubTaskRow {
+  id: string;
+  title: string;
+  milestone_id: string;
+  status: WorkTaskStatus;
+  is_client_visible: boolean;
+  deliverable_drive_url: string | null;
+  revision_feedback: string | null;
+  updated_at: string;
+}
+
+interface SingleProjectHubDetailData {
+  project: SingleProjectHubProject;
+  members: ProvisioningMemberRow[];
+  tasks: SingleProjectHubTaskRow[];
+  escalations: HubEscalationItem[];
+  incidents: HubDlpIncidentRow[];
+  whitelist: HubDlpWhitelistItem[];
+  assignees: HubAgencyAssigneeOption[];
 }
 
 /**
@@ -1030,4 +1070,283 @@ export async function markHubChannelReadAction(
   }
 
   return { success: true, data: { channelId, lastReadAt } };
+}
+
+/**
+ * Hydrates the full per-project Client Hub detail console (`/admin/client-hub/[workId]`)
+ * in parallel: project metadata, all `work_members` enriched with profile names/emails,
+ * `work_tasks`, RLS-scoped `hub_escalations` & `hub_dlp_incidents` (excluding confidential
+ * Super Admin scopes for non-admin callers), `hub_dlp_whitelist`, and active internal assignees.
+ */
+export async function loadSingleProjectHubDetailAction(
+  rawWorkId: string
+): Promise<HubActionResult<SingleProjectHubDetailData>> {
+  const parsedId = workIdUuidSchema.safeParse(rawWorkId);
+  if (!parsedId.success) {
+    return {
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: parsedId.error.issues[0]?.message || 'Valid Work ID is required.',
+    };
+  }
+
+  let supabase: Awaited<ReturnType<typeof createClient>>;
+  let actor: ControlCenterActor;
+  try {
+    const resolved = await resolveActiveCaller();
+    supabase = resolved.supabase;
+    actor = resolved.actor;
+  } catch (err) {
+    return { success: false, code: 'UNAUTHORIZED', error: (err as Error).message };
+  }
+
+  const workId = parsedId.data;
+  if (!isControlCenterOperator(actor) || !(await canModerateWork(workId, actor))) {
+    return {
+      success: false,
+      code: 'FORBIDDEN',
+      error: 'Only Super Admins or active Project Managers may access this project Hub console.',
+    };
+  }
+
+  const isSuperAdmin = actor.role === 'admin';
+  const adminClient = getAdminClient();
+
+  let escalationsQuery = supabase
+    .from('hub_escalations')
+    .select('*')
+    .eq('work_id', workId)
+    .order('sla_due_at', { ascending: true })
+    .limit(200);
+  if (!isSuperAdmin) {
+    escalationsQuery = escalationsQuery.neq('target_scope', 'super_admin_only');
+  }
+
+  const secretChannelsPromise = isSuperAdmin
+    ? Promise.resolve({ data: [] as Array<{ id: string }>, error: null })
+    : adminClient
+        .from('hub_channels')
+        .select('id')
+        .eq('work_id', workId)
+        .eq('channel_type', 'super_admin_client_only');
+
+  const [
+    projectRes,
+    membersRes,
+    tasksRes,
+    escalationsRes,
+    incidentsRes,
+    whitelistRes,
+    assigneesRes,
+    secretChannelsRes,
+  ] = await Promise.all([
+    adminClient
+      .from('client_works')
+      .select(
+        'id, project_code, client_name, company, delivery_stage, milestones, hub_enabled, hub_enabled_at, dlp_client_mode, can_see_full_team_names, client_progress_percent'
+      )
+      .eq('id', workId)
+      .maybeSingle(),
+    adminClient
+      .from('work_members')
+      .select(
+        'id, work_id, user_id, member_role, discipline_tag, public_display_alias, status, can_access_financials, can_direct_message_client, can_file_escalations, expires_at, revoked_at, created_at'
+      )
+      .eq('work_id', workId)
+      .order('created_at', { ascending: true }),
+    adminClient
+      .from('work_tasks')
+      .select(
+        'id, title, milestone_id, status, is_client_visible, deliverable_drive_url, revision_feedback, updated_at'
+      )
+      .eq('work_id', workId)
+      .order('updated_at', { ascending: false })
+      .limit(500),
+    escalationsQuery,
+    supabase
+      .from('hub_dlp_incidents')
+      .select(
+        'id, work_id, channel_id, message_id, offender_id, detection_layer, incident_type, action_taken, raw_excerpt, matched_pattern, reviewed_by, reviewed_at, review_notes, created_at'
+      )
+      .eq('work_id', workId)
+      .order('created_at', { ascending: false })
+      .limit(200),
+    adminClient
+      .from('hub_dlp_whitelist')
+      .select('id, work_id, pattern_type, pattern_value, reason, created_by, created_at')
+      .eq('work_id', workId)
+      .order('created_at', { ascending: false })
+      .limit(200),
+    adminClient
+      .from('profiles')
+      .select('id, full_name, email, role, avatar_url')
+      .eq('account_domain', 'internal_crm')
+      .eq('status', 'active')
+      .order('full_name', { ascending: true })
+      .limit(2000),
+    secretChannelsPromise,
+  ]);
+
+  if (projectRes.error || !projectRes.data) {
+    return {
+      success: false,
+      code: 'NOT_FOUND',
+      error: 'Client Work project not found.',
+    };
+  }
+
+  if (membersRes.error) {
+    console.error('[loadSingleProjectHubDetailAction] membersRes error:', membersRes.error.message);
+  }
+  if (tasksRes.error) {
+    console.error('[loadSingleProjectHubDetailAction] tasksRes error:', tasksRes.error.message);
+  }
+  if (escalationsRes.error) {
+    console.error('[loadSingleProjectHubDetailAction] escalationsRes error:', escalationsRes.error.message);
+  }
+  if (incidentsRes.error) {
+    console.error('[loadSingleProjectHubDetailAction] incidentsRes error:', incidentsRes.error.message);
+  }
+  if (whitelistRes.error) {
+    console.error('[loadSingleProjectHubDetailAction] whitelistRes error:', whitelistRes.error.message);
+  }
+  if (assigneesRes.error) {
+    console.error('[loadSingleProjectHubDetailAction] assigneesRes error:', assigneesRes.error.message);
+  }
+
+  const secretChannelIds = new Set(
+    (secretChannelsRes.data ?? []).map((c) => String(c.id))
+  );
+  const rawMembers = membersRes.data ?? [];
+  const rawIncidents = (incidentsRes.data ?? []).filter(
+    (inc) => isSuperAdmin || !secretChannelIds.has(String(inc.channel_id))
+  );
+
+  const profileIdsToFetch = Array.from(
+    new Set([
+      ...rawMembers.map((m) => String(m.user_id)),
+      ...rawIncidents
+        .map((inc) => (typeof inc.offender_id === 'string' ? inc.offender_id : null))
+        .filter((id): id is string => id !== null),
+    ])
+  );
+
+  const profileMap = new Map<string, { full_name: string | null; email: string | null }>();
+  if (profileIdsToFetch.length > 0) {
+    const { data: profilesData } = await adminClient
+      .from('profiles')
+      .select('id, full_name, email')
+      .in('id', profileIdsToFetch);
+    for (const p of profilesData ?? []) {
+      profileMap.set(String(p.id), {
+        full_name: typeof p.full_name === 'string' ? p.full_name : null,
+        email: typeof p.email === 'string' ? p.email : null,
+      });
+    }
+  }
+
+  const members: ProvisioningMemberRow[] = rawMembers.map((m) => {
+    const userId = String(m.user_id);
+    const prof = profileMap.get(userId);
+    return {
+      id: String(m.id),
+      work_id: String(m.work_id),
+      user_id: userId,
+      email: prof?.email ?? null,
+      full_name: prof?.full_name ?? null,
+      member_role: m.member_role as WorkMemberRole,
+      discipline_tag: (m.discipline_tag as HubDisciplineTag | null) ?? null,
+      public_display_alias: String(m.public_display_alias ?? ''),
+      status: m.status as WorkMemberStatus,
+      can_access_financials: Boolean(m.can_access_financials),
+      can_direct_message_client: Boolean(m.can_direct_message_client),
+      can_file_escalations: Boolean(m.can_file_escalations),
+      expires_at: typeof m.expires_at === 'string' ? m.expires_at : null,
+      revoked_at: typeof m.revoked_at === 'string' ? m.revoked_at : null,
+      created_at: String(m.created_at),
+    };
+  });
+
+  const tasks: SingleProjectHubTaskRow[] = (tasksRes.data ?? []).map((t) => ({
+    id: String(t.id),
+    title: String(t.title ?? ''),
+    milestone_id: String(t.milestone_id ?? ''),
+    status: t.status as WorkTaskStatus,
+    is_client_visible: Boolean(t.is_client_visible),
+    deliverable_drive_url:
+      typeof t.deliverable_drive_url === 'string' ? t.deliverable_drive_url : null,
+    revision_feedback: typeof t.revision_feedback === 'string' ? t.revision_feedback : null,
+    updated_at: String(t.updated_at),
+  }));
+
+  const incidents: HubDlpIncidentRow[] = rawIncidents.map((inc) => {
+    const offenderId = typeof inc.offender_id === 'string' ? inc.offender_id : null;
+    const offenderProf = offenderId ? profileMap.get(offenderId) : undefined;
+    return {
+      id: String(inc.id),
+      work_id: String(inc.work_id),
+      channel_id: String(inc.channel_id),
+      message_id: typeof inc.message_id === 'string' ? inc.message_id : null,
+      offender_id: offenderId,
+      offender_name: offenderProf?.full_name ?? null,
+      detection_layer: inc.detection_layer as HubDlpDetectionLayer,
+      incident_type: inc.incident_type as HubDlpIncidentType,
+      action_taken: inc.action_taken as HubDlpActionTaken,
+      raw_excerpt: String(inc.raw_excerpt ?? ''),
+      matched_pattern: typeof inc.matched_pattern === 'string' ? inc.matched_pattern : null,
+      reviewed_by: typeof inc.reviewed_by === 'string' ? inc.reviewed_by : null,
+      reviewed_at: typeof inc.reviewed_at === 'string' ? inc.reviewed_at : null,
+      review_notes: typeof inc.review_notes === 'string' ? inc.review_notes : null,
+      created_at: String(inc.created_at),
+    };
+  });
+
+  const whitelist: HubDlpWhitelistItem[] = (whitelistRes.data ?? []).map((w) => ({
+    id: String(w.id),
+    work_id: String(w.work_id),
+    pattern_type: w.pattern_type as HubDlpPatternType,
+    pattern_value: String(w.pattern_value),
+    reason: String(w.reason),
+    created_by: typeof w.created_by === 'string' ? w.created_by : null,
+    created_at: String(w.created_at),
+  }));
+
+  const assignees: HubAgencyAssigneeOption[] = (assigneesRes.data ?? []).map((a) => ({
+    user_id: String(a.id),
+    full_name: String(a.full_name || 'Agency Member'),
+    email: typeof a.email === 'string' ? a.email : null,
+    role: String(a.role) as HubPlatformRole,
+    avatar_url: typeof a.avatar_url === 'string' ? a.avatar_url : null,
+  }));
+
+  const proj = projectRes.data;
+  const project: SingleProjectHubProject = {
+    id: String(proj.id),
+    project_code: String(proj.project_code),
+    client_name: String(proj.client_name),
+    company: typeof proj.company === 'string' ? proj.company : null,
+    delivery_stage: proj.delivery_stage as ClientWorkDeliveryStage,
+    milestones: Array.isArray(proj.milestones)
+      ? (proj.milestones as ClientWorkMilestone[])
+      : [],
+    hub_enabled: Boolean(proj.hub_enabled),
+    hub_enabled_at: typeof proj.hub_enabled_at === 'string' ? proj.hub_enabled_at : null,
+    dlp_client_mode:
+      proj.dlp_client_mode === 'flag_and_alert' ? 'flag_and_alert' : 'hard_redact',
+    can_see_full_team_names: Boolean(proj.can_see_full_team_names),
+    client_progress_percent: Number(proj.client_progress_percent ?? 0),
+  };
+
+  return {
+    success: true,
+    data: {
+      project,
+      members,
+      tasks,
+      escalations: (escalationsRes.data ?? []) as HubEscalationItem[],
+      incidents,
+      whitelist,
+      assignees,
+    },
+  };
 }

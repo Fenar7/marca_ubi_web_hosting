@@ -37,6 +37,7 @@ export interface LiveChatMirrorTabProps {
   currentUserId: string;
   currentUserRole: string;
   renderedAtMs: number;
+  lockedWorkId?: string;
   onSelectProject: (workId: string) => void;
   onSelectChannel: (channelId: string | null) => void;
 }
@@ -61,6 +62,7 @@ export function LiveChatMirrorTab({
   currentUserId,
   currentUserRole,
   renderedAtMs,
+  lockedWorkId,
   onSelectProject,
   onSelectChannel,
 }: LiveChatMirrorTabProps): React.ReactElement {
@@ -73,9 +75,10 @@ export function LiveChatMirrorTab({
   const [isPending, startTransition] = useTransition();
 
   const isSuperAdmin = currentUserRole === 'admin';
+  const targetWorkId = lockedWorkId ?? selectedWorkId;
   const activeProject =
-    projects.find((p) => p.work_id === selectedWorkId) ?? projects[0] ?? null;
-  const effectiveWorkId = activeProject?.work_id ?? '';
+    projects.find((p) => p.work_id === targetWorkId) ?? projects[0] ?? null;
+  const effectiveWorkId = lockedWorkId ?? (activeProject?.work_id ?? '');
 
   const visibleChannels = isSuperAdmin
     ? channels
@@ -232,32 +235,41 @@ export function LiveChatMirrorTab({
   }
 
   return (
-    <div className={styles.splitShell}>
+    <div className={`${styles.splitShell} ${lockedWorkId ? styles.splitShellLocked : ''}`}>
       <aside
         className={`${styles.leftPane} ${mobileShowChat ? styles.leftPaneHiddenMobile : ''}`}
-        aria-label="Project and channel selector"
+        aria-label={lockedWorkId ? 'Project channel selector' : 'Project and channel selector'}
       >
-        <div className={styles.projectPickerBox}>
-          <label htmlFor="mirror-project-select" className={styles.pickerLabel}>
-            Project Workspace
-          </label>
-          <select
-            id="mirror-project-select"
-            className={styles.projectSelect}
-            value={effectiveWorkId}
-            onChange={(e) => {
-              onSelectProject(e.target.value);
-              onSelectChannel(null);
-              setMobileShowChat(false);
-            }}
-          >
-            {projects.map((p) => (
-              <option key={p.work_id} value={p.work_id}>
-                {p.project_code} · {p.company || p.client_name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {lockedWorkId ? (
+          <div className={styles.lockedRailHeader}>
+            <span className={styles.lockedRailCode}>
+              {activeProject?.project_code ?? 'Hub'}
+            </span>
+            <span className={styles.lockedRailTitle}>Project Channels</span>
+          </div>
+        ) : (
+          <div className={styles.projectPickerBox}>
+            <label htmlFor="mirror-project-select" className={styles.pickerLabel}>
+              Project Workspace
+            </label>
+            <select
+              id="mirror-project-select"
+              className={styles.projectSelect}
+              value={effectiveWorkId}
+              onChange={(e) => {
+                onSelectProject(e.target.value);
+                onSelectChannel(null);
+                setMobileShowChat(false);
+              }}
+            >
+              {projects.map((p) => (
+                <option key={p.work_id} value={p.work_id}>
+                  {p.project_code} · {p.company || p.client_name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className={styles.channelList} role="list">
           {visibleChannels.length === 0 ? (

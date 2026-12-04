@@ -1,182 +1,310 @@
 .workspace {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 28px 24px 64px;
-  display: flex;
-  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  background-color: #f5f5f3;
-  min-height: 100%;
+  color: var(--admin-text-primary, #111111);
+  font-family: var(--font-graphik), -apple-system, BlinkMacSystemFont, sans-serif;
+
+  :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: 2px;
+  }
 }
 
 .headerRail {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 18px;
 }
 
-.eyebrow {
-  display: block;
-  font-family: var(--font-admin-code), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #454542;
-  margin-bottom: 4px;
+.headerCopy {
+  min-width: 0;
 }
 
 .title {
-  margin: 0 0 4px;
-  font-family: var(--font-circular), sans-serif;
-  font-size: clamp(24px, 2.4vw, 32px);
+  margin: 0;
+  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(26px, 2.25vw, 32px);
+  font-weight: 500;
   letter-spacing: -0.025em;
-  color: #111111;
+  line-height: 1.16;
+  color: var(--admin-text-primary, #111111);
 }
 
 .subtitle {
-  margin: 0;
+  margin: 6px 0 0;
   font-size: 14px;
-  color: #454542;
+  line-height: 1.45;
+  color: var(--admin-text-secondary, #454542);
 }
 
 .wizardBtn {
   min-height: 44px;
   padding: 0 18px;
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #c40023;
   border-radius: 8px;
   background-color: #ea002a;
   color: #ffffff;
+  font-family: var(--font-graphik), sans-serif;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.14s ease, transform 0.14s ease;
 
   &:hover {
-    background-color: #c80024;
+    background-color: #c40023;
+    border-color: #c40023;
   }
 
-  &:focus-visible {
-    outline: 2px solid #111111;
-    outline-offset: 2px;
+  &:active {
+    transform: scale(0.98);
+  }
+
+  @media (max-width: 640px) {
+    width: 100%;
   }
 }
 
-.metricsStrip {
+.kpiRibbon {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background-color: #ffffff;
-  border: 1px solid #e4e4e0;
-  border-radius: 12px;
-  overflow: hidden;
-}
+  gap: 16px;
+  width: 100%;
 
-.metricCell {
-  padding: 16px 18px;
-  border-right: 1px solid #e4e4e0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  @media (max-width: 1080px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-  &:last-child {
-    border-right: none;
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 }
 
-.metricLabel {
-  font-family: var(--font-admin-code), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #454542;
+.kpiCard {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 110px;
+  padding: 16px 20px;
+  border: 1px solid #e7e7e4;
+  border-radius: 12px;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
 }
 
-.metricValue {
-  font-family: var(--font-circular), sans-serif;
-  font-size: 24px;
-  font-weight: 700;
+.kpiCardAlert {
+  background-color: #fff9fa;
+  border-color: rgba(234, 0, 42, 0.28);
+}
+
+.kpiCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--admin-text-secondary, #454542);
+}
+
+.kpiLabelAlert {
+  color: #9c001e;
+}
+
+.kpiIconBadge {
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpiIconNeutral {
+  background-color: #efefed;
   color: #111111;
+}
+
+.kpiIconEmerald {
+  background-color: #ecfdf5;
+  color: #065f46;
+}
+
+.kpiIconAmber {
+  background-color: #fffbeb;
+  color: #92400e;
+}
+
+.kpiIconRose {
+  background-color: #fef2f2;
+  color: #ea002a;
+}
+
+.kpiValue {
+  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-text-primary, #111111);
+}
+
+.kpiValueAlert {
+  color: #ea002a;
+}
+
+.kpiSubtext {
+  font-size: 12px;
+  color: var(--admin-text-secondary, #454542);
   font-variant-numeric: tabular-nums;
 }
 
-.metricAccent {
-  color: #ea002a;
+.directorySurface {
+  background-color: #ffffff;
+  border: 1px solid #e7e7e4;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.directoryTabsRow {
+  padding: 0 20px;
+  border-bottom: 1px solid #e7e7e4;
+  background-color: #ffffff;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+
+  @media (max-width: 768px) {
+    padding: 0 12px;
+  }
 }
 
 .tabBar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  border-bottom: 1px solid #e4e4e0;
-  padding-bottom: 10px;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .tabBtn {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background-color: transparent;
-  color: #454542;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 12px 14px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  color: #575753;
+  font-family: var(--font-graphik), sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
 
   &:hover {
-    background-color: #e9e9e5;
     color: #111111;
   }
 
   &:focus-visible {
-    outline: 2px solid #111111;
-    outline-offset: 2px;
+    outline: 2px solid var(--admin-focus-ring, #9c001e);
+    outline-offset: -2px;
+    border-radius: 6px;
   }
 }
 
 .tabBtnActive {
-  background-color: #111111;
-  color: #ffffff;
+  color: #111111;
+  font-weight: 600;
 
-  &:hover {
-    background-color: #111111;
-    color: #ffffff;
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: #ea002a;
+    border-radius: 2px 2px 0 0;
   }
 }
 
 .tabCount {
-  font-family: var(--font-admin-code), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  font-family: var(--font-graphik), sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  background-color: #f5f5f3;
+  color: #454542;
+  border: 1px solid #e7e7e4;
+  transition: all 0.15s ease;
 }
 
-.tabBtn:not(.tabBtnActive) .tabCount {
-  background-color: #e4e4e0;
+.tabBtnActive .tabCount {
+  background-color: #efefed;
   color: #111111;
+  border-color: #d8d8d4;
+  font-weight: 600;
 }
 
 .tabPanel {
   outline: none;
+  min-width: 0;
+}
+
+.tabPanelPadded {
+  padding: 20px;
+
+  @media (max-width: 768px) {
+    padding: 14px;
+  }
 }
 
 .skeletonStrip {
-  height: 78px;
+  height: 110px;
   border-radius: 12px;
   background-color: #eaeae6;
 }
 
 .skeletonTabs {
   height: 48px;
-  border-radius: 8px;
+  border-radius: 12px;
   background-color: #eaeae6;
 }
 
@@ -210,25 +338,7 @@
   align-self: flex-start;
 
   &:focus-visible {
-    outline: 2px solid #111111;
+    outline: 2px solid #9c001e;
     outline-offset: 2px;
-  }
-}
-
-@media (max-width: 900px) {
-  .workspace {
-    padding: 20px 14px 48px;
-  }
-
-  .metricsStrip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .metricCell:nth-child(2n) {
-    border-right: none;
-  }
-
-  .metricCell:nth-child(-n + 2) {
-    border-bottom: 1px solid #e4e4e0;
   }
 }
