@@ -790,16 +790,28 @@ export function ClientHubDetailClient({
                       When off, clients see role aliases instead of internal staff full names.
                     </span>
                   </div>
-                  <input
-                    id="team-names-toggle"
-                    type="checkbox"
-                    checked={canSeeFullTeamNames}
-                    disabled={!isSuperAdmin || isPending}
-                    onChange={(e) =>
-                      handleSaveGovernance(hubEnabled, dlpMode, e.target.checked)
-                    }
-                    style={{ width: 20, height: 20, accentColor: '#ea002a' }}
-                  />
+                  <label
+                    htmlFor="team-names-toggle"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minWidth: 44,
+                      minHeight: 44,
+                      cursor: !isSuperAdmin || isPending ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    <input
+                      id="team-names-toggle"
+                      type="checkbox"
+                      checked={canSeeFullTeamNames}
+                      disabled={!isSuperAdmin || isPending}
+                      onChange={(e) =>
+                        handleSaveGovernance(hubEnabled, dlpMode, e.target.checked)
+                      }
+                      style={{ width: 20, height: 20, accentColor: '#ea002a', cursor: 'inherit' }}
+                    />
+                  </label>
                 </div>
               </section>
             </div>

@@ -107,6 +107,25 @@ export function HubProvisioningDrawer({
   const [canSeeFullTeamNames, setCanSeeFullTeamNames] = useState<boolean>(
     initialCanSeeFullTeamNames
   );
+  const [prevInitialPolicy, setPrevInitialPolicy] = useState({
+    initialHubEnabled,
+    initialDlpMode,
+    initialCanSeeFullTeamNames,
+  });
+  if (
+    prevInitialPolicy.initialHubEnabled !== initialHubEnabled ||
+    prevInitialPolicy.initialDlpMode !== initialDlpMode ||
+    prevInitialPolicy.initialCanSeeFullTeamNames !== initialCanSeeFullTeamNames
+  ) {
+    setPrevInitialPolicy({
+      initialHubEnabled,
+      initialDlpMode,
+      initialCanSeeFullTeamNames,
+    });
+    setHubEnabled(initialHubEnabled);
+    setDlpMode(initialDlpMode);
+    setCanSeeFullTeamNames(initialCanSeeFullTeamNames);
+  }
 
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
