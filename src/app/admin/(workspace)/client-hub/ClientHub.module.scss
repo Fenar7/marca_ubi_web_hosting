@@ -93,26 +93,45 @@
 .kpiCard {
   box-sizing: border-box;
   width: 100%;
-  min-height: 110px;
+  min-height: 124px;
   padding: 16px 20px;
   border: 1px solid #e7e7e4;
   border-radius: 12px;
   background-color: #ffffff;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   gap: 8px;
   min-width: 0;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: #c8c8c3;
+    background-color: #fafaf8;
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
 }
 
 .kpiCardAlert {
   background-color: #fff9fa;
   border-color: rgba(234, 0, 42, 0.28);
+
+  &:hover {
+    border-color: rgba(234, 0, 42, 0.5);
+    background-color: #fff5f6;
+  }
 }
 
 .kpiCardHeader {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   width: 100%;
   min-height: 36px;
@@ -129,35 +148,151 @@
   color: #9c001e;
 }
 
-.kpiIconBadge {
-  margin-left: auto;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+.ringWrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
-.kpiIconNeutral {
-  background-color: #efefed;
+.ringSvg {
+  display: block;
+}
+
+.ringLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: #111111;
 }
 
-.kpiIconEmerald {
+.kpiMetaTag {
+  font-size: 11px;
+  font-weight: 500;
+  color: #454542;
+  background-color: #f5f5f3;
+  border: 1px solid #e7e7e4;
+  border-radius: 9999px;
+  padding: 2px 8px;
+}
+
+.ratioTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #efefed;
+  overflow: hidden;
+  display: flex;
+}
+
+.ratioClient {
+  height: 100%;
+  background-color: #111111;
+  transition: width 0.25s ease;
+}
+
+.ratioStaff {
+  height: 100%;
+  background-color: #9ca3af;
+  transition: width 0.25s ease;
+}
+
+@keyframes telemetryPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(234, 0, 42, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(234, 0, 42, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(234, 0, 42, 0);
+  }
+}
+
+.pulseDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.pulseDotActive {
+  background-color: #ea002a;
+  animation: telemetryPulse 1.8s infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.pulseDotClear {
+  background-color: #065f46;
+}
+
+.kpiFooterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.kpiActionHint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.kpiCard:hover .kpiActionHint {
+  color: #ea002a;
+}
+
+.healthPill {
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 9999px;
+  padding: 2px 8px;
+}
+
+.healthPillClear {
   background-color: #ecfdf5;
   color: #065f46;
 }
 
-.kpiIconAmber {
-  background-color: #fffbeb;
-  color: #92400e;
+.healthPillAlert {
+  background-color: #fef2f2;
+  color: #9c001e;
 }
 
-.kpiIconRose {
-  background-color: #fef2f2;
-  color: #ea002a;
+.healthTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #efefed;
+  overflow: hidden;
+  display: flex;
+}
+
+.healthFillClear {
+  width: 100%;
+  height: 100%;
+  background-color: #065f46;
+}
+
+.healthFillAlert {
+  width: 100%;
+  height: 100%;
+  background-color: #ea002a;
 }
 
 .kpiValue {
@@ -297,7 +432,7 @@
 }
 
 .skeletonStrip {
-  height: 110px;
+  height: 124px;
   border-radius: 12px;
   background-color: #eaeae6;
 }

@@ -7698,9 +7698,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/works/[id]/components/HubProvisioningDrawer.tsx": {
-    "mtime": 1796392486.2897153,
-    "seen": 1796393397.4454937,
-    "ast_hash": "cf479184745e5da0dfc7ac96e2de14aa",
+    "mtime": 1796393573.597913,
+    "seen": 1796393853.3414323,
+    "ast_hash": "74335c3d3cb9de6071f1ef69831b1009",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/works/[id]/components/SquadRosterPanel.tsx": {
@@ -8208,9 +8208,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/ClientHubDetailClient.tsx": {
-    "mtime": 1796392764.3222413,
-    "seen": 1796393397.4222758,
-    "ast_hash": "29b0063f4b19cbeb54427c9f7490dd12",
+    "mtime": 1796393573.4540265,
+    "seen": 1796393853.2976248,
+    "ast_hash": "0689689a375b31df540642f4cdd97c7c",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/error.tsx": {

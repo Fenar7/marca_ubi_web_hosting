@@ -1,7 +1,7 @@
 # Graph Report - marca_ubi_web_hosting  (2026-12-04)
 
 ## Corpus Check
-- 1224 files · ~1,268,270 words
+- 1224 files · ~1,268,329 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 267 file(s) not represented in the graph (top: .scss 203, .ttf 42, .otf 10)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `95c7916b`
+- Built from commit: `c08ab769`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -581,14 +581,14 @@
 10. `ClientHeader()` - 48 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `6. `src/app/admin/(workspace)/team/components/TeamWorkspaceClient.tsx`` --references--> `TeamMemberRosterItem`  [INFERRED]
+  docs/sales_funnel/audits/pr_50_design_and_anti_slop_audit_report.md → src/types/crm.ts
 - `3.2 Extended `OverviewRecord` Interface` --references--> `OverviewRecord`  [INFERRED]
   docs/crm_conyest_redesign/MARCA_UBI_AUTHENTIC_CRM_REMEDIATION_PLAN.md → src/app/admin/components/Dashboard/OverviewWorkspace.tsx
 - `Block 3: Anti-AI-Slop & Design Token Audit` --references--> `OverviewRecord`  [INFERRED]
   docs/sales_funnel/dashboard_redesign_2026_11/SENIOR_CTO_PR_122_AUDIT_REPORT.md → src/app/admin/components/Dashboard/OverviewWorkspace.tsx
-- `4.3 Family discounts` --references--> `Intent`  [INFERRED]
-  docs/chat_pod/20-comprehension-and-conversation-state.md → src/app/chat-pod/types.ts
-- `5. Independent audit round (A1-A10, second fix pass)` --references--> `PostSummary`  [INFERRED]
-  docs/blog_redesign/detail-fixes-plan.md → src/sanity/types/blog.ts
+- `Current uncommitted implementation` --references--> `CrmTabKey`  [INFERRED]
+  docs/context/2026-11-07_15-00-00.md → src/types/crm.ts
 - `Agent 5 — The real intake contract in this codebase (internal) ⚠️ **plan-changing**` --references--> `ProjectFormData`  [INFERRED]
   docs/chat_pod/02-research-findings.md → src/app/components/ProjectForm/types.ts
 
@@ -2666,16 +2666,16 @@ Nodes (3): 1. 48-Hour Keepalive & Stale Media Sweep, 2. Weekly Encrypted `pg_dum
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `AnalyticsWorkspaceClient.tsx`, `stageTransitionActions.ts`, `DealsToolbar.tsx`, `worksModels.ts`, `StageTransitionModal`, `client-hub-messaging.ts`, `OverviewWorkspace`, `RevenueDynamicsCard`, `ChatPod.tsx`, `chatpod-knowledge-coverage.test.ts`, `LeadPriority`, `content.ts`, `works.ts`, `ClientHomeExperience.tsx`, `react`, `ClientDossierDrawer`, `TaskCard.tsx`, `getAdminClient`, `tasks/page.tsx`, `deals/page.tsx`, `core-tabs-conversion-engine.test.ts`, `auth.ts`, `ExecutiveSlaVelocityGauge.tsx`, `dashboardFeature`, `server.ts`, `ingestion/[id]/page.tsx`, `ClientHeader`, `workloadActions.ts`, `Dashboard/index.ts`, `HubProvisioningDrawer`, `analytics/page.tsx`, `AddTeamMemberModal.tsx`, `CommercialVelocityBarChart`, `admin-notifications.ts`, `app/layout.tsx`, `contact/page.tsx`, `dependencies`, `LeadDossierWorkspaceClient.tsx`, `chatpod-ingest-payload-parity.test.ts`, `ClientHubShell.tsx`, `CompanyProfileModal.tsx`, `NavigationOverlay.tsx`, `ConyestCashflowCard`, `lib/client.ts`, `career-queries.ts`, `TeamWorkspaceClient.tsx`, `currency.ts`, `Dashboard/index.ts`, `settings.ts`, `Master Architectural Audit & Remediation Plan: Purging AI Slop & Restoring Marca Ubi Brand & Data Telemetry`, `FilterActionBar`, `overlayScrollLock.ts`, `context.ts`, `AdminAuthShell`, `client-hub.ts`, `blog/[slug]/page.tsx`, `slots.ts`, `CompanyProfileModal`, `(workspace)/page.tsx`, `LeadsWorkspaceClient.tsx`, `package.json`, `scheduler-schemas.ts`, `InquiryActions.tsx`, `admin/layout.tsx`, `shouldUseMobileMotion`, `ExecutiveKpiGrid.tsx`, `AttentionQueue.tsx`, `getAdminClient`, `AdminRootClientProvider`, `PersonnelProfileWorkspaceClient.tsx`, `CommercialDealsLedger.tsx`, `inquiryOperator`, `DealsTable.tsx`, `collect.ts`, `crm.ts`, `avatarActions.ts`, `CrmUserRole`, `kpi/KpiCard.tsx`, `StatementCurtain`, `ShortcutHint.tsx`, `hub/layout.tsx`, `InitialLoader.tsx`?**
-  _High betweenness centrality (0.199) - this node is a cross-community bridge._
+  _High betweenness centrality (0.155) - this node is a cross-community bridge._
 - **What connects `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp` to the rest of the system?**
   _18 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `⚡ UI UX Pro Max — Design Intelligence & Reference Engine` be split into smaller, more focused modules?**
   _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
 - **Why does `next` connect `react` to `client-hub.ts`, `AnalyticsWorkspaceClient.tsx`, `stageTransitionActions.ts`, `worksModels.ts`, `client-hub-messaging.ts`, `RevenueDynamicsCard`, `ChatPod.tsx`, `chatpod-knowledge-coverage.test.ts`, `Dashboard/index.ts`, `LeadPriority`, `works.ts`, `content.ts`, `ClientHomeExperience.tsx`, `react`, `blog/[slug]/page.tsx`, `TaskCard.tsx`, `getAdminClient`, `settings.ts`, `ExecutiveKpiGrid.tsx`, `deals/page.tsx`, `auth.ts`, `AttentionQueue.tsx`, `ExecutiveSlaVelocityGauge.tsx`, `dashboardFeature`, `inquiryView.ts`, `server.ts`, `ingestion/[id]/page.tsx`, `ClientHeader`, `workloadActions.ts`, `Dashboard/index.ts`, `getAdminClient`, `HubProvisioningDrawer`, `analytics/page.tsx`, `AddTeamMemberModal.tsx`, `CommercialVelocityBarChart`, `inquiries.ts`, `Master Architectural Audit & Remediation Plan: Purging AI Slop & Restoring Marca Ubi Brand & Data Telemetry`, `admin-notifications.ts`, `app/layout.tsx`, `(workspace)/page.tsx`, `PersonnelProfileWorkspaceClient.tsx`, `contact/page.tsx`, `CommercialDealsLedger.tsx`, `dependencies`, `DealsTable.tsx`, `LeadDossierWorkspaceClient.tsx`, `inquiryOperator`, `LeadsWorkspaceClient.tsx`, `ClientHubShell.tsx`, `CompanyProfileModal.tsx`, `reassignment.ts`, `package.json`, `team-schemas.ts`, `crm.ts`, `collect.ts`, `ingest/route.ts`, `scheduler-schemas.ts`, `zod`, `InquiryActions.tsx`, `avatarActions.ts`, `overlayScrollLock.ts`, `NavigationOverlay.tsx`, `client-hub-schemas.ts`, `admin/layout.tsx`, `CrmUserRole`, `kpi/KpiCard.tsx`, `shouldUseMobileMotion`, `lib/client.ts`, `career-queries.ts`, `TeamWorkspaceClient.tsx`, `tasks/page.tsx`, `hub/layout.tsx`, `slots.ts`, `currency.ts`, `AdminAuthShell`?**
-  _High betweenness centrality (0.111) - this node is a cross-community bridge._
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **Should `AnalyticsWorkspaceClient.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.12903225806451613 - nodes in this community are weakly interconnected._
 - **Why does `CompanyProfileModal()` connect `CompanyProfileModal` to `CompanyProfileModal.tsx`, `shouldUseMobileMotion`, `Current Engineering Context`, `CompanyProfileModal`, `Marca Ubi — Enterprise Agency CRM & Sales Intelligence Platform`, `overlayScrollLock.ts`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `stageTransitionActions.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._

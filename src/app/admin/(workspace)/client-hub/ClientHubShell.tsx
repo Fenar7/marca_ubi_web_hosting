@@ -57,27 +57,65 @@ const ClientHubGuidedWizardModal = dynamic(
 export type ClientHubTabId = 'projects' | 'chat' | 'escalations' | 'dlp' | 'audit';
 
 const TAB_ITEMS: ReadonlyArray<{ id: ClientHubTabId; label: string }> = [
-  { id: 'projects', label: 'Project Hubs' },
+  { id: 'projects', label: 'Project Portals' },
   { id: 'chat', label: 'Live Chat & Mirror' },
   { id: 'escalations', label: 'SLA Escalations' },
   { id: 'dlp', label: 'DLP Compliance' },
   { id: 'audit', label: 'Activity & Audit Log' },
 ];
 
-function KpiLineIcon({
-  name,
-}: {
-  name: 'layers' | 'users' | 'message' | 'shield' | 'plus';
-}): React.ReactElement {
-  const paths: Record<typeof name, string> = {
-    layers: 'M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5',
-    users:
-      'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
-    message: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
-    shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10ZM12 8v4M12 16h.01',
-    plus: 'M12 5v14M5 12h14',
-  };
+const RING_SIZE = 44;
+const RING_STROKE = 3.5;
+const RING_RADIUS = (RING_SIZE - RING_STROKE * 2) / 2;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+function PortalProgressRing({
+  activeCount,
+  totalCount,
+}: {
+  activeCount: number;
+  totalCount: number;
+}): React.ReactElement {
+  const ratio = totalCount > 0 ? Math.min(1, Math.max(0, activeCount / totalCount)) : 0;
+  const dashOffset = RING_CIRCUMFERENCE * (1 - ratio);
+  const pct = Math.round(ratio * 100);
+  const strokeColor = activeCount > 0 ? '#ea002a' : '#111111';
+
+  return (
+    <div className={styles.ringWrap} aria-hidden="true">
+      <svg
+        width={RING_SIZE}
+        height={RING_SIZE}
+        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+        className={styles.ringSvg}
+      >
+        <circle
+          cx={RING_SIZE / 2}
+          cy={RING_SIZE / 2}
+          r={RING_RADIUS}
+          fill="none"
+          stroke="#e7e7e4"
+          strokeWidth={RING_STROKE}
+        />
+        <circle
+          cx={RING_SIZE / 2}
+          cy={RING_SIZE / 2}
+          r={RING_RADIUS}
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth={RING_STROKE}
+          strokeLinecap="round"
+          strokeDasharray={RING_CIRCUMFERENCE}
+          strokeDashoffset={dashOffset}
+          transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
+        />
+      </svg>
+      <span className={styles.ringLabel}>{pct}%</span>
+    </div>
+  );
+}
+
+function PlusIcon(): React.ReactElement {
   return (
     <svg
       width={18}
@@ -90,7 +128,7 @@ function KpiLineIcon({
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={paths[name]} />
+      <path d="M12 5v14M5 12h14" />
     </svg>
   );
 }
@@ -228,6 +266,12 @@ export function ClientHubShell({
   }, [projects, escalations, incidents]);
 
   const hasGovernanceAlert = metrics.governanceTotal > 0;
+  const governanceTargetTab: ClientHubTabId =
+    metrics.openEscCount === 0 && metrics.unreviewedDlpCount > 0 ? 'dlp' : 'escalations';
+  const clientSeatPct =
+    metrics.provisionedSeats > 0 ? (metrics.clientSeats / metrics.provisionedSeats) * 100 : 0;
+  const staffSeatPct =
+    metrics.provisionedSeats > 0 ? (metrics.staffSeats / metrics.provisionedSeats) * 100 : 0;
 
   return (
     <div className={styles.workspace}>
@@ -246,19 +290,21 @@ export function ClientHubShell({
             className={styles.wizardBtn}
             onClick={() => setWizardOpen(true)}
           >
-            <KpiLineIcon name="plus" />
+            <PlusIcon />
             <span>Provision New Hub</span>
           </button>
         )}
       </header>
 
-      <section className={styles.kpiRibbon} aria-label="Control Center snapshot metrics">
-        <div className={styles.kpiCard}>
+      <section className={styles.kpiRibbon} aria-label="Control Center telemetry metrics">
+        <button
+          type="button"
+          className={styles.kpiCard}
+          onClick={() => handleSelectTab('projects')}
+        >
           <div className={styles.kpiCardHeader}>
-            <span className={styles.kpiLabel}>Active Hubs</span>
-            <span className={`${styles.kpiIconBadge} ${styles.kpiIconNeutral}`} aria-hidden="true">
-              <KpiLineIcon name="layers" />
-            </span>
+            <span className={styles.kpiLabel}>Active Portals</span>
+            <PortalProgressRing activeCount={metrics.activeHubs} totalCount={projects.length} />
           </div>
           <strong className={styles.kpiValue}>
             {metrics.activeHubs.toLocaleString('en-IN')} / {projects.length.toLocaleString('en-IN')}
@@ -266,59 +312,95 @@ export function ClientHubShell({
           <span className={styles.kpiSubtext}>
             {projects.length.toLocaleString('en-IN')} total client workspaces
           </span>
-        </div>
+        </button>
 
-        <div className={styles.kpiCard}>
+        <button
+          type="button"
+          className={styles.kpiCard}
+          onClick={() => handleSelectTab('projects')}
+        >
           <div className={styles.kpiCardHeader}>
-            <span className={styles.kpiLabel}>Provisioned Seats</span>
-            <span className={`${styles.kpiIconBadge} ${styles.kpiIconEmerald}`} aria-hidden="true">
-              <KpiLineIcon name="users" />
-            </span>
+            <span className={styles.kpiLabel}>Seats &amp; Access</span>
+            <span className={styles.kpiMetaTag}>Capacity</span>
           </div>
           <strong className={styles.kpiValue}>
             {metrics.provisionedSeats.toLocaleString('en-IN')}
           </strong>
+          <div className={styles.ratioTrack} aria-hidden="true">
+            {metrics.provisionedSeats > 0 && (
+              <>
+                <span
+                  className={styles.ratioClient}
+                  style={{ width: `${clientSeatPct}%` }}
+                />
+                <span
+                  className={styles.ratioStaff}
+                  style={{ width: `${staffSeatPct}%` }}
+                />
+              </>
+            )}
+          </div>
           <span className={styles.kpiSubtext}>
             {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
             {metrics.staffSeats.toLocaleString('en-IN')} staff
           </span>
-        </div>
+        </button>
 
-        <div className={styles.kpiCard}>
+        <button
+          type="button"
+          className={styles.kpiCard}
+          onClick={() => handleSelectTab('chat')}
+        >
           <div className={styles.kpiCardHeader}>
-            <span className={styles.kpiLabel}>Unread Threads</span>
-            <span className={`${styles.kpiIconBadge} ${styles.kpiIconAmber}`} aria-hidden="true">
-              <KpiLineIcon name="message" />
-            </span>
+            <span className={styles.kpiLabel}>Live Messaging</span>
+            <span
+              className={`${styles.pulseDot} ${
+                metrics.unreadThreads > 0 ? styles.pulseDotActive : styles.pulseDotClear
+              }`}
+              aria-hidden="true"
+            />
           </div>
           <strong className={styles.kpiValue}>
             {metrics.unreadThreads.toLocaleString('en-IN')}
           </strong>
-          <span className={styles.kpiSubtext}>
-            {metrics.unreadThreads > 0
-              ? 'Client messages awaiting reply'
-              : 'All client channels caught up'}
-          </span>
-        </div>
+          <div className={styles.kpiFooterRow}>
+            <span className={styles.kpiSubtext}>
+              {metrics.unreadThreads > 0 ? 'Awaiting reply' : 'All channels clear'}
+            </span>
+            <span className={styles.kpiActionHint}>Open Chat Desk →</span>
+          </div>
+        </button>
 
-        <div className={`${styles.kpiCard} ${hasGovernanceAlert ? styles.kpiCardAlert : ''}`}>
+        <button
+          type="button"
+          className={`${styles.kpiCard} ${hasGovernanceAlert ? styles.kpiCardAlert : ''}`}
+          onClick={() => handleSelectTab(governanceTargetTab)}
+        >
           <div className={styles.kpiCardHeader}>
             <span className={`${styles.kpiLabel} ${hasGovernanceAlert ? styles.kpiLabelAlert : ''}`}>
-              Governance Queue
+              Governance &amp; SLA
             </span>
-            <span className={`${styles.kpiIconBadge} ${styles.kpiIconRose}`} aria-hidden="true">
-              <KpiLineIcon name="shield" />
+            <span
+              className={`${styles.healthPill} ${
+                hasGovernanceAlert ? styles.healthPillAlert : styles.healthPillClear
+              }`}
+            >
+              {hasGovernanceAlert ? 'Attention' : 'Healthy'}
             </span>
           </div>
           <strong className={`${styles.kpiValue} ${hasGovernanceAlert ? styles.kpiValueAlert : ''}`}>
             {metrics.governanceTotal.toLocaleString('en-IN')}
           </strong>
+          <div className={styles.healthTrack} aria-hidden="true">
+            <span
+              className={hasGovernanceAlert ? styles.healthFillAlert : styles.healthFillClear}
+            />
+          </div>
           <span className={styles.kpiSubtext}>
-            {hasGovernanceAlert
-              ? `${metrics.openEscCount.toLocaleString('en-IN')} escalations · ${metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP alerts`
-              : 'Escalations and DLP queue clear'}
+            {metrics.openEscCount.toLocaleString('en-IN')} esc ·{' '}
+            {metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP
           </span>
-        </div>
+        </button>
       </section>
 
       <div className={styles.directorySurface}>
