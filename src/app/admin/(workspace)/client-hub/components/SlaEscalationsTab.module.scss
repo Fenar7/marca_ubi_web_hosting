@@ -36,10 +36,10 @@
 .pillBtn {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #e6e7ec;
+  border: 1px solid #e6e6e1;
   border-radius: 8px;
   background-color: #ffffff;
-  color: #4b5563;
+  color: #454542;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -48,25 +48,25 @@
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    background-color: #f1f3f8;
-    color: #111827;
+    background-color: #f7f7f5;
+    color: #111111;
   }
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }
 
 .pillBtnActive {
-  background-color: #eef2ff;
-  border-color: #c7d2fe;
-  color: #5b46f6;
+  background-color: #fff1f2;
+  border-color: #fecdd3;
+  color: #b91c1c;
 
   &:hover {
-    background-color: #e0e7ff;
-    border-color: #c7d2fe;
-    color: #5b46f6;
+    background-color: #ffe4e6;
+    border-color: #fecdd3;
+    color: #b91c1c;
   }
 }
 
@@ -102,7 +102,7 @@
 
 .surface {
   background-color: #ffffff;
-  border: 1px solid #e6e7ec;
+  border: 1px solid #e6e6e1;
   border-radius: 12px;
   overflow: hidden;
   min-width: 0;
@@ -110,8 +110,8 @@
 
 .surfaceHeader {
   padding: 14px 20px;
-  background-color: #f8f9fc;
-  border-bottom: 1px solid #e6e7ec;
+  background-color: #f7f7f5;
+  border-bottom: 1px solid #e6e6e1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -142,8 +142,8 @@
   padding: 3px 10px;
   border-radius: 999px;
   background-color: #ffffff;
-  border: 1px solid #e6e7ec;
-  color: #4b5563;
+  border: 1px solid #e6e6e1;
+  color: #454542;
 }
 
 .countPill {
@@ -153,22 +153,22 @@
   font-variant-numeric: tabular-nums;
   padding: 3px 10px;
   border-radius: 999px;
-  background-color: #eef2ff;
-  border: 1px solid #c7d2fe;
-  color: #5b46f6;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #b91c1c;
   white-space: nowrap;
 }
 
 .rowItem {
   padding: 18px 20px;
-  border-bottom: 1px solid #eef0f4;
+  border-bottom: 1px solid #e6e6e1;
   display: flex;
   flex-direction: column;
   gap: 10px;
   transition: background-color 0.12s ease;
 
   &:hover {
-    background-color: #fafbfe;
+    background-color: #f7f7f5;
   }
 
   &:last-child {
@@ -203,9 +203,9 @@
   font-family: var(--font-admin-code), ui-monospace, monospace;
   font-size: 12px;
   font-weight: 700;
-  color: #5b46f6;
-  background-color: #eef2ff;
-  border: 1px solid #c7d2fe;
+  color: #b91c1c;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
   padding: 3px 8px;
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
@@ -217,9 +217,9 @@
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 6px;
-  background-color: #f8f9fc;
-  border: 1px solid #e6e7ec;
-  color: #111827;
+  background-color: #f7f7f5;
+  border: 1px solid #e6e6e1;
+  color: #111111;
 }
 
 .statusPill {
@@ -274,9 +274,9 @@
 }
 
 .slaActive {
-  background-color: #eef2ff;
-  border: 1px solid #c7d2fe;
-  color: #5b46f6;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #b91c1c;
 }
 
 .slaBreached {
@@ -320,14 +320,14 @@
   min-width: 0;
   max-width: 100%;
   padding: 8px 12px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #e6e6e1;
   border-radius: 8px;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 13px;
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }
@@ -341,7 +341,7 @@
   padding: 0 16px;
   border: none;
   border-radius: 8px;
-  background-color: #5b46f6;
+  background-color: #ea002a;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -350,7 +350,7 @@
   transition: background-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    background-color: #4f46e5;
+    background-color: #c40023;
   }
 
   &:disabled {
@@ -359,7 +359,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }
@@ -367,10 +367,10 @@
 .secondaryBtn {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #c7d2fe;
+  border: 1px solid #fecdd3;
   border-radius: 8px;
-  background-color: #eef2ff;
-  color: #5b46f6;
+  background-color: #fff1f2;
+  color: #b91c1c;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -378,12 +378,12 @@
   transition: background-color 0.15s ease, border-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    background-color: #e0e7ff;
-    border-color: #a5b4fc;
+    background-color: #ffe4e6;
+    border-color: #fda4af;
   }
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }

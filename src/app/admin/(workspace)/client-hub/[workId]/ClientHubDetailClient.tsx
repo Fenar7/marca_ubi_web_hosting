@@ -2,10 +2,10 @@
 
 /**
  * @file ClientHubDetailClient.tsx
- * @description V6 Xorba + Conceptzilla Dedicated Project Console (`/admin/client-hub/[workId]`).
- *              Pairs a 240px integrated light workspace rail (`#F6F7FA` + `1px solid #E6E7EC`)
- *              with a unified top detail header bar, underline view tabs, and grouped `#FFFFFF`
- *              card containers on a `#F4F5F8` canvas.
+ * @description V7 Cohesive Detail Console (`/admin/client-hub/[workId]`).
+ *              Pairs a flush 232px `#FFFFFF` workspace rail (`1px solid #E6E6E1`)
+ *              with a unified top detail header bar, `#EA002A` underline view tabs,
+ *              connected 4-column `#FFFFFF` KPI strip, and grouped card containers.
  * @module admin/client-hub/[workId]/ClientHubDetailClient
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -624,13 +624,19 @@ export function ClientHubDetailClient({
   );
 
   const approvedSignOffsCount = useMemo(
-    () => clientVisibleTasks.filter((t) => t.status === 'client_approved').length,
+    () =>
+      clientVisibleTasks.filter(
+        (t) => t.status === 'client_approved' || t.status === 'completed'
+      ).length,
     [clientVisibleTasks]
   );
 
   const completedMilestonesCount = useMemo(
-    () => detail.project.milestones.filter((ms) => ms.status === 'completed').length,
-    [detail.project.milestones]
+    () =>
+      detail.project.milestones.filter(
+        (ms) => ms.status === 'completed' || computeMilestoneProgress(ms, detail.tasks) === 100
+      ).length,
+    [detail.project.milestones, detail.tasks]
   );
 
   const navItems: WorkspaceNavItem[] = useMemo(
@@ -675,18 +681,18 @@ export function ClientHubDetailClient({
   function handleTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, idx: number): void {
     let nextIndex: number | null = null;
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-      nextIndex = (idx + 1) % navItems.length;
+      nextIndex = (idx + 1) % underlineTabs.length;
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-      nextIndex = (idx - 1 + navItems.length) % navItems.length;
+      nextIndex = (idx - 1 + underlineTabs.length) % underlineTabs.length;
     } else if (event.key === 'Home') {
       nextIndex = 0;
     } else if (event.key === 'End') {
-      nextIndex = navItems.length - 1;
+      nextIndex = underlineTabs.length - 1;
     }
 
     if (nextIndex !== null) {
       event.preventDefault();
-      const targetTab = navItems[nextIndex];
+      const targetTab = underlineTabs[nextIndex];
       handleSelectSection(targetTab.id);
       tabRefs.current[nextIndex]?.focus();
     }
@@ -923,52 +929,6 @@ export function ClientHubDetailClient({
           </section>
 
           <div className={styles.railGroup}>
-            <span className={styles.railGroupLabel}>Workspace</span>
-            <nav
-              className={styles.railNav}
-              role="tablist"
-              aria-orientation="vertical"
-              aria-label="Project Client Hub sections"
-            >
-              {navItems.map((item, idx) => {
-                const isSelected = activeSection === item.id;
-                const showAlertBadge = Boolean(item.alertWhenPositive && (item.badge ?? 0) > 0);
-                return (
-                  <button
-                    key={item.id}
-                    ref={(el) => {
-                      tabRefs.current[idx] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={`hub-detail-tab-${item.id}`}
-                    aria-selected={isSelected}
-                    aria-controls={`hub-detail-panel-${item.id}`}
-                    tabIndex={isSelected ? 0 : -1}
-                    className={`${styles.railNavItem} ${isSelected ? styles.railNavItemActive : ''}`}
-                    onClick={() => handleSelectSection(item.id)}
-                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  >
-                    <span className={styles.railNavLeft}>
-                      {renderWorkspaceIconBadge(item.id)}
-                      <span className={styles.railNavLabel}>{item.label}</span>
-                    </span>
-                    {typeof item.badge === 'number' ? (
-                      <span
-                        className={`${styles.railNavBadge} ${
-                          showAlertBadge ? styles.railNavBadgeAlert : ''
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className={styles.railGroup}>
             <span className={styles.railGroupLabel}>Channels</span>
             <nav className={styles.railChannelTree} aria-label="Project Slack channels">
               {detail.channelPreviews.length === 0 ? (
@@ -992,7 +952,9 @@ export function ClientHubDetailClient({
                   const isDm = ch.channel_type === 'direct_monitored';
                   const isInternal = ch.channel_type === 'team_internal';
                   const isExec = ch.channel_type === 'super_admin_client_only';
-                  const channelDisplay = isDm ? `@ ${ch.name || ch.slug}` : `# ${ch.slug}`;
+                  const cleanChannelLabel = isDm
+                    ? (ch.name || ch.slug).replace(/^[@#]\s*/, '')
+                    : ch.slug.replace(/^#+\s*/, '');
 
                   return (
                     <button
@@ -1002,11 +964,11 @@ export function ClientHubDetailClient({
                         isActiveChannel ? styles.railNavItemActive : ''
                       }`}
                       onClick={() => handleSelectSection('chat', ch.channel_id)}
-                      title={`${channelDisplay} (${formatChannelEnclaveLabel(ch.channel_type)})`}
+                      title={`${isDm ? '@' : '#'}${cleanChannelLabel} (${formatChannelEnclaveLabel(ch.channel_type)})`}
                     >
                       <span className={styles.railChannelNameWrap}>
                         {renderChannelIconBadge(ch)}
-                        <span className={styles.railNavLabel}>{channelDisplay}</span>
+                        <span className={styles.railNavLabel}>{cleanChannelLabel}</span>
                         {isInternal ? (
                           <span className={styles.railEnclaveTag}>INT</span>
                         ) : isExec ? (
@@ -1133,18 +1095,31 @@ export function ClientHubDetailClient({
               </div>
             </div>
 
-            <nav className={styles.underlineTabBar} aria-label="Project console views">
-              {underlineTabs.map((tab) => {
+            <nav
+              className={styles.underlineTabBar}
+              role="tablist"
+              aria-label="Project console views"
+            >
+              {underlineTabs.map((tab, idx) => {
                 const isSelected = activeSection === tab.id;
                 const showAlertCount = Boolean(tab.alertWhenPositive && (tab.badge ?? 0) > 0);
                 return (
                   <button
                     key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
                     type="button"
+                    role="tab"
+                    id={`hub-detail-tab-${tab.id}`}
+                    aria-selected={isSelected}
+                    aria-controls={`hub-detail-panel-${tab.id}`}
+                    tabIndex={isSelected ? 0 : -1}
                     className={`${styles.underlineTab} ${
                       isSelected ? styles.underlineTabActive : ''
                     }`}
                     onClick={() => handleSelectSection(tab.id)}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   >
                     <span>{tab.label}</span>
                     {typeof tab.badge === 'number' ? (
@@ -1331,42 +1306,50 @@ export function ClientHubDetailClient({
                           </div>
                         ) : (
                           <div className={styles.flatList}>
-                            {detail.channelPreviews.map((ch) => (
-                              <div key={ch.channel_id} className={styles.channelPreviewRow}>
-                                <div className={styles.channelPreviewMain}>
-                                  <div className={styles.channelPreviewTop}>
-                                    {renderChannelIconBadge(ch)}
-                                    <span className={styles.channelSlug}>#{ch.slug}</span>
-                                    <span className={styles.enclaveBadge}>
-                                      {formatChannelEnclaveLabel(ch.channel_type)}
-                                    </span>
-                                    {ch.unread_count > 0 ? (
-                                      <span className={styles.channelUnreadPill}>
-                                        {ch.unread_count} unread
+                            {detail.channelPreviews.map((ch) => {
+                              const isDm = ch.channel_type === 'direct_monitored';
+                              const cleanChannelLabel = isDm
+                                ? (ch.name || ch.slug).replace(/^[@#]\s*/, '')
+                                : ch.slug.replace(/^#+\s*/, '');
+                              return (
+                                <div key={ch.channel_id} className={styles.channelPreviewRow}>
+                                  <div className={styles.channelPreviewMain}>
+                                    <div className={styles.channelPreviewTop}>
+                                      {renderChannelIconBadge(ch)}
+                                      <span className={styles.channelSlug}>
+                                        {cleanChannelLabel}
                                       </span>
-                                    ) : null}
+                                      <span className={styles.enclaveBadge}>
+                                        {formatChannelEnclaveLabel(ch.channel_type)}
+                                      </span>
+                                      {ch.unread_count > 0 ? (
+                                        <span className={styles.channelUnreadPill}>
+                                          {ch.unread_count} unread
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                    <p className={styles.channelSnippet}>
+                                      {ch.last_message_preview
+                                        ? `${ch.last_sender_alias ? `${ch.last_sender_alias}: ` : ''}${ch.last_message_preview}`
+                                        : 'No messages posted in this channel yet.'}
+                                    </p>
+                                    <span className={styles.channelTimestamp}>
+                                      {ch.last_message_at
+                                        ? formatTimestamp(ch.last_message_at)
+                                        : 'Awaiting first message'}
+                                    </span>
                                   </div>
-                                  <p className={styles.channelSnippet}>
-                                    {ch.last_message_preview
-                                      ? `${ch.last_sender_alias ? `${ch.last_sender_alias}: ` : ''}${ch.last_message_preview}`
-                                      : 'No messages posted in this channel yet.'}
-                                  </p>
-                                  <span className={styles.channelTimestamp}>
-                                    {ch.last_message_at
-                                      ? formatTimestamp(ch.last_message_at)
-                                      : 'Awaiting first message'}
-                                  </span>
-                                </div>
 
-                                <button
-                                  type="button"
-                                  className={styles.secondaryBtn}
-                                  onClick={() => handleSelectSection('chat', ch.channel_id)}
-                                >
-                                  Open Chat &rarr;
-                                </button>
-                              </div>
-                            ))}
+                                  <button
+                                    type="button"
+                                    className={styles.secondaryBtn}
+                                    onClick={() => handleSelectSection('chat', ch.channel_id)}
+                                  >
+                                    Open Chat &rarr;
+                                  </button>
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
@@ -1391,7 +1374,24 @@ export function ClientHubDetailClient({
 
                       <div className={styles.groupedCardBody}>
                         <div className={styles.signoffSummaryStrip}>
-                          <span className={`${styles.statusPill} ${styles.statusPillActive}`}>
+                          <span
+                            className={`${styles.statusPill} ${
+                              completedMilestonesCount > 0
+                                ? styles.statusPillActive
+                                : styles.statusPillNeutral
+                            }`}
+                          >
+                            <span className={styles.statusDot} aria-hidden="true" />
+                            {completedMilestonesCount}/{detail.project.milestones.length} Milestones
+                            Complete
+                          </span>
+                          <span
+                            className={`${styles.statusPill} ${
+                              approvedSignOffsCount > 0
+                                ? styles.statusPillActive
+                                : styles.statusPillNeutral
+                            }`}
+                          >
                             <span className={styles.statusDot} aria-hidden="true" />
                             {approvedSignOffsCount} Approved
                           </span>

@@ -1,26 +1,26 @@
 /**
  * @file hub-tokens.scss
- * @description Client Hub & Client Portal v6.0 (Xorba + Conceptzilla) Design Tokens
- *              scoped to `[data-hub-root="true"]` (external `/hub/*` portal) and
+ * @description Client Hub & Client Portal v7.0 (Conceptzilla Warm Stone + Marca Ubi Crimson)
+ *              Design Tokens scoped to `[data-hub-root="true"]` (external `/hub/*` portal) and
  *              `[data-client-hub-workspace="true"]` (internal `/admin/client-hub` workspace).
- *              Uses a 3-tier light elevation palette (`#F4F5F8` canvas, `#F6F7FA` rail,
- *              `#FFFFFF` elevated surfaces) with Royal Indigo-Violet (`#5B46F6`) accent
- *              and semantic soft-tinted status tokens. Legacy `--hub-*` aliases map
- *              directly to `--ch-*` tokens so all `/hub` and `/admin/client-hub`
+ *              Uses a warm-stone light elevation palette (`#F6F6F4` canvas/rail,
+ *              `#FFFFFF` elevated surfaces, `#E6E6E1` hairlines) with Marca Ubi Crimson
+ *              (`#EA002A`) accent and semantic soft-tinted status tokens. Legacy `--hub-*`
+ *              aliases map directly to `--ch-*` tokens so all `/hub` and `/admin/client-hub`
  *              stylesheets inherit the updated palette without breaking selectors.
  */
 
 [data-hub-root='true'],
 [data-client-hub-workspace='true'] {
-  /* 3-Tier Light Elevation Surfaces & Borders */
-  --ch-canvas: #F4F5F8;
-  --ch-rail-bg: #F6F7FA;
+  /* Conceptzilla Warm Stone Elevation Surfaces & Borders */
+  --ch-canvas: #F6F6F4;
+  --ch-rail-bg: #F6F6F4;
   --ch-surface: #FFFFFF;
-  --ch-surface-subtle: #F8F9FC;
-  --ch-surface-tinted: #F8F9FC;
-  --ch-surface-hover: #F1F3F8;
-  --ch-border: #E6E7EC;
-  --ch-border-strong: #D2D5DF;
+  --ch-surface-subtle: #F7F7F5;
+  --ch-surface-tinted: #F7F7F5;
+  --ch-surface-hover: #F1F1EE;
+  --ch-border: #E6E6E1;
+  --ch-border-strong: #D4D4CE;
 
   /* Integrated Light Rail Compatibility Aliases */
   --ch-rail-surface: var(--ch-surface);
@@ -37,13 +37,13 @@
   --ch-ink-secondary: #4B5563;
   --ch-ink-muted: #6B7280;
 
-  /* Signature Workspace Accent (Royal Indigo-Violet) */
-  --ch-accent: #5B46F6;
-  --ch-accent-hover: #4F46E5;
-  --ch-accent-soft: #EEF2FF;
-  --ch-accent-border: #C7D2FE;
-  --ch-indigo: #5B46F6;
-  --ch-teal: #0D9488;
+  /* Signature Workspace Accent (Marca Ubi Crimson) */
+  --ch-accent: #EA002A;
+  --ch-accent-hover: #C40023;
+  --ch-accent-soft: #FFF1F2;
+  --ch-accent-border: #FECDD3;
+  --ch-indigo: #EA002A;
+  --ch-teal: #0F766E;
 
   /* Semantic Soft-Tinted Status Tokens */
   --ch-emerald: #047857;

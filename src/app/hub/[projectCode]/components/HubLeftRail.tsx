@@ -19,7 +19,7 @@ import type {
 } from '@/types/client-hub';
 import styles from './HubLeftRail.module.scss';
 
-type ChannelIconTone = 'indigo' | 'sky' | 'amber' | 'emerald' | 'violet' | 'crimson';
+type ChannelIconTone = 'crimson' | 'sky' | 'amber' | 'emerald' | 'ink';
 
 function getChannelIconTone(slug: string, channelType: HubChannelItem['channel_type']): ChannelIconTone {
   if (channelType === 'super_admin_client_only') return 'emerald';
@@ -27,16 +27,16 @@ function getChannelIconTone(slug: string, channelType: HubChannelItem['channel_t
   if (channelType === 'direct_monitored') return 'sky';
 
   const normalized = slug.toLowerCase();
-  if (normalized === 'general') return 'violet';
+  if (normalized === 'general') return 'crimson';
   if (normalized.includes('design') || normalized.includes('brand') || normalized.includes('ux')) {
     return 'sky';
   }
   if (normalized.includes('dev') || normalized.includes('eng') || normalized.includes('tech')) {
-    return 'indigo';
+    return 'ink';
   }
   if (normalized.includes('ops') || normalized.includes('qa')) return 'amber';
   if (normalized.includes('launch') || normalized.includes('growth')) return 'emerald';
-  return 'indigo';
+  return 'crimson';
 }
 
 function getToneClass(tone: ChannelIconTone): string {
@@ -47,19 +47,17 @@ function getToneClass(tone: ChannelIconTone): string {
       return styles.iconAmber;
     case 'emerald':
       return styles.iconEmerald;
-    case 'violet':
-      return styles.iconViolet;
+    case 'ink':
+      return styles.iconInk;
     case 'crimson':
-      return styles.iconCrimson;
-    case 'indigo':
     default:
-      return styles.iconIndigo;
+      return styles.iconCrimson;
   }
 }
 
 function getProgressBarToneClass(percent: number): string {
   if (percent >= 70) return styles.meterBarEmerald;
-  if (percent >= 30) return styles.meterBarIndigo;
+  if (percent >= 30) return styles.meterBarCrimson;
   return styles.meterBarAmber;
 }
 
@@ -132,7 +130,7 @@ export function HubLeftRail({
           onClick={onSelectMilestones}
         >
           <span className={styles.channelLabelWrap}>
-            <span className={`${styles.channelIcon} ${styles.iconIndigo}`} aria-hidden="true">
+            <span className={`${styles.channelIcon} ${styles.iconCrimson}`} aria-hidden="true">
               ◈
             </span>
             <span className={styles.channelName}>Milestones &amp; Sign-Off</span>

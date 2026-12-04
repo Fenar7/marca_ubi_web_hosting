@@ -33,6 +33,28 @@ function buildDrivePreviewMetadata(rawUrl: string, title: string): HubDriveLinkM
   };
 }
 
+function getStatusToneClass(status: string): string {
+  const normalized = status.toLowerCase();
+  if (
+    normalized === 'completed' ||
+    normalized === 'client_approved' ||
+    normalized === 'approved'
+  ) {
+    return styles.statusEmerald;
+  }
+  if (
+    normalized === 'in_progress' ||
+    normalized === 'client_approval' ||
+    normalized === 'in_review'
+  ) {
+    return styles.statusSky;
+  }
+  if (normalized === 'revision_requested' || normalized === 'blocked') {
+    return styles.statusCrimson;
+  }
+  return styles.statusAmber;
+}
+
 export interface HubMilestonesViewProps {
   project: HubProjectSafe;
   tasks: WorkTaskItem[];
@@ -133,31 +155,50 @@ export function HubMilestonesView({
 
       {milestoneSections.map((ms) => {
         const msTasks = ms.tasks;
+        const msStatusClass = getStatusToneClass(ms.status);
+
+        if (msTasks.length === 0) {
+          return (
+            <section key={ms.id} className={styles.milestoneEmptyRow}>
+              <div className={styles.milestoneTitleGroup}>
+                <h3 className={styles.milestoneTitle}>{ms.title}</h3>
+                <span className={styles.deliverableCountTag}>0 deliverables</span>
+              </div>
+              <span className={`${styles.statusPill} ${msStatusClass}`}>
+                {ms.status.replace(/_/g, ' ')}
+              </span>
+            </section>
+          );
+        }
+
         return (
           <section key={ms.id} className={styles.milestoneCard}>
             <header className={styles.milestoneHeader}>
-              <h3 className={styles.milestoneTitle}>{ms.title}</h3>
-              <span className={styles.statusPill}>{ms.status.replace(/_/g, ' ')}</span>
+              <div className={styles.milestoneTitleGroup}>
+                <h3 className={styles.milestoneTitle}>{ms.title}</h3>
+                <span className={styles.deliverableCountTag}>
+                  {msTasks.length} {msTasks.length === 1 ? 'deliverable' : 'deliverables'}
+                </span>
+              </div>
+              <span className={`${styles.statusPill} ${msStatusClass}`}>
+                {ms.status.replace(/_/g, ' ')}
+              </span>
             </header>
 
             <div>
-              {msTasks.length === 0 ? (
-                <div className={styles.taskRow}>
-                  <span className={styles.emptyText}>
-                    No client-visible deliverables under this milestone yet.
-                  </span>
-                </div>
-              ) : (
-                msTasks.map((task) => {
-                  const previewMeta = task.deliverable_drive_url
-                    ? buildDrivePreviewMetadata(task.deliverable_drive_url, task.title)
-                    : null;
-                  return (
-                    <article key={task.id} className={styles.taskRow}>
-                      <div className={styles.taskTop}>
-                        <h4 className={styles.taskTitle}>{task.title}</h4>
-                        <span className={styles.statusPill}>{task.status.replace(/_/g, ' ')}</span>
-                      </div>
+              {msTasks.map((task) => {
+                const previewMeta = task.deliverable_drive_url
+                  ? buildDrivePreviewMetadata(task.deliverable_drive_url, task.title)
+                  : null;
+                const taskStatusClass = getStatusToneClass(task.status);
+                return (
+                  <article key={task.id} className={styles.taskRow}>
+                    <div className={styles.taskTop}>
+                      <h4 className={styles.taskTitle}>{task.title}</h4>
+                      <span className={`${styles.statusPill} ${taskStatusClass}`}>
+                        {task.status.replace(/_/g, ' ')}
+                      </span>
+                    </div>
 
                       {task.client_summary && (
                         <p className={styles.clientSummary}>{task.client_summary}</p>
@@ -216,9 +257,8 @@ export function HubMilestonesView({
                       </div>
                     )}
                     </article>
-                  );
-                })
-              )}
+                );
+              })}
             </div>
           </section>
         );

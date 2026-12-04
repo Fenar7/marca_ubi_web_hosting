@@ -1,15 +1,15 @@
 .rail {
-  padding: 16px 12px 24px;
+  padding: 16px 12px 64px;
   display: flex;
   flex-direction: column;
   gap: 18px;
   min-height: 100%;
   min-width: 0;
-  background-color: #f6f7fa;
-  color: #111827;
+  background-color: #fafaf8;
+  color: #111111;
 
   :where(a, button):focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }
@@ -18,8 +18,8 @@
   padding: 12px 14px;
   border-radius: 12px;
   background-color: #ffffff;
-  border: 1px solid #e6e7ec;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  border: 1px solid #e6e6e1;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -31,13 +31,13 @@
   align-self: flex-start;
   padding: 2px 7px;
   border-radius: 6px;
-  background-color: #eef2ff;
-  border: 1px solid #c7d2fe;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
   font-family: var(--font-hub-mono, ui-monospace, monospace);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #5b46f6;
+  color: #ea002a;
 }
 
 .projectName {
@@ -46,7 +46,7 @@
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.3;
-  color: #111827;
+  color: #111111;
   overflow-wrap: anywhere;
 }
 
@@ -67,7 +67,7 @@
   width: 4px;
   height: 14px;
   border-radius: 2px;
-  background-color: #e6e7ec;
+  background-color: #e6e6e1;
   transition: background-color 0.16s ease;
 }
 
@@ -75,8 +75,8 @@
   background-color: #059669;
 }
 
-.meterBarIndigo {
-  background-color: #5b46f6;
+.meterBarCrimson {
+  background-color: #ea002a;
 }
 
 .meterBarAmber {
@@ -87,7 +87,7 @@
   font-family: var(--font-hub-mono, ui-monospace, monospace);
   font-size: 11.5px;
   font-weight: 600;
-  color: #4b5563;
+  color: #454542;
   font-variant-numeric: tabular-nums;
 }
 
@@ -104,7 +104,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #6b7280;
+  color: #6b6b66;
   padding: 0 8px 4px;
 }
 
@@ -117,7 +117,7 @@
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
-  color: #4b5563;
+  color: #454542;
   font-size: 13.5px;
   font-weight: 500;
   text-align: left;
@@ -129,17 +129,17 @@
   transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 
   &:hover {
-    background-color: #f1f3f8;
-    color: #111827;
+    background-color: #efefed;
+    color: #111111;
   }
 }
 
 .channelBtnActive {
   background-color: #ffffff;
-  border-color: #e6e7ec;
-  color: #111827;
+  border-color: #e6e6e1;
+  color: #111111;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.06);
 
   &::before {
     content: '';
@@ -149,12 +149,12 @@
     bottom: 8px;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background-color: #5b46f6;
+    background-color: #ea002a;
   }
 
   &:hover {
     background-color: #ffffff;
-    color: #111827;
+    color: #111111;
   }
 }
 
@@ -188,10 +188,10 @@
   border: 1px solid transparent;
 }
 
-.iconIndigo {
-  background-color: #eef2ff;
-  border-color: #c7d2fe;
-  color: #5b46f6;
+.iconInk {
+  background-color: #f6f6f4;
+  border-color: #d5d5cf;
+  color: #111111;
 }
 
 .iconSky {
@@ -212,16 +212,10 @@
   color: #047857;
 }
 
-.iconViolet {
-  background-color: #f5f3ff;
-  border-color: #ddd6fe;
-  color: #6d28d9;
-}
-
 .iconCrimson {
-  background-color: #fef2f2;
-  border-color: #fecaca;
-  color: #b91c1c;
+  background-color: #fff1f2;
+  border-color: #fecdd3;
+  color: #ea002a;
 }
 
 .badgePill {
@@ -231,7 +225,7 @@
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 999px;
-  background-color: #5b46f6;
+  background-color: #ea002a;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
@@ -244,7 +238,7 @@
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
-  color: #111827;
+  color: #111111;
   text-align: left;
   cursor: pointer;
   display: flex;
@@ -254,7 +248,7 @@
 
   &:hover:not(:disabled) {
     background-color: #ffffff;
-    border-color: #e6e7ec;
+    border-color: #e6e6e1;
   }
 
   &:disabled {
@@ -266,7 +260,7 @@
 .memberAlias {
   font-size: 13px;
   font-weight: 600;
-  color: #111827;
+  color: #111111;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -274,13 +268,13 @@
 
 .memberRole {
   font-size: 11px;
-  color: #6b7280;
+  color: #6b6b66;
 }
 
 .footerLinks {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid #e6e7ec;
+  border-top: 1px solid #e6e6e1;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -292,7 +286,7 @@
   min-height: 44px;
   font-size: 12.5px;
   font-weight: 500;
-  color: #4b5563;
+  color: #454542;
   text-decoration: none;
   padding: 0 10px;
   border-radius: 8px;
@@ -300,7 +294,7 @@
 
   &:hover {
     background-color: #ffffff;
-    color: #111827;
+    color: #111111;
   }
 }
 
@@ -312,15 +306,15 @@
     width: 100%;
     min-height: 44px;
     background-color: #ffffff;
-    border: 1px solid #d2d5df;
-    color: #111827;
+    border: 1px solid #d5d5cf;
+    color: #111111;
     border-radius: 8px;
     font-size: 12.5px;
     font-weight: 500;
 
     &:hover:not(:disabled) {
-      background-color: #f1f3f8;
-      border-color: #cbd5e1;
+      background-color: #f6f6f4;
+      border-color: #bcbcb5;
     }
   }
 }

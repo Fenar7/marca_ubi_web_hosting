@@ -101,12 +101,12 @@ function CardsGridIcon(): React.ReactElement {
 }
 
 const SPACE_COLORS: ReadonlyArray<string> = [
-  '#5B46F6',
-  '#059669',
-  '#EA580C',
-  '#0284C7',
-  '#D97706',
-  '#6D28D9',
+  '#111827',
+  '#374151',
+  '#B91C1C',
+  '#0F766E',
+  '#B45309',
+  '#1D4ED8',
 ];
 
 function getSpaceChipColor(seed: string): string {

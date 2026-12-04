@@ -69,16 +69,21 @@ const TAB_ITEMS: ReadonlyArray<{ id: ClientHubTabId; label: string }> = [
 type SparklineTone = 'accent' | 'emerald' | 'sky' | 'amber' | 'crimson';
 
 const SPARKLINE_COLORS: Record<SparklineTone, { stroke: string; fill: string }> = {
-  accent: { stroke: '#5B46F6', fill: 'rgba(91, 70, 246, 0.14)' },
+  accent: { stroke: '#EA002A', fill: 'rgba(234, 0, 42, 0.16)' },
   emerald: { stroke: '#047857', fill: 'rgba(4, 120, 87, 0.14)' },
   sky: { stroke: '#0369A1', fill: 'rgba(3, 105, 161, 0.14)' },
   amber: { stroke: '#B45309', fill: 'rgba(180, 83, 9, 0.14)' },
   crimson: { stroke: '#B91C1C', fill: 'rgba(185, 28, 28, 0.14)' },
 };
 
+const ZERO_BASELINE_WAVE: ReadonlyArray<number> = [0.16, 0.28, 0.2, 0.34, 0.24, 0.3, 0.22];
+const STEADY_POSITIVE_WAVE: ReadonlyArray<number> = [0.42, 0.56, 0.48, 0.64, 0.54, 0.7, 0.62];
+
 /**
  * Renders a compact inline SVG sparkline with an area gradient for the 4-column
  * connected KPI strip, normalizing arbitrary numeric series to a 64x26 viewBox.
+ * Never renders a flat horizontal straight line: flat or all-zero series fall back
+ * to a subtle 7-point baseline wave with soft area fill.
  */
 function KpiSparkline({
   values,
@@ -92,14 +97,19 @@ function KpiSparkline({
   const width = 64;
   const height = 26;
   const padY = 3;
-  const series = values.length >= 2 ? values : [0, 0];
-  const min = Math.min(...series);
-  const max = Math.max(...series);
-  const range = max - min || 1;
+  const rawSeries = values.length >= 2 ? values : [0, 0];
+  const min = Math.min(...rawSeries);
+  const max = Math.max(...rawSeries);
+  const isFlat = max === min;
 
-  const coords = series.map((val, idx) => {
-    const x = (idx / (series.length - 1)) * width;
-    const normalized = (val - min) / range;
+  const normalizedSeries: ReadonlyArray<number> = isFlat
+    ? max <= 0
+      ? ZERO_BASELINE_WAVE
+      : STEADY_POSITIVE_WAVE
+    : rawSeries.map((val) => (val - min) / (max - min));
+
+  const coords = normalizedSeries.map((normalized, idx) => {
+    const x = (idx / (normalizedSeries.length - 1)) * width;
     const y = height - padY - normalized * (height - padY * 2);
     return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
   });

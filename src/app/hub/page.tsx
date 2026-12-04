@@ -20,6 +20,50 @@ import styles from './hub-index.module.scss';
 
 export const dynamic = 'force-dynamic';
 
+type MonogramTone = 'crimson' | 'emerald' | 'sky' | 'amber' | 'ink';
+
+const MONOGRAM_TONES: readonly MonogramTone[] = ['crimson', 'ink', 'emerald', 'sky', 'amber'];
+
+function getSpaceMonogram(label: string): string {
+  const words = label
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'MU';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0] ?? ''}${words[1][0] ?? ''}`.toUpperCase();
+}
+
+function getMonogramTone(seed: string): MonogramTone {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return MONOGRAM_TONES[hash % MONOGRAM_TONES.length];
+}
+
+function getMonogramToneClass(tone: MonogramTone): string {
+  switch (tone) {
+    case 'crimson':
+      return styles.monogramCrimson;
+    case 'emerald':
+      return styles.monogramEmerald;
+    case 'sky':
+      return styles.monogramSky;
+    case 'amber':
+      return styles.monogramAmber;
+    case 'ink':
+    default:
+      return styles.monogramInk;
+  }
+}
+
+function getMeterToneClass(percent: number): string {
+  if (percent >= 70) return styles.meterBarEmerald;
+  if (percent >= 30) return styles.meterBarCrimson;
+  return styles.meterBarAmber;
+}
+
 export default async function HubIndexPage(): Promise<React.ReactElement> {
   const { user, profile } = await getCachedCallerProfile();
   if (!user || !profile) {
@@ -103,29 +147,73 @@ export default async function HubIndexPage(): Promise<React.ReactElement> {
           <>
             {projects.length > 1 && <HubWelcomeBanner seatRole={seatRole} />}
             <div className={styles.projectGrid}>
-              {projects.map((proj) => (
-                <Link
-                  key={proj.work_id}
-                  href={`/hub/${encodeURIComponent(proj.project_code)}`}
-                  className={styles.projectCard}
-                >
-                  <span className={styles.projectCode}>{proj.project_code}</span>
-                  <h2 className={styles.projectTitle}>{proj.service_scope}</h2>
-                  <div className={styles.projectMeta}>
-                    {proj.company || proj.client_display_name} ·{' '}
-                    {proj.delivery_stage.replace(/_/g, ' ')}
-                  </div>
-                  <div className={styles.progressTrack} aria-hidden="true">
-                    <div
-                      className={styles.progressFill}
-                      style={{ width: `${proj.client_progress_percent}%` }}
-                    />
-                  </div>
-                  <div className={styles.projectMeta}>
-                    {proj.client_progress_percent}% Deliverable Sign-Off
-                  </div>
-                </Link>
-              ))}
+              {projects.map((proj) => {
+                const displayOrg = proj.company || proj.client_display_name;
+                const monogram = getSpaceMonogram(displayOrg || proj.service_scope);
+                const monogramClass = getMonogramToneClass(getMonogramTone(proj.project_code));
+                const clampedProgress = Math.max(
+                  0,
+                  Math.min(100, proj.client_progress_percent ?? 0)
+                );
+                const filledBars = Math.round(clampedProgress / 10);
+                const activeBarClass = getMeterToneClass(clampedProgress);
+                const stageLabel = proj.delivery_stage.replace(/_/g, ' ');
+
+                return (
+                  <Link
+                    key={proj.work_id}
+                    href={`/hub/${encodeURIComponent(proj.project_code)}`}
+                    className={styles.projectCard}
+                  >
+                    <div className={styles.cardTopRow}>
+                      <div className={styles.cardIdentity}>
+                        <span className={`${styles.spaceMonogram} ${monogramClass}`} aria-hidden="true">
+                          {monogram}
+                        </span>
+                        <span className={styles.projectCode}>{proj.project_code}</span>
+                      </div>
+                      <span
+                        className={`${styles.livePill} ${
+                          proj.hub_enabled ? styles.livePillActive : styles.livePillLocked
+                        }`}
+                      >
+                        {proj.hub_enabled ? 'LIVE' : 'LOCKED'}
+                      </span>
+                    </div>
+
+                    <div className={styles.cardBody}>
+                      <h2 className={styles.projectTitle}>{proj.service_scope}</h2>
+                      <p className={styles.projectClient}>{displayOrg}</p>
+                    </div>
+
+                    <div className={styles.meterSection}>
+                      <div className={styles.meterHeader}>
+                        <span className={styles.stagePill}>{stageLabel}</span>
+                        <span className={styles.progressValue}>{clampedProgress}% Sign-Off</span>
+                      </div>
+                      <div
+                        className={styles.meterTrack}
+                        role="progressbar"
+                        aria-valuenow={clampedProgress}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`${clampedProgress}% deliverable sign-off`}
+                      >
+                        {Array.from({ length: 10 }, (_, idx) => (
+                          <span
+                            key={idx}
+                            className={`${styles.meterBar} ${idx < filledBars ? activeBarClass : ''}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className={styles.cardFooter}>
+                      <span className={styles.openAction}>Open Workspace &rarr;</span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </>
         )}

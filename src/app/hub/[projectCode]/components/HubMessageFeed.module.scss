@@ -5,7 +5,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background-color: #f4f5f8;
+  background-color: #f6f6f4;
 }
 
 .messagesArea {
@@ -15,7 +15,7 @@
   margin: 14px 20px;
   padding: 16px 8px;
   background-color: #ffffff;
-  border: 1px solid #e6e7ec;
+  border: 1px solid #e6e6e1;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -33,15 +33,15 @@
   padding: 0 16px;
   margin-bottom: 10px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background-color: #f8f9fc;
+    background-color: #fafaf8;
   }
 }
 
@@ -50,13 +50,13 @@
   padding: 24px 16px;
   text-align: center;
   font-size: 14px;
-  color: #4b5563;
+  color: #454542;
 }
 
 .composerDock {
   min-width: 0;
   background-color: #ffffff;
-  border-top: 1px solid #e6e7ec;
+  border-top: 1px solid #e6e6e1;
   padding: 12px 20px 16px;
   display: flex;
   flex-direction: column;
@@ -75,7 +75,7 @@
 }
 
 .composerBox {
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   border-radius: 10px;
   background-color: #ffffff;
   width: 100%;
@@ -86,8 +86,8 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &:focus-within {
-    border-color: #5b46f6;
-    box-shadow: 0 0 0 3px rgba(91, 70, 246, 0.14);
+    border-color: #ea002a;
+    box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.14);
   }
 }
 
@@ -105,11 +105,11 @@
 
 .quoteBanner {
   padding: 6px 10px;
-  background-color: #f8f9fc;
-  border-left: 3px solid #5b46f6;
+  background-color: #fafaf8;
+  border-left: 3px solid #ea002a;
   border-radius: 0 6px 6px 0;
   font-size: 12px;
-  color: #4b5563;
+  color: #454542;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -126,17 +126,17 @@
   min-height: 44px;
   min-width: 44px;
   padding: 0 10px;
-  border: 1px solid #e6e7ec;
+  border: 1px solid #e6e6e1;
   border-radius: 6px;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   flex-shrink: 0;
 
   &:hover {
-    background-color: #f1f3f8;
+    background-color: #f6f6f4;
   }
 }
 
@@ -155,14 +155,14 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
-  background-color: #f8f9fc;
-  color: #111827;
+  border: 1px solid #d5d5cf;
+  background-color: #fafaf8;
+  color: #111111;
   font-size: 13px;
 
   &:focus {
     outline: none;
-    border-color: #5b46f6;
+    border-color: #ea002a;
     background-color: #ffffff;
   }
 }
@@ -182,7 +182,7 @@
   padding: 6px 0;
   border: none;
   background: transparent;
-  color: #111827;
+  color: #111111;
   font-family: inherit;
   font-size: 14px;
   line-height: 1.5;
@@ -190,7 +190,7 @@
   overflow-y: auto;
 
   &::placeholder {
-    color: #6b7280;
+    color: #6b6b66;
   }
 
   &:focus {
@@ -205,7 +205,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 10px 8px;
-  border-top: 1px solid #e6e7ec;
+  border-top: 1px solid #e6e6e1;
   min-width: 0;
 }
 
@@ -221,21 +221,21 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover {
-    background-color: #f8f9fc;
+    background-color: #fafaf8;
   }
 
   &[aria-expanded='true'] {
-    border-color: #c7d2fe;
-    background-color: #eef2ff;
-    color: #5b46f6;
+    border-color: #fecdd3;
+    background-color: #fff1f2;
+    color: #ea002a;
   }
 }
 
@@ -245,9 +245,9 @@
   min-height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid #e6e7ec;
-  background-color: #f8f9fc;
-  color: #4b5563;
+  border: 1px solid #e6e6e1;
+  background-color: #fafaf8;
+  color: #454542;
   font-family: var(--font-hub-mono), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 600;
@@ -270,7 +270,7 @@
   padding: 0 18px;
   border-radius: 8px;
   border: none;
-  background-color: #5b46f6;
+  background-color: #ea002a;
   color: #ffffff;
   font-size: 13.5px;
   font-weight: 600;
@@ -278,11 +278,11 @@
   transition: background-color 0.14s ease;
 
   &:hover:not(:disabled) {
-    background-color: #4338ca;
+    background-color: #c80023;
   }
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 

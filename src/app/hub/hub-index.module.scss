@@ -1,12 +1,12 @@
 .indexShell {
   min-height: 100vh;
-  background-color: var(--hub-canvas-bg, #f5f5f3);
+  background-color: var(--hub-canvas-bg, #f6f6f4);
   color: var(--hub-ink-primary, #111111);
 }
 
 .topBar {
   background-color: var(--hub-surface-bg, #ffffff);
-  border-bottom: 1px solid #e4e4e0;
+  border-bottom: 1px solid #e6e6e1;
   padding: 0 24px;
   min-height: 60px;
   display: flex;
@@ -27,61 +27,186 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 6px;
-  background-color: #efefed;
-  color: #111111;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #ea002a;
 }
 
 .container {
-  max-width: 1080px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 40px 24px 64px;
+  padding: 28px 24px 56px;
+
+  @media (max-width: 640px) {
+    padding: 20px 16px 48px;
+  }
 }
 
 .title {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-family: var(--font-hub-display), sans-serif;
   font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
   letter-spacing: -0.025em;
   color: #111111;
 }
 
 .subtitle {
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   font-size: 15px;
+  line-height: 1.5;
   color: #454542;
 }
 
 .projectGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 18px;
 }
 
 .projectCard {
   background-color: #ffffff;
-  border: 1px solid #e4e4e0;
-  border-radius: 12px;
+  border: 1px solid #e6e6e1;
+  border-radius: 14px;
   padding: 20px;
   text-decoration: none;
   color: inherit;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  gap: 16px;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 
   &:hover {
     border-color: #ea002a;
     transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(17, 17, 17, 0.06);
+
+    .openAction {
+      color: #ea002a;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ea002a;
+    outline-offset: 2px;
   }
 }
 
-.projectCode {
-  font-family: var(--font-hub-mono), ui-monospace, monospace;
-  font-size: 12px;
-  font-weight: 600;
+.cardTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.spaceMonogram {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-hub-display), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+
+.monogramCrimson {
+  background-color: #fff1f2;
+  border-color: #fecdd3;
   color: #ea002a;
+}
+
+.monogramEmerald {
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.monogramSky {
+  background-color: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+.monogramAmber {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.monogramInk {
+  background-color: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+
+.projectCode {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: #fafaf8;
+  border: 1px solid #e6e6e1;
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #111111;
+}
+
+.livePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: currentColor;
+  }
+}
+
+.livePillActive {
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.livePillLocked {
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .projectTitle {
@@ -89,32 +214,106 @@
   font-family: var(--font-hub-display), sans-serif;
   font-size: 18px;
   font-weight: 600;
+  line-height: 1.3;
   color: #111111;
+  overflow-wrap: anywhere;
+}
+
+.projectClient {
+  margin: 0;
+  font-size: 13.5px;
+  color: #454542;
+  overflow-wrap: anywhere;
 }
 
 .projectMeta {
-  font-size: 13px;
+  font-size: 13.5px;
   color: #454542;
 }
 
-.progressTrack {
-  width: 100%;
-  height: 6px;
-  background-color: #efefed;
-  border-radius: 999px;
-  overflow: hidden;
+.meterSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.progressFill {
-  height: 100%;
-  background-color: #111111;
+.meterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stagePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
   border-radius: 999px;
+  background-color: #f6f6f4;
+  border: 1px solid #e6e6e1;
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: #454542;
+}
+
+.progressValue {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
+}
+
+.meterTrack {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.meterBar {
+  height: 7px;
+  border-radius: 3px;
+  background-color: #e6e6e1;
+  transition: background-color 0.16s ease;
+}
+
+.meterBarEmerald {
+  background-color: #059669;
+}
+
+.meterBarCrimson {
+  background-color: #ea002a;
+}
+
+.meterBarAmber {
+  background-color: #d97706;
+}
+
+.cardFooter {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #e6e6e1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.openAction {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+  transition: color 0.15s ease;
 }
 
 .emptyCard {
   background-color: #ffffff;
-  border: 1px solid #e4e4e0;
-  border-radius: 12px;
+  border: 1px solid #e6e6e1;
+  border-radius: 14px;
   padding: 48px 24px;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

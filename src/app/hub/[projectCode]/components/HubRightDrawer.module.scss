@@ -3,7 +3,7 @@
   flex-shrink: 0;
   min-width: 0;
   background-color: #ffffff;
-  border-left: 1px solid #e6e7ec;
+  border-left: 1px solid #e6e6e1;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -14,14 +14,14 @@
     inset: 0 0 0 auto;
     width: min(360px, 100vw);
     z-index: 65;
-    box-shadow: -12px 0 32px rgba(17, 24, 39, 0.14);
+    box-shadow: -12px 0 32px rgba(17, 17, 17, 0.14);
   }
 }
 
 .header {
   padding: 12px 16px;
-  background-color: #f8f9fc;
-  border-bottom: 1px solid #e6e7ec;
+  background-color: #fafaf8;
+  border-bottom: 1px solid #e6e6e1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -34,25 +34,25 @@
   font-family: var(--font-hub-display), sans-serif;
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: #111111;
 }
 
 .closeBtn {
   min-width: 44px;
   min-height: 44px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 18px;
   cursor: pointer;
 
   &:hover {
-    background-color: #f1f3f8;
+    background-color: #f6f6f4;
   }
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }
@@ -72,9 +72,9 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #6b7280;
+  color: #6b6b66;
   padding: 6px 12px;
-  border-bottom: 1px solid #e6e7ec;
+  border-bottom: 1px solid #e6e6e1;
 }
 
 .errorBox {
@@ -87,7 +87,7 @@
 .composerDock {
   min-width: 0;
   padding: 10px 12px 12px;
-  border-top: 1px solid #e6e7ec;
+  border-top: 1px solid #e6e6e1;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -102,7 +102,7 @@
 }
 
 .composerBox {
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   border-radius: 10px;
   background-color: #ffffff;
   width: 100%;
@@ -113,8 +113,8 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &:focus-within {
-    border-color: #5b46f6;
-    box-shadow: 0 0 0 3px rgba(91, 70, 246, 0.14);
+    border-color: #ea002a;
+    box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.14);
   }
 }
 
@@ -137,14 +137,14 @@
   min-height: 44px;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
-  background-color: #f8f9fc;
-  color: #111827;
+  border: 1px solid #d5d5cf;
+  background-color: #fafaf8;
+  color: #111111;
   font-size: 13px;
 
   &:focus {
     outline: none;
-    border-color: #5b46f6;
+    border-color: #ea002a;
     background-color: #ffffff;
   }
 }
@@ -164,7 +164,7 @@
   padding: 6px 0;
   border: none;
   background: transparent;
-  color: #111827;
+  color: #111111;
   font-family: inherit;
   font-size: 13.5px;
   line-height: 1.5;
@@ -172,7 +172,7 @@
   overflow-y: auto;
 
   &::placeholder {
-    color: #6b7280;
+    color: #6b6b66;
   }
 
   &:focus {
@@ -187,7 +187,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px 8px;
-  border-top: 1px solid #e6e7ec;
+  border-top: 1px solid #e6e6e1;
   min-width: 0;
 }
 
@@ -203,21 +203,21 @@
   min-height: 44px;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover {
-    background-color: #f8f9fc;
+    background-color: #fafaf8;
   }
 
   &[aria-expanded='true'] {
-    border-color: #c7d2fe;
-    background-color: #eef2ff;
-    color: #5b46f6;
+    border-color: #fecdd3;
+    background-color: #fff1f2;
+    color: #ea002a;
   }
 }
 
@@ -226,7 +226,7 @@
   padding: 0 16px;
   border-radius: 8px;
   border: none;
-  background-color: #5b46f6;
+  background-color: #ea002a;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -235,11 +235,11 @@
   transition: background-color 0.14s ease;
 
   &:hover:not(:disabled) {
-    background-color: #4338ca;
+    background-color: #c80023;
   }
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 

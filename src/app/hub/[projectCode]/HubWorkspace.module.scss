@@ -3,8 +3,8 @@
   grid-template-columns: 240px minmax(0, 1fr);
   height: 100vh;
   overflow: hidden;
-  background-color: #f4f5f8;
-  color: #111827;
+  background-color: #f6f6f4;
+  color: #111111;
 
   @media (max-width: 960px) {
     grid-template-columns: minmax(0, 1fr);
@@ -24,9 +24,9 @@
 }
 
 .leftRailWrapper {
-  border-right: 1px solid #e6e7ec;
-  background-color: #f6f7fa;
-  color: #111827;
+  border-right: 1px solid #e6e6e1;
+  background-color: #fafaf8;
+  color: #111111;
   height: 100%;
   overflow-y: auto;
   min-width: 0;
@@ -43,7 +43,7 @@
     inset: 0 auto 0 0;
     width: min(300px, 88vw);
     z-index: 60;
-    box-shadow: 12px 0 32px rgba(17, 24, 39, 0.14);
+    box-shadow: 12px 0 32px rgba(17, 17, 17, 0.14);
   }
 }
 
@@ -52,12 +52,12 @@
   flex-direction: column;
   height: 100%;
   min-width: 0;
-  background-color: #f4f5f8;
+  background-color: #f6f6f4;
 }
 
 .stageHeader {
   background-color: #ffffff;
-  border-bottom: 1px solid #e6e7ec;
+  border-bottom: 1px solid #e6e6e1;
   padding: 12px 20px;
   display: flex;
   flex-wrap: wrap;
@@ -67,7 +67,7 @@
   min-width: 0;
 
   :where(button, select):focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }
@@ -84,15 +84,15 @@
   min-width: 44px;
   min-height: 44px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 16px;
   cursor: pointer;
   flex-shrink: 0;
 
   &:hover {
-    background-color: #f1f3f8;
+    background-color: #f6f6f4;
   }
 
   @media (max-width: 960px) {
@@ -107,14 +107,14 @@
   font-family: var(--font-hub-display), sans-serif;
   font-size: 17px;
   font-weight: 600;
-  color: #111827;
+  color: #111111;
   overflow-wrap: anywhere;
 }
 
 .channelSub {
   margin: 2px 0 0;
   font-size: 12.5px;
-  color: #4b5563;
+  color: #454542;
   overflow-wrap: anywhere;
 }
 
@@ -140,24 +140,24 @@
   border-bottom: 2px solid transparent;
   border-radius: 0;
   background: transparent;
-  color: #6b7280;
+  color: #6b6b66;
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   transition: color 0.14s ease, border-color 0.14s ease;
 
   &:hover {
-    color: #111827;
+    color: #111111;
   }
 }
 
 .modeBtnActive {
-  color: #5b46f6;
-  border-bottom-color: #5b46f6;
+  color: #ea002a;
+  border-bottom-color: #ea002a;
   font-weight: 600;
 
   &:hover {
-    color: #5b46f6;
+    color: #ea002a;
   }
 }
 
@@ -165,17 +165,17 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #c7d2fe;
-  background-color: #eef2ff;
-  color: #5b46f6;
+  border: 1px solid #fecdd3;
+  background-color: #fff1f2;
+  color: #ea002a;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.14s ease, border-color 0.14s ease;
 
   &:hover {
-    background-color: #e0e7ff;
-    border-color: #a5b4fc;
+    background-color: #ffe4e6;
+    border-color: #fda4af;
   }
 }
 
@@ -208,9 +208,9 @@
   min-height: 44px;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 12.5px;
 }
 
@@ -222,7 +222,7 @@
     position: fixed;
     inset: 0;
     z-index: 50;
-    background-color: rgba(17, 24, 39, 0.4);
+    background-color: rgba(17, 17, 17, 0.4);
   }
 }
 

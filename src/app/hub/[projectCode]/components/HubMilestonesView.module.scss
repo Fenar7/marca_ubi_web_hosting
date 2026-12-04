@@ -1,25 +1,25 @@
 .container {
-  padding: 24px;
+  padding: 18px 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  background-color: #f4f5f8;
+  gap: 14px;
+  background-color: #f6f6f4;
   min-width: 0;
 
   @media (max-width: 768px) {
-    padding: 16px 12px;
+    padding: 14px 12px;
   }
 }
 
 .summaryCard {
   background-color: #ffffff;
-  border: 1px solid #e6e7ec;
+  border: 1px solid #e6e6e1;
   border-radius: 12px;
-  padding: 20px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .summaryTop {
@@ -33,9 +33,10 @@
 .summaryTitle {
   margin: 0;
   font-family: var(--font-hub-display), sans-serif;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  color: #111827;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
 }
 
 .readOnlyBadge {
@@ -44,52 +45,81 @@
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
-  background-color: #f8f9fc;
-  border: 1px solid #e6e7ec;
-  color: #4b5563;
+  background-color: #fafaf8;
+  border: 1px solid #e6e6e1;
+  color: #454542;
 }
 
 .progressTrack {
   height: 8px;
   border-radius: 999px;
-  background-color: #e6e7ec;
+  background-color: #e6e6e1;
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
-  background-color: #5b46f6;
+  background-color: #059669;
   border-radius: 999px;
   transition: width 0.2s ease;
 }
 
 .milestoneCard {
   background-color: #ffffff;
-  border: 1px solid #e6e7ec;
+  border: 1px solid #e6e6e1;
   border-radius: 12px;
   overflow: hidden;
 }
 
-.milestoneHeader {
+.milestoneEmptyRow {
+  background-color: #ffffff;
+  border: 1px solid #e6e6e1;
+  border-radius: 12px;
   padding: 14px 18px;
-  background-color: #f8f9fc;
-  border-bottom: 1px solid #e6e7ec;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
+.milestoneHeader {
+  padding: 14px 18px;
+  background-color: #fafaf8;
+  border-bottom: 1px solid #e6e6e1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.milestoneTitleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .milestoneTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
-  color: #111827;
+  color: #111111;
+}
+
+.deliverableCountTag {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b6b66;
+  font-variant-numeric: tabular-nums;
 }
 
 .taskRow {
-  padding: 16px 18px;
-  border-top: 1px solid #e6e7ec;
+  padding: 14px 18px;
+  border-top: 1px solid #e6e6e1;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -109,9 +139,9 @@
 
 .taskTitle {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
-  color: #111827;
+  color: #111111;
 }
 
 .statusPill {
@@ -124,9 +154,10 @@
   text-transform: capitalize;
   padding: 4px 10px;
   border-radius: 999px;
-  background-color: #eef2ff;
-  border: 1px solid #c7d2fe;
-  color: #5b46f6;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  flex-shrink: 0;
 
   &::before {
     content: '';
@@ -136,6 +167,30 @@
     background-color: currentColor;
     flex-shrink: 0;
   }
+}
+
+.statusEmerald {
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.statusSky {
+  background-color: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+.statusAmber {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.statusCrimson {
+  background-color: #fff1f2;
+  border-color: #fecdd3;
+  color: #b91c1c;
 }
 
 .actionRow {
@@ -150,7 +205,7 @@
   padding: 0 16px;
   border-radius: 8px;
   border: none;
-  background-color: #5b46f6;
+  background-color: #ea002a;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -158,11 +213,11 @@
   transition: background-color 0.14s ease;
 
   &:hover:not(:disabled) {
-    background-color: #047857;
+    background-color: #c80023;
   }
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }
@@ -171,16 +226,16 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background-color: #fef2f2;
-    border-color: #fecaca;
+    background-color: #fff1f2;
+    border-color: #fecdd3;
     color: #b91c1c;
   }
 }
@@ -191,23 +246,23 @@
   min-width: 220px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 13px;
 
   &:focus {
     outline: none;
-    border-color: #5b46f6;
-    box-shadow: 0 0 0 3px rgba(91, 70, 246, 0.14);
+    border-color: #ea002a;
+    box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.14);
   }
 }
 
 .alertError {
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid #fecaca;
-  background-color: #fef2f2;
+  border: 1px solid #fecdd3;
+  background-color: #fff1f2;
   color: #b91c1c;
   font-size: 13px;
 }
@@ -221,15 +276,10 @@
   font-size: 13px;
 }
 
-.emptyText {
-  font-size: 13px;
-  color: #4b5563;
-}
-
 .clientSummary {
   margin: 0;
   font-size: 13.5px;
-  color: #4b5563;
+  color: #454542;
 }
 
 .driveActions {
@@ -243,19 +293,19 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #d2d5df;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
-  color: #111827;
+  color: #111111;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover {
-    background-color: #f8f9fc;
+    background-color: #fafaf8;
   }
 
   &:focus-visible {
-    outline: 2px solid #5b46f6;
+    outline: 2px solid #ea002a;
     outline-offset: 2px;
   }
 }
@@ -267,7 +317,7 @@
   padding: 0 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #5b46f6;
+  color: #ea002a;
   text-decoration: none;
 
   &:hover {
