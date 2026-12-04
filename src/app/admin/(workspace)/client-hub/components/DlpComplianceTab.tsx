@@ -207,7 +207,12 @@ export function DlpComplianceTab({
 
       <section className={styles.surface} aria-label="DLP Incident Triage">
         <div className={styles.surfaceHeader}>
-          <h2 className={styles.sectionHeading}>DLP Incident Triage</h2>
+          <div className={styles.headerTitleGroup}>
+            <h2 className={styles.sectionHeading}>DLP Incident Triage</h2>
+            <span className={styles.countPill}>
+              {filteredIncidents.length} {filteredIncidents.length === 1 ? 'incident' : 'incidents'}
+            </span>
+          </div>
         </div>
 
         {filteredIncidents.length === 0 ? (
@@ -224,19 +229,27 @@ export function DlpComplianceTab({
               <article key={inc.id} className={styles.rowItem}>
                 <div className={styles.rowTop}>
                   <div className={styles.metaCluster}>
-                    <span className={styles.badge}>
+                    <span className={styles.projectBadge}>
                       {proj?.project_code ?? 'PRJ'} · {inc.offender_name || 'Unknown sender'}
                     </span>
-                    <span className={`${styles.badge} ${styles.badgeAlert}`}>
+                    <span className={`${styles.statusPill} ${styles.pillCrimson}`}>
+                      <span className={styles.statusDot} aria-hidden="true" />
                       {inc.incident_type.replace(/_/g, ' ')}
                     </span>
-                    <span className={styles.badge}>{inc.detection_layer.replace(/_/g, ' ')}</span>
-                    <span className={styles.badge}>{inc.action_taken.replace(/_/g, ' ')}</span>
+                    <span className={`${styles.statusPill} ${styles.pillIndigo}`}>
+                      <span className={styles.statusDot} aria-hidden="true" />
+                      {inc.detection_layer.replace(/_/g, ' ')}
+                    </span>
+                    <span className={`${styles.statusPill} ${styles.pillAmber}`}>
+                      <span className={styles.statusDot} aria-hidden="true" />
+                      {inc.action_taken.replace(/_/g, ' ')}
+                    </span>
                     <span
-                      className={`${styles.badge} ${
-                        isReviewed ? styles.badgeReviewed : styles.badgeAlert
+                      className={`${styles.statusPill} ${
+                        isReviewed ? styles.pillEmerald : styles.pillAmber
                       }`}
                     >
+                      <span className={styles.statusDot} aria-hidden="true" />
                       {isReviewed ? 'Reviewed' : 'Needs Review'}
                     </span>
                   </div>
@@ -264,7 +277,7 @@ export function DlpComplianceTab({
 
                   <button
                     type="button"
-                    className={styles.primaryBtn}
+                    className={styles.dangerSoftBtn}
                     disabled={isPending || !inc.message_id}
                     onClick={() => handleRedactPii(inc)}
                   >
@@ -274,7 +287,7 @@ export function DlpComplianceTab({
                   {inc.matched_pattern && (
                     <button
                       type="button"
-                      className={styles.secondaryBtn}
+                      className={styles.softTintBtn}
                       disabled={isPending}
                       onClick={() => handleWhitelistIncident(inc)}
                     >
@@ -298,10 +311,15 @@ export function DlpComplianceTab({
 
       <section className={styles.surface} aria-label="Whitelisted Patterns Manager">
         <div className={styles.surfaceHeader}>
-          <h2 className={styles.sectionHeading}>Whitelisted Patterns Manager</h2>
+          <div className={styles.headerTitleGroup}>
+            <h2 className={styles.sectionHeading}>Whitelisted Patterns Manager</h2>
+            <span className={styles.countPill}>
+              {whitelist.length} {whitelist.length === 1 ? 'pattern' : 'patterns'}
+            </span>
+          </div>
           <button
             type="button"
-            className={styles.secondaryBtn}
+            className={styles.softTintBtn}
             onClick={() => setShowAddPattern((prev) => !prev)}
           >
             {showAddPattern ? 'Cancel' : '+ Add Pattern'}
@@ -386,14 +404,17 @@ export function DlpComplianceTab({
                     const proj = projectByWork.get(item.work_id);
                     return (
                       <tr key={item.id}>
-                        <td>{proj?.project_code ?? 'PRJ'}</td>
                         <td>
-                          <span className={styles.badge}>
+                          <span className={styles.projectBadge}>{proj?.project_code ?? 'PRJ'}</span>
+                        </td>
+                        <td>
+                          <span className={`${styles.statusPill} ${styles.pillIndigo}`}>
+                            <span className={styles.statusDot} aria-hidden="true" />
                             {item.pattern_type.replace(/_/g, ' ')}
                           </span>
                         </td>
                         <td>
-                          <code>{item.pattern_value}</code>
+                          <code className={styles.patternCode}>{item.pattern_value}</code>
                         </td>
                         <td>{item.reason}</td>
                         <td className={styles.timestamp}>
@@ -402,7 +423,7 @@ export function DlpComplianceTab({
                         <td>
                           <button
                             type="button"
-                            className={styles.secondaryBtn}
+                            className={styles.dangerSoftBtn}
                             disabled={isPending}
                             onClick={() => handleRemoveWhitelistPattern(item)}
                           >
@@ -423,8 +444,9 @@ export function DlpComplianceTab({
                   <article key={item.id} className={styles.mobileRow} role="listitem">
                     <div className={styles.mobileHeader}>
                       <div className={styles.metaCluster}>
-                        <span className={styles.badge}>{proj?.project_code ?? 'PRJ'}</span>
-                        <span className={styles.badge}>
+                        <span className={styles.projectBadge}>{proj?.project_code ?? 'PRJ'}</span>
+                        <span className={`${styles.statusPill} ${styles.pillIndigo}`}>
+                          <span className={styles.statusDot} aria-hidden="true" />
                           {item.pattern_type.replace(/_/g, ' ')}
                         </span>
                       </div>
@@ -436,7 +458,7 @@ export function DlpComplianceTab({
                     <p className={styles.mobileReason}>{item.reason}</p>
                     <button
                       type="button"
-                      className={styles.secondaryBtn}
+                      className={styles.dangerSoftBtn}
                       disabled={isPending}
                       onClick={() => handleRemoveWhitelistPattern(item)}
                     >

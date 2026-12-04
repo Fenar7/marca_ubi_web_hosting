@@ -60,6 +60,15 @@ function formatSlaCountdown(slaDueAt: string, status: HubEscalationStatus, nowMs
   };
 }
 
+type SeverityTone = 'crimson' | 'amber' | 'sky';
+
+function getSeverityTone(severity: string): SeverityTone {
+  const normalized = severity.toLowerCase();
+  if (normalized === 'critical' || normalized === 'high') return 'crimson';
+  if (normalized === 'medium') return 'amber';
+  return 'sky';
+}
+
 export function SlaEscalationsTab({
   escalations,
   projects,
@@ -190,7 +199,24 @@ export function SlaEscalationsTab({
         </div>
       )}
 
-      <div className={styles.surface}>
+      <section className={styles.surface} aria-label="SLA Escalations Queue">
+        <div className={styles.surfaceHeader}>
+          <div className={styles.headerTitleGroup}>
+            <h2 className={styles.sectionHeading}>SLA Escalations Queue</h2>
+            <span className={styles.scopeLabelChip}>
+              {scopeFilter === 'super_admin_only'
+                ? 'Confidential Executive Only'
+                : scopeFilter === 'manager_and_admin'
+                  ? 'Standard Project SLA'
+                  : 'All Scopes'}
+            </span>
+          </div>
+          <span className={styles.countPill}>
+            {filteredEscalations.length}{' '}
+            {filteredEscalations.length === 1 ? 'escalation' : 'escalations'}
+          </span>
+        </div>
+
         {filteredEscalations.length === 0 ? (
           <div className={styles.emptyState}>
             All clear. No SLA escalations match the active filter.
@@ -200,6 +226,7 @@ export function SlaEscalationsTab({
             const proj = projectByWork.get(esc.work_id);
             const sla = formatSlaCountdown(esc.sla_due_at, esc.status, nowMs);
             const isConfidential = esc.target_scope === 'super_admin_only';
+            const severityTone = getSeverityTone(esc.severity);
             const selectedStatus = draftStatus[esc.id] ?? esc.status;
             const selectedAssignee =
               draftAssignee[esc.id] !== undefined
@@ -221,11 +248,15 @@ export function SlaEscalationsTab({
                     <span className={styles.projectBadge}>
                       {proj?.project_code ?? 'PRJ'} · {proj?.company || proj?.client_name || 'Client'}
                     </span>
-                    <span className={styles.projectBadge}>
+                    <span className={`${styles.statusPill} ${styles[`pill_${severityTone}`]}`}>
+                      <span className={styles.statusDot} aria-hidden="true" />
                       {esc.category.replace(/_/g, ' ')} · {esc.severity.toUpperCase()}
                     </span>
                     {isConfidential && (
-                      <span className={styles.confidentialBadge}>CONFIDENTIAL EXECUTIVE</span>
+                      <span className={`${styles.statusPill} ${styles.pill_crimson}`}>
+                        <span className={styles.statusDot} aria-hidden="true" />
+                        CONFIDENTIAL EXECUTIVE
+                      </span>
                     )}
                   </div>
 
@@ -235,9 +266,10 @@ export function SlaEscalationsTab({
                         ? styles.slaBreached
                         : sla.resolved
                           ? styles.slaResolved
-                          : ''
+                          : styles.slaActive
                     }`}
                   >
+                    <span className={styles.statusDot} aria-hidden="true" />
                     {sla.label}
                   </span>
                 </div>
@@ -314,7 +346,7 @@ export function SlaEscalationsTab({
             );
           })
         )}
-      </div>
+      </section>
     </div>
   );
 }

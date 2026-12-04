@@ -73,12 +73,53 @@ export interface AuditLogTabProps {
   initialEntries: HubAuditLogEntry[];
 }
 
-function formatMetadataSummary(metadata: Record<string, string | number | boolean | null>): string {
-  const pairs = Object.entries(metadata)
+type EventTone = 'emerald' | 'crimson' | 'indigo' | 'amber';
+
+interface MetadataPair {
+  key: string;
+  value: string;
+}
+
+const EMERALD_EVENTS = new Set<HubAuditEventType>([
+  'hub_enabled',
+  'deliverable_approved',
+  'task_created',
+  'task_updated',
+  'seat_reactivated',
+  'escalation_resolved',
+]);
+
+const CRIMSON_EVENTS = new Set<HubAuditEventType>([
+  'dlp_incident_detected',
+  'dlp_redacted',
+  'dlp_pattern_removed',
+  'kill_switch_triggered',
+  'hub_disabled',
+  'member_revoked',
+  'revision_requested',
+]);
+
+const AMBER_EVENTS = new Set<HubAuditEventType>([
+  'escalation_created',
+  'escalation_updated',
+  'pm_dm_intervened',
+  'super_admin_private_read',
+]);
+
+function getEventTone(eventType: HubAuditEventType): EventTone {
+  if (EMERALD_EVENTS.has(eventType)) return 'emerald';
+  if (CRIMSON_EVENTS.has(eventType)) return 'crimson';
+  if (AMBER_EVENTS.has(eventType)) return 'amber';
+  return 'indigo';
+}
+
+function extractMetadataPairs(
+  metadata: Record<string, string | number | boolean | null>
+): MetadataPair[] {
+  return Object.entries(metadata)
     .filter(([, val]) => val !== null && val !== undefined && val !== '')
     .slice(0, 4)
-    .map(([key, val]) => `${key}: ${String(val)}`);
-  return pairs.length > 0 ? pairs.join(' · ') : 'No extra metadata';
+    .map(([key, val]) => ({ key, value: String(val) }));
 }
 
 export function AuditLogTab({
@@ -140,6 +181,11 @@ export function AuditLogTab({
     });
   }
 
+  const activeProject = useMemo(
+    () => projects.find((p) => p.work_id === selectedWorkId) ?? projects[0] ?? null,
+    [projects, selectedWorkId]
+  );
+
   if (projects.length === 0) {
     return (
       <div className={styles.surface}>
@@ -152,52 +198,66 @@ export function AuditLogTab({
 
   return (
     <div className={styles.container}>
-      <div className={styles.toolbar}>
-        <select
-          aria-label="Filter audit logs by project"
-          className={styles.projectSelect}
-          value={selectedWorkId}
-          onChange={(e) => handleChangeProject(e.target.value)}
-        >
-          {projects.map((p) => (
-            <option key={p.work_id} value={p.work_id}>
-              {p.project_code} · {p.company || p.client_name}
-            </option>
-          ))}
-        </select>
-
-        <div className={styles.categoryPills} role="group" aria-label="Filter audit event category">
-          {(
-            [
-              { id: 'all', label: 'All Events' },
-              { id: 'hub_kill_switch', label: 'Hub & Kill Switch' },
-              { id: 'seats_passwords', label: 'Seats & Passwords' },
-              { id: 'escalations', label: 'Escalations' },
-              { id: 'dlp_moderation', label: 'DLP & Moderation' },
-              { id: 'client_signoffs', label: 'Client Sign-offs' },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`${styles.pillBtn} ${
-                category === item.id ? styles.pillBtnActive : ''
-              }`}
-              onClick={() => setCategory(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {errorMsg && (
         <div role="alert" className={styles.bannerError}>
           {errorMsg}
         </div>
       )}
 
-      <div className={styles.surface}>
+      <section className={styles.surface} aria-label="Audit Event Ledger">
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitleGroup}>
+            <h2 className={styles.sectionHeading}>Audit Trail</h2>
+            {activeProject && (
+              <span className={styles.projectFilterChip}>
+                {activeProject.project_code} · {activeProject.company || activeProject.client_name}
+              </span>
+            )}
+          </div>
+          <span className={styles.countPill}>
+            {filteredEntries.length} {filteredEntries.length === 1 ? 'event' : 'events'}
+          </span>
+        </div>
+
+        <div className={styles.toolbar}>
+          <select
+            aria-label="Filter audit logs by project"
+            className={styles.projectSelect}
+            value={selectedWorkId}
+            onChange={(e) => handleChangeProject(e.target.value)}
+          >
+            {projects.map((p) => (
+              <option key={p.work_id} value={p.work_id}>
+                {p.project_code} · {p.company || p.client_name}
+              </option>
+            ))}
+          </select>
+
+          <div className={styles.categoryPills} role="group" aria-label="Filter audit event category">
+            {(
+              [
+                { id: 'all', label: 'All Events' },
+                { id: 'hub_kill_switch', label: 'Hub & Kill Switch' },
+                { id: 'seats_passwords', label: 'Seats & Passwords' },
+                { id: 'escalations', label: 'Escalations' },
+                { id: 'dlp_moderation', label: 'DLP & Moderation' },
+                { id: 'client_signoffs', label: 'Client Sign-offs' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`${styles.pillBtn} ${
+                  category === item.id ? styles.pillBtnActive : ''
+                }`}
+                onClick={() => setCategory(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {filteredEntries.length === 0 ? (
           <div className={styles.emptyState}>
             {isPending
@@ -217,47 +277,90 @@ export function AuditLogTab({
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredEntries.map((entry) => (
-                    <tr key={entry.id}>
-                      <td className={styles.utcCell}>
-                        {new Date(entry.created_at).toISOString().replace('T', ' ').slice(0, 19)} UTC
-                      </td>
-                      <td>{entry.actor_name || 'System'}</td>
-                      <td>
-                        <span className={styles.eventBadge}>
-                          {entry.event_type.replace(/_/g, ' ')}
-                        </span>
-                        {entry.confidential_scope === 'super_admin_only' && (
-                          <span className={styles.confidentialBadge}>EXEC ONLY</span>
-                        )}
-                      </td>
-                      <td className={styles.metaText}>{formatMetadataSummary(entry.metadata)}</td>
-                    </tr>
-                  ))}
+                  {filteredEntries.map((entry) => {
+                    const tone = getEventTone(entry.event_type);
+                    const pairs = extractMetadataPairs(entry.metadata);
+                    return (
+                      <tr key={entry.id}>
+                        <td className={styles.utcCell}>
+                          {new Date(entry.created_at).toISOString().replace('T', ' ').slice(0, 19)}{' '}
+                          UTC
+                        </td>
+                        <td className={styles.actorCell}>{entry.actor_name || 'System'}</td>
+                        <td>
+                          <div className={styles.eventCellGroup}>
+                            <span className={`${styles.eventBadge} ${styles[`eventTone_${tone}`]}`}>
+                              <span className={styles.eventDot} aria-hidden="true" />
+                              {entry.event_type.replace(/_/g, ' ')}
+                            </span>
+                            {entry.confidential_scope === 'super_admin_only' && (
+                              <span className={styles.confidentialBadge}>
+                                <span className={styles.eventDot} aria-hidden="true" />
+                                EXEC ONLY
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          {pairs.length === 0 ? (
+                            <span className={styles.metaEmpty}>No extra metadata</span>
+                          ) : (
+                            <div className={styles.metaChipList}>
+                              {pairs.map((pair) => (
+                                <span key={pair.key} className={styles.metaChip}>
+                                  <span className={styles.metaKey}>{pair.key}:</span>{' '}
+                                  <span className={styles.metaVal}>{pair.value}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
 
             <div className={styles.mobileList}>
-              {filteredEntries.map((entry) => (
-                <div key={entry.id} className={styles.mobileRow}>
-                  <div className={styles.mobileHeader}>
-                    <span className={styles.utcCell}>
-                      {new Date(entry.created_at).toISOString().replace('T', ' ').slice(0, 19)} UTC
-                    </span>
-                    <span className={styles.mobileActor}>{entry.actor_name || 'System'}</span>
-                  </div>
-                  <div className={styles.mobileBadges}>
-                    <span className={styles.eventBadge}>
-                      {entry.event_type.replace(/_/g, ' ')}
-                    </span>
-                    {entry.confidential_scope === 'super_admin_only' && (
-                      <span className={styles.confidentialBadge}>EXEC ONLY</span>
+              {filteredEntries.map((entry) => {
+                const tone = getEventTone(entry.event_type);
+                const pairs = extractMetadataPairs(entry.metadata);
+                return (
+                  <div key={entry.id} className={styles.mobileRow}>
+                    <div className={styles.mobileHeader}>
+                      <span className={styles.utcCell}>
+                        {new Date(entry.created_at).toISOString().replace('T', ' ').slice(0, 19)} UTC
+                      </span>
+                      <span className={styles.mobileActor}>{entry.actor_name || 'System'}</span>
+                    </div>
+                    <div className={styles.mobileBadges}>
+                      <span className={`${styles.eventBadge} ${styles[`eventTone_${tone}`]}`}>
+                        <span className={styles.eventDot} aria-hidden="true" />
+                        {entry.event_type.replace(/_/g, ' ')}
+                      </span>
+                      {entry.confidential_scope === 'super_admin_only' && (
+                        <span className={styles.confidentialBadge}>
+                          <span className={styles.eventDot} aria-hidden="true" />
+                          EXEC ONLY
+                        </span>
+                      )}
+                    </div>
+                    {pairs.length === 0 ? (
+                      <span className={styles.metaEmpty}>No extra metadata</span>
+                    ) : (
+                      <div className={styles.metaChipList}>
+                        {pairs.map((pair) => (
+                          <span key={pair.key} className={styles.metaChip}>
+                            <span className={styles.metaKey}>{pair.key}:</span>{' '}
+                            <span className={styles.metaVal}>{pair.value}</span>
+                          </span>
+                        ))}
+                      </div>
                     )}
                   </div>
-                  <div className={styles.metaText}>{formatMetadataSummary(entry.metadata)}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {hasMore && (
@@ -274,7 +377,7 @@ export function AuditLogTab({
             )}
           </>
         )}
-      </div>
+      </section>
     </div>
   );
 }

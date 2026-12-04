@@ -57,6 +57,21 @@ function formatChannelTypeLabel(type: HubChannelType): string {
   }
 }
 
+type ChannelTone = 'indigo' | 'amber' | 'sky' | 'violet';
+
+function getChannelTone(type: HubChannelType): ChannelTone {
+  switch (type) {
+    case 'public_project':
+      return 'indigo';
+    case 'team_internal':
+      return 'amber';
+    case 'direct_monitored':
+      return 'sky';
+    case 'super_admin_client_only':
+      return 'violet';
+  }
+}
+
 export function LiveChatMirrorTab({
   projects,
   selectedWorkId,
@@ -327,26 +342,38 @@ export function LiveChatMirrorTab({
                 {isPending ? 'Loading channels...' : 'No channels initialized for this project.'}
               </div>
             ) : (
-              visibleChannels.map((ch) => (
-                <button
-                  key={ch.id}
-                  type="button"
-                  className={`${styles.channelBtn} ${
-                    ch.id === effectiveChannelId ? styles.channelBtnActive : ''
-                  }`}
-                  onClick={() => handleSwitchChannel(ch)}
-                >
-                  <span className={styles.channelMeta}>
-                    <span className={styles.channelName}>#{ch.slug}</span>
-                    <span className={styles.channelTypeTag}>
-                      {formatChannelTypeLabel(ch.channel_type)}
+              visibleChannels.map((ch) => {
+                const tone = getChannelTone(ch.channel_type);
+                const isActive = ch.id === effectiveChannelId;
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    className={`${styles.channelBtn} ${
+                      isActive ? styles.channelBtnActive : ''
+                    }`}
+                    onClick={() => handleSwitchChannel(ch)}
+                  >
+                    <span className={styles.channelRowLeft}>
+                      <span
+                        className={`${styles.channelIconBadge} ${styles[`tone_${tone}`]}`}
+                        aria-hidden="true"
+                      >
+                        #
+                      </span>
+                      <span className={styles.channelMeta}>
+                        <span className={styles.channelName}>{ch.slug}</span>
+                        <span className={styles.channelTypeTag}>
+                          {formatChannelTypeLabel(ch.channel_type)}
+                        </span>
+                      </span>
                     </span>
-                  </span>
-                  {ch.unread_count > 0 && (
-                    <span className={styles.unreadBadge}>{ch.unread_count}</span>
-                  )}
-                </button>
-              ))
+                    {ch.unread_count > 0 && (
+                      <span className={styles.unreadBadge}>{ch.unread_count}</span>
+                    )}
+                  </button>
+                );
+              })
             )}
           </div>
         </aside>

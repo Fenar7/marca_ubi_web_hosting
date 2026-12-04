@@ -2,14 +2,12 @@
 
 /**
  * @file ProjectHubsTab.tsx
- * @description Tab 1 of `/admin/client-hub`: V4 Full-Width Portfolio Index.
+ * @description Tab 1 of `/admin/client-hub`: v6.0 Xorba + Conceptzilla Portfolio Index.
  *              Supports searchable, filterable List (default) and Card Grid views
- *              with Raycast project code pills, 32px radial progress rings,
- *              live/locked portal status, DLP mode chips, semantic client avatar
- *              stacks, channel & activity telemetry, conditional Notion-style
- *              severity callouts, and direct links to `/admin/client-hub/[workId]`
- *              and `/hub/[projectCode]`. Per-project governance and seat management
- *              live exclusively on `/admin/client-hub/[workId]`.
+ *              with `#F8F9FC` toolbar & table header row, colored 32px Space Monogram
+ *              badges, 10-bar discrete progress meters, dot-prefixed soft-tinted
+ *              status & DLP pills, client avatar stacks, conditional severity callouts,
+ *              and direct links to `/admin/client-hub/[workId]` and `/hub/[projectCode]`.
  * @module admin/client-hub/components/ProjectHubsTab
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -42,10 +40,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ id: ProjectFilterMode; label: string }> = 
   { id: 'delivered', label: 'Delivered' },
 ];
 
-const RING_SIZE = 32;
-const RING_STROKE = 3;
-const RING_RADIUS = (RING_SIZE - RING_STROKE * 2) / 2;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const METER_BAR_COUNT = 10;
 
 function SearchLineIcon(): React.ReactElement {
   return (
@@ -106,12 +101,12 @@ function CardsGridIcon(): React.ReactElement {
 }
 
 const SPACE_COLORS: ReadonlyArray<string> = [
-  '#4f46e5',
+  '#5B46F6',
   '#059669',
-  '#0d9488',
-  '#d97706',
-  '#ea002a',
-  '#7c3aed',
+  '#EA580C',
+  '#0284C7',
+  '#D97706',
+  '#6D28D9',
 ];
 
 function getSpaceChipColor(seed: string): string {
@@ -148,10 +143,10 @@ function SpaceMonogramChip({
   );
 }
 
-function getProgressStrokeColor(health: HealthStatus): string {
-  if (health === 'blocked') return '#ea002a';
-  if (health === 'at_risk') return '#d97706';
-  return '#059669';
+function getProgressBarClass(health: HealthStatus): string {
+  if (health === 'blocked') return styles.meterBarCrimson;
+  if (health === 'at_risk') return styles.meterBarAmber;
+  return styles.meterBarEmerald;
 }
 
 function formatHealthLabel(health: HealthStatus): {
@@ -205,7 +200,11 @@ function formatRelativeActivity(isoTimestamp: string | null | undefined, nowMs: 
   return `${diffMonths}mo ago`;
 }
 
-function RadialProgressRing({
+/**
+ * Renders a Conceptzilla-style 10-bar discrete progress meter (`3px x 14px` vertical bars)
+ * paired with a tabular percentage readout.
+ */
+function DiscreteProgressMeter({
   percent,
   healthStatus,
 }: {
@@ -213,39 +212,20 @@ function RadialProgressRing({
   healthStatus: HealthStatus;
 }): React.ReactElement {
   const clamped = Math.min(100, Math.max(0, Math.round(percent)));
-  const dashOffset = RING_CIRCUMFERENCE * (1 - clamped / 100);
-  const strokeColor = getProgressStrokeColor(healthStatus);
+  const filledCount = Math.round((clamped / 100) * METER_BAR_COUNT);
+  const activeClass = getProgressBarClass(healthStatus);
 
   return (
-    <div className={styles.progressCol}>
-      <div className={styles.ringWrap} aria-hidden="true">
-        <svg
-          width={RING_SIZE}
-          height={RING_SIZE}
-          viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-          className={styles.ringSvg}
-        >
-          <circle
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_RADIUS}
-            fill="none"
-            stroke="#e7e7e4"
-            strokeWidth={RING_STROKE}
+    <div className={styles.progressCol} aria-label={`${clamped}% complete`}>
+      <div className={styles.meterBars} aria-hidden="true">
+        {Array.from({ length: METER_BAR_COUNT }, (_, idx) => (
+          <span
+            key={idx}
+            className={`${styles.meterBar} ${
+              idx < filledCount ? activeClass : styles.meterBarEmpty
+            }`}
           />
-          <circle
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_RADIUS}
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth={RING_STROKE}
-            strokeLinecap="round"
-            strokeDasharray={RING_CIRCUMFERENCE}
-            strokeDashoffset={dashOffset}
-            transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
-          />
-        </svg>
+        ))}
       </div>
       <span className={styles.progressPct}>{clamped}%</span>
     </div>
@@ -444,6 +424,13 @@ export function ProjectHubsTab({
         </div>
       ) : viewMode === 'list' ? (
         <div className={styles.listTable} role="list" aria-label="Client portals list">
+          <div className={styles.listHeaderRow} aria-hidden="true">
+            <span>Project / Client</span>
+            <span>Progress</span>
+            <span>Portal &amp; DLP</span>
+            <span>Seats &amp; Activity</span>
+            <span className={styles.listHeaderActions}>Actions</span>
+          </div>
           {filteredProjects.map((project) => {
             const healthInfo = formatHealthLabel(project.health_status);
             const primaryTitle = project.company || project.client_name;
@@ -456,6 +443,7 @@ export function ProjectHubsTab({
               project.last_client_activity_at,
               referenceNowMs
             );
+            const isFlagOnly = project.dlp_client_mode === 'flag_and_alert';
 
             return (
               <article key={project.work_id} className={styles.listRow} role="listitem">
@@ -479,7 +467,7 @@ export function ProjectHubsTab({
                   </div>
                 </div>
 
-                <RadialProgressRing
+                <DiscreteProgressMeter
                   percent={project.client_progress_percent}
                   healthStatus={project.health_status}
                 />
@@ -496,12 +484,15 @@ export function ProjectHubsTab({
                       }`}
                       aria-hidden="true"
                     />
-                    {project.hub_enabled ? 'Hub Live' : 'Hub Off'}
+                    {project.hub_enabled ? 'LIVE' : 'LOCKED'}
                   </span>
-                  <span className={styles.dlpChip}>
-                    {project.dlp_client_mode === 'flag_and_alert'
-                      ? 'Flag & Alert'
-                      : 'Hard Redact'}
+                  <span
+                    className={`${styles.dlpChip} ${
+                      isFlagOnly ? styles.dlpChipAmber : styles.dlpChipCrimson
+                    }`}
+                  >
+                    <span className={styles.dlpDot} aria-hidden="true" />
+                    {isFlagOnly ? 'Flag Only' : 'Hard Redact'}
                   </span>
                   <SeverityCallout
                     openEscalations={project.open_escalations_count}
@@ -549,6 +540,7 @@ export function ProjectHubsTab({
                 project.last_client_activity_at,
                 referenceNowMs
               );
+              const isFlagOnly = project.dlp_client_mode === 'flag_and_alert';
 
               return (
                 <article key={project.work_id} className={styles.portalCard} role="listitem">
@@ -570,7 +562,7 @@ export function ProjectHubsTab({
                       </div>
                     </div>
 
-                    <RadialProgressRing
+                    <DiscreteProgressMeter
                       percent={project.client_progress_percent}
                       healthStatus={project.health_status}
                     />
@@ -588,12 +580,15 @@ export function ProjectHubsTab({
                         }`}
                         aria-hidden="true"
                       />
-                      {project.hub_enabled ? 'Hub Live' : 'Hub Off'}
+                      {project.hub_enabled ? 'LIVE' : 'LOCKED'}
                     </span>
-                    <span className={styles.dlpChip}>
-                      {project.dlp_client_mode === 'flag_and_alert'
-                        ? 'Flag & Alert'
-                        : 'Hard Redact'}
+                    <span
+                      className={`${styles.dlpChip} ${
+                        isFlagOnly ? styles.dlpChipAmber : styles.dlpChipCrimson
+                      }`}
+                    >
+                      <span className={styles.dlpDot} aria-hidden="true" />
+                      {isFlagOnly ? 'Flag Only' : 'Hard Redact'}
                     </span>
                     <span className={styles.stageBadge}>
                       {formatDeliveryStage(project.delivery_stage)}

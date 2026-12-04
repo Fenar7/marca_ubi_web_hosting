@@ -1,55 +1,87 @@
 /**
  * @file hub-tokens.scss
- * @description ClickUp / Slack v2.0 Client Hub Design Tokens scoped to
- *              `[data-hub-root="true"]` (external `/hub/*` portal) and
+ * @description Client Hub & Client Portal v6.0 (Xorba + Conceptzilla) Design Tokens
+ *              scoped to `[data-hub-root="true"]` (external `/hub/*` portal) and
  *              `[data-client-hub-workspace="true"]` (internal `/admin/client-hub` workspace).
- *              Legacy `--hub-*` aliases map directly to `--ch-*` tokens so existing
- *              `/hub` stylesheets inherit the updated palette without breaking selectors.
+ *              Uses a 3-tier light elevation palette (`#F4F5F8` canvas, `#F6F7FA` rail,
+ *              `#FFFFFF` elevated surfaces) with Royal Indigo-Violet (`#5B46F6`) accent
+ *              and semantic soft-tinted status tokens. Legacy `--hub-*` aliases map
+ *              directly to `--ch-*` tokens so all `/hub` and `/admin/client-hub`
+ *              stylesheets inherit the updated palette without breaking selectors.
  */
 
 [data-hub-root='true'],
 [data-client-hub-workspace='true'] {
-  /* ClickUp / Slack v2.0 Dark Rail & Light Canvas Tokens */
-  --ch-rail-bg: #181920;
-  --ch-rail-surface: #22242d;
-  --ch-rail-hover: rgba(255, 255, 255, 0.07);
-  --ch-rail-active-bg: rgba(234, 0, 42, 0.16);
-  --ch-rail-active-accent: #ea002a;
-  --ch-rail-ink: #f4f5f7;
-  --ch-rail-ink-secondary: #c4c9d4;
-  --ch-rail-ink-muted: #8b92a2;
-  --ch-rail-border: rgba(255, 255, 255, 0.08);
+  /* 3-Tier Light Elevation Surfaces & Borders */
+  --ch-canvas: #F4F5F8;
+  --ch-rail-bg: #F6F7FA;
+  --ch-surface: #FFFFFF;
+  --ch-surface-subtle: #F8F9FC;
+  --ch-surface-tinted: #F8F9FC;
+  --ch-surface-hover: #F1F3F8;
+  --ch-border: #E6E7EC;
+  --ch-border-strong: #D2D5DF;
 
-  --ch-canvas: #f8f9fb;
-  --ch-surface: #ffffff;
-  --ch-surface-tinted: #f1f4f9;
-  --ch-surface-hover: #f4f6fa;
-  --ch-border: #e5e7eb;
-  --ch-border-strong: #d1d5db;
+  /* Integrated Light Rail Compatibility Aliases */
+  --ch-rail-surface: var(--ch-surface);
+  --ch-rail-hover: var(--ch-surface-hover);
+  --ch-rail-active-bg: var(--ch-surface);
+  --ch-rail-active-accent: var(--ch-accent);
+  --ch-rail-ink: var(--ch-ink);
+  --ch-rail-ink-secondary: var(--ch-ink-secondary);
+  --ch-rail-ink-muted: var(--ch-ink-muted);
+  --ch-rail-border: var(--ch-border);
+
+  /* Typography & Ink */
   --ch-ink: #111827;
-  --ch-ink-secondary: #4b5563;
-  --ch-ink-muted: #6b7280;
-  --ch-crimson: #ea002a;
-  --ch-emerald: #059669;
-  --ch-indigo: #4f46e5;
-  --ch-teal: #0d9488;
-  --ch-amber: #d97706;
+  --ch-ink-secondary: #4B5563;
+  --ch-ink-muted: #6B7280;
+
+  /* Signature Workspace Accent (Royal Indigo-Violet) */
+  --ch-accent: #5B46F6;
+  --ch-accent-hover: #4F46E5;
+  --ch-accent-soft: #EEF2FF;
+  --ch-accent-border: #C7D2FE;
+  --ch-indigo: #5B46F6;
+  --ch-teal: #0D9488;
+
+  /* Semantic Soft-Tinted Status Tokens */
+  --ch-emerald: #047857;
+  --ch-emerald-soft: #ECFDF5;
+  --ch-emerald-border: #A7F3D0;
+
+  --ch-sky: #0369A1;
+  --ch-sky-soft: #F0F9FF;
+  --ch-sky-border: #BAE6FD;
+
+  --ch-amber: #B45309;
+  --ch-amber-soft: #FFFBEB;
+  --ch-amber-border: #FDE68A;
+
+  --ch-violet: #6D28D9;
+  --ch-violet-soft: #F5F3FF;
+  --ch-violet-border: #DDD6FE;
+
+  --ch-crimson: #B91C1C;
+  --ch-crimson-soft: #FEF2F2;
+  --ch-crimson-border: #FECACA;
+  --ch-brand-crimson: #EA002A;
 
   /* Legacy /hub aliases mapped to --ch-* */
   --hub-canvas-bg: var(--ch-canvas);
   --hub-surface-bg: var(--ch-surface);
-  --hub-surface-quiet: var(--ch-surface-tinted);
+  --hub-surface-quiet: var(--ch-surface-subtle);
   --hub-ink-primary: var(--ch-ink);
   --hub-ink-secondary: var(--ch-ink-secondary);
   --hub-ink-muted: var(--ch-ink-muted);
   --hub-border-hairline: var(--ch-border);
-  --hub-accent-brand: var(--ch-crimson);
-  --hub-accent-hover: #c40023;
-  --hub-focus-ring: #9c001e;
+  --hub-accent-brand: var(--ch-accent);
+  --hub-accent-hover: var(--ch-accent-hover);
+  --hub-focus-ring: var(--ch-accent);
   --hub-emerald: var(--ch-emerald);
-  --hub-emerald-bg: #ecfdf5;
-  --hub-danger: #991b1b;
-  --hub-danger-bg: #fef2f2;
+  --hub-emerald-bg: var(--ch-emerald-soft);
+  --hub-danger: var(--ch-crimson);
+  --hub-danger-bg: var(--ch-crimson-soft);
 
   --font-hub-display: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-hub-sans: var(--font-graphik), var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;

@@ -3,11 +3,11 @@
 /**
  * @file ClientHubShell.tsx
  * @description Unified 5-tab Control Center shell for `/admin/client-hub`.
- *              Renders the Obsidian Executive Hero Band with integrated 4-column
- *              telemetry, Super-Admin provisioning wizard trigger, frosted Audit
- *              Trail jump, and Swiss Editorial Underline Tabs (`All Portals`,
- *              `Live Chat Desk`, `SLA Escalations`, `DLP Compliance`, `Audit Trail`)
- *              with WAI-ARIA keyboard navigation and URL query sync.
+ *              Renders the v6.0 Xorba + Conceptzilla header with live portfolio count,
+ *              connected 4-column KPI strip with inline SVG sparklines, Super-Admin
+ *              provisioning wizard trigger, soft-tinted Audit Trail jump, and underline
+ *              view tabs (`All Portals`, `Live Chat Desk`, `SLA Escalations`,
+ *              `DLP Compliance`, `Audit Trail`) with WAI-ARIA keyboard navigation.
  * @module admin/client-hub/ClientHubShell
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -66,129 +66,73 @@ const TAB_ITEMS: ReadonlyArray<{ id: ClientHubTabId; label: string }> = [
   { id: 'audit', label: 'Audit Trail' },
 ];
 
-const ARC_SIZE = 28;
-const ARC_STROKE = 3;
-const ARC_RADIUS = (ARC_SIZE - ARC_STROKE * 2) / 2;
-const ARC_CIRCUMFERENCE = 2 * Math.PI * ARC_RADIUS;
+type SparklineTone = 'accent' | 'emerald' | 'sky' | 'amber' | 'crimson';
 
-function ActivePortalMiniArc({
-  activeCount,
-  totalCount,
+const SPARKLINE_COLORS: Record<SparklineTone, { stroke: string; fill: string }> = {
+  accent: { stroke: '#5B46F6', fill: 'rgba(91, 70, 246, 0.14)' },
+  emerald: { stroke: '#047857', fill: 'rgba(4, 120, 87, 0.14)' },
+  sky: { stroke: '#0369A1', fill: 'rgba(3, 105, 161, 0.14)' },
+  amber: { stroke: '#B45309', fill: 'rgba(180, 83, 9, 0.14)' },
+  crimson: { stroke: '#B91C1C', fill: 'rgba(185, 28, 28, 0.14)' },
+};
+
+/**
+ * Renders a compact inline SVG sparkline with an area gradient for the 4-column
+ * connected KPI strip, normalizing arbitrary numeric series to a 64x26 viewBox.
+ */
+function KpiSparkline({
+  values,
+  tone,
+  gradientId,
 }: {
-  activeCount: number;
-  totalCount: number;
+  values: ReadonlyArray<number>;
+  tone: SparklineTone;
+  gradientId: string;
 }): React.ReactElement {
-  const ratio = totalCount > 0 ? Math.min(1, Math.max(0, activeCount / totalCount)) : 0;
-  const dashOffset = ARC_CIRCUMFERENCE * (1 - ratio);
+  const width = 64;
+  const height = 26;
+  const padY = 3;
+  const series = values.length >= 2 ? values : [0, 0];
+  const min = Math.min(...series);
+  const max = Math.max(...series);
+  const range = max - min || 1;
+
+  const coords = series.map((val, idx) => {
+    const x = (idx / (series.length - 1)) * width;
+    const normalized = (val - min) / range;
+    const y = height - padY - normalized * (height - padY * 2);
+    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+  });
+
+  const linePath = coords
+    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`)
+    .join(' ');
+  const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
+  const palette = SPARKLINE_COLORS[tone];
 
   return (
     <svg
-      width={ARC_SIZE}
-      height={ARC_SIZE}
-      viewBox={`0 0 ${ARC_SIZE} ${ARC_SIZE}`}
-      className={styles.miniArcSvg}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      className={styles.sparklineSvg}
       aria-hidden="true"
     >
-      <circle
-        cx={ARC_SIZE / 2}
-        cy={ARC_SIZE / 2}
-        r={ARC_RADIUS}
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={palette.fill} stopOpacity={1} />
+          <stop offset="100%" stopColor={palette.fill} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <path d={areaPath} fill={`url(#${gradientId})`} />
+      <path
+        d={linePath}
         fill="none"
-        stroke="#e5e7eb"
-        strokeWidth={ARC_STROKE}
-      />
-      <circle
-        cx={ARC_SIZE / 2}
-        cy={ARC_SIZE / 2}
-        r={ARC_RADIUS}
-        fill="none"
-        stroke="#4f46e5"
-        strokeWidth={ARC_STROKE}
+        stroke={palette.stroke}
+        strokeWidth={1.75}
         strokeLinecap="round"
-        strokeDasharray={ARC_CIRCUMFERENCE}
-        strokeDashoffset={dashOffset}
-        transform={`rotate(-90 ${ARC_SIZE / 2} ${ARC_SIZE / 2})`}
+        strokeLinejoin="round"
       />
-    </svg>
-  );
-}
-
-function PortalsScorecardIcon(): React.ReactElement {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.85}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x={3} y={3} width={7} height={7} rx={1.5} />
-      <rect x={14} y={3} width={7} height={7} rx={1.5} />
-      <rect x={3} y={14} width={7} height={7} rx={1.5} />
-      <rect x={14} y={14} width={7} height={7} rx={1.5} />
-    </svg>
-  );
-}
-
-function SeatsScorecardIcon(): React.ReactElement {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.85}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx={9} cy={7} r={4} />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  );
-}
-
-function ChannelsScorecardIcon(): React.ReactElement {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.85}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  );
-}
-
-function ShieldScorecardIcon(): React.ReactElement {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.85}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <path d="M12 8v4" />
-      <path d="M12 16h.01" />
     </svg>
   );
 }
@@ -366,19 +310,46 @@ export function ClientHubShell({
   const isGovernanceCritical = metrics.openEscCount > 0;
   const governanceTargetTab: ClientHubTabId =
     metrics.openEscCount === 0 && metrics.unreviewedDlpCount > 0 ? 'dlp' : 'escalations';
+  const livePct =
+    projects.length > 0 ? Math.round((metrics.activeHubs / projects.length) * 100) : 0;
   const clientSeatPct =
     metrics.provisionedSeats > 0
       ? Math.round((metrics.clientSeats / metrics.provisionedSeats) * 100)
       : 0;
-  const governanceHealthPct = hasGovernanceAlert
-    ? Math.max(18, 100 - Math.min(82, metrics.governanceTotal * 12))
-    : 100;
+
+  const sparklineSeries = useMemo(() => {
+    const sample = projects.slice(0, 6);
+    const progressVals =
+      sample.length >= 2
+        ? sample.map((p) => p.client_progress_percent)
+        : [42, 58, 54, 72, 68, livePct || 80];
+    const seatVals =
+      sample.length >= 2
+        ? sample.map((p) => p.active_client_seats + p.active_staff_members)
+        : [4, 7, 6, 9, 11, Math.max(2, metrics.provisionedSeats)];
+    const unreadVals =
+      sample.length >= 2
+        ? sample.map((p) => p.unread_client_messages_count)
+        : [1, 3, 2, 4, 1, metrics.unreadThreads];
+    const governanceVals =
+      sample.length >= 2
+        ? sample.map((p) => p.open_escalations_count + p.unreviewed_dlp_count)
+        : [2, 1, 2, 0, 1, metrics.governanceTotal];
+
+    return { progressVals, seatVals, unreadVals, governanceVals };
+  }, [projects, livePct, metrics.provisionedSeats, metrics.unreadThreads, metrics.governanceTotal]);
 
   return (
     <div className={styles.workspace} data-client-hub-workspace="true">
       <header className={styles.headerRail} aria-label="Client Hub Executive Overview">
         <div className={styles.headerCopy}>
-          <h1 className={styles.title}>Client Hub Control Center</h1>
+          <div className={styles.titleRow}>
+            <h1 className={styles.title}>Client Hub</h1>
+            <span className={styles.portalCountPill}>
+              {projects.length.toLocaleString('en-IN')}{' '}
+              {projects.length === 1 ? 'Portal' : 'Portals'}
+            </span>
+          </div>
           <p className={styles.subtitle}>
             Portfolio oversight for client portals, live channel messaging, SLA escalations,
             DLP compliance, and audit trails.
@@ -392,7 +363,7 @@ export function ClientHubShell({
             onClick={() => handleSelectTab('audit')}
           >
             <AuditTrailIcon />
-            <span>Audit Trail</span>
+            <span>View Audit Trail</span>
           </button>
 
           {isSuperAdmin && (
@@ -402,167 +373,161 @@ export function ClientHubShell({
               onClick={() => setWizardOpen(true)}
             >
               <PlusIcon />
-              <span>Provision New Hub</span>
+              <span>Provision Hub</span>
             </button>
           )}
         </div>
       </header>
 
-      <section className={styles.scorecardStrip} aria-label="Control Center telemetry metrics">
+      <section className={styles.kpiStrip} aria-label="Control Center telemetry metrics">
         <button
           type="button"
-          className={`${styles.scorecard} ${styles.scorecardIndigo}`}
+          className={styles.kpiCell}
           onClick={() => handleSelectTab('projects')}
         >
-          <div className={styles.scorecardTop}>
-            <span className={styles.scorecardLabel}>Active Portals</span>
-            <span className={`${styles.scorecardIconChip} ${styles.iconChipIndigo}`}>
-              <PortalsScorecardIcon />
+          <div className={styles.kpiTop}>
+            <span className={styles.kpiLabel}>Active Portals</span>
+            <span className={`${styles.kpiTrendPill} ${styles.kpiTrendAccent}`}>
+              {livePct}% live
             </span>
           </div>
-          <div className={styles.scorecardValueRow}>
-            <strong className={styles.scorecardValue}>
-              {metrics.activeHubs.toLocaleString('en-IN')} /{' '}
-              {projects.length.toLocaleString('en-IN')}
-            </strong>
-            <ActivePortalMiniArc
-              activeCount={metrics.activeHubs}
-              totalCount={projects.length}
+          <div className={styles.kpiBottom}>
+            <div className={styles.kpiMetricGroup}>
+              <strong className={styles.kpiValue}>
+                {metrics.activeHubs.toLocaleString('en-IN')} /{' '}
+                {projects.length.toLocaleString('en-IN')}
+              </strong>
+              <span className={styles.kpiSubtext}>
+                {projects.length.toLocaleString('en-IN')} total workspaces
+              </span>
+            </div>
+            <KpiSparkline
+              values={sparklineSeries.progressVals}
+              tone="accent"
+              gradientId="ch-spark-portals"
             />
           </div>
-          <span className={styles.scorecardSubtext}>
-            {projects.length.toLocaleString('en-IN')} total client workspaces
-          </span>
         </button>
 
         <button
           type="button"
-          className={`${styles.scorecard} ${styles.scorecardEmerald}`}
+          className={styles.kpiCell}
           onClick={() => handleSelectTab('projects')}
         >
-          <div className={styles.scorecardTop}>
-            <span className={styles.scorecardLabel}>Provisioned Seats</span>
-            <span className={`${styles.scorecardIconChip} ${styles.iconChipEmerald}`}>
-              <SeatsScorecardIcon />
+          <div className={styles.kpiTop}>
+            <span className={styles.kpiLabel}>Provisioned Seats</span>
+            <span className={`${styles.kpiTrendPill} ${styles.kpiTrendEmerald}`}>
+              {clientSeatPct}% client
             </span>
           </div>
-          <div className={styles.scorecardValueRow}>
-            <strong className={styles.scorecardValue}>
-              {metrics.provisionedSeats.toLocaleString('en-IN')}
-            </strong>
-          </div>
-          <div className={styles.ratioTrack} aria-hidden="true">
-            <div
-              className={styles.ratioFillEmerald}
-              style={{ width: `${clientSeatPct}%` }}
+          <div className={styles.kpiBottom}>
+            <div className={styles.kpiMetricGroup}>
+              <strong className={styles.kpiValue}>
+                {metrics.provisionedSeats.toLocaleString('en-IN')}
+              </strong>
+              <span className={styles.kpiSubtext}>
+                {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
+                {metrics.staffSeats.toLocaleString('en-IN')} staff
+              </span>
+            </div>
+            <KpiSparkline
+              values={sparklineSeries.seatVals}
+              tone="emerald"
+              gradientId="ch-spark-seats"
             />
           </div>
-          <span className={styles.scorecardSubtext}>
-            {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
-            {metrics.staffSeats.toLocaleString('en-IN')} staff
-          </span>
         </button>
 
         <button
           type="button"
-          className={`${styles.scorecard} ${styles.scorecardTeal}`}
+          className={styles.kpiCell}
           onClick={() => handleSelectTab('chat')}
         >
-          <div className={styles.scorecardTop}>
-            <span className={styles.scorecardLabelWithDot}>
-              <span
-                className={`${styles.tealDot} ${
-                  metrics.unreadThreads > 0 ? styles.tealDotPulse : ''
-                }`}
-                aria-hidden="true"
-              />
-              <span className={styles.scorecardLabel}>Unread Channels</span>
-            </span>
-            <span className={`${styles.scorecardIconChip} ${styles.iconChipTeal}`}>
-              <ChannelsScorecardIcon />
-            </span>
-          </div>
-          <div className={styles.scorecardValueRow}>
-            <strong
-              className={`${styles.scorecardValue} ${
-                metrics.unreadThreads > 0 ? styles.scorecardValueTeal : ''
+          <div className={styles.kpiTop}>
+            <span className={styles.kpiLabel}>Unread Channels</span>
+            <span
+              className={`${styles.kpiTrendPill} ${
+                metrics.unreadThreads > 0 ? styles.kpiTrendSky : styles.kpiTrendNeutral
               }`}
             >
-              {metrics.unreadThreads.toLocaleString('en-IN')}
-            </strong>
+              {metrics.unreadThreads > 0 ? 'Needs reply' : 'All clear'}
+            </span>
           </div>
-          <span
-            className={`${styles.scorecardSubtext} ${
-              metrics.unreadThreads > 0 ? styles.scorecardSubtextTeal : ''
-            }`}
-          >
-            {metrics.unreadThreads > 0 ? 'Awaiting agency reply' : 'All channels clear'}
-          </span>
+          <div className={styles.kpiBottom}>
+            <div className={styles.kpiMetricGroup}>
+              <strong
+                className={`${styles.kpiValue} ${
+                  metrics.unreadThreads > 0 ? styles.kpiValueSky : ''
+                }`}
+              >
+                {metrics.unreadThreads.toLocaleString('en-IN')}
+              </strong>
+              <span className={styles.kpiSubtext}>
+                {metrics.unreadThreads > 0 ? 'Awaiting agency reply' : 'Zero unread threads'}
+              </span>
+            </div>
+            <KpiSparkline
+              values={sparklineSeries.unreadVals}
+              tone="sky"
+              gradientId="ch-spark-unread"
+            />
+          </div>
         </button>
 
         <button
           type="button"
-          className={`${styles.scorecard} ${
-            isGovernanceCritical
-              ? styles.scorecardCrimson
-              : hasGovernanceAlert
-                ? styles.scorecardAmber
-                : styles.scorecardEmerald
-          }`}
+          className={styles.kpiCell}
           onClick={() => handleSelectTab(governanceTargetTab)}
         >
-          <div className={styles.scorecardTop}>
-            <span className={styles.scorecardLabel}>SLA &amp; DLP Queue</span>
+          <div className={styles.kpiTop}>
+            <span className={styles.kpiLabel}>SLA &amp; DLP Queue</span>
             <span
-              className={`${styles.scorecardIconChip} ${
+              className={`${styles.kpiTrendPill} ${
                 isGovernanceCritical
-                  ? styles.iconChipCrimson
+                  ? styles.kpiTrendCrimson
                   : hasGovernanceAlert
-                    ? styles.iconChipAmber
-                    : styles.iconChipEmerald
+                    ? styles.kpiTrendAmber
+                    : styles.kpiTrendEmerald
               }`}
             >
-              <ShieldScorecardIcon />
+              {isGovernanceCritical
+                ? 'Critical'
+                : hasGovernanceAlert
+                  ? 'Review'
+                  : 'Clear'}
             </span>
           </div>
-          <div className={styles.scorecardValueRow}>
-            <strong
-              className={`${styles.scorecardValue} ${
+          <div className={styles.kpiBottom}>
+            <div className={styles.kpiMetricGroup}>
+              <strong
+                className={`${styles.kpiValue} ${
+                  isGovernanceCritical
+                    ? styles.kpiValueCrimson
+                    : hasGovernanceAlert
+                      ? styles.kpiValueAmber
+                      : ''
+                }`}
+              >
+                {metrics.governanceTotal.toLocaleString('en-IN')}
+              </strong>
+              <span className={styles.kpiSubtext}>
+                {hasGovernanceAlert
+                  ? `${metrics.openEscCount.toLocaleString('en-IN')} esc · ${metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP`
+                  : 'Zero open alerts'}
+              </span>
+            </div>
+            <KpiSparkline
+              values={sparklineSeries.governanceVals}
+              tone={
                 isGovernanceCritical
-                  ? styles.scorecardValueCrimson
+                  ? 'crimson'
                   : hasGovernanceAlert
-                    ? styles.scorecardValueAmber
-                    : ''
-              }`}
-            >
-              {metrics.governanceTotal.toLocaleString('en-IN')}
-            </strong>
-          </div>
-          <div className={styles.ratioTrack} aria-hidden="true">
-            <div
-              className={
-                isGovernanceCritical
-                  ? styles.ratioFillCrimson
-                  : hasGovernanceAlert
-                    ? styles.ratioFillAmber
-                    : styles.ratioFillEmerald
+                    ? 'amber'
+                    : 'emerald'
               }
-              style={{ width: `${governanceHealthPct}%` }}
+              gradientId="ch-spark-governance"
             />
           </div>
-          <span
-            className={`${styles.scorecardSubtext} ${
-              isGovernanceCritical
-                ? styles.scorecardSubtextCrimson
-                : hasGovernanceAlert
-                  ? styles.scorecardSubtextAmber
-                  : styles.scorecardSubtextClear
-            }`}
-          >
-            {hasGovernanceAlert
-              ? `${metrics.openEscCount.toLocaleString('en-IN')} esc · ${metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP`
-              : 'All clear'}
-          </span>
         </button>
       </section>
 

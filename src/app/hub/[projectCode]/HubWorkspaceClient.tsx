@@ -2,8 +2,8 @@
 
 /**
  * @file HubWorkspaceClient.tsx
- * @description 3-pane Editorial Luxury `/hub/[projectCode]` portal shell (`280px` Left Rail |
- *              fluid Stage | `380px` Right Thread Drawer). Connects `useHubRealtime` (max 2
+ * @description 3-pane Editorial Light Workspace `/hub/[projectCode]` portal shell (`240px` Left Rail |
+ *              fluid Stage | `360px` Right Thread Drawer). Connects `useHubRealtime` (max 2
  *              Private Broadcast topics/tab), handles instant `access_revoked` &
  *              `channel_reclassified` eviction, monitored DM creation, and Deliverable Sign-Off.
  * @module hub/HubWorkspaceClient
@@ -319,35 +319,43 @@ export function HubWorkspaceClient({
           </div>
 
           <div className={styles.headerControls}>
-            <button
-              type="button"
-              className={`${styles.modeBtn} ${activeView === 'chat' ? styles.modeBtnActive : ''}`}
-              onClick={() => setActiveView('chat')}
-            >
-              Chat
-            </button>
-            <button
-              type="button"
-              className={`${styles.modeBtn} ${
-                activeView === 'milestones' ? styles.modeBtnActive : ''
-              }`}
-              onClick={() => setActiveView('milestones')}
-            >
-              Milestones
-            </button>
-            <button
-              type="button"
-              className={`${styles.modeBtn} ${
-                activeView === 'escalations' ? styles.modeBtnActive : ''
-              }`}
-              onClick={() => setActiveView('escalations')}
-            >
-              Escalations ({escalations.length})
-            </button>
+            <div className={styles.viewTabs} role="tablist" aria-label="Workspace views">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'chat'}
+                className={`${styles.modeBtn} ${activeView === 'chat' ? styles.modeBtnActive : ''}`}
+                onClick={() => setActiveView('chat')}
+              >
+                Messages
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'milestones'}
+                className={`${styles.modeBtn} ${
+                  activeView === 'milestones' ? styles.modeBtnActive : ''
+                }`}
+                onClick={() => setActiveView('milestones')}
+              >
+                Milestones
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'escalations'}
+                className={`${styles.modeBtn} ${
+                  activeView === 'escalations' ? styles.modeBtnActive : ''
+                }`}
+                onClick={() => setActiveView('escalations')}
+              >
+                Escalations ({escalations.length})
+              </button>
+            </div>
             {canFileEscalations && (
               <button
                 type="button"
-                className={styles.modeBtn}
+                className={styles.actionBtn}
                 onClick={() => setEscalationModalOpen(true)}
               >
                 File Escalation
