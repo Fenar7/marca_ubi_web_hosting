@@ -105,10 +105,53 @@ function CardsGridIcon(): React.ReactElement {
   );
 }
 
+const SPACE_COLORS: ReadonlyArray<string> = [
+  '#4f46e5',
+  '#059669',
+  '#0d9488',
+  '#d97706',
+  '#ea002a',
+  '#7c3aed',
+];
+
+function getSpaceChipColor(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return SPACE_COLORS[hash % SPACE_COLORS.length];
+}
+
+function getSpaceMonogram(label: string): string {
+  const words = label.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 'CH';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0] ?? ''}${words[1][0] ?? ''}`.toUpperCase();
+}
+
+function SpaceMonogramChip({
+  projectCode,
+  label,
+}: {
+  projectCode: string;
+  label: string;
+}): React.ReactElement {
+  const bg = getSpaceChipColor(projectCode || label);
+  return (
+    <span
+      className={styles.spaceChip}
+      style={{ backgroundColor: bg }}
+      aria-hidden="true"
+    >
+      {getSpaceMonogram(label)}
+    </span>
+  );
+}
+
 function getProgressStrokeColor(health: HealthStatus): string {
   if (health === 'blocked') return '#ea002a';
-  if (health === 'at_risk') return '#b45309';
-  return '#065f46';
+  if (health === 'at_risk') return '#d97706';
+  return '#059669';
 }
 
 function formatHealthLabel(health: HealthStatus): {
@@ -417,17 +460,23 @@ export function ProjectHubsTab({
             return (
               <article key={project.work_id} className={styles.listRow} role="listitem">
                 <div className={styles.identityCol}>
-                  <div className={styles.identityTop}>
-                    <span className={styles.projectCodeChip}>{project.project_code}</span>
-                    <span className={styles.stageBadge}>
-                      {formatDeliveryStage(project.delivery_stage)}
-                    </span>
-                    <span className={`${styles.healthPill} ${healthInfo.className}`}>
-                      {healthInfo.label}
-                    </span>
+                  <SpaceMonogramChip
+                    projectCode={project.project_code}
+                    label={primaryTitle}
+                  />
+                  <div className={styles.identityTextCol}>
+                    <div className={styles.identityTop}>
+                      <span className={styles.projectCodeChip}>{project.project_code}</span>
+                      <span className={styles.stageBadge}>
+                        {formatDeliveryStage(project.delivery_stage)}
+                      </span>
+                      <span className={`${styles.healthPill} ${healthInfo.className}`}>
+                        {healthInfo.label}
+                      </span>
+                    </div>
+                    <h3 className={styles.primaryName}>{primaryTitle}</h3>
+                    {secondaryTitle && <p className={styles.secondaryMeta}>{secondaryTitle}</p>}
                   </div>
-                  <h3 className={styles.primaryName}>{primaryTitle}</h3>
-                  {secondaryTitle && <p className={styles.secondaryMeta}>{secondaryTitle}</p>}
                 </div>
 
                 <RadialProgressRing
@@ -504,15 +553,21 @@ export function ProjectHubsTab({
               return (
                 <article key={project.work_id} className={styles.portalCard} role="listitem">
                   <div className={styles.cardHeader}>
-                    <div className={styles.cardTitleGroup}>
-                      <div className={styles.identityTop}>
-                        <span className={styles.projectCodeChip}>{project.project_code}</span>
-                        <span className={`${styles.healthPill} ${healthInfo.className}`}>
-                          {healthInfo.label}
-                        </span>
+                    <div className={styles.cardIdentityRow}>
+                      <SpaceMonogramChip
+                        projectCode={project.project_code}
+                        label={primaryTitle}
+                      />
+                      <div className={styles.cardTitleGroup}>
+                        <div className={styles.identityTop}>
+                          <span className={styles.projectCodeChip}>{project.project_code}</span>
+                          <span className={`${styles.healthPill} ${healthInfo.className}`}>
+                            {healthInfo.label}
+                          </span>
+                        </div>
+                        <h3 className={styles.primaryName}>{primaryTitle}</h3>
+                        {secondaryTitle && <p className={styles.secondaryMeta}>{secondaryTitle}</p>}
                       </div>
-                      <h3 className={styles.primaryName}>{primaryTitle}</h3>
-                      {secondaryTitle && <p className={styles.secondaryMeta}>{secondaryTitle}</p>}
                     </div>
 
                     <RadialProgressRing

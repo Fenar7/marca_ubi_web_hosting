@@ -6,35 +6,35 @@
  *              44px minimum touch targets.
  */
 
+.pageShell {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background-color: var(--ch-canvas, #f8f9fb);
+  color: var(--ch-ink, #111827);
+  font-family: var(--font-hub-sans, var(--font-graphik), sans-serif);
+}
+
 .consoleShell {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
   width: 100%;
   min-width: 0;
-  font-family: var(--font-graphik), var(--font-admin-primary), sans-serif;
+  font-family: var(--font-hub-sans, var(--font-graphik), sans-serif);
   font-weight: 500;
-  color: var(--admin-text-primary, #111111);
+  color: var(--ch-ink, #111827);
 
   :where(a, button, input, select, textarea):focus-visible {
     outline: 2px solid var(--admin-focus-ring, #9c001e);
     outline-offset: 2px;
   }
 
-  @media (max-width: 1024px) {
-    grid-template-columns: 1fr;
-    gap: 20px;
+  @media (max-width: 1099px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
-}
-
-.pageShell {
-  display: grid;
-  gap: 20px;
-  width: 100%;
-  min-width: 0;
-  font-family: var(--font-graphik), var(--font-admin-primary), sans-serif;
-  color: #111111;
 }
 
 .leftRail {
@@ -44,9 +44,25 @@
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding: 14px 10px;
+  border-radius: 14px;
+  background-color: var(--ch-rail-bg, #181920);
+  border: 1px solid var(--ch-rail-border, rgba(255, 255, 255, 0.08));
+  color: var(--ch-rail-ink, #f4f5f7);
 
-  @media (max-width: 1024px) {
+  :where(a, button):focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 1099px) {
     position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 12px;
+    gap: 12px;
   }
 }
 
@@ -55,33 +71,31 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid #d4d4cf;
-  border-radius: 10px;
-  background-color: #ffffff;
-  color: #111111;
-  font-size: 13.5px;
+  padding: 0 12px;
+  border: 1px solid var(--ch-rail-border, rgba(255, 255, 255, 0.08));
+  border-radius: 9px;
+  background-color: var(--ch-rail-surface, #22242d);
+  color: var(--ch-rail-ink, #f4f5f7);
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   transition: background-color 0.14s ease, border-color 0.14s ease;
 
   &:hover {
-    background-color: #fafaf8;
-    border-color: #111111;
+    background-color: var(--ch-rail-hover, rgba(255, 255, 255, 0.07));
+    border-color: rgba(255, 255, 255, 0.22);
   }
 }
 
 .obsidianIdentityCard {
-  background: radial-gradient(125% 110% at 0% 0%, #202531 0%, #111318 68%);
-  border-radius: 16px;
-  padding: 18px;
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 12px 28px rgba(17, 17, 17, 0.14);
+  background-color: var(--ch-rail-surface, #22242d);
+  border: 1px solid var(--ch-rail-border, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  padding: 14px;
+  color: var(--ch-rail-ink, #f4f5f7);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .identityTopRow {
@@ -230,14 +244,43 @@
   color: #f5f5f3;
 }
 
-.railNav {
+.railGroup {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  background-color: #ffffff;
-  border: 1px solid #e7e7e4;
-  border-radius: 14px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.railGroupLabel {
+  font-family: var(--font-hub-mono, var(--font-admin-code), ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ch-rail-ink-muted, #8b92a2);
+  padding: 0 8px;
+}
+
+.railNav,
+.railChannelTree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  @media (max-width: 1099px) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
 
 .railNavItem {
@@ -245,30 +288,38 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-height: 44px;
-  padding: 0 12px 0 14px;
+  padding: 0 10px 0 12px;
   border: none;
-  border-radius: 9px;
+  border-radius: 8px;
   background-color: transparent;
-  color: #454542;
+  color: var(--ch-rail-ink-secondary, #c4c9d4);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease;
 
   &:hover {
-    background-color: #f5f5f3;
-    color: #111111;
+    background-color: var(--ch-rail-hover, rgba(255, 255, 255, 0.07));
+    color: var(--ch-rail-ink, #f4f5f7);
+  }
+
+  @media (max-width: 1099px) {
+    width: auto;
+    flex: 0 0 auto;
+    background-color: var(--ch-rail-surface, #22242d);
+    border: 1px solid var(--ch-rail-border, rgba(255, 255, 255, 0.08));
+    padding: 0 14px;
   }
 }
 
 .railNavItemActive {
-  background-color: #f5f5f3;
-  color: #111111;
+  background-color: var(--ch-rail-active-bg, rgba(234, 0, 42, 0.16));
+  color: #ffffff;
   font-weight: 600;
 
   &::before {
@@ -279,8 +330,41 @@
     bottom: 8px;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background-color: #ea002a;
+    background-color: var(--ch-rail-active-accent, #ea002a);
   }
+
+  &:hover {
+    background-color: var(--ch-rail-active-bg, rgba(234, 0, 42, 0.16));
+    color: #ffffff;
+  }
+
+  @media (max-width: 1099px) {
+    border-color: rgba(234, 0, 42, 0.55);
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.railChannelNameWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.railEnclaveTag {
+  font-family: var(--font-hub-mono, var(--font-admin-code), ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--ch-rail-ink-secondary, #c4c9d4);
+  flex-shrink: 0;
 }
 
 .railNavLabel {
@@ -294,13 +378,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 22px;
-  padding: 0 7px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
   border-radius: 999px;
-  background-color: #e7e7e4;
-  color: #111111;
-  font-family: var(--font-admin-code), ui-monospace, monospace;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--ch-rail-ink, #f4f5f7);
+  font-family: var(--font-hub-mono, var(--font-admin-code), ui-monospace, monospace);
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -308,14 +392,21 @@
 }
 
 .railNavBadgeAlert {
-  background-color: #fde8ec;
-  color: #9c001e;
+  background-color: var(--ch-crimson, #ea002a);
+  color: #ffffff;
 }
 
 .railFooterLinks {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ch-rail-border, rgba(255, 255, 255, 0.08));
+
+  @media (max-width: 1099px) {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 }
 
 .railFooterLink {
@@ -324,27 +415,34 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid #d4d4cf;
-  border-radius: 10px;
-  background-color: #ffffff;
-  color: #111111;
-  font-size: 13px;
+  padding: 0 12px;
+  border: 1px solid var(--ch-rail-border, rgba(255, 255, 255, 0.08));
+  border-radius: 9px;
+  background-color: var(--ch-rail-surface, #22242d);
+  color: var(--ch-rail-ink-secondary, #c4c9d4);
+  font-size: 12.5px;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 
   &:hover {
-    background-color: #fafaf8;
-    border-color: #111111;
+    background-color: var(--ch-rail-hover, rgba(255, 255, 255, 0.07));
+    border-color: rgba(255, 255, 255, 0.22);
+    color: var(--ch-rail-ink, #f4f5f7);
   }
 }
 
 .mainStage {
   min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.tabpanel {
+  min-width: 0;
+  width: 100%;
 }
 
 .portalBanner {
@@ -428,8 +526,8 @@
 }
 
 .telemetryCell {
-  background-color: #ffffff;
-  border: 1px solid #e7e7e4;
+  background-color: var(--ch-surface, #ffffff);
+  border: 1px solid var(--ch-border, #e5e7eb);
   border-top-width: 3px;
   border-radius: 12px;
   padding: 16px 18px;
@@ -440,23 +538,28 @@
 }
 
 .telemetryEmerald {
-  border-top-color: #059669;
+  border-top-color: var(--ch-emerald, #059669);
+  background: linear-gradient(180deg, rgba(5, 150, 105, 0.04) 0%, var(--ch-surface, #ffffff) 48%);
 }
 
 .telemetryIndigo {
-  border-top-color: #4338ca;
+  border-top-color: var(--ch-indigo, #4f46e5);
+  background: linear-gradient(180deg, rgba(79, 70, 229, 0.04) 0%, var(--ch-surface, #ffffff) 48%);
 }
 
 .telemetryTeal {
-  border-top-color: #0f766e;
+  border-top-color: var(--ch-teal, #0d9488);
+  background: linear-gradient(180deg, rgba(13, 148, 136, 0.04) 0%, var(--ch-surface, #ffffff) 48%);
 }
 
 .telemetryCrimson {
-  border-top-color: #ea002a;
+  border-top-color: var(--ch-crimson, #ea002a);
+  background: linear-gradient(180deg, rgba(234, 0, 42, 0.04) 0%, var(--ch-surface, #ffffff) 48%);
 }
 
 .telemetryAmber {
-  border-top-color: #b45309;
+  border-top-color: var(--ch-amber, #d97706);
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.04) 0%, var(--ch-surface, #ffffff) 48%);
 }
 
 .telemetryHeader {
@@ -530,9 +633,11 @@
   grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
   gap: 20px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 
   @media (max-width: 1024px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -541,17 +646,19 @@
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+  width: 100%;
 }
 
 .surfaceCard {
-  background-color: #ffffff;
-  border: 1px solid #e7e7e4;
+  background-color: var(--ch-surface, #ffffff);
+  border: 1px solid var(--ch-border, #e5e7eb);
   border-radius: 14px;
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  width: 100%;
 }
 
 .cardHeader {
@@ -604,6 +711,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+  width: 100%;
 }
 
 .flatListRow {
@@ -614,17 +723,35 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: 10px;
-  background-color: #f5f5f3;
+  background-color: var(--ch-surface-tinted, #f1f4f9);
+  min-width: 0;
 }
 
 .channelPreviewRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
   border-radius: 10px;
-  background-color: #f5f5f3;
+  background-color: var(--ch-surface-tinted, #f1f4f9);
+  min-width: 0;
+  width: 100%;
+}
+
+.enclaveBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: var(--ch-surface, #ffffff);
+  border: 1px solid var(--ch-border, #e5e7eb);
+  color: var(--ch-ink-secondary, #4b5563);
+  font-family: var(--font-hub-mono, var(--font-admin-code), ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .channelPreviewMain {
@@ -702,12 +829,15 @@
 
 .avatarSeatRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background-color: #f5f5f3;
+  background-color: var(--ch-surface-tinted, #f1f4f9);
+  min-width: 0;
+  width: 100%;
 }
 
 .avatarSeatLeft {
@@ -950,11 +1080,13 @@
 .selectInput,
 .textInput {
   min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
   padding: 8px 12px;
-  border: 1px solid #d4d4cf;
+  border: 1px solid var(--ch-border-strong, #d1d5db);
   border-radius: 8px;
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--ch-surface, #ffffff);
+  color: var(--ch-ink, #111827);
   font-size: 13.5px;
 }
 

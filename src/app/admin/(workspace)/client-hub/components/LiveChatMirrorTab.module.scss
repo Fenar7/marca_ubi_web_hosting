@@ -1,16 +1,25 @@
 .splitShell {
   display: grid;
-  grid-template-columns: minmax(260px, 30%) 1fr;
+  grid-template-columns: minmax(240px, 24%) minmax(0, 1fr);
   background-color: #ffffff;
-  border: 1px solid #e4e4e0;
+  border: 1px solid var(--ch-border, #e5e7eb);
   border-radius: 12px;
-  min-height: 620px;
-  max-height: 78vh;
+  height: calc(100dvh - 230px);
+  min-height: 460px;
   overflow: hidden;
+  min-width: 0;
 }
 
 .splitShellLocked {
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.splitShellSinglePane {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.splitShellSinglePane {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .lockedRailHeader {
@@ -37,10 +46,11 @@
 }
 
 .leftPane {
-  border-right: 1px solid #e4e4e0;
+  border-right: 1px solid var(--ch-border, #e5e7eb);
   background-color: #fafaf8;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -64,6 +74,8 @@
 .projectSelect {
   min-height: 44px;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 8px 10px;
   border: 1px solid #d4d4cf;
   border-radius: 8px;
@@ -178,6 +190,11 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
+
+  > div {
+    min-width: 0;
+  }
 }
 
 .mobileBackBtn {
@@ -204,6 +221,9 @@
   font-size: 16px;
   font-weight: 600;
   color: #111111;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .portalLink {
@@ -232,6 +252,7 @@
 .feedBody {
   flex: 1;
   display: flex;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -265,9 +286,9 @@
 
 @media (max-width: 900px) {
   .splitShell {
-    grid-template-columns: 1fr;
-    max-height: none;
-    min-height: 540px;
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - 210px);
+    min-height: 460px;
   }
 
   .leftPaneHiddenMobile {

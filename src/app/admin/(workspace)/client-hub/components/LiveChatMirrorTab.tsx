@@ -38,6 +38,8 @@ export interface LiveChatMirrorTabProps {
   currentUserRole: string;
   renderedAtMs: number;
   lockedWorkId?: string;
+  hideChannelRail?: boolean;
+  controlledChannelId?: string | null;
   onSelectProject: (workId: string) => void;
   onSelectChannel: (channelId: string | null) => void;
 }
@@ -63,6 +65,8 @@ export function LiveChatMirrorTab({
   currentUserRole,
   renderedAtMs,
   lockedWorkId,
+  hideChannelRail = false,
+  controlledChannelId,
   onSelectProject,
   onSelectChannel,
 }: LiveChatMirrorTabProps): React.ReactElement {
@@ -84,8 +88,13 @@ export function LiveChatMirrorTab({
     ? channels
     : channels.filter((c) => c.channel_type !== 'super_admin_client_only');
 
+  const effectiveControlledChannelId =
+    controlledChannelId !== undefined ? controlledChannelId : selectedChannelId;
+
   const activeChannel =
-    visibleChannels.find((c) => c.id === selectedChannelId) ?? visibleChannels[0] ?? null;
+    visibleChannels.find((c) => c.id === effectiveControlledChannelId) ??
+    visibleChannels[0] ??
+    null;
   const effectiveChannelId = activeChannel?.id ?? null;
 
   const hydrateProjectSnapshot = useCallback(
@@ -140,11 +149,47 @@ export function LiveChatMirrorTab({
     if (effectiveWorkId) {
       setThreadParent(null);
       setThreadReplies([]);
-      hydrateProjectSnapshot(effectiveWorkId, selectedChannelId);
+      hydrateProjectSnapshot(effectiveWorkId, effectiveControlledChannelId);
     }
     // Intentionally keyed on project change so channel switches do not re-fetch entire project snapshot
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveWorkId]);
+
+  useEffect(() => {
+    if (!hideChannelRail || !effectiveWorkId || !controlledChannelId) return;
+    const target = visibleChannels.find((c) => c.id === controlledChannelId);
+    if (!target) return;
+
+    setErrorMsg(null);
+    setThreadParent(null);
+    setThreadReplies([]);
+    setMobileShowChat(true);
+
+    startTransition(async () => {
+      const [feedRes] = await Promise.all([
+        loadHubChannelFeedAction({
+          workId: effectiveWorkId,
+          channelId: target.id,
+          limit: 50,
+        }),
+        markHubChannelReadAction({
+          workId: effectiveWorkId,
+          channelId: target.id,
+        }),
+      ]);
+
+      if (!feedRes.success || !feedRes.data) {
+        setErrorMsg(feedRes.error ?? 'Failed to load channel messages.');
+        return;
+      }
+
+      setMessages(feedRes.data);
+      setChannels((prev) =>
+        prev.map((c) => (c.id === target.id ? { ...c, unread_count: 0 } : c))
+      );
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controlledChannelId, hideChannelRail, effectiveWorkId]);
 
   const refreshActiveChannel = useCallback(() => {
     if (!effectiveWorkId || !effectiveChannelId) return;
@@ -235,74 +280,82 @@ export function LiveChatMirrorTab({
   }
 
   return (
-    <div className={`${styles.splitShell} ${lockedWorkId ? styles.splitShellLocked : ''}`}>
-      <aside
-        className={`${styles.leftPane} ${mobileShowChat ? styles.leftPaneHiddenMobile : ''}`}
-        aria-label={lockedWorkId ? 'Project channel selector' : 'Project and channel selector'}
-      >
-        {lockedWorkId ? (
-          <div className={styles.lockedRailHeader}>
-            <span className={styles.lockedRailCode}>
-              {activeProject?.project_code ?? 'Hub'}
-            </span>
-            <span className={styles.lockedRailTitle}>Project Channels</span>
-          </div>
-        ) : (
-          <div className={styles.projectPickerBox}>
-            <label htmlFor="mirror-project-select" className={styles.pickerLabel}>
-              Project Workspace
-            </label>
-            <select
-              id="mirror-project-select"
-              className={styles.projectSelect}
-              value={effectiveWorkId}
-              onChange={(e) => {
-                onSelectProject(e.target.value);
-                onSelectChannel(null);
-                setMobileShowChat(false);
-              }}
-            >
-              {projects.map((p) => (
-                <option key={p.work_id} value={p.work_id}>
-                  {p.project_code} · {p.company || p.client_name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        <div className={styles.channelList} role="list">
-          {visibleChannels.length === 0 ? (
-            <div className={styles.emptyPane}>
-              {isPending ? 'Loading channels...' : 'No channels initialized for this project.'}
+    <div
+      className={`${styles.splitShell} ${lockedWorkId ? styles.splitShellLocked : ''} ${
+        hideChannelRail ? styles.splitShellSinglePane : ''
+      }`}
+    >
+      {!hideChannelRail && (
+        <aside
+          className={`${styles.leftPane} ${mobileShowChat ? styles.leftPaneHiddenMobile : ''}`}
+          aria-label={lockedWorkId ? 'Project channel selector' : 'Project and channel selector'}
+        >
+          {lockedWorkId ? (
+            <div className={styles.lockedRailHeader}>
+              <span className={styles.lockedRailCode}>
+                {activeProject?.project_code ?? 'Hub'}
+              </span>
+              <span className={styles.lockedRailTitle}>Project Channels</span>
             </div>
           ) : (
-            visibleChannels.map((ch) => (
-              <button
-                key={ch.id}
-                type="button"
-                className={`${styles.channelBtn} ${
-                  ch.id === effectiveChannelId ? styles.channelBtnActive : ''
-                }`}
-                onClick={() => handleSwitchChannel(ch)}
+            <div className={styles.projectPickerBox}>
+              <label htmlFor="mirror-project-select" className={styles.pickerLabel}>
+                Project Workspace
+              </label>
+              <select
+                id="mirror-project-select"
+                className={styles.projectSelect}
+                value={effectiveWorkId}
+                onChange={(e) => {
+                  onSelectProject(e.target.value);
+                  onSelectChannel(null);
+                  setMobileShowChat(false);
+                }}
               >
-                <span className={styles.channelMeta}>
-                  <span className={styles.channelName}>#{ch.slug}</span>
-                  <span className={styles.channelTypeTag}>
-                    {formatChannelTypeLabel(ch.channel_type)}
-                  </span>
-                </span>
-                {ch.unread_count > 0 && (
-                  <span className={styles.unreadBadge}>{ch.unread_count}</span>
-                )}
-              </button>
-            ))
+                {projects.map((p) => (
+                  <option key={p.work_id} value={p.work_id}>
+                    {p.project_code} · {p.company || p.client_name}
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
-        </div>
-      </aside>
+
+          <div className={styles.channelList} role="list">
+            {visibleChannels.length === 0 ? (
+              <div className={styles.emptyPane}>
+                {isPending ? 'Loading channels...' : 'No channels initialized for this project.'}
+              </div>
+            ) : (
+              visibleChannels.map((ch) => (
+                <button
+                  key={ch.id}
+                  type="button"
+                  className={`${styles.channelBtn} ${
+                    ch.id === effectiveChannelId ? styles.channelBtnActive : ''
+                  }`}
+                  onClick={() => handleSwitchChannel(ch)}
+                >
+                  <span className={styles.channelMeta}>
+                    <span className={styles.channelName}>#{ch.slug}</span>
+                    <span className={styles.channelTypeTag}>
+                      {formatChannelTypeLabel(ch.channel_type)}
+                    </span>
+                  </span>
+                  {ch.unread_count > 0 && (
+                    <span className={styles.unreadBadge}>{ch.unread_count}</span>
+                  )}
+                </button>
+              ))
+            )}
+          </div>
+        </aside>
+      )}
 
       <section
-        className={`${styles.rightPane} ${!mobileShowChat ? styles.rightPaneHiddenMobile : ''}`}
+        className={`${styles.rightPane} ${
+          !hideChannelRail && !mobileShowChat ? styles.rightPaneHiddenMobile : ''
+        }`}
         aria-label="Live channel feed"
       >
         {errorMsg && (
@@ -315,13 +368,15 @@ export function LiveChatMirrorTab({
           <>
             <header className={styles.chatHeader}>
               <div className={styles.chatHeaderLeft}>
-                <button
-                  type="button"
-                  className={styles.mobileBackBtn}
-                  onClick={() => setMobileShowChat(false)}
-                >
-                  Back to Projects &amp; Channels
-                </button>
+                {!hideChannelRail && (
+                  <button
+                    type="button"
+                    className={styles.mobileBackBtn}
+                    onClick={() => setMobileShowChat(false)}
+                  >
+                    Back to Projects &amp; Channels
+                  </button>
+                )}
                 <div>
                   <h2 className={styles.activeChannelTitle}>#{activeChannel.slug}</h2>
                   <span className={styles.channelTypeTag}>

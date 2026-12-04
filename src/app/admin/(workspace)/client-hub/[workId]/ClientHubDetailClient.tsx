@@ -39,6 +39,7 @@ import type {
   WorkTaskStatus,
 } from '@/types/client-hub';
 import type { ClientWorkDeliveryStage, ClientWorkMilestone } from '@/types/crm';
+import '@/app/hub/styles/hub-tokens.scss';
 import styles from './ClientHubDetail.module.scss';
 
 export type ClientHubDetailSection =
@@ -197,6 +198,21 @@ function formatTimestamp(iso: string | null): string {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+function formatChannelEnclaveLabel(channelType: string): string {
+  switch (channelType) {
+    case 'public_project':
+      return 'Client & Team';
+    case 'team_internal':
+      return 'Internal Only';
+    case 'super_admin_client_only':
+      return 'Executive Financials';
+    case 'direct_monitored':
+      return 'Monitored DM';
+    default:
+      return 'Project Channel';
+  }
 }
 
 function formatAuditActionLabel(action: string): string {
@@ -426,13 +442,7 @@ export function ClientHubDetailClient({
   const navItems: WorkspaceNavItem[] = useMemo(
     () => [
       { id: 'overview', label: 'Command Overview' },
-      { id: 'users', label: 'Client Users & Passwords', badge: activeClientCount },
-      {
-        id: 'chat',
-        label: 'Live Chat & Channels',
-        badge: totalUnreadMessages,
-        alertWhenPositive: true,
-      },
+      { id: 'users', label: 'Users & Passwords', badge: activeClientCount },
       {
         id: 'milestones',
         label: 'Milestones & Sign-Offs',
@@ -449,7 +459,6 @@ export function ClientHubDetailClient({
     ],
     [
       activeClientCount,
-      totalUnreadMessages,
       pendingSignOffsCount,
       openEscalationsCount,
       unreviewedDlpCount,
@@ -675,114 +684,171 @@ export function ClientHubDetailClient({
   }
 
   return (
-    <div className={styles.consoleShell}>
-      <aside className={styles.leftRail} aria-label="Project identity and workspace navigation">
-        <Link href="/admin/client-hub" className={styles.backLink}>
-          &larr; All Portals
-        </Link>
+    <div className={styles.pageShell} data-client-hub-workspace="true">
+      <div className={styles.consoleShell}>
+        <aside className={styles.leftRail} aria-label="Project identity and workspace navigation">
+          <Link href="/admin/client-hub" className={styles.backLink}>
+            &larr; All Portals
+          </Link>
 
-        <section className={styles.obsidianIdentityCard} aria-label="Project identity">
-          <div className={styles.identityTopRow}>
-            <span className={styles.projectCodeChip}>{detail.project.project_code}</span>
-            <span
-              className={`${styles.identityStatusPill} ${
-                hubEnabled ? styles.identityStatusLive : styles.identityStatusLocked
-              }`}
-            >
-              <span className={styles.identityStatusDot} aria-hidden="true" />
-              {hubEnabled ? 'Live' : 'Locked'}
-            </span>
-          </div>
-
-          <div className={styles.identityTitles}>
-            <h1 className={styles.identityCompany}>
-              {detail.project.company || detail.project.client_name}
-            </h1>
-            <p className={styles.identityContact}>Primary: {detail.project.client_name}</p>
-          </div>
-
-          <div className={styles.identityProgressRow}>
-            <div className={styles.progressRingWrap}>
-              <svg className={styles.progressRingSvg} viewBox="0 0 52 52" aria-hidden="true">
-                <circle className={styles.progressRingTrack} cx={26} cy={26} r={PROGRESS_RING_RADIUS} />
-                <circle
-                  className={styles.progressRingValue}
-                  cx={26}
-                  cy={26}
-                  r={PROGRESS_RING_RADIUS}
-                  stroke={hubEnabled ? '#10b981' : '#ea002a'}
-                  strokeDasharray={PROGRESS_RING_CIRCUMFERENCE}
-                  strokeDashoffset={ringOffset}
-                />
-              </svg>
-              <span className={styles.progressRingLabel}>{clampedProgress}%</span>
-            </div>
-
-            <div className={styles.identityStageMeta}>
-              <span className={styles.identityStageEyebrow}>Delivery Stage</span>
-              <span className={styles.identityStageValue}>
-                {formatStageLabel(detail.project.delivery_stage)}
+          <section className={styles.obsidianIdentityCard} aria-label="Project identity">
+            <div className={styles.identityTopRow}>
+              <span className={styles.projectCodeChip}>{detail.project.project_code}</span>
+              <span
+                className={`${styles.identityStatusPill} ${
+                  hubEnabled ? styles.identityStatusLive : styles.identityStatusLocked
+                }`}
+              >
+                <span className={styles.identityStatusDot} aria-hidden="true" />
+                {hubEnabled ? 'Live' : 'Locked'}
               </span>
             </div>
-          </div>
-        </section>
 
-        <nav
-          className={styles.railNav}
-          role="tablist"
-          aria-orientation="vertical"
-          aria-label="Project Client Hub sections"
-        >
-          {navItems.map((item, idx) => {
-            const isSelected = activeSection === item.id;
-            const showAlertBadge = Boolean(item.alertWhenPositive && (item.badge ?? 0) > 0);
-            return (
-              <button
-                key={item.id}
-                ref={(el) => {
-                  tabRefs.current[idx] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`hub-detail-tab-${item.id}`}
-                aria-selected={isSelected}
-                aria-controls={`hub-detail-panel-${item.id}`}
-                tabIndex={isSelected ? 0 : -1}
-                className={`${styles.railNavItem} ${isSelected ? styles.railNavItemActive : ''}`}
-                onClick={() => handleSelectSection(item.id)}
-                onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              >
-                <span className={styles.railNavLabel}>{item.label}</span>
-                {typeof item.badge === 'number' ? (
-                  <span
-                    className={`${styles.railNavBadge} ${
-                      showAlertBadge ? styles.railNavBadgeAlert : ''
-                    }`}
+            <div className={styles.identityTitles}>
+              <h1 className={styles.identityCompany}>
+                {detail.project.company || detail.project.client_name}
+              </h1>
+              <p className={styles.identityContact}>Primary: {detail.project.client_name}</p>
+            </div>
+
+            <div className={styles.identityProgressRow}>
+              <div className={styles.progressRingWrap}>
+                <svg className={styles.progressRingSvg} viewBox="0 0 52 52" aria-hidden="true">
+                  <circle className={styles.progressRingTrack} cx={26} cy={26} r={PROGRESS_RING_RADIUS} />
+                  <circle
+                    className={styles.progressRingValue}
+                    cx={26}
+                    cy={26}
+                    r={PROGRESS_RING_RADIUS}
+                    stroke={hubEnabled ? '#10b981' : '#ea002a'}
+                    strokeDasharray={PROGRESS_RING_CIRCUMFERENCE}
+                    strokeDashoffset={ringOffset}
+                  />
+                </svg>
+                <span className={styles.progressRingLabel}>{clampedProgress}%</span>
+              </div>
+
+              <div className={styles.identityStageMeta}>
+                <span className={styles.identityStageEyebrow}>Delivery Stage</span>
+                <span className={styles.identityStageValue}>
+                  {formatStageLabel(detail.project.delivery_stage)}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <div className={styles.railGroup}>
+            <span className={styles.railGroupLabel}>Workspace</span>
+            <nav
+              className={styles.railNav}
+              role="tablist"
+              aria-orientation="vertical"
+              aria-label="Project Client Hub sections"
+            >
+              {navItems.map((item, idx) => {
+                const isSelected = activeSection === item.id;
+                const showAlertBadge = Boolean(item.alertWhenPositive && (item.badge ?? 0) > 0);
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`hub-detail-tab-${item.id}`}
+                    aria-selected={isSelected}
+                    aria-controls={`hub-detail-panel-${item.id}`}
+                    tabIndex={isSelected ? 0 : -1}
+                    className={`${styles.railNavItem} ${isSelected ? styles.railNavItemActive : ''}`}
+                    onClick={() => handleSelectSection(item.id)}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   >
-                    {item.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </nav>
+                    <span className={styles.railNavLabel}>{item.label}</span>
+                    {typeof item.badge === 'number' ? (
+                      <span
+                        className={`${styles.railNavBadge} ${
+                          showAlertBadge ? styles.railNavBadgeAlert : ''
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
 
-        <div className={styles.railFooterLinks}>
-          <Link
-            href={`/hub/${detail.project.project_code}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.railFooterLink}
-          >
-            <span>Open Client Portal</span>
-            <span aria-hidden="true">&#8599;</span>
-          </Link>
-          <Link href={`/admin/works/${workId}`} className={styles.railFooterLink}>
-            <span>View in Works</span>
-            <span aria-hidden="true">&rarr;</span>
-          </Link>
-        </div>
-      </aside>
+          <div className={styles.railGroup}>
+            <span className={styles.railGroupLabel}>Channels</span>
+            <nav className={styles.railChannelTree} aria-label="Project Slack channels">
+              {detail.channelPreviews.length === 0 ? (
+                <button
+                  type="button"
+                  className={`${styles.railNavItem} ${
+                    activeSection === 'chat' ? styles.railNavItemActive : ''
+                  }`}
+                  onClick={() => handleSelectSection('chat')}
+                >
+                  <span className={styles.railNavLabel}>Live Chat &amp; Channels</span>
+                </button>
+              ) : (
+                detail.channelPreviews.map((ch, idx) => {
+                  const isActiveChannel =
+                    activeSection === 'chat' &&
+                    (selectedChannelId === ch.channel_id || (!selectedChannelId && idx === 0));
+                  const isDm = ch.channel_type === 'direct_monitored';
+                  const isInternal = ch.channel_type === 'team_internal';
+                  const isExec = ch.channel_type === 'super_admin_client_only';
+                  const channelDisplay = isDm ? `@ ${ch.name || ch.slug}` : `# ${ch.slug}`;
+
+                  return (
+                    <button
+                      key={ch.channel_id}
+                      type="button"
+                      className={`${styles.railNavItem} ${
+                        isActiveChannel ? styles.railNavItemActive : ''
+                      }`}
+                      onClick={() => handleSelectSection('chat', ch.channel_id)}
+                      title={`${channelDisplay} (${formatChannelEnclaveLabel(ch.channel_type)})`}
+                    >
+                      <span className={styles.railChannelNameWrap}>
+                        <span className={styles.railNavLabel}>{channelDisplay}</span>
+                        {isInternal ? (
+                          <span className={styles.railEnclaveTag}>INT</span>
+                        ) : isExec ? (
+                          <span className={styles.railEnclaveTag}>EXEC</span>
+                        ) : null}
+                      </span>
+                      {ch.unread_count > 0 ? (
+                        <span className={`${styles.railNavBadge} ${styles.railNavBadgeAlert}`}>
+                          {ch.unread_count}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })
+              )}
+            </nav>
+          </div>
+
+          <div className={styles.railFooterLinks}>
+            <Link
+              href={`/hub/${detail.project.project_code}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.railFooterLink}
+            >
+              <span>Open Client Portal</span>
+              <span aria-hidden="true">&#8599;</span>
+            </Link>
+            <Link href={`/admin/works/${workId}`} className={styles.railFooterLink}>
+              <span>View in Works</span>
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </div>
+        </aside>
 
       <main className={styles.mainStage}>
         {errorMsg ? (
@@ -815,6 +881,7 @@ export function ClientHubDetailClient({
           role="tabpanel"
           id={`hub-detail-panel-${activeSection}`}
           aria-labelledby={`hub-detail-tab-${activeSection}`}
+          className={styles.tabpanel}
         >
           {activeSection === 'overview' ? (
             <div className={styles.columnStack}>
@@ -991,7 +1058,9 @@ export function ClientHubDetailClient({
                             <div className={styles.channelPreviewMain}>
                               <div className={styles.channelPreviewTop}>
                                 <span className={styles.channelSlug}>#{ch.slug}</span>
-                                <span className={styles.controlHint}>{ch.name}</span>
+                                <span className={styles.enclaveBadge}>
+                                  {formatChannelEnclaveLabel(ch.channel_type)}
+                                </span>
                                 {ch.unread_count > 0 ? (
                                   <span className={styles.channelUnreadPill}>
                                     {ch.unread_count} unread
@@ -1472,6 +1541,8 @@ export function ClientHubDetailClient({
               currentUserRole={currentUserRole}
               renderedAtMs={renderedAtMs}
               lockedWorkId={workId}
+              hideChannelRail
+              controlledChannelId={selectedChannelId}
               onSelectProject={() => {}}
               onSelectChannel={(channelId) => {
                 setSelectedChannelId(channelId);
@@ -1765,6 +1836,7 @@ export function ClientHubDetailClient({
           </div>
         </div>
       ) : null}
+      </div>
     </div>
   );
 }

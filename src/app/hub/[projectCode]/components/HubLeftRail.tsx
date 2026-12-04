@@ -2,9 +2,10 @@
 
 /**
  * @file HubLeftRail.tsx
- * @description 280px navigation rail for `/hub/[projectCode]` displaying project progress,
- *              enclave-grouped channels (`public_project`, `team_internal`, `#financials`,
- *              `direct_monitored`), and project participant directory for starting monitored DMs.
+ * @description 240px Dark Space/Channel navigation rail for `/hub/[projectCode]` displaying
+ *              project progress, enclave-grouped channels (`public_project`, `team_internal`,
+ *              `#financials`, `direct_monitored`), and project participant directory for
+ *              starting monitored DMs.
  * @module hub/components/HubLeftRail
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -180,9 +181,11 @@ export function HubLeftRail({
 
       <div className={styles.footerLinks}>
         <Link href="/hub" className={styles.backLink}>
-          ← All Hub Workspaces
+          &larr; All Hub Workspaces
         </Link>
-        <HubStatusSignOutButton />
+        <div className={styles.signOutWrap}>
+          <HubStatusSignOutButton variant="secondary" />
+        </div>
       </div>
     </aside>
   );

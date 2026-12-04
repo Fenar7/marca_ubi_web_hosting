@@ -368,50 +368,85 @@ export function DlpComplianceTab({
             press emails.
           </div>
         ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Project</th>
-                  <th>Type</th>
-                  <th>Pattern</th>
-                  <th>Reason</th>
-                  <th>Added (UTC)</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {whitelist.map((item) => {
-                  const proj = projectByWork.get(item.work_id);
-                  return (
-                    <tr key={item.id}>
-                      <td>{proj?.project_code ?? 'PRJ'}</td>
-                      <td>
-                        <span className={styles.badge}>{item.pattern_type.replace(/_/g, ' ')}</span>
-                      </td>
-                      <td>
-                        <code>{item.pattern_value}</code>
-                      </td>
-                      <td>{item.reason}</td>
-                      <td className={styles.timestamp}>
-                        {new Date(item.created_at).toISOString().replace('T', ' ').slice(0, 16)}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.secondaryBtn}
-                          disabled={isPending}
-                          onClick={() => handleRemoveWhitelistPattern(item)}
-                        >
-                          Remove Pattern
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Type</th>
+                    <th>Pattern</th>
+                    <th>Reason</th>
+                    <th>Added (UTC)</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {whitelist.map((item) => {
+                    const proj = projectByWork.get(item.work_id);
+                    return (
+                      <tr key={item.id}>
+                        <td>{proj?.project_code ?? 'PRJ'}</td>
+                        <td>
+                          <span className={styles.badge}>
+                            {item.pattern_type.replace(/_/g, ' ')}
+                          </span>
+                        </td>
+                        <td>
+                          <code>{item.pattern_value}</code>
+                        </td>
+                        <td>{item.reason}</td>
+                        <td className={styles.timestamp}>
+                          {new Date(item.created_at).toISOString().replace('T', ' ').slice(0, 16)}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className={styles.secondaryBtn}
+                            disabled={isPending}
+                            onClick={() => handleRemoveWhitelistPattern(item)}
+                          >
+                            Remove Pattern
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className={styles.mobileList} role="list" aria-label="Whitelisted patterns">
+              {whitelist.map((item) => {
+                const proj = projectByWork.get(item.work_id);
+                return (
+                  <article key={item.id} className={styles.mobileRow} role="listitem">
+                    <div className={styles.mobileHeader}>
+                      <div className={styles.metaCluster}>
+                        <span className={styles.badge}>{proj?.project_code ?? 'PRJ'}</span>
+                        <span className={styles.badge}>
+                          {item.pattern_type.replace(/_/g, ' ')}
+                        </span>
+                      </div>
+                      <span className={styles.timestamp}>
+                        {new Date(item.created_at).toISOString().replace('T', ' ').slice(0, 16)} UTC
+                      </span>
+                    </div>
+                    <p className={styles.excerptBox}>{item.pattern_value}</p>
+                    <p className={styles.mobileReason}>{item.reason}</p>
+                    <button
+                      type="button"
+                      className={styles.secondaryBtn}
+                      disabled={isPending}
+                      onClick={() => handleRemoveWhitelistPattern(item)}
+                    >
+                      Remove Pattern
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </>
         )}
       </section>
     </div>

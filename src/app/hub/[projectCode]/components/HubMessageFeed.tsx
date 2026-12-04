@@ -3,13 +3,14 @@
 /**
  * @file HubMessageFeed.tsx
  * @description Channel message feed with keyset `LIMIT 50` pagination, `client_nonce`
- *              idempotent send, Google Drive link attachment, quoted replies, and transparent
- *              Manager intervention in `direct_monitored` channels.
+ *              idempotent send, unified Slack-style multi-line composer with collapsible
+ *              Google Drive link input, quoted replies, and transparent Manager intervention
+ *              in `direct_monitored` channels.
  * @module hub/components/HubMessageFeed
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useRef, useState, useTransition } from 'react';
 import {
   interveneAsManagerAction,
   loadHubChannelFeedAction,
@@ -53,6 +54,7 @@ export function HubMessageFeed({
 }: HubMessageFeedProps): React.ReactElement {
   const [body, setBody] = useState('');
   const [driveUrl, setDriveUrl] = useState('');
+  const [showDriveInput, setShowDriveInput] = useState(false);
   const [quotedMsg, setQuotedMsg] = useState<HubMessageRecord | null>(null);
   const [previewTarget, setPreviewTarget] = useState<{
     link: HubDriveLinkMetadata;
@@ -61,6 +63,16 @@ export function HubMessageFeed({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [hasMoreOlder, setHasMoreOlder] = useState(messages.length >= 50);
   const [isPending, startTransition] = useTransition();
+  const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const isDriveInputVisible = showDriveInput || driveUrl.trim().length > 0;
+
+  useEffect(() => {
+    const el = textAreaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [body]);
 
   const messageById = new Map<string, HubMessageRecord>();
   for (const m of messages) {
@@ -91,8 +103,7 @@ export function HubMessageFeed({
     });
   }
 
-  function handleSend(event: React.FormEvent): void {
-    event.preventDefault();
+  function submitMessage(): void {
     const trimmedBody = body.trim();
     const trimmedDrive = driveUrl.trim();
     if (!trimmedBody && !trimmedDrive) return;
@@ -106,7 +117,7 @@ export function HubMessageFeed({
         workId,
         channelId: channel.id,
         messageKind: kind,
-        body: trimmedBody || `Shared Google Drive link`,
+        body: trimmedBody || 'Shared Google Drive link',
         quotedMessageId: quotedMsg?.id ?? null,
         clientNonce,
         driveUrls: trimmedDrive ? [trimmedDrive] : undefined,
@@ -119,9 +130,15 @@ export function HubMessageFeed({
 
       setBody('');
       setDriveUrl('');
+      setShowDriveInput(false);
       setQuotedMsg(null);
       onRefreshChannel();
     });
+  }
+
+  function handleSend(event: React.FormEvent): void {
+    event.preventDefault();
+    submitMessage();
   }
 
   function handleManagerIntervene(): void {
@@ -153,6 +170,18 @@ export function HubMessageFeed({
     isProjectManager &&
     channel.dm_participant_a !== currentUserId &&
     channel.dm_participant_b !== currentUserId;
+
+  function handleComposerKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>): void {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      if (isPending) return;
+      if (isDmNonParticipantManager) {
+        handleManagerIntervene();
+      } else {
+        submitMessage();
+      }
+    }
+  }
 
   return (
     <div className={styles.feedWrapper}>
@@ -197,69 +226,110 @@ export function HubMessageFeed({
 
       {!channel.is_archived && (
         <div className={styles.composerDock}>
-          {quotedMsg && (
-            <div className={styles.quoteBanner}>
-              <span>
-                Quoting {quotedMsg.sender_display_snapshot}: {quotedMsg.body.slice(0, 80)}
-              </span>
-              <button type="button" onClick={() => setQuotedMsg(null)}>
-                Clear
-              </button>
-            </div>
-          )}
-
           {errorMsg && (
             <div role="alert" className={styles.errorText}>
               {errorMsg}
             </div>
           )}
 
-          <HubComposerDlpBanner draftText={body} />
-
           <form className={styles.composerForm} onSubmit={handleSend}>
-            <input
-              type="text"
-              aria-label={`Message #${channel.slug}`}
-              className={styles.textInput}
-              placeholder={`Message #${channel.slug}...`}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-            />
-            <input
-              type="url"
-              aria-label="Optional Google Drive URL"
-              className={styles.driveInput}
-              placeholder="Google Drive link (optional)"
-              value={driveUrl}
-              onChange={(e) => setDriveUrl(e.target.value)}
-            />
+            <div className={styles.composerBox}>
+              <div className={styles.composerTopSlot}>
+                {quotedMsg && (
+                  <div className={styles.quoteBanner}>
+                    <span className={styles.quoteText}>
+                      Quoting {quotedMsg.sender_display_snapshot}: {quotedMsg.body.slice(0, 80)}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.quoteClearBtn}
+                      onClick={() => setQuotedMsg(null)}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
 
-            {!isDmNonParticipantManager && (
-              <VoiceRecorderComposer
-                workId={workId}
-                channelId={channel.id}
-                onVoiceSent={onRefreshChannel}
-              />
-            )}
+                <HubComposerDlpBanner draftText={body} />
 
-            {isDmNonParticipantManager ? (
-              <button
-                type="button"
-                className={styles.interveneBtn}
-                disabled={isPending}
-                onClick={handleManagerIntervene}
-              >
-                Intervene as Manager
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className={styles.sendBtn}
-                disabled={isPending || (!body.trim() && !driveUrl.trim())}
-              >
-                {isPending ? 'Sending...' : 'Send'}
-              </button>
-            )}
+                {isDriveInputVisible && (
+                  <div className={styles.driveInputRow}>
+                    <input
+                      type="url"
+                      aria-label="Optional Google Drive URL"
+                      className={styles.driveInput}
+                      placeholder="Paste Google Drive link..."
+                      value={driveUrl}
+                      onChange={(e) => setDriveUrl(e.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.composerMiddleSlot}>
+                <textarea
+                  ref={textAreaRef}
+                  rows={1}
+                  aria-label={`Message #${channel.slug}`}
+                  className={styles.textArea}
+                  placeholder={`Message #${channel.slug}... (Enter to send, Shift+Enter for newline)`}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  onKeyDown={handleComposerKeyDown}
+                />
+              </div>
+
+              <div className={styles.composerBottomBar}>
+                <div className={styles.bottomLeftGroup}>
+                  <button
+                    type="button"
+                    className={styles.driveToggleBtn}
+                    aria-expanded={isDriveInputVisible}
+                    onClick={() => {
+                      if (isDriveInputVisible) {
+                        setDriveUrl('');
+                        setShowDriveInput(false);
+                      } else {
+                        setShowDriveInput(true);
+                      }
+                    }}
+                  >
+                    + Drive Link
+                  </button>
+
+                  {!isDmNonParticipantManager && (
+                    <VoiceRecorderComposer
+                      workId={workId}
+                      channelId={channel.id}
+                      onVoiceSent={onRefreshChannel}
+                    />
+                  )}
+
+                  <span className={styles.dlpPill}>DLP Protected</span>
+                </div>
+
+                <div className={styles.bottomRightGroup}>
+                  {isDmNonParticipantManager ? (
+                    <button
+                      type="button"
+                      className={styles.interveneBtn}
+                      disabled={isPending}
+                      onClick={handleManagerIntervene}
+                    >
+                      Intervene as Manager
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      className={styles.sendBtn}
+                      disabled={isPending || (!body.trim() && !driveUrl.trim())}
+                    >
+                      {isPending ? 'Sending...' : 'Send'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </form>
         </div>
       )}

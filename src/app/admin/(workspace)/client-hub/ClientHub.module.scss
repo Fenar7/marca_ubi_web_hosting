@@ -4,8 +4,16 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  color: var(--admin-text-primary, #111111);
-  font-family: var(--font-graphik), -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: var(--ch-canvas, #f8f9fb);
+  color: var(--ch-ink, #111827);
+  font-family: var(--font-hub-sans, var(--font-graphik), -apple-system, BlinkMacSystemFont, sans-serif);
+
+  @media (max-width: 768px) {
+    padding: 14px;
+    gap: 16px;
+  }
 
   :is(a, button, input, select, textarea):focus-visible {
     outline: 2px solid var(--admin-focus-ring, #9c001e);
@@ -13,63 +21,38 @@
   }
 }
 
-.heroBand {
-  background: radial-gradient(ellipse at 85% 0%, #232326 0%, #141418 55%, #111111 100%);
-  border-radius: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  padding: 24px 28px;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-
-  @media (max-width: 768px) {
-    padding: 20px 18px;
-    gap: 16px;
-  }
-
-  :is(a, button):focus-visible {
-    outline: 2px solid #ffffff;
-    outline-offset: 2px;
-  }
-}
-
-.heroTopRow {
+.headerRail {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px 24px;
+  gap: 14px 24px;
 }
 
-.heroCopy {
+.headerCopy {
   min-width: 0;
   flex: 1 1 320px;
 }
 
-.heroTitle {
+.title {
   margin: 0;
-  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 28px;
-  font-weight: 500;
+  font-family: var(--font-hub-display, var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.18;
-  color: #ffffff;
-
-  @media (max-width: 640px) {
-    font-size: 24px;
-  }
+  color: var(--ch-ink, #111827);
 }
 
-.heroSubtitle {
+.subtitle {
   margin: 6px 0 0;
   font-size: 14px;
   line-height: 1.48;
-  color: #d4d4d8;
+  color: var(--ch-ink-secondary, #4b5563);
   max-width: 68ch;
 }
 
-.heroActions {
+.headerActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -89,12 +72,12 @@
   justify-content: center;
   gap: 8px;
   border: 1px solid #c40023;
-  border-radius: 8px;
+  border-radius: 10px;
   background-color: #ea002a;
   color: #ffffff;
-  font-family: var(--font-graphik), sans-serif;
+  font-family: var(--font-hub-sans, var(--font-graphik), sans-serif);
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.14s ease, transform 0.14s ease;
@@ -120,11 +103,11 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  font-family: var(--font-graphik), sans-serif;
+  border: 1px solid var(--ch-border, #e5e7eb);
+  border-radius: 10px;
+  background-color: var(--ch-surface, #ffffff);
+  color: var(--ch-ink, #111827);
+  font-family: var(--font-hub-sans, var(--font-graphik), sans-serif);
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
@@ -132,8 +115,8 @@
   transition: background-color 0.14s ease, border-color 0.14s ease;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.28);
+    background-color: var(--ch-surface-hover, #f4f6fa);
+    border-color: var(--ch-border-strong, #d1d5db);
   }
 
   @media (max-width: 640px) {
@@ -141,12 +124,11 @@
   }
 }
 
-.telemetryStrip {
+.scorecardStrip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px 24px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 14px;
+  min-width: 0;
 
   @media (max-width: 1024px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -154,83 +136,171 @@
 
   @media (max-width: 540px) {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 12px;
   }
 }
 
-.telemetryCell {
+.scorecard {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 8px;
-  margin: -6px -8px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: inherit;
+  gap: 10px;
+  min-width: 0;
+  min-height: 124px;
+  padding: 16px 18px;
+  border: 1px solid var(--ch-border, #e5e7eb);
+  border-top-width: 3px;
+  border-radius: 12px;
+  background-color: var(--ch-surface, #ffffff);
+  color: var(--ch-ink, #111827);
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  transition: background-color 0.14s ease;
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06);
+    transform: translateY(-1px);
   }
 }
 
-.telemetryLabelRow {
+.scorecardIndigo {
+  border-top-color: #4f46e5;
+}
+
+.scorecardEmerald {
+  border-top-color: #059669;
+}
+
+.scorecardTeal {
+  border-top-color: #0d9488;
+}
+
+.scorecardCrimson {
+  border-top-color: #ea002a;
+}
+
+.scorecardAmber {
+  border-top-color: #d97706;
+}
+
+.scorecardTop {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   width: 100%;
+  min-width: 0;
 }
 
-.telemetryLabel {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: #d4d4d8;
+.scorecardLabelWithDot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
 }
 
-.emeraldDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background-color: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+.scorecardLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ch-ink-secondary, #4b5563);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scorecardIconChip {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.crimsonDot {
-  width: 7px;
-  height: 7px;
+.iconChipIndigo {
+  background-color: rgba(79, 70, 229, 0.1);
+  color: #4f46e5;
+}
+
+.iconChipEmerald {
+  background-color: rgba(5, 150, 105, 0.1);
+  color: #059669;
+}
+
+.iconChipTeal {
+  background-color: rgba(13, 148, 136, 0.1);
+  color: #0d9488;
+}
+
+.iconChipCrimson {
+  background-color: rgba(234, 0, 42, 0.1);
+  color: #ea002a;
+}
+
+.iconChipAmber {
+  background-color: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+}
+
+@keyframes tealPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(13, 148, 136, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0);
+  }
+}
+
+.tealDot {
+  width: 8px;
+  height: 8px;
   border-radius: 9999px;
-  background-color: #ea002a;
-  box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.28);
+  background-color: #0d9488;
   flex-shrink: 0;
 }
 
-.telemetryValueRow {
+.tealDotPulse {
+  animation: tealPulse 2s infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.scorecardValueRow {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
 }
 
-.telemetryValue {
-  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 24px;
+.scorecardValue {
+  font-family: var(--font-hub-display, var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 25px;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: #ffffff;
+  color: var(--ch-ink, #111827);
 }
 
-.telemetryValueAlert {
-  color: #ff4d6a;
+.scorecardValueTeal {
+  color: #0f766e;
+}
+
+.scorecardValueCrimson {
+  color: #c40023;
+}
+
+.scorecardValueAmber {
+  color: #b45309;
 }
 
 .miniArcSvg {
@@ -238,24 +308,65 @@
   flex-shrink: 0;
 }
 
-.telemetrySubtext {
+.ratioTrack {
+  width: 100%;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: #f1f5f9;
+  overflow: hidden;
+}
+
+.ratioFillEmerald {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: #059669;
+  transition: width 0.25s ease;
+}
+
+.ratioFillCrimson {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: #ea002a;
+  transition: width 0.25s ease;
+}
+
+.ratioFillAmber {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: #d97706;
+  transition: width 0.25s ease;
+}
+
+.scorecardSubtext {
   font-size: 12.5px;
   line-height: 1.35;
-  color: #a1a1aa;
+  color: var(--ch-ink-muted, #6b7280);
   font-variant-numeric: tabular-nums;
 }
 
-.telemetrySubtextAlert {
-  color: #fda4af;
+.scorecardSubtextTeal {
+  color: #0f766e;
+  font-weight: 500;
 }
 
-.telemetrySubtextClear {
-  color: #6ee7b7;
+.scorecardSubtextCrimson {
+  color: #9c001e;
+  font-weight: 500;
+}
+
+.scorecardSubtextAmber {
+  color: #92400e;
+  font-weight: 500;
+}
+
+.scorecardSubtextClear {
+  color: #065f46;
+  font-weight: 500;
 }
 
 .directorySurface {
-  background-color: #ffffff;
-  border: 1px solid #e7e7e4;
+  background-color: var(--ch-surface, #ffffff);
+  border: 1px solid var(--ch-border, #e5e7eb);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -264,10 +375,11 @@
 
 .directoryTabsRow {
   padding: 0 20px;
-  border-bottom: 1px solid #e7e7e4;
-  background-color: #ffffff;
+  border-bottom: 1px solid var(--ch-border, #e5e7eb);
+  background-color: var(--ch-surface, #ffffff);
   border-top-left-radius: 12px;
   border-top-right-radius: 12px;
+  min-width: 0;
 
   @media (max-width: 768px) {
     padding: 0 12px;
@@ -276,6 +388,7 @@
 
 .tabBar {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
   overflow-x: auto;
@@ -285,6 +398,11 @@
   &::-webkit-scrollbar {
     display: none;
   }
+
+  @media (max-width: 900px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
 }
 
 .tabBtn {
@@ -292,12 +410,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   padding: 12px 14px;
   min-height: 44px;
   background: transparent;
   border: none;
-  color: #575753;
-  font-family: var(--font-graphik), sans-serif;
+  color: var(--ch-ink-secondary, #4b5563);
+  font-family: var(--font-hub-sans, var(--font-graphik), sans-serif);
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
@@ -305,7 +424,7 @@
   transition: color 0.15s ease;
 
   &:hover {
-    color: #111111;
+    color: var(--ch-ink, #111827);
   }
 
   &:focus-visible {
@@ -367,35 +486,6 @@
   @media (max-width: 768px) {
     padding: 14px;
   }
-}
-
-.headerRail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px 18px;
-}
-
-.headerCopy {
-  min-width: 0;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(26px, 2.25vw, 32px);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.16;
-  color: var(--admin-text-primary, #111111);
-}
-
-.subtitle {
-  margin: 6px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--admin-text-secondary, #454542);
 }
 
 .skeletonStrip {

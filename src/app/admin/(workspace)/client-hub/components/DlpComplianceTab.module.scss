@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
 }
 
 .toolbar {
@@ -10,12 +11,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
 }
 
 .filterPills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+
+  @media (max-width: 640px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
 
 .pillBtn {
@@ -28,6 +43,8 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 
   &:hover {
     background-color: #f5f5f3;
@@ -169,6 +186,8 @@
 .input,
 .select {
   min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
   padding: 8px 12px;
   border: 1px solid #d4d4cf;
   border-radius: 8px;
@@ -288,4 +307,48 @@
   text-align: center;
   color: #454542;
   font-size: 14px;
+}
+
+.mobileList {
+  display: none;
+}
+
+.mobileRow {
+  padding: 16px;
+  border-bottom: 1px solid #efefed;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.mobileHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobileReason {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #454542;
+  word-break: break-word;
+}
+
+@media (max-width: 960px) {
+  .tableWrap {
+    display: none;
+  }
+
+  .mobileList {
+    display: flex;
+    flex-direction: column;
+  }
 }

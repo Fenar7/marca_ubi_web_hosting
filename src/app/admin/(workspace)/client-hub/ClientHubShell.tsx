@@ -15,6 +15,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
+import '@/app/hub/styles/hub-tokens.scss';
 import type {
   HubAgencyAssigneeOption,
   HubAuditLogEntry,
@@ -93,7 +94,7 @@ function ActivePortalMiniArc({
         cy={ARC_SIZE / 2}
         r={ARC_RADIUS}
         fill="none"
-        stroke="rgba(255, 255, 255, 0.14)"
+        stroke="#e5e7eb"
         strokeWidth={ARC_STROKE}
       />
       <circle
@@ -101,13 +102,93 @@ function ActivePortalMiniArc({
         cy={ARC_SIZE / 2}
         r={ARC_RADIUS}
         fill="none"
-        stroke="#10b981"
+        stroke="#4f46e5"
         strokeWidth={ARC_STROKE}
         strokeLinecap="round"
         strokeDasharray={ARC_CIRCUMFERENCE}
         strokeDashoffset={dashOffset}
         transform={`rotate(-90 ${ARC_SIZE / 2} ${ARC_SIZE / 2})`}
       />
+    </svg>
+  );
+}
+
+function PortalsScorecardIcon(): React.ReactElement {
+  return (
+    <svg
+      width={16}
+      height={16}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x={3} y={3} width={7} height={7} rx={1.5} />
+      <rect x={14} y={3} width={7} height={7} rx={1.5} />
+      <rect x={3} y={14} width={7} height={7} rx={1.5} />
+      <rect x={14} y={14} width={7} height={7} rx={1.5} />
+    </svg>
+  );
+}
+
+function SeatsScorecardIcon(): React.ReactElement {
+  return (
+    <svg
+      width={16}
+      height={16}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx={9} cy={7} r={4} />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
+
+function ChannelsScorecardIcon(): React.ReactElement {
+  return (
+    <svg
+      width={16}
+      height={16}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+function ShieldScorecardIcon(): React.ReactElement {
+  return (
+    <svg
+      width={16}
+      height={16}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="M12 8v4" />
+      <path d="M12 16h.01" />
     </svg>
   );
 }
@@ -282,148 +363,207 @@ export function ClientHubShell({
   }, [projects, escalations, incidents]);
 
   const hasGovernanceAlert = metrics.governanceTotal > 0;
+  const isGovernanceCritical = metrics.openEscCount > 0;
   const governanceTargetTab: ClientHubTabId =
     metrics.openEscCount === 0 && metrics.unreviewedDlpCount > 0 ? 'dlp' : 'escalations';
+  const clientSeatPct =
+    metrics.provisionedSeats > 0
+      ? Math.round((metrics.clientSeats / metrics.provisionedSeats) * 100)
+      : 0;
+  const governanceHealthPct = hasGovernanceAlert
+    ? Math.max(18, 100 - Math.min(82, metrics.governanceTotal * 12))
+    : 100;
 
   return (
-    <div className={styles.workspace}>
-      <section className={styles.heroBand} aria-label="Client Hub Executive Overview">
-        <div className={styles.heroTopRow}>
-          <div className={styles.heroCopy}>
-            <h1 className={styles.heroTitle}>Client Hub Control Center</h1>
-            <p className={styles.heroSubtitle}>
-              Portfolio oversight for client portals, live channel messaging, SLA escalations,
-              DLP compliance, and audit trails.
-            </p>
-          </div>
+    <div className={styles.workspace} data-client-hub-workspace="true">
+      <header className={styles.headerRail} aria-label="Client Hub Executive Overview">
+        <div className={styles.headerCopy}>
+          <h1 className={styles.title}>Client Hub Control Center</h1>
+          <p className={styles.subtitle}>
+            Portfolio oversight for client portals, live channel messaging, SLA escalations,
+            DLP compliance, and audit trails.
+          </p>
+        </div>
 
-          <div className={styles.heroActions}>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.auditJumpBtn}
+            onClick={() => handleSelectTab('audit')}
+          >
+            <AuditTrailIcon />
+            <span>Audit Trail</span>
+          </button>
+
+          {isSuperAdmin && (
             <button
               type="button"
-              className={styles.auditJumpBtn}
-              onClick={() => handleSelectTab('audit')}
+              className={styles.wizardBtn}
+              onClick={() => setWizardOpen(true)}
             >
-              <AuditTrailIcon />
-              <span>Audit Trail</span>
+              <PlusIcon />
+              <span>Provision New Hub</span>
             </button>
+          )}
+        </div>
+      </header>
 
-            {isSuperAdmin && (
-              <button
-                type="button"
-                className={styles.wizardBtn}
-                onClick={() => setWizardOpen(true)}
-              >
-                <PlusIcon />
-                <span>Provision New Hub</span>
-              </button>
-            )}
+      <section className={styles.scorecardStrip} aria-label="Control Center telemetry metrics">
+        <button
+          type="button"
+          className={`${styles.scorecard} ${styles.scorecardIndigo}`}
+          onClick={() => handleSelectTab('projects')}
+        >
+          <div className={styles.scorecardTop}>
+            <span className={styles.scorecardLabel}>Active Portals</span>
+            <span className={`${styles.scorecardIconChip} ${styles.iconChipIndigo}`}>
+              <PortalsScorecardIcon />
+            </span>
           </div>
-        </div>
+          <div className={styles.scorecardValueRow}>
+            <strong className={styles.scorecardValue}>
+              {metrics.activeHubs.toLocaleString('en-IN')} /{' '}
+              {projects.length.toLocaleString('en-IN')}
+            </strong>
+            <ActivePortalMiniArc
+              activeCount={metrics.activeHubs}
+              totalCount={projects.length}
+            />
+          </div>
+          <span className={styles.scorecardSubtext}>
+            {projects.length.toLocaleString('en-IN')} total client workspaces
+          </span>
+        </button>
 
-        <div className={styles.telemetryStrip} aria-label="Control Center telemetry metrics">
-          <button
-            type="button"
-            className={styles.telemetryCell}
-            onClick={() => handleSelectTab('projects')}
-          >
-            <span className={styles.telemetryLabelRow}>
-              <span className={styles.emeraldDot} aria-hidden="true" />
-              <span className={styles.telemetryLabel}>Active Portals</span>
+        <button
+          type="button"
+          className={`${styles.scorecard} ${styles.scorecardEmerald}`}
+          onClick={() => handleSelectTab('projects')}
+        >
+          <div className={styles.scorecardTop}>
+            <span className={styles.scorecardLabel}>Provisioned Seats</span>
+            <span className={`${styles.scorecardIconChip} ${styles.iconChipEmerald}`}>
+              <SeatsScorecardIcon />
             </span>
-            <div className={styles.telemetryValueRow}>
-              <strong className={styles.telemetryValue}>
-                {metrics.activeHubs.toLocaleString('en-IN')} /{' '}
-                {projects.length.toLocaleString('en-IN')}
-              </strong>
-              <ActivePortalMiniArc
-                activeCount={metrics.activeHubs}
-                totalCount={projects.length}
+          </div>
+          <div className={styles.scorecardValueRow}>
+            <strong className={styles.scorecardValue}>
+              {metrics.provisionedSeats.toLocaleString('en-IN')}
+            </strong>
+          </div>
+          <div className={styles.ratioTrack} aria-hidden="true">
+            <div
+              className={styles.ratioFillEmerald}
+              style={{ width: `${clientSeatPct}%` }}
+            />
+          </div>
+          <span className={styles.scorecardSubtext}>
+            {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
+            {metrics.staffSeats.toLocaleString('en-IN')} staff
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`${styles.scorecard} ${styles.scorecardTeal}`}
+          onClick={() => handleSelectTab('chat')}
+        >
+          <div className={styles.scorecardTop}>
+            <span className={styles.scorecardLabelWithDot}>
+              <span
+                className={`${styles.tealDot} ${
+                  metrics.unreadThreads > 0 ? styles.tealDotPulse : ''
+                }`}
+                aria-hidden="true"
               />
-            </div>
-            <span className={styles.telemetrySubtext}>
-              {projects.length.toLocaleString('en-IN')} total client workspaces
+              <span className={styles.scorecardLabel}>Unread Channels</span>
             </span>
-          </button>
-
-          <button
-            type="button"
-            className={styles.telemetryCell}
-            onClick={() => handleSelectTab('projects')}
-          >
-            <span className={styles.telemetryLabelRow}>
-              <span className={styles.telemetryLabel}>Provisioned Seats</span>
+            <span className={`${styles.scorecardIconChip} ${styles.iconChipTeal}`}>
+              <ChannelsScorecardIcon />
             </span>
-            <div className={styles.telemetryValueRow}>
-              <strong className={styles.telemetryValue}>
-                {metrics.provisionedSeats.toLocaleString('en-IN')}
-              </strong>
-            </div>
-            <span className={styles.telemetrySubtext}>
-              {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
-              {metrics.staffSeats.toLocaleString('en-IN')} staff
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={styles.telemetryCell}
-            onClick={() => handleSelectTab('chat')}
-          >
-            <span className={styles.telemetryLabelRow}>
-              {metrics.unreadThreads > 0 && (
-                <span className={styles.crimsonDot} aria-hidden="true" />
-              )}
-              <span className={styles.telemetryLabel}>Unread Threads</span>
-            </span>
-            <div className={styles.telemetryValueRow}>
-              <strong
-                className={`${styles.telemetryValue} ${
-                  metrics.unreadThreads > 0 ? styles.telemetryValueAlert : ''
-                }`}
-              >
-                {metrics.unreadThreads.toLocaleString('en-IN')}
-              </strong>
-            </div>
-            <span
-              className={`${styles.telemetrySubtext} ${
-                metrics.unreadThreads > 0 ? styles.telemetrySubtextAlert : ''
+          </div>
+          <div className={styles.scorecardValueRow}>
+            <strong
+              className={`${styles.scorecardValue} ${
+                metrics.unreadThreads > 0 ? styles.scorecardValueTeal : ''
               }`}
             >
-              {metrics.unreadThreads > 0 ? 'Awaiting agency reply' : 'All channels clear'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={styles.telemetryCell}
-            onClick={() => handleSelectTab(governanceTargetTab)}
+              {metrics.unreadThreads.toLocaleString('en-IN')}
+            </strong>
+          </div>
+          <span
+            className={`${styles.scorecardSubtext} ${
+              metrics.unreadThreads > 0 ? styles.scorecardSubtextTeal : ''
+            }`}
           >
-            <span className={styles.telemetryLabelRow}>
-              {hasGovernanceAlert && (
-                <span className={styles.crimsonDot} aria-hidden="true" />
-              )}
-              <span className={styles.telemetryLabel}>SLA &amp; DLP Attention</span>
-            </span>
-            <div className={styles.telemetryValueRow}>
-              <strong
-                className={`${styles.telemetryValue} ${
-                  hasGovernanceAlert ? styles.telemetryValueAlert : ''
-                }`}
-              >
-                {metrics.governanceTotal.toLocaleString('en-IN')}
-              </strong>
-            </div>
+            {metrics.unreadThreads > 0 ? 'Awaiting agency reply' : 'All channels clear'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`${styles.scorecard} ${
+            isGovernanceCritical
+              ? styles.scorecardCrimson
+              : hasGovernanceAlert
+                ? styles.scorecardAmber
+                : styles.scorecardEmerald
+          }`}
+          onClick={() => handleSelectTab(governanceTargetTab)}
+        >
+          <div className={styles.scorecardTop}>
+            <span className={styles.scorecardLabel}>SLA &amp; DLP Queue</span>
             <span
-              className={`${styles.telemetrySubtext} ${
-                hasGovernanceAlert ? styles.telemetrySubtextAlert : styles.telemetrySubtextClear
+              className={`${styles.scorecardIconChip} ${
+                isGovernanceCritical
+                  ? styles.iconChipCrimson
+                  : hasGovernanceAlert
+                    ? styles.iconChipAmber
+                    : styles.iconChipEmerald
               }`}
             >
-              {hasGovernanceAlert
-                ? `${metrics.openEscCount.toLocaleString('en-IN')} esc · ${metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP`
-                : 'All clear'}
+              <ShieldScorecardIcon />
             </span>
-          </button>
-        </div>
+          </div>
+          <div className={styles.scorecardValueRow}>
+            <strong
+              className={`${styles.scorecardValue} ${
+                isGovernanceCritical
+                  ? styles.scorecardValueCrimson
+                  : hasGovernanceAlert
+                    ? styles.scorecardValueAmber
+                    : ''
+              }`}
+            >
+              {metrics.governanceTotal.toLocaleString('en-IN')}
+            </strong>
+          </div>
+          <div className={styles.ratioTrack} aria-hidden="true">
+            <div
+              className={
+                isGovernanceCritical
+                  ? styles.ratioFillCrimson
+                  : hasGovernanceAlert
+                    ? styles.ratioFillAmber
+                    : styles.ratioFillEmerald
+              }
+              style={{ width: `${governanceHealthPct}%` }}
+            />
+          </div>
+          <span
+            className={`${styles.scorecardSubtext} ${
+              isGovernanceCritical
+                ? styles.scorecardSubtextCrimson
+                : hasGovernanceAlert
+                  ? styles.scorecardSubtextAmber
+                  : styles.scorecardSubtextClear
+            }`}
+          >
+            {hasGovernanceAlert
+              ? `${metrics.openEscCount.toLocaleString('en-IN')} esc · ${metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP`
+              : 'All clear'}
+          </span>
+        </button>
       </section>
 
       <div className={styles.directorySurface}>

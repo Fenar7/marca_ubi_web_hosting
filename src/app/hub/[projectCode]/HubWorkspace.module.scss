@@ -1,10 +1,10 @@
 .workspaceShell {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   height: 100vh;
   overflow: hidden;
-  background-color: var(--hub-canvas-bg, #f5f5f3);
-  color: var(--hub-ink-primary, #111111);
+  background-color: var(--ch-canvas, #f8f9fb);
+  color: var(--ch-ink, #111827);
 
   @media (max-width: 960px) {
     grid-template-columns: minmax(0, 1fr);
@@ -12,10 +12,10 @@
 }
 
 .workspaceWithDrawer {
-  grid-template-columns: 280px minmax(0, 1fr) 380px;
+  grid-template-columns: 240px minmax(0, 1fr) 380px;
 
   @media (max-width: 1200px) {
-    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
   }
 
   @media (max-width: 960px) {
@@ -24,8 +24,9 @@
 }
 
 .leftRailWrapper {
-  border-right: 1px solid #e4e4e0;
-  background-color: #ffffff;
+  border-right: 1px solid var(--ch-rail-border, rgba(255, 255, 255, 0.08));
+  background-color: var(--ch-rail-bg, #181920);
+  color: var(--ch-rail-ink, #f4f5f7);
   height: 100%;
   overflow-y: auto;
 
@@ -50,12 +51,12 @@
   flex-direction: column;
   height: 100%;
   min-width: 0;
-  background-color: #f5f5f3;
+  background-color: var(--ch-canvas, #f8f9fb);
 }
 
 .stageHeader {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e4e4e0;
+  background-color: var(--ch-surface, #ffffff);
+  border-bottom: 1px solid var(--ch-border, #e5e7eb);
   padding: 12px 20px;
   display: flex;
   flex-wrap: wrap;
@@ -94,13 +95,13 @@
   font-family: var(--font-hub-display), sans-serif;
   font-size: 17px;
   font-weight: 600;
-  color: #111111;
+  color: var(--ch-ink, #111827);
 }
 
 .channelSub {
   margin: 2px 0 0;
   font-size: 12.5px;
-  color: #454542;
+  color: var(--ch-ink-secondary, #4b5563);
 }
 
 .headerControls {
@@ -150,13 +151,13 @@
 }
 
 .modeBtnActive {
-  background-color: #111111;
-  border-color: #111111;
+  background-color: var(--ch-rail-bg, #181920);
+  border-color: var(--ch-rail-bg, #181920);
   color: #ffffff;
 
   &:hover {
-    background-color: #ea002a;
-    border-color: #ea002a;
+    background-color: var(--ch-crimson, #ea002a);
+    border-color: var(--ch-crimson, #ea002a);
   }
 }
 
