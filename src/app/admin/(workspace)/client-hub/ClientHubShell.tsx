@@ -21,12 +21,29 @@ import type {
   HubDlpWhitelistItem,
   HubEscalationItem,
 } from '@/types/client-hub';
-import { AuditLogTab } from './components/AuditLogTab';
-import { DlpComplianceTab } from './components/DlpComplianceTab';
-import { LiveChatMirrorTab } from './components/LiveChatMirrorTab';
 import { ProjectHubsTab } from './components/ProjectHubsTab';
-import { SlaEscalationsTab } from './components/SlaEscalationsTab';
 import styles from './ClientHub.module.scss';
+
+function TabPanelSkeleton(): React.ReactElement {
+  return <div className={styles.skeletonBody} aria-busy="true" aria-label="Loading tab content" />;
+}
+
+const LiveChatMirrorTab = dynamic(
+  () => import('./components/LiveChatMirrorTab').then((mod) => mod.LiveChatMirrorTab),
+  { ssr: false, loading: () => <TabPanelSkeleton /> }
+);
+const SlaEscalationsTab = dynamic(
+  () => import('./components/SlaEscalationsTab').then((mod) => mod.SlaEscalationsTab),
+  { ssr: false, loading: () => <TabPanelSkeleton /> }
+);
+const DlpComplianceTab = dynamic(
+  () => import('./components/DlpComplianceTab').then((mod) => mod.DlpComplianceTab),
+  { ssr: false, loading: () => <TabPanelSkeleton /> }
+);
+const AuditLogTab = dynamic(
+  () => import('./components/AuditLogTab').then((mod) => mod.AuditLogTab),
+  { ssr: false, loading: () => <TabPanelSkeleton /> }
+);
 
 const ClientHubGuidedWizardModal = dynamic(
   () =>
@@ -93,9 +110,29 @@ export function ClientHubShell({
       params.set('tab', nextTab);
       if (nextWorkId) params.set('workId', nextWorkId);
       if (nextChannelId && nextTab === 'chat') params.set('channelId', nextChannelId);
-      router.replace(`/admin/client-hub?${params.toString()}`, { scroll: false });
+      const nextUrl = `/admin/client-hub?${params.toString()}`;
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', nextUrl);
+      }
     },
-    [router]
+    []
+  );
+
+  const handleSelectProject = useCallback(
+    (workId: string) => {
+      setSelectedWorkId(workId);
+      setSelectedChannelId(null);
+      syncUrl('chat', workId, null);
+    },
+    [syncUrl]
+  );
+
+  const handleSelectChannel = useCallback(
+    (channelId: string | null) => {
+      setSelectedChannelId(channelId);
+      syncUrl('chat', selectedWorkId, channelId);
+    },
+    [selectedWorkId, syncUrl]
   );
 
   const handleSelectTab = useCallback(
@@ -261,15 +298,8 @@ export function ClientHubShell({
             currentUserId={currentUserId}
             currentUserRole={currentUserRole}
             renderedAtMs={renderedAtMs}
-            onSelectProject={(workId) => {
-              setSelectedWorkId(workId);
-              setSelectedChannelId(null);
-              syncUrl('chat', workId, null);
-            }}
-            onSelectChannel={(channelId) => {
-              setSelectedChannelId(channelId);
-              syncUrl('chat', selectedWorkId, channelId);
-            }}
+            onSelectProject={handleSelectProject}
+            onSelectChannel={handleSelectChannel}
           />
         )}
 

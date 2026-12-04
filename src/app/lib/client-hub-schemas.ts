@@ -601,7 +601,7 @@ export const removeDlpWhitelistSchema = z.object({
 });
 
 export const auditLogFilterSchema = z.object({
-  workId: uuidField('Work ID'),
+  workId: uuidField('Work ID').optional(),
   eventType: z.string().trim().min(1).max(64).optional(),
   limit: z.number().int().min(1).max(200).default(50),
   offset: z.number().int().min(0).max(5000).default(0),

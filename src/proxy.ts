@@ -292,7 +292,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       rawRole === 'admin' ||
       ROUTE_TAB_MAP.some((rule) => isTabPermittedForClaims(rule.tabKey, rawRole, userAllowedTabs));
 
-    if (queryError === 'unauthorized_role_access' || !hasAnyCrmTab) {
+    if (
+      queryError === 'unauthorized_role_access' ||
+      queryError === 'account_suspended' ||
+      !hasAnyCrmTab
+    ) {
       return supabaseResponse;
     }
 

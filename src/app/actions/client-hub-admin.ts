@@ -15,7 +15,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/app/lib/supabase/server';
+import { createClient, getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { getAdminClient } from '@/app/lib/supabase/admin';
 import { checkRateLimit, recordFailedAttempt } from '@/app/lib/auth-rate-limit';
 import {
@@ -1099,9 +1099,10 @@ export async function reactivateHubMemberAction(
 }
 
 /**
- * Queries `hub_audit_logs` for a project with role-scoped visibility:
- * Super Admins (`admin`) see all entries; active Project Managers (`sales_manager`)
- * see only `confidential_scope = 'standard'` entries for works they actively manage.
+ * Queries `hub_audit_logs` for a project (or global timeline when `workId` is omitted)
+ * with role-scoped visibility: Super Admins (`admin`) see all entries; active Project
+ * Managers (`sales_manager`) see only `confidential_scope = 'standard'` entries for
+ * works they actively manage. Uses `getCachedCallerProfile()` to avoid duplicate auth/profile lookups.
  */
 export async function getHubAuditTimelineAction(
   rawInput: unknown
@@ -1115,22 +1116,11 @@ export async function getHubAuditTimelineAction(
     };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authErr,
-  } = await supabase.auth.getUser();
+  const { user, profile: callerProfile, error: profErr } = await getCachedCallerProfile();
 
-  if (authErr || !user) {
+  if (!user) {
     return { success: false, code: 'UNAUTHORIZED', error: 'Authentication required.' };
   }
-
-  const adminClient = getAdminClient();
-  const { data: callerProfile, error: profErr } = await adminClient
-    .from('profiles')
-    .select('id, role, status, account_domain')
-    .eq('id', user.id)
-    .maybeSingle();
 
   if (
     profErr ||
@@ -1146,27 +1136,47 @@ export async function getHubAuditTimelineAction(
     };
   }
 
+  const adminClient = getAdminClient();
   const { workId, eventType, limit, offset } = parsed.data;
   const isSuperAdmin = callerProfile.role === 'admin';
 
+  let managedWorkIds: string[] | null = null;
   if (!isSuperAdmin) {
-    const { data: pmSeat } = await adminClient
-      .from('work_members')
-      .select('id, expires_at')
-      .eq('work_id', workId)
-      .eq('user_id', callerProfile.id)
-      .eq('member_role', 'manager')
-      .eq('status', 'active')
-      .maybeSingle();
+    if (workId) {
+      const { data: pmSeat } = await adminClient
+        .from('work_members')
+        .select('id, expires_at')
+        .eq('work_id', workId)
+        .eq('user_id', callerProfile.id)
+        .eq('member_role', 'manager')
+        .eq('status', 'active')
+        .maybeSingle();
 
-    const isExpired =
-      pmSeat?.expires_at && new Date(String(pmSeat.expires_at)).getTime() <= Date.now();
-    if (!pmSeat || isExpired) {
-      return {
-        success: false,
-        code: 'FORBIDDEN',
-        error: 'Project Managers may only inspect audit logs for works they actively manage.',
-      };
+      const isExpired =
+        pmSeat?.expires_at && new Date(String(pmSeat.expires_at)).getTime() <= Date.now();
+      if (!pmSeat || isExpired) {
+        return {
+          success: false,
+          code: 'FORBIDDEN',
+          error: 'Project Managers may only inspect audit logs for works they actively manage.',
+        };
+      }
+    } else {
+      const { data: pmSeats } = await adminClient
+        .from('work_members')
+        .select('work_id, expires_at')
+        .eq('user_id', callerProfile.id)
+        .eq('member_role', 'manager')
+        .eq('status', 'active');
+
+      const nowMs = Date.now();
+      managedWorkIds = (pmSeats ?? [])
+        .filter((s) => !s.expires_at || new Date(String(s.expires_at)).getTime() > nowMs)
+        .map((s) => String(s.work_id));
+
+      if (managedWorkIds.length === 0) {
+        return { success: true, data: [] };
+      }
     }
   }
 
@@ -1175,9 +1185,14 @@ export async function getHubAuditTimelineAction(
     .select(
       'id, work_id, actor_id, event_type, target_type, target_id, confidential_scope, metadata, created_at, profiles(full_name)'
     )
-    .eq('work_id', workId)
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
+
+  if (workId) {
+    query = query.eq('work_id', workId);
+  } else if (managedWorkIds !== null) {
+    query = query.in('work_id', managedWorkIds);
+  }
 
   if (!isSuperAdmin) {
     query = query.eq('confidential_scope', 'standard');

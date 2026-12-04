@@ -12,7 +12,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { createClient } from '@/app/lib/supabase/server';
+import { createClient, getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { getAdminClient } from '@/app/lib/supabase/admin';
 import {
   markChannelReadSchema,
@@ -95,28 +95,18 @@ interface ProjectMembersForProvisioningData {
 }
 
 /**
- * Verifies that the caller is an active `internal_crm` user and returns their canonical profile.
+ * Verifies that the caller is an active `internal_crm` user using request-scoped `getCachedCallerProfile()`
+ * to deduplicate `auth.getUser()` + `public.profiles` queries across SSR and Server Actions.
  */
 async function resolveActiveCaller(): Promise<{
   supabase: Awaited<ReturnType<typeof createClient>>;
   actor: ControlCenterActor;
 }> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authErr,
-  } = await supabase.auth.getUser();
+  const { supabase, user, profile, error: profErr } = await getCachedCallerProfile();
 
-  if (authErr || !user) {
+  if (!user) {
     throw new Error('UNAUTHORIZED: Authentication required.');
   }
-
-  const adminClient = getAdminClient();
-  const { data: profile, error: profErr } = await adminClient
-    .from('profiles')
-    .select('id, role, status, account_domain, full_name')
-    .eq('id', user.id)
-    .maybeSingle();
 
   if (profErr || !profile || profile.status !== 'active') {
     throw new Error('FORBIDDEN: Account is inactive or suspended.');
@@ -318,16 +308,19 @@ export async function loadControlCenterTabDataAction(): Promise<
     )
     .is('archived_at', null)
     .eq('is_sample', false)
-    .order('updated_at', { ascending: false });
+    .order('updated_at', { ascending: false })
+    .limit(2000);
 
   let safeProjectsQuery = adminClient
     .from('hub_projects_safe')
-    .select('work_id, can_see_full_team_names, dlp_client_mode, hub_enabled, hub_enabled_at');
+    .select('work_id, can_see_full_team_names, dlp_client_mode, hub_enabled, hub_enabled_at')
+    .limit(2000);
 
   let membersQuery = adminClient
     .from('work_members')
     .select('work_id, member_role, status, expires_at')
-    .eq('status', 'active');
+    .eq('status', 'active')
+    .limit(2000);
 
   let whitelistQuery = adminClient
     .from('hub_dlp_whitelist')
@@ -368,11 +361,30 @@ export async function loadControlCenterTabDataAction(): Promise<
       .select('id, full_name, email, role, avatar_url')
       .eq('account_domain', 'internal_crm')
       .eq('status', 'active')
-      .order('full_name', { ascending: true }),
+      .order('full_name', { ascending: true })
+      .limit(2000),
   ]);
 
   if (worksRes.error) {
     return { success: false, code: 'INTERNAL_ERROR', error: worksRes.error.message };
+  }
+  if (safeProjectsRes.error) {
+    console.error('[loadControlCenterTabDataAction] safeProjectsRes error:', safeProjectsRes.error.message);
+  }
+  if (membersRes.error) {
+    console.error('[loadControlCenterTabDataAction] membersRes error:', membersRes.error.message);
+  }
+  if (escalationsRes.error) {
+    console.error('[loadControlCenterTabDataAction] escalationsRes error:', escalationsRes.error.message);
+  }
+  if (incidentsRes.error) {
+    console.error('[loadControlCenterTabDataAction] incidentsRes error:', incidentsRes.error.message);
+  }
+  if (whitelistRes.error) {
+    console.error('[loadControlCenterTabDataAction] whitelistRes error:', whitelistRes.error.message);
+  }
+  if (assigneesRes.error) {
+    console.error('[loadControlCenterTabDataAction] assigneesRes error:', assigneesRes.error.message);
   }
 
   const safeMap = new Map<
@@ -491,7 +503,9 @@ export async function loadControlCenterTabDataAction(): Promise<
         .select('work_id, channel_id, sender_id, created_at')
         .in('work_id', activeHubWorkIds)
         .in('sender_role_snapshot', ['client_primary', 'client_stakeholder'])
-        .is('deleted_at', null),
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false })
+        .limit(5000),
     ]);
 
     const visibleChannelIds = new Set(

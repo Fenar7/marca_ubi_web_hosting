@@ -65,11 +65,13 @@ async function ClientHubDataLoader({
 }): Promise<React.ReactElement> {
   const validWorkId = UUID_REGEX.test(requestedWorkId) ? requestedWorkId : '';
 
-  const [tabRes, preloadedAuditRes] = await Promise.all([
+  const [tabRes, auditRes] = await Promise.all([
     loadControlCenterTabDataAction(),
-    validWorkId
-      ? getHubAuditTimelineAction({ workId: validWorkId, limit: 50, offset: 0 })
-      : Promise.resolve(null),
+    getHubAuditTimelineAction({
+      workId: validWorkId || undefined,
+      limit: 50,
+      offset: 0,
+    }),
   ]);
 
   if (!tabRes.success || !tabRes.data) {
@@ -85,20 +87,8 @@ async function ClientHubDataLoader({
 
   const { projects, escalations, incidents, whitelist, assignees } = tabRes.data;
   const effectiveWorkId = validWorkId || projects[0]?.work_id || '';
-
-  let initialAuditEntries: HubAuditLogEntry[] = [];
-  if (preloadedAuditRes?.success && preloadedAuditRes.data) {
-    initialAuditEntries = preloadedAuditRes.data;
-  } else if (effectiveWorkId) {
-    const auditRes = await getHubAuditTimelineAction({
-      workId: effectiveWorkId,
-      limit: 50,
-      offset: 0,
-    });
-    if (auditRes.success && auditRes.data) {
-      initialAuditEntries = auditRes.data;
-    }
-  }
+  const initialAuditEntries: HubAuditLogEntry[] =
+    auditRes.success && auditRes.data ? auditRes.data : [];
 
   const renderedAtMs = Date.parse(new Date().toISOString());
 
@@ -124,8 +114,11 @@ export default async function ClientHubPage({
   searchParams,
 }: ClientHubPageProps): Promise<React.ReactElement> {
   const { user, profile } = await getCachedCallerProfile();
-  if (!user || !profile || profile.status !== 'active') {
+  if (!user) {
     redirect('/admin/login?next=%2Fadmin%2Fclient-hub');
+  }
+  if (!profile || profile.status !== 'active') {
+    redirect('/admin/login?error=account_suspended');
   }
 
   if (

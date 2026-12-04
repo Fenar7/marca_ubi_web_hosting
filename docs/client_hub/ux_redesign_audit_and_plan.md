@@ -116,3 +116,17 @@ The Client Hub backend (`client-hub-admin.ts`, `client-hub-escalations.ts`, `cli
   - Works Hub column/filter, dedicated `Client Hub` panel + `/hub/[projectCode]` link on project detail, My Desk briefs & completed Drive links.
 - **Sprint UX-3 (`/hub/*` Client Portal Polish + Full Verification)**:
   - `HubWelcomeBanner`, `/hub/unavailable` & `/hub/revoked` loop fix, Escalations header/rail fix, permission badges, unread tracking, `HubRightDrawer` parity, `npx tsc --noEmit`, `npm run lint`, `npm run build`, and Playwright R-35 click-through smoke suite.
+
+---
+
+## 6. Post-Migration Performance & Redirect-Loop Hardening
+
+Following the initial Sprint UX-1 through UX-3 rollout, a targeted hardening pass resolved PostgREST schema cache staleness, redundant auth/profile round-trips, and redirect loops:
+
+1. **Auth & Caller Profile Deduplication (`getCachedCallerProfile()`)**: Memoized per-request caller profile resolution via React `cache()` so nested Server Components and Server Actions reuse the authenticated profile without duplicate `profiles` queries.
+2. **Parallel Audit & Tab Data Fetching**: Refactored `/admin/client-hub` initial load and audit timeline queries to execute independent Supabase reads in parallel (`Promise.all`), eliminating sequential server waterfalls.
+3. **URL Sync Without Soft-Navigation Re-Fetches (`window.history.replaceState`)**: Tab and filter state updates in the Control Center synchronize query parameters via `window.history.replaceState` instead of `router.replace`, preventing unnecessary RSC payload re-fetches on every tab click.
+4. **Dynamic Tab Code-Splitting**: Lazy-loaded heavy Control Center sub-tabs (`Live Chat & Mirror`, `SLA Escalations`, `DLP Compliance`, `Activity & Audit Log`, and the Guided Wizard / Provisioning Drawer) via `next/dynamic` so initial `/admin/client-hub` hydration ships only the active tab bundle.
+5. **Bounded Queries**: Enforced explicit `.limit(...)` / cursor pagination bounds on Control Center project lists, audit timelines, DLP logs, and notification feeds to prevent unbounded table scans as workspace volume grows.
+6. **PostgREST Schema Cache Reload (`NOTIFY pgrst, 'reload schema'`)**: Added explicit schema reload notification after migration DDL changes so newly added columns (`can_see_full_team_names`) and RPCs (`get_admin_hub_notification_counts`) are immediately visible to PostgREST without stale-cache 400/404 errors.
+7. **Suspended Account Redirect-Loop Guard (`src/proxy.ts`)**: Extended `isAdminAuthRoute` in `src/proxy.ts` to allow `queryError === 'account_suspended'` alongside `queryError === 'unauthorized_role_access'`, ensuring suspended or inactive staff redirected to `/admin/login?error=account_suspended` remain on the login page instead of bouncing back into `/admin`.

@@ -124,11 +124,13 @@ export function LiveChatMirrorTab({
           setMessages(res.data.messages);
         }
 
-        onSelectChannel(targetChannel.id);
+        if (targetChannel.id !== selectedChannelId) {
+          onSelectChannel(targetChannel.id);
+        }
         void markHubChannelReadAction({ workId, channelId: targetChannel.id });
       });
     },
-    [onSelectChannel]
+    [onSelectChannel, selectedChannelId]
   );
 
   useEffect(() => {

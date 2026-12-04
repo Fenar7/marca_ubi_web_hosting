@@ -52,6 +52,10 @@ export function ProjectHubsTab({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const isPendingRef = useRef(isPending);
+  useEffect(() => {
+    isPendingRef.current = isPending;
+  }, [isPending]);
   const killSwitchDialogRef = useRef<HTMLDivElement | null>(null);
   const killSwitchCancelRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -65,7 +69,7 @@ export function ProjectHubsTab({
 
     function handleKeyDown(e: KeyboardEvent): void {
       if (e.key === 'Escape') {
-        if (!isPending) {
+        if (!isPendingRef.current) {
           e.preventDefault();
           setKillSwitchTarget(null);
         }
@@ -107,7 +111,7 @@ export function ProjectHubsTab({
       document.removeEventListener('keydown', handleKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [killSwitchTarget, isPending]);
+  }, [killSwitchTarget]);
 
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

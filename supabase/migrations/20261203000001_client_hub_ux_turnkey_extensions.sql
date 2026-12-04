@@ -482,3 +482,5 @@ REVOKE ALL ON FUNCTION public.get_hub_channel_unread_counts(UUID, UUID) FROM PUB
 GRANT EXECUTE ON FUNCTION public.get_hub_channel_unread_counts(UUID, UUID) TO authenticated, service_role;
 
 COMMIT;
+
+NOTIFY pgrst, 'reload schema';
