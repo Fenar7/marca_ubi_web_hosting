@@ -39,6 +39,7 @@ const VALID_SECTIONS: ReadonlySet<ClientHubDetailSection> = new Set([
   'chat',
   'milestones',
   'governance',
+  'audit',
 ]);
 
 interface ClientHubDetailPageProps {

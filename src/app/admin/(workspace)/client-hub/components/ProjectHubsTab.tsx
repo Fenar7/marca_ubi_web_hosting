@@ -2,48 +2,50 @@
 
 /**
  * @file ProjectHubsTab.tsx
- * @description Tab 1 of `/admin/client-hub`: V3 Asymmetric 62% / 38% (`1.45fr : 0.95fr`)
- *              Portal Card Grid + Obsidian-Capped Sticky Command Inspector. Features
- *              searchable/filterable project portal cards with keyboard navigation,
- *              live governance controls (`toggleClientHubAction`), focus-trapped Kill
- *              Switch confirmation modal, lazy client seat inspection via
- *              `loadProjectMembersForProvisioningAction`, and inline `AddClientUserModal`
- *              provisioning.
+ * @description Tab 1 of `/admin/client-hub`: V4 Full-Width Portfolio Index.
+ *              Supports searchable, filterable List (default) and Card Grid views
+ *              with Raycast project code pills, 32px radial progress rings,
+ *              live/locked portal status, DLP mode chips, semantic client avatar
+ *              stacks, channel & activity telemetry, conditional Notion-style
+ *              severity callouts, and direct links to `/admin/client-hub/[workId]`
+ *              and `/hub/[projectCode]`. Per-project governance and seat management
+ *              live exclusively on `/admin/client-hub/[workId]`.
  * @module admin/client-hub/components/ProjectHubsTab
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { toggleClientHubAction } from '@/app/actions/client-hub-admin';
-import { loadProjectMembersForProvisioningAction } from '@/app/actions/client-hub-control-center';
-import { AddClientUserModal } from '@/app/admin/components/client-hub/AddClientUserModal';
 import type {
   HubControlCenterProjectRow,
-  HubDlpClientMode,
-  WorkMemberRole,
-  WorkMemberStatus,
+  HubPortfolioUserAvatar,
 } from '@/types/client-hub';
+
+type DeliveryStage = HubControlCenterProjectRow['delivery_stage'];
+type HealthStatus = HubControlCenterProjectRow['health_status'];
 import styles from './ProjectHubsTab.module.scss';
 
-type ProjectFilterMode = 'all' | 'enabled' | 'disabled' | 'delivered';
-
-interface ClientSeatMember {
-  id: string;
-  user_id: string;
-  email: string | null;
-  full_name: string | null;
-  member_role: WorkMemberRole;
-  public_display_alias: string;
-  status: WorkMemberStatus;
-}
+type ProjectFilterMode = 'all' | 'live' | 'locked' | 'attention' | 'delivered';
+type PortfolioViewMode = 'list' | 'cards';
 
 export interface ProjectHubsTabProps {
   projects: HubControlCenterProjectRow[];
-  isSuperAdmin: boolean;
-  onJumpToChat: (workId: string) => void;
-  onDataMutated: () => void;
+  renderedAtMs?: number;
+  onJumpToChat?: (workId: string) => void;
 }
+
+const FILTER_OPTIONS: ReadonlyArray<{ id: ProjectFilterMode; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'live', label: 'Live' },
+  { id: 'locked', label: 'Locked' },
+  { id: 'attention', label: 'Needs Attention' },
+  { id: 'delivered', label: 'Delivered' },
+];
+
+const RING_SIZE = 32;
+const RING_STROKE = 3;
+const RING_RADIUS = (RING_SIZE - RING_STROKE * 2) / 2;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function SearchLineIcon(): React.ReactElement {
   return (
@@ -53,7 +55,7 @@ function SearchLineIcon(): React.ReactElement {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -64,57 +66,261 @@ function SearchLineIcon(): React.ReactElement {
   );
 }
 
-function getSeatInitials(label: string): string {
-  const parts = label.trim().split(/\s+/).filter(Boolean);
+function ListIcon(): React.ReactElement {
+  return (
+    <svg
+      width={15}
+      height={15}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    </svg>
+  );
+}
+
+function CardsGridIcon(): React.ReactElement {
+  return (
+    <svg
+      width={15}
+      height={15}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x={3} y={3} width={7} height={7} rx={1.5} />
+      <rect x={14} y={3} width={7} height={7} rx={1.5} />
+      <rect x={3} y={14} width={7} height={7} rx={1.5} />
+      <rect x={14} y={14} width={7} height={7} rx={1.5} />
+    </svg>
+  );
+}
+
+function getProgressStrokeColor(health: HealthStatus): string {
+  if (health === 'blocked') return '#ea002a';
+  if (health === 'at_risk') return '#b45309';
+  return '#065f46';
+}
+
+function formatHealthLabel(health: HealthStatus): {
+  label: string;
+  className: string;
+} {
+  if (health === 'blocked') {
+    return { label: 'Blocked', className: styles.healthBlocked };
+  }
+  if (health === 'at_risk') {
+    return { label: 'At Risk', className: styles.healthAtRisk };
+  }
+  return { label: 'On Track', className: styles.healthOnTrack };
+}
+
+function formatDeliveryStage(stage: DeliveryStage): string {
+  return String(stage)
+    .split('_')
+    .map((part: string) => (part.length > 0 ? `${part[0].toUpperCase()}${part.slice(1)}` : ''))
+    .join(' ');
+}
+
+function getAvatarInitials(user: HubPortfolioUserAvatar): string {
+  const source = (user.full_name || user.public_display_alias || 'CL').trim();
+  const parts = source.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'CL';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
 }
 
-function formatClientRole(role: WorkMemberRole): string {
-  if (role === 'client_primary') return 'Primary';
-  if (role === 'client_stakeholder') return 'Stakeholder';
-  return role.replace(/_/g, ' ');
+function getAvatarRoleClass(memberRole: string): string {
+  if (memberRole === 'client_primary') return styles.avatarPrimary;
+  if (memberRole === 'client_stakeholder') return styles.avatarStakeholder;
+  return styles.avatarStaff;
+}
+
+function formatRelativeActivity(isoTimestamp: string | null | undefined, nowMs: number): string {
+  if (!isoTimestamp) return 'No activity';
+  const parsed = Date.parse(isoTimestamp);
+  if (Number.isNaN(parsed)) return 'No activity';
+
+  const diffSeconds = Math.max(0, Math.floor((nowMs - parsed) / 1000));
+  if (diffSeconds < 60) return 'Just now';
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  if (diffMinutes < 60) return `${diffMinutes}m ago`;
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 30) return `${diffDays}d ago`;
+  const diffMonths = Math.floor(diffDays / 30);
+  return `${diffMonths}mo ago`;
+}
+
+function RadialProgressRing({
+  percent,
+  healthStatus,
+}: {
+  percent: number;
+  healthStatus: HealthStatus;
+}): React.ReactElement {
+  const clamped = Math.min(100, Math.max(0, Math.round(percent)));
+  const dashOffset = RING_CIRCUMFERENCE * (1 - clamped / 100);
+  const strokeColor = getProgressStrokeColor(healthStatus);
+
+  return (
+    <div className={styles.progressCol}>
+      <div className={styles.ringWrap} aria-hidden="true">
+        <svg
+          width={RING_SIZE}
+          height={RING_SIZE}
+          viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+          className={styles.ringSvg}
+        >
+          <circle
+            cx={RING_SIZE / 2}
+            cy={RING_SIZE / 2}
+            r={RING_RADIUS}
+            fill="none"
+            stroke="#e7e7e4"
+            strokeWidth={RING_STROKE}
+          />
+          <circle
+            cx={RING_SIZE / 2}
+            cy={RING_SIZE / 2}
+            r={RING_RADIUS}
+            fill="none"
+            stroke={strokeColor}
+            strokeWidth={RING_STROKE}
+            strokeLinecap="round"
+            strokeDasharray={RING_CIRCUMFERENCE}
+            strokeDashoffset={dashOffset}
+            transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
+          />
+        </svg>
+      </div>
+      <span className={styles.progressPct}>{clamped}%</span>
+    </div>
+  );
+}
+
+function ClientAvatarStack({
+  users,
+}: {
+  users: HubPortfolioUserAvatar[];
+}): React.ReactElement {
+  if (users.length === 0) {
+    return <span className={styles.noSeatsText}>No client seats</span>;
+  }
+
+  const visible = users.slice(0, 3);
+  const overflow = users.length - visible.length;
+
+  return (
+    <div className={styles.avatarStack} aria-label={`${users.length} client seat(s)`}>
+      {visible.map((user) => {
+        const displayLabel = user.full_name || user.public_display_alias || 'Client';
+        return (
+          <span
+            key={user.user_id}
+            className={`${styles.avatarCircle} ${getAvatarRoleClass(user.member_role)}`}
+            title={`${displayLabel} (${user.member_role.replace(/_/g, ' ')})`}
+          >
+            {getAvatarInitials(user)}
+          </span>
+        );
+      })}
+      {overflow > 0 && (
+        <span
+          className={`${styles.avatarCircle} ${styles.avatarOverflow}`}
+          title={`${overflow} more client seat(s)`}
+        >
+          +{overflow}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function SeverityCallout({
+  openEscalations,
+  unreviewedDlp,
+}: {
+  openEscalations: number;
+  unreviewedDlp: number;
+}): React.ReactElement | null {
+  if (openEscalations === 0 && unreviewedDlp === 0) return null;
+
+  const parts: string[] = [];
+  if (openEscalations > 0) parts.push(`${openEscalations} esc`);
+  if (unreviewedDlp > 0) parts.push(`${unreviewedDlp} DLP`);
+
+  const isCritical = openEscalations > 0;
+
+  return (
+    <span
+      className={`${styles.severityCallout} ${
+        isCritical ? styles.severityCritical : styles.severityWarning
+      }`}
+    >
+      {parts.join(' · ')}
+    </span>
+  );
+}
+
+function ProjectActions({ project }: { project: HubControlCenterProjectRow }): React.ReactElement {
+  return (
+    <>
+      <Link
+        href={`/admin/client-hub/${project.work_id}`}
+        className={styles.workspaceBtn}
+      >
+        <span>Open Workspace</span>
+        <span aria-hidden="true">→</span>
+      </Link>
+      <Link
+        href={`/hub/${project.project_code}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.portalBtn}
+      >
+        <span>Portal</span>
+        <span aria-hidden="true">↗</span>
+      </Link>
+    </>
+  );
 }
 
 export function ProjectHubsTab({
   projects,
-  isSuperAdmin,
-  onJumpToChat,
-  onDataMutated,
+  renderedAtMs,
 }: ProjectHubsTabProps): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<ProjectFilterMode>('all');
-  const [selectedWorkId, setSelectedWorkId] = useState<string | null>(
-    () => projects[0]?.work_id ?? null
-  );
-  const [killSwitchTarget, setKillSwitchTarget] = useState<HubControlCenterProjectRow | null>(null);
-  const [addUserModalOpen, setAddUserModalOpen] = useState(false);
-
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  const [clientMembers, setClientMembers] = useState<ClientSeatMember[]>([]);
-  const [membersLoading, setMembersLoading] = useState(false);
-  const [membersError, setMembersError] = useState<string | null>(null);
-  const [membersReloadKey, setMembersReloadKey] = useState(0);
-
-  const isPendingRef = useRef(isPending);
-  useEffect(() => {
-    isPendingRef.current = isPending;
-  }, [isPending]);
-
-  const killSwitchDialogRef = useRef<HTMLDivElement | null>(null);
-  const killSwitchCancelRef = useRef<HTMLButtonElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const [viewMode, setViewMode] = useState<PortfolioViewMode>('list');
+  const [fallbackNowMs] = useState<number>(() => Date.now());
+  const referenceNowMs = renderedAtMs ?? fallbackNowMs;
 
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return projects.filter((p) => {
-      if (filterMode === 'enabled' && !p.hub_enabled) return false;
-      if (filterMode === 'disabled' && p.hub_enabled) return false;
+      if (filterMode === 'live' && !p.hub_enabled) return false;
+      if (filterMode === 'locked' && p.hub_enabled) return false;
       if (filterMode === 'delivered' && p.delivery_stage !== 'delivered') return false;
+      if (filterMode === 'attention') {
+        const needsAttention =
+          p.open_escalations_count > 0 ||
+          p.unreviewed_dlp_count > 0 ||
+          p.unread_client_messages_count > 0 ||
+          p.health_status === 'at_risk' ||
+          p.health_status === 'blocked';
+        if (!needsAttention) return false;
+      }
 
       if (!q) return true;
       return (
@@ -125,683 +331,250 @@ export function ProjectHubsTab({
     });
   }, [projects, searchQuery, filterMode]);
 
-  const selectedProject = useMemo(() => {
-    if (filteredProjects.length === 0) return null;
-    return filteredProjects.find((p) => p.work_id === selectedWorkId) ?? filteredProjects[0];
-  }, [filteredProjects, selectedWorkId]);
-
-  const [dlpModeDraft, setDlpModeDraft] = useState<HubDlpClientMode>(
-    () => selectedProject?.dlp_client_mode ?? 'hard_redact'
-  );
-  const [showFullNamesDraft, setShowFullNamesDraft] = useState<boolean>(
-    () => selectedProject?.can_see_full_team_names ?? false
-  );
-  const activeSelectedWorkId = selectedProject?.work_id ?? null;
-
-  const [prevSelectionSync, setPrevSelectionSync] = useState<{
-    workId: string | null;
-    dlpMode: HubDlpClientMode | null;
-    canSeeFull: boolean | null;
-  }>(() => ({
-    workId: activeSelectedWorkId,
-    dlpMode: selectedProject?.dlp_client_mode ?? null,
-    canSeeFull: selectedProject?.can_see_full_team_names ?? null,
-  }));
-
-  if (
-    prevSelectionSync.workId !== activeSelectedWorkId ||
-    prevSelectionSync.dlpMode !== (selectedProject?.dlp_client_mode ?? null) ||
-    prevSelectionSync.canSeeFull !== (selectedProject?.can_see_full_team_names ?? null)
-  ) {
-    setPrevSelectionSync({
-      workId: activeSelectedWorkId,
-      dlpMode: selectedProject?.dlp_client_mode ?? null,
-      canSeeFull: selectedProject?.can_see_full_team_names ?? null,
-    });
-    if (selectedProject) {
-      setDlpModeDraft(selectedProject.dlp_client_mode);
-      setShowFullNamesDraft(selectedProject.can_see_full_team_names);
-    }
-    if (prevSelectionSync.workId !== activeSelectedWorkId) {
-      setClientMembers([]);
-      setMembersError(null);
-      setMembersLoading(Boolean(activeSelectedWorkId));
-    }
-  }
-
-  useEffect(() => {
-    if (!activeSelectedWorkId) return;
-
-    let cancelled = false;
-
-    void loadProjectMembersForProvisioningAction(activeSelectedWorkId)
-      .then((res) => {
-        if (cancelled) return;
-        if (!res.success || !res.data) {
-          setClientMembers([]);
-          setMembersError(res.error ?? 'Failed to load client seats.');
-          setMembersLoading(false);
-          return;
-        }
-        const filteredSeats = res.data.members
-          .filter(
-            (m) => m.member_role === 'client_primary' || m.member_role === 'client_stakeholder'
-          )
-          .map((m) => ({
-            id: m.id,
-            user_id: m.user_id,
-            email: m.email,
-            full_name: m.full_name,
-            member_role: m.member_role,
-            public_display_alias: m.public_display_alias,
-            status: m.status,
-          }));
-        setClientMembers(filteredSeats);
-        setMembersLoading(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setClientMembers([]);
-        setMembersError('Unable to load client seats.');
-        setMembersLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeSelectedWorkId, membersReloadKey]);
-
-  useEffect(() => {
-    if (!killSwitchTarget) return;
-
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    killSwitchCancelRef.current?.focus();
-
-    function handleKeyDown(e: KeyboardEvent): void {
-      if (e.key === 'Escape') {
-        if (!isPendingRef.current) {
-          e.preventDefault();
-          setKillSwitchTarget(null);
-        }
-        return;
-      }
-
-      if (e.key === 'Tab' && killSwitchDialogRef.current) {
-        const focusable = Array.from(
-          killSwitchDialogRef.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          )
-        );
-        if (focusable.length === 0) {
-          e.preventDefault();
-          return;
-        }
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey) {
-          if (
-            document.activeElement === first ||
-            !killSwitchDialogRef.current.contains(document.activeElement)
-          ) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else if (
-          document.activeElement === last ||
-          !killSwitchDialogRef.current.contains(document.activeElement)
-        ) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      previousFocusRef.current?.focus();
-    };
-  }, [killSwitchTarget]);
-
-  const handleSelectCard = useCallback((workId: string) => {
-    setSelectedWorkId(workId);
-    setErrorMsg(null);
-    setSuccessMsg(null);
-  }, []);
-
-  function handleToggleHubClick(project: HubControlCenterProjectRow): void {
-    if (!isSuperAdmin) return;
-    setErrorMsg(null);
-    setSuccessMsg(null);
-
-    if (project.hub_enabled) {
-      setKillSwitchTarget(project);
-      return;
-    }
-
-    startTransition(async () => {
-      const res = await toggleClientHubAction({
-        workId: project.work_id,
-        enabled: true,
-        dlpClientMode: dlpModeDraft,
-        canSeeFullTeamNames: showFullNamesDraft,
-      });
-      if (!res.success) {
-        setErrorMsg(res.error ?? 'Failed to activate Client Portal.');
-        return;
-      }
-      setSuccessMsg(`Client Portal activated for ${project.project_code}.`);
-      onDataMutated();
-    });
-  }
-
-  function handleConfirmKillSwitch(): void {
-    if (!killSwitchTarget) return;
-    const target = killSwitchTarget;
-    setErrorMsg(null);
-    setSuccessMsg(null);
-
-    startTransition(async () => {
-      const res = await toggleClientHubAction({
-        workId: target.work_id,
-        enabled: false,
-      });
-      setKillSwitchTarget(null);
-      if (!res.success || !res.data) {
-        setErrorMsg(res.error ?? 'Failed to lock Client Portal.');
-        return;
-      }
-      setSuccessMsg(
-        `Portal locked for ${target.project_code}: ${res.data.revokedUserCount} active client session(s) terminated.`
-      );
-      onDataMutated();
-    });
-  }
-
-  function handleGovernanceChange(
-    nextDlpMode: HubDlpClientMode,
-    nextShowFullNames: boolean
-  ): void {
-    if (!isSuperAdmin || !selectedProject) return;
-    const prevDlp = dlpModeDraft;
-    const prevShow = showFullNamesDraft;
-
-    setDlpModeDraft(nextDlpMode);
-    setShowFullNamesDraft(nextShowFullNames);
-    setErrorMsg(null);
-    setSuccessMsg(null);
-
-    startTransition(async () => {
-      const res = await toggleClientHubAction({
-        workId: selectedProject.work_id,
-        enabled: selectedProject.hub_enabled,
-        dlpClientMode: nextDlpMode,
-        canSeeFullTeamNames: nextShowFullNames,
-      });
-      if (!res.success) {
-        setDlpModeDraft(prevDlp);
-        setShowFullNamesDraft(prevShow);
-        setErrorMsg(res.error ?? 'Failed to update governance settings.');
-        return;
-      }
-      setSuccessMsg(`Governance updated for ${selectedProject.project_code}.`);
-      onDataMutated();
-    });
-  }
-
-  const selectedClampedProgress = selectedProject
-    ? Math.max(0, Math.min(100, selectedProject.client_progress_percent))
-    : 0;
-
   return (
     <div className={styles.container}>
-      {errorMsg && (
-        <div role="alert" className={styles.bannerError}>
-          {errorMsg}
-        </div>
-      )}
-      {successMsg && (
-        <div role="status" className={styles.bannerSuccess}>
-          {successMsg}
-        </div>
-      )}
+      <div className={styles.toolbar}>
+        <div className={styles.toolbarLeft}>
+          <label className={styles.searchBox}>
+            <SearchLineIcon />
+            <input
+              type="search"
+              className={styles.searchInput}
+              placeholder="Search PRJ-XXXX, client, company..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search client portals by code, client, or company"
+            />
+          </label>
 
-      <div className={styles.asymmetricShell}>
-        <div className={styles.leftColumn}>
-          <div className={styles.toolbar}>
-            <label className={styles.searchBox}>
-              <SearchLineIcon />
-              <input
-                type="search"
-                aria-label="Search projects by code, client, or company"
-                className={styles.searchInput}
-                placeholder="Search PRJ-XXXX, client, or company..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </label>
-
-            <div className={styles.filterGroup} role="group" aria-label="Filter projects by Hub status">
-              {(
-                [
-                  { id: 'all', label: 'All' },
-                  { id: 'enabled', label: 'Live' },
-                  { id: 'disabled', label: 'Locked' },
-                  { id: 'delivered', label: 'Delivered' },
-                ] as const
-              ).map((item) => (
+          <div className={styles.filterGroup} role="group" aria-label="Filter portals">
+            {FILTER_OPTIONS.map((opt) => {
+              const isActive = filterMode === opt.id;
+              return (
                 <button
-                  key={item.id}
+                  key={opt.id}
                   type="button"
-                  aria-pressed={filterMode === item.id}
-                  className={`${styles.filterBtn} ${
-                    filterMode === item.id ? styles.filterBtnActive : ''
-                  }`}
-                  onClick={() => setFilterMode(item.id)}
+                  className={`${styles.filterBtn} ${isActive ? styles.filterBtnActive : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => setFilterMode(opt.id)}
                 >
-                  {item.label}
+                  {opt.label}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
-
-          {filteredProjects.length === 0 ? (
-            <div className={styles.emptyState}>
-              No projects match the selected Hub filter. Adjust your search or filter criteria.
-            </div>
-          ) : (
-            <div className={styles.portalGrid} role="list" aria-label="Project Portals">
-              {filteredProjects.map((project) => {
-                const isSelected = selectedProject?.work_id === project.work_id;
-                const clampedProgress = Math.max(
-                  0,
-                  Math.min(100, project.client_progress_percent)
-                );
-                const displayTitle = project.company || project.client_name;
-                const initials = getSeatInitials(displayTitle);
-
-                return (
-                  <article
-                    key={project.work_id}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={isSelected}
-                    aria-label={`Inspect ${project.project_code} ${displayTitle}`}
-                    className={`${styles.portalCard} ${
-                      isSelected ? styles.portalCardSelected : ''
-                    }`}
-                    onClick={() => handleSelectCard(project.work_id)}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return;
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleSelectCard(project.work_id);
-                      }
-                    }}
-                  >
-                    <div className={styles.cardTop}>
-                      <span className={styles.projectCodeChip}>{project.project_code}</span>
-                      <div className={styles.cardTopPills}>
-                        <span
-                          className={`${styles.statusPill} ${
-                            project.hub_enabled ? styles.statusPillLive : styles.statusPillLocked
-                          }`}
-                        >
-                          <span
-                            className={`${styles.statusDot} ${
-                              project.hub_enabled ? styles.statusDotLive : ''
-                            }`}
-                          />
-                          {project.hub_enabled ? 'Live' : 'Locked'}
-                        </span>
-                        <span className={styles.dlpBadge}>
-                          {project.dlp_client_mode === 'hard_redact'
-                            ? 'Hard Redact'
-                            : 'Flag & Alert'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className={styles.cardBody}>
-                      <h3 className={styles.cardTitle}>{displayTitle}</h3>
-                      <p className={styles.cardContact}>
-                        {project.company ? project.client_name : project.service_scope}
-                      </p>
-
-                      <div className={styles.progressBlock}>
-                        <div className={styles.progressHeader}>
-                          <span className={styles.stageText}>
-                            {project.delivery_stage.replace(/_/g, ' ')}
-                          </span>
-                          <span className={styles.progressNum}>{clampedProgress}%</span>
-                        </div>
-                        <div
-                          className={styles.progressTrack}
-                          role="progressbar"
-                          aria-valuenow={clampedProgress}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label={`${project.project_code} delivery progress`}
-                        >
-                          <div
-                            className={styles.progressFill}
-                            style={{ width: `${clampedProgress}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={styles.cardFooter}>
-                      <div className={styles.seatTelemetry}>
-                        <span className={styles.seatAvatar} aria-hidden="true">
-                          {initials}
-                        </span>
-                        <div className={styles.seatMeta}>
-                          <span className={styles.seatsCount}>
-                            {project.active_client_seats} client · {project.active_staff_members}{' '}
-                            staff
-                          </span>
-                          <div className={styles.signalRow}>
-                            <span
-                              className={`${styles.signalChip} ${
-                                project.open_escalations_count > 0 ? styles.signalChipAlert : ''
-                              }`}
-                            >
-                              {project.open_escalations_count} esc
-                            </span>
-                            <span
-                              className={`${styles.signalChip} ${
-                                project.unreviewed_dlp_count > 0 ? styles.signalChipAlert : ''
-                              }`}
-                            >
-                              {project.unreviewed_dlp_count} DLP
-                            </span>
-                            <span
-                              className={`${styles.signalChip} ${
-                                project.unread_client_messages_count > 0
-                                  ? styles.signalChipUnread
-                                  : ''
-                              }`}
-                            >
-                              {project.unread_client_messages_count} unread
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <Link
-                        href={`/admin/client-hub/${project.work_id}`}
-                        className={styles.consoleLink}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        Console →
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
         </div>
 
-        <aside className={styles.inspectorColumn} aria-label="Command Inspector">
-          {selectedProject ? (
-            <div className={styles.inspectorSurface}>
-              <header className={styles.obsidianHeader}>
-                <div className={styles.obsidianTopRow}>
-                  <span className={styles.obsidianCode}>{selectedProject.project_code}</span>
+        <div className={styles.viewToggle} role="group" aria-label="Portfolio view mode">
+          <button
+            type="button"
+            className={`${styles.viewToggleBtn} ${
+              viewMode === 'list' ? styles.viewToggleBtnActive : ''
+            }`}
+            aria-pressed={viewMode === 'list'}
+            onClick={() => setViewMode('list')}
+          >
+            <ListIcon />
+            <span>List</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.viewToggleBtn} ${
+              viewMode === 'cards' ? styles.viewToggleBtnActive : ''
+            }`}
+            aria-pressed={viewMode === 'cards'}
+            onClick={() => setViewMode('cards')}
+          >
+            <CardsGridIcon />
+            <span>Cards</span>
+          </button>
+        </div>
+      </div>
+
+      {filteredProjects.length === 0 ? (
+        <div className={styles.emptyState}>
+          <h3 className={styles.emptyTitle}>No portals match your filters</h3>
+          <p className={styles.emptyDesc}>
+            Adjust your search query or filter pills, or provision a new client hub from the
+            control center header.
+          </p>
+        </div>
+      ) : viewMode === 'list' ? (
+        <div className={styles.listTable} role="list" aria-label="Client portals list">
+          {filteredProjects.map((project) => {
+            const healthInfo = formatHealthLabel(project.health_status);
+            const primaryTitle = project.company || project.client_name;
+            const secondaryTitle = project.company
+              ? `${project.client_name} · ${project.service_scope}`
+              : project.service_scope;
+            const channelCount = project.active_channels_count ?? 0;
+            const clientUsers = project.client_users ?? [];
+            const relativeActivity = formatRelativeActivity(
+              project.last_client_activity_at,
+              referenceNowMs
+            );
+
+            return (
+              <article key={project.work_id} className={styles.listRow} role="listitem">
+                <div className={styles.identityCol}>
+                  <div className={styles.identityTop}>
+                    <span className={styles.projectCodeChip}>{project.project_code}</span>
+                    <span className={styles.stageBadge}>
+                      {formatDeliveryStage(project.delivery_stage)}
+                    </span>
+                    <span className={`${styles.healthPill} ${healthInfo.className}`}>
+                      {healthInfo.label}
+                    </span>
+                  </div>
+                  <h3 className={styles.primaryName}>{primaryTitle}</h3>
+                  {secondaryTitle && <p className={styles.secondaryMeta}>{secondaryTitle}</p>}
+                </div>
+
+                <RadialProgressRing
+                  percent={project.client_progress_percent}
+                  healthStatus={project.health_status}
+                />
+
+                <div className={styles.stateCol}>
                   <span
-                    className={`${styles.obsidianStatusPill} ${
-                      selectedProject.hub_enabled
-                        ? styles.obsidianStatusLive
-                        : styles.obsidianStatusLocked
+                    className={`${styles.statusPill} ${
+                      project.hub_enabled ? styles.statusPillLive : styles.statusPillOff
                     }`}
                   >
                     <span
                       className={`${styles.statusDot} ${
-                        selectedProject.hub_enabled ? styles.statusDotLive : ''
+                        project.hub_enabled ? styles.statusDotLive : ''
                       }`}
+                      aria-hidden="true"
                     />
-                    {selectedProject.hub_enabled ? 'Live' : 'Locked'}
+                    {project.hub_enabled ? 'Hub Live' : 'Hub Off'}
                   </span>
+                  <span className={styles.dlpChip}>
+                    {project.dlp_client_mode === 'flag_and_alert'
+                      ? 'Flag & Alert'
+                      : 'Hard Redact'}
+                  </span>
+                  <SeverityCallout
+                    openEscalations={project.open_escalations_count}
+                    unreviewedDlp={project.unreviewed_dlp_count}
+                  />
                 </div>
 
-                <h2 className={styles.obsidianTitle}>
-                  {selectedProject.company || selectedProject.client_name}
-                </h2>
-                <p className={styles.obsidianContact}>
-                  Primary Contact: {selectedProject.client_name} · {selectedClampedProgress}%{' '}
-                  {selectedProject.delivery_stage.replace(/_/g, ' ')}
-                </p>
-
-                <div className={styles.obsidianActions}>
-                  <Link
-                    href={`/hub/${selectedProject.project_code}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.openPortalBtn}
-                  >
-                    Open Portal ↗
-                  </Link>
-                </div>
-              </header>
-
-              <section className={styles.inspectorSection} aria-labelledby="governance-heading">
-                <div className={styles.sectionHeader}>
-                  <h3 id="governance-heading" className={styles.sectionTitle}>
-                    Live Governance Controls
-                  </h3>
-                  {!isSuperAdmin && (
-                    <span className={styles.readOnlyTag}>Super Admin only</span>
-                  )}
+                <div className={styles.peopleCol}>
+                  <div className={styles.avatarRow}>
+                    <ClientAvatarStack users={clientUsers} />
+                    {project.unread_client_messages_count > 0 && (
+                      <span className={styles.unreadBadge}>
+                        {project.unread_client_messages_count} unread
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.channelMetaRow}>
+                    <span>
+                      {channelCount} {channelCount === 1 ? 'channel' : 'channels'}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{relativeActivity}</span>
+                  </div>
                 </div>
 
-                <div className={styles.governanceStack}>
-                  <button
-                    type="button"
-                    disabled={!isSuperAdmin || isPending}
-                    className={
-                      selectedProject.hub_enabled
-                        ? styles.lockPortalBtn
-                        : styles.activatePortalBtn
-                    }
-                    onClick={() => handleToggleHubClick(selectedProject)}
-                  >
-                    {selectedProject.hub_enabled ? 'Lock Portal' : 'Activate Portal'}
-                  </button>
+                <div className={styles.actionsCol}>
+                  <ProjectActions project={project} />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className={styles.cardGridWrap}>
+          <div className={styles.cardGrid} role="list" aria-label="Client portals grid">
+            {filteredProjects.map((project) => {
+              const healthInfo = formatHealthLabel(project.health_status);
+              const primaryTitle = project.company || project.client_name;
+              const secondaryTitle = project.company
+                ? `${project.client_name} · ${project.service_scope}`
+                : project.service_scope;
+              const channelCount = project.active_channels_count ?? 0;
+              const clientUsers = project.client_users ?? [];
+              const relativeActivity = formatRelativeActivity(
+                project.last_client_activity_at,
+                referenceNowMs
+              );
 
-                  <div className={styles.controlRow}>
-                    <label htmlFor="inspector-dlp-mode" className={styles.controlLabel}>
-                      DLP Mode
-                    </label>
-                    <select
-                      id="inspector-dlp-mode"
-                      className={styles.controlSelect}
-                      disabled={!isSuperAdmin || isPending}
-                      value={dlpModeDraft}
-                      onChange={(e) =>
-                        handleGovernanceChange(
-                          e.target.value as HubDlpClientMode,
-                          showFullNamesDraft
-                        )
-                      }
-                    >
-                      <option value="hard_redact">Hard Redact</option>
-                      <option value="flag_and_alert">Flag &amp; Alert</option>
-                    </select>
+              return (
+                <article key={project.work_id} className={styles.portalCard} role="listitem">
+                  <div className={styles.cardHeader}>
+                    <div className={styles.cardTitleGroup}>
+                      <div className={styles.identityTop}>
+                        <span className={styles.projectCodeChip}>{project.project_code}</span>
+                        <span className={`${styles.healthPill} ${healthInfo.className}`}>
+                          {healthInfo.label}
+                        </span>
+                      </div>
+                      <h3 className={styles.primaryName}>{primaryTitle}</h3>
+                      {secondaryTitle && <p className={styles.secondaryMeta}>{secondaryTitle}</p>}
+                    </div>
+
+                    <RadialProgressRing
+                      percent={project.client_progress_percent}
+                      healthStatus={project.health_status}
+                    />
                   </div>
 
-                  <label className={styles.toggleRow}>
-                    <span className={styles.controlLabel}>Show Full Team Names</span>
-                    <input
-                      type="checkbox"
-                      className={styles.toggleCheckbox}
-                      disabled={!isSuperAdmin || isPending}
-                      checked={showFullNamesDraft}
-                      onChange={(e) =>
-                        handleGovernanceChange(dlpModeDraft, e.target.checked)
-                      }
-                    />
-                  </label>
-                </div>
-              </section>
-
-              <section className={styles.inspectorSection} aria-labelledby="client-users-heading">
-                <div className={styles.sectionHeader}>
-                  <h3 id="client-users-heading" className={styles.sectionTitle}>
-                    Client Users &amp; Passwords
-                  </h3>
-                  {isSuperAdmin && (
-                    <button
-                      type="button"
-                      className={styles.addClientBtn}
-                      onClick={() => setAddUserModalOpen(true)}
+                  <div className={styles.stateCol}>
+                    <span
+                      className={`${styles.statusPill} ${
+                        project.hub_enabled ? styles.statusPillLive : styles.statusPillOff
+                      }`}
                     >
-                      + Add Client User
-                    </button>
-                  )}
-                </div>
+                      <span
+                        className={`${styles.statusDot} ${
+                          project.hub_enabled ? styles.statusDotLive : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                      {project.hub_enabled ? 'Hub Live' : 'Hub Off'}
+                    </span>
+                    <span className={styles.dlpChip}>
+                      {project.dlp_client_mode === 'flag_and_alert'
+                        ? 'Flag & Alert'
+                        : 'Hard Redact'}
+                    </span>
+                    <span className={styles.stageBadge}>
+                      {formatDeliveryStage(project.delivery_stage)}
+                    </span>
+                  </div>
 
-                {membersLoading ? (
-                  <p className={styles.inspectorMuted} aria-busy="true">
-                    Loading client seats...
-                  </p>
-                ) : membersError ? (
-                  <p className={styles.inspectorError} role="alert">
-                    {membersError}
-                  </p>
-                ) : clientMembers.length === 0 ? (
-                  <p className={styles.inspectorMuted}>
-                    No client seats provisioned for this portal yet.
-                  </p>
-                ) : (
-                  <ul className={styles.clientSeatList}>
-                    {clientMembers.map((seat) => (
-                      <li key={seat.id} className={styles.clientSeatRow}>
-                        <div className={styles.clientSeatInfo}>
-                          <span className={styles.clientSeatAlias}>
-                            {seat.public_display_alias || seat.full_name || 'Client User'}
-                          </span>
-                          <span className={styles.clientSeatEmail}>
-                            {seat.email || 'No email recorded'}
-                          </span>
-                        </div>
-                        <div className={styles.clientSeatBadges}>
-                          <span className={styles.seatRoleTag}>
-                            {formatClientRole(seat.member_role)}
-                          </span>
-                          <span
-                            className={`${styles.seatStatusTag} ${
-                              seat.status === 'active'
-                                ? styles.seatStatusActive
-                                : styles.seatStatusInactive
-                            }`}
-                          >
-                            {seat.status}
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
+                  <div className={styles.cardDivider}>
+                    <div className={styles.avatarRow}>
+                      <ClientAvatarStack users={clientUsers} />
+                      {project.unread_client_messages_count > 0 && (
+                        <span className={styles.unreadBadge}>
+                          {project.unread_client_messages_count} unread
+                        </span>
+                      )}
+                    </div>
 
-              <section className={styles.inspectorSection} aria-label="Quick-Jump Action Dock">
-                <div className={styles.quickJumpGrid}>
-                  <button
-                    type="button"
-                    className={styles.quickJumpBtn}
-                    onClick={() => onJumpToChat(selectedProject.work_id)}
-                  >
-                    Live Chat
-                  </button>
-                  <Link
-                    href={`/admin/client-hub/${selectedProject.work_id}?section=milestones`}
-                    className={styles.quickJumpBtn}
-                  >
-                    Milestones
-                  </Link>
-                  <Link
-                    href={`/admin/client-hub/${selectedProject.work_id}?section=governance`}
-                    className={styles.quickJumpBtn}
-                  >
-                    Governance
-                  </Link>
-                </div>
+                    <div className={styles.channelMetaRow}>
+                      <span>
+                        {channelCount} {channelCount === 1 ? 'channel' : 'channels'}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{relativeActivity}</span>
+                    </div>
 
-                <Link
-                  href={`/admin/client-hub/${selectedProject.work_id}`}
-                  className={styles.primaryConsoleBtn}
-                >
-                  Open Full Project Console →
-                </Link>
-              </section>
-            </div>
-          ) : (
-            <div className={styles.inspectorEmpty}>
-              Select a project portal on the left to inspect governance, client seats, and live
-              controls.
-            </div>
-          )}
-        </aside>
-      </div>
+                    <SeverityCallout
+                      openEscalations={project.open_escalations_count}
+                      unreviewedDlp={project.unreviewed_dlp_count}
+                    />
+                  </div>
 
-      {selectedProject && (
-        <AddClientUserModal
-          isOpen={addUserModalOpen}
-          workId={selectedProject.work_id}
-          projectCode={selectedProject.project_code}
-          onClose={() => setAddUserModalOpen(false)}
-          onProvisioned={() => {
-            setMembersReloadKey((prev) => prev + 1);
-            onDataMutated();
-          }}
-        />
-      )}
-
-      {killSwitchTarget && (
-        <div
-          className={styles.modalOverlay}
-          role="presentation"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isPending) setKillSwitchTarget(null);
-          }}
-        >
-          <div
-            ref={killSwitchDialogRef}
-            className={styles.modalDialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="kill-switch-title"
-          >
-            <h2 id="kill-switch-title" className={styles.modalTitle}>
-              Lock Portal for {killSwitchTarget.project_code}?
-            </h2>
-            <p className={styles.modalBody}>
-              Locking the Client Portal immediately blocks external client logins, broadcasts a
-              realtime eviction event, and terminates active client refresh tokens for{' '}
-              <strong>{killSwitchTarget.company || killSwitchTarget.client_name}</strong>.
-            </p>
-            <div className={styles.modalFooter}>
-              <button
-                ref={killSwitchCancelRef}
-                type="button"
-                className={styles.actionBtn}
-                disabled={isPending}
-                onClick={() => setKillSwitchTarget(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={styles.dangerBtn}
-                disabled={isPending}
-                onClick={handleConfirmKillSwitch}
-              >
-                {isPending ? 'Locking...' : 'Confirm Lock Portal'}
-              </button>
-            </div>
+                  <div className={styles.cardActions}>
+                    <ProjectActions project={project} />
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       )}

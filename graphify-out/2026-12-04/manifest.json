@@ -8118,9 +8118,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/ClientHubShell.tsx": {
-    "mtime": 1796392495.4810898,
-    "seen": 1796393397.4222758,
-    "ast_hash": "f58ef4ea85895bd34781e14c33a3d725",
+    "mtime": 1796394484.020192,
+    "seen": 1796394934.1590643,
+    "ast_hash": "95de2728d645b0f5fead5a6e48d8e350",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/AuditLogTab.tsx": {
@@ -8142,9 +8142,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/ProjectHubsTab.tsx": {
-    "mtime": 1796392542.0606532,
-    "seen": 1796393397.4232752,
-    "ast_hash": "04065115e36983fb3e2a16dd7227a990",
+    "mtime": 1796394677.6820004,
+    "seen": 1796394934.164225,
+    "ast_hash": "13b264883b829ace58823ab28a46a56e",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/SlaEscalationsTab.tsx": {

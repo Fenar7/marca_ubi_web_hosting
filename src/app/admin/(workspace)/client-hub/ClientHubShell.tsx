@@ -3,10 +3,11 @@
 /**
  * @file ClientHubShell.tsx
  * @description Unified 5-tab Control Center shell for `/admin/client-hub`.
- *              Coordinates the 4-card editorial KPI ribbon, Super-Admin provisioning wizard,
- *              Swiss Editorial Underline Tab Bar with WAI-ARIA keyboard navigation
- *              (`ArrowLeft`/`ArrowRight`/`Home`/`End`), URL query sync (`tab`, `workId`,
- *              `channelId`), and cross-tab deep jumps.
+ *              Renders the Obsidian Executive Hero Band with integrated 4-column
+ *              telemetry, Super-Admin provisioning wizard trigger, frosted Audit
+ *              Trail jump, and Swiss Editorial Underline Tabs (`All Portals`,
+ *              `Live Chat Desk`, `SLA Escalations`, `DLP Compliance`, `Audit Trail`)
+ *              with WAI-ARIA keyboard navigation and URL query sync.
  * @module admin/client-hub/ClientHubShell
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -57,19 +58,19 @@ const ClientHubGuidedWizardModal = dynamic(
 export type ClientHubTabId = 'projects' | 'chat' | 'escalations' | 'dlp' | 'audit';
 
 const TAB_ITEMS: ReadonlyArray<{ id: ClientHubTabId; label: string }> = [
-  { id: 'projects', label: 'Project Portals' },
-  { id: 'chat', label: 'Live Chat & Mirror' },
+  { id: 'projects', label: 'All Portals' },
+  { id: 'chat', label: 'Live Chat Desk' },
   { id: 'escalations', label: 'SLA Escalations' },
   { id: 'dlp', label: 'DLP Compliance' },
-  { id: 'audit', label: 'Activity & Audit Log' },
+  { id: 'audit', label: 'Audit Trail' },
 ];
 
-const RING_SIZE = 44;
-const RING_STROKE = 3.5;
-const RING_RADIUS = (RING_SIZE - RING_STROKE * 2) / 2;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const ARC_SIZE = 28;
+const ARC_STROKE = 3;
+const ARC_RADIUS = (ARC_SIZE - ARC_STROKE * 2) / 2;
+const ARC_CIRCUMFERENCE = 2 * Math.PI * ARC_RADIUS;
 
-function PortalProgressRing({
+function ActivePortalMiniArc({
   activeCount,
   totalCount,
 }: {
@@ -77,41 +78,37 @@ function PortalProgressRing({
   totalCount: number;
 }): React.ReactElement {
   const ratio = totalCount > 0 ? Math.min(1, Math.max(0, activeCount / totalCount)) : 0;
-  const dashOffset = RING_CIRCUMFERENCE * (1 - ratio);
-  const pct = Math.round(ratio * 100);
-  const strokeColor = activeCount > 0 ? '#ea002a' : '#111111';
+  const dashOffset = ARC_CIRCUMFERENCE * (1 - ratio);
 
   return (
-    <div className={styles.ringWrap} aria-hidden="true">
-      <svg
-        width={RING_SIZE}
-        height={RING_SIZE}
-        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-        className={styles.ringSvg}
-      >
-        <circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          r={RING_RADIUS}
-          fill="none"
-          stroke="#e7e7e4"
-          strokeWidth={RING_STROKE}
-        />
-        <circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          r={RING_RADIUS}
-          fill="none"
-          stroke={strokeColor}
-          strokeWidth={RING_STROKE}
-          strokeLinecap="round"
-          strokeDasharray={RING_CIRCUMFERENCE}
-          strokeDashoffset={dashOffset}
-          transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
-        />
-      </svg>
-      <span className={styles.ringLabel}>{pct}%</span>
-    </div>
+    <svg
+      width={ARC_SIZE}
+      height={ARC_SIZE}
+      viewBox={`0 0 ${ARC_SIZE} ${ARC_SIZE}`}
+      className={styles.miniArcSvg}
+      aria-hidden="true"
+    >
+      <circle
+        cx={ARC_SIZE / 2}
+        cy={ARC_SIZE / 2}
+        r={ARC_RADIUS}
+        fill="none"
+        stroke="rgba(255, 255, 255, 0.14)"
+        strokeWidth={ARC_STROKE}
+      />
+      <circle
+        cx={ARC_SIZE / 2}
+        cy={ARC_SIZE / 2}
+        r={ARC_RADIUS}
+        fill="none"
+        stroke="#10b981"
+        strokeWidth={ARC_STROKE}
+        strokeLinecap="round"
+        strokeDasharray={ARC_CIRCUMFERENCE}
+        strokeDashoffset={dashOffset}
+        transform={`rotate(-90 ${ARC_SIZE / 2} ${ARC_SIZE / 2})`}
+      />
+    </svg>
   );
 }
 
@@ -123,12 +120,31 @@ function PlusIcon(): React.ReactElement {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
       <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function AuditTrailIcon(): React.ReactElement {
+  return (
+    <svg
+      width={16}
+      height={16}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 8v4l3 3" />
+      <circle cx={12} cy={12} r={9} />
     </svg>
   );
 }
@@ -268,139 +284,146 @@ export function ClientHubShell({
   const hasGovernanceAlert = metrics.governanceTotal > 0;
   const governanceTargetTab: ClientHubTabId =
     metrics.openEscCount === 0 && metrics.unreviewedDlpCount > 0 ? 'dlp' : 'escalations';
-  const clientSeatPct =
-    metrics.provisionedSeats > 0 ? (metrics.clientSeats / metrics.provisionedSeats) * 100 : 0;
-  const staffSeatPct =
-    metrics.provisionedSeats > 0 ? (metrics.staffSeats / metrics.provisionedSeats) * 100 : 0;
 
   return (
     <div className={styles.workspace}>
-      <header className={styles.headerRail}>
-        <div className={styles.headerCopy}>
-          <h1 className={styles.title}>Client Hub Control Center</h1>
-          <p className={styles.subtitle}>
-            Govern client portals, live channel oversight, SLA escalations, DLP compliance, and
-            audit trails from one workspace.
-          </p>
-        </div>
-
-        {isSuperAdmin && (
-          <button
-            type="button"
-            className={styles.wizardBtn}
-            onClick={() => setWizardOpen(true)}
-          >
-            <PlusIcon />
-            <span>Provision New Hub</span>
-          </button>
-        )}
-      </header>
-
-      <section className={styles.kpiRibbon} aria-label="Control Center telemetry metrics">
-        <button
-          type="button"
-          className={styles.kpiCard}
-          onClick={() => handleSelectTab('projects')}
-        >
-          <div className={styles.kpiCardHeader}>
-            <span className={styles.kpiLabel}>Active Portals</span>
-            <PortalProgressRing activeCount={metrics.activeHubs} totalCount={projects.length} />
+      <section className={styles.heroBand} aria-label="Client Hub Executive Overview">
+        <div className={styles.heroTopRow}>
+          <div className={styles.heroCopy}>
+            <h1 className={styles.heroTitle}>Client Hub Control Center</h1>
+            <p className={styles.heroSubtitle}>
+              Portfolio oversight for client portals, live channel messaging, SLA escalations,
+              DLP compliance, and audit trails.
+            </p>
           </div>
-          <strong className={styles.kpiValue}>
-            {metrics.activeHubs.toLocaleString('en-IN')} / {projects.length.toLocaleString('en-IN')}
-          </strong>
-          <span className={styles.kpiSubtext}>
-            {projects.length.toLocaleString('en-IN')} total client workspaces
-          </span>
-        </button>
 
-        <button
-          type="button"
-          className={styles.kpiCard}
-          onClick={() => handleSelectTab('projects')}
-        >
-          <div className={styles.kpiCardHeader}>
-            <span className={styles.kpiLabel}>Seats &amp; Access</span>
-            <span className={styles.kpiMetaTag}>Capacity</span>
-          </div>
-          <strong className={styles.kpiValue}>
-            {metrics.provisionedSeats.toLocaleString('en-IN')}
-          </strong>
-          <div className={styles.ratioTrack} aria-hidden="true">
-            {metrics.provisionedSeats > 0 && (
-              <>
-                <span
-                  className={styles.ratioClient}
-                  style={{ width: `${clientSeatPct}%` }}
-                />
-                <span
-                  className={styles.ratioStaff}
-                  style={{ width: `${staffSeatPct}%` }}
-                />
-              </>
+          <div className={styles.heroActions}>
+            <button
+              type="button"
+              className={styles.auditJumpBtn}
+              onClick={() => handleSelectTab('audit')}
+            >
+              <AuditTrailIcon />
+              <span>Audit Trail</span>
+            </button>
+
+            {isSuperAdmin && (
+              <button
+                type="button"
+                className={styles.wizardBtn}
+                onClick={() => setWizardOpen(true)}
+              >
+                <PlusIcon />
+                <span>Provision New Hub</span>
+              </button>
             )}
           </div>
-          <span className={styles.kpiSubtext}>
-            {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
-            {metrics.staffSeats.toLocaleString('en-IN')} staff
-          </span>
-        </button>
+        </div>
 
-        <button
-          type="button"
-          className={styles.kpiCard}
-          onClick={() => handleSelectTab('chat')}
-        >
-          <div className={styles.kpiCardHeader}>
-            <span className={styles.kpiLabel}>Live Messaging</span>
-            <span
-              className={`${styles.pulseDot} ${
-                metrics.unreadThreads > 0 ? styles.pulseDotActive : styles.pulseDotClear
-              }`}
-              aria-hidden="true"
-            />
-          </div>
-          <strong className={styles.kpiValue}>
-            {metrics.unreadThreads.toLocaleString('en-IN')}
-          </strong>
-          <div className={styles.kpiFooterRow}>
-            <span className={styles.kpiSubtext}>
-              {metrics.unreadThreads > 0 ? 'Awaiting reply' : 'All channels clear'}
+        <div className={styles.telemetryStrip} aria-label="Control Center telemetry metrics">
+          <button
+            type="button"
+            className={styles.telemetryCell}
+            onClick={() => handleSelectTab('projects')}
+          >
+            <span className={styles.telemetryLabelRow}>
+              <span className={styles.emeraldDot} aria-hidden="true" />
+              <span className={styles.telemetryLabel}>Active Portals</span>
             </span>
-            <span className={styles.kpiActionHint}>Open Chat Desk →</span>
-          </div>
-        </button>
+            <div className={styles.telemetryValueRow}>
+              <strong className={styles.telemetryValue}>
+                {metrics.activeHubs.toLocaleString('en-IN')} /{' '}
+                {projects.length.toLocaleString('en-IN')}
+              </strong>
+              <ActivePortalMiniArc
+                activeCount={metrics.activeHubs}
+                totalCount={projects.length}
+              />
+            </div>
+            <span className={styles.telemetrySubtext}>
+              {projects.length.toLocaleString('en-IN')} total client workspaces
+            </span>
+          </button>
 
-        <button
-          type="button"
-          className={`${styles.kpiCard} ${hasGovernanceAlert ? styles.kpiCardAlert : ''}`}
-          onClick={() => handleSelectTab(governanceTargetTab)}
-        >
-          <div className={styles.kpiCardHeader}>
-            <span className={`${styles.kpiLabel} ${hasGovernanceAlert ? styles.kpiLabelAlert : ''}`}>
-              Governance &amp; SLA
+          <button
+            type="button"
+            className={styles.telemetryCell}
+            onClick={() => handleSelectTab('projects')}
+          >
+            <span className={styles.telemetryLabelRow}>
+              <span className={styles.telemetryLabel}>Provisioned Seats</span>
             </span>
+            <div className={styles.telemetryValueRow}>
+              <strong className={styles.telemetryValue}>
+                {metrics.provisionedSeats.toLocaleString('en-IN')}
+              </strong>
+            </div>
+            <span className={styles.telemetrySubtext}>
+              {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
+              {metrics.staffSeats.toLocaleString('en-IN')} staff
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={styles.telemetryCell}
+            onClick={() => handleSelectTab('chat')}
+          >
+            <span className={styles.telemetryLabelRow}>
+              {metrics.unreadThreads > 0 && (
+                <span className={styles.crimsonDot} aria-hidden="true" />
+              )}
+              <span className={styles.telemetryLabel}>Unread Threads</span>
+            </span>
+            <div className={styles.telemetryValueRow}>
+              <strong
+                className={`${styles.telemetryValue} ${
+                  metrics.unreadThreads > 0 ? styles.telemetryValueAlert : ''
+                }`}
+              >
+                {metrics.unreadThreads.toLocaleString('en-IN')}
+              </strong>
+            </div>
             <span
-              className={`${styles.healthPill} ${
-                hasGovernanceAlert ? styles.healthPillAlert : styles.healthPillClear
+              className={`${styles.telemetrySubtext} ${
+                metrics.unreadThreads > 0 ? styles.telemetrySubtextAlert : ''
               }`}
             >
-              {hasGovernanceAlert ? 'Attention' : 'Healthy'}
+              {metrics.unreadThreads > 0 ? 'Awaiting agency reply' : 'All channels clear'}
             </span>
-          </div>
-          <strong className={`${styles.kpiValue} ${hasGovernanceAlert ? styles.kpiValueAlert : ''}`}>
-            {metrics.governanceTotal.toLocaleString('en-IN')}
-          </strong>
-          <div className={styles.healthTrack} aria-hidden="true">
+          </button>
+
+          <button
+            type="button"
+            className={styles.telemetryCell}
+            onClick={() => handleSelectTab(governanceTargetTab)}
+          >
+            <span className={styles.telemetryLabelRow}>
+              {hasGovernanceAlert && (
+                <span className={styles.crimsonDot} aria-hidden="true" />
+              )}
+              <span className={styles.telemetryLabel}>SLA &amp; DLP Attention</span>
+            </span>
+            <div className={styles.telemetryValueRow}>
+              <strong
+                className={`${styles.telemetryValue} ${
+                  hasGovernanceAlert ? styles.telemetryValueAlert : ''
+                }`}
+              >
+                {metrics.governanceTotal.toLocaleString('en-IN')}
+              </strong>
+            </div>
             <span
-              className={hasGovernanceAlert ? styles.healthFillAlert : styles.healthFillClear}
-            />
-          </div>
-          <span className={styles.kpiSubtext}>
-            {metrics.openEscCount.toLocaleString('en-IN')} esc ·{' '}
-            {metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP
-          </span>
-        </button>
+              className={`${styles.telemetrySubtext} ${
+                hasGovernanceAlert ? styles.telemetrySubtextAlert : styles.telemetrySubtextClear
+              }`}
+            >
+              {hasGovernanceAlert
+                ? `${metrics.openEscCount.toLocaleString('en-IN')} esc · ${metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP`
+                : 'All clear'}
+            </span>
+          </button>
+        </div>
       </section>
 
       <div className={styles.directorySurface}>
@@ -411,6 +434,8 @@ export function ClientHubShell({
               let countBadge: number | null = null;
               if (tab.id === 'projects') {
                 countBadge = projects.length;
+              } else if (tab.id === 'chat' && metrics.unreadThreads > 0) {
+                countBadge = metrics.unreadThreads;
               } else if (tab.id === 'escalations' && metrics.openEscCount > 0) {
                 countBadge = metrics.openEscCount;
               } else if (tab.id === 'dlp' && metrics.unreviewedDlpCount > 0) {
@@ -452,9 +477,8 @@ export function ClientHubShell({
           {activeTab === 'projects' && (
             <ProjectHubsTab
               projects={projects}
-              isSuperAdmin={isSuperAdmin}
+              renderedAtMs={renderedAtMs}
               onJumpToChat={(workId) => handleJumpToChat(workId)}
-              onDataMutated={() => router.refresh()}
             />
           )}
 

@@ -37,6 +37,8 @@ import type {
   HubMessageItem,
   HubMessageKind,
   HubPlatformRole,
+  HubPortfolioUserAvatar,
+  ProjectChannelPreviewItem,
   WorkMemberRole,
   WorkMemberStatus,
   WorkTaskStatus,
@@ -132,6 +134,7 @@ interface SingleProjectHubDetailData {
   incidents: HubDlpIncidentRow[];
   whitelist: HubDlpWhitelistItem[];
   assignees: HubAgencyAssigneeOption[];
+  channelPreviews: ProjectChannelPreviewItem[];
 }
 
 /**
@@ -358,9 +361,18 @@ export async function loadControlCenterTabDataAction(): Promise<
 
   let membersQuery = adminClient
     .from('work_members')
-    .select('work_id, member_role, status, expires_at')
+    .select('work_id, user_id, member_role, public_display_alias, status, expires_at')
     .eq('status', 'active')
     .limit(2000);
+
+  let channelsQuery = adminClient
+    .from('hub_channels')
+    .select('id, work_id, last_message_at')
+    .eq('is_archived', false)
+    .limit(2000);
+  if (!isSuperAdmin) {
+    channelsQuery = channelsQuery.neq('channel_type', 'super_admin_client_only');
+  }
 
   let whitelistQuery = adminClient
     .from('hub_dlp_whitelist')
@@ -372,6 +384,7 @@ export async function loadControlCenterTabDataAction(): Promise<
     worksQuery = worksQuery.in('id', managedWorkIds);
     safeProjectsQuery = safeProjectsQuery.in('work_id', managedWorkIds);
     membersQuery = membersQuery.in('work_id', managedWorkIds);
+    channelsQuery = channelsQuery.in('work_id', managedWorkIds);
     whitelistQuery = whitelistQuery.in('work_id', managedWorkIds);
   }
 
@@ -379,6 +392,7 @@ export async function loadControlCenterTabDataAction(): Promise<
     worksRes,
     safeProjectsRes,
     membersRes,
+    channelsRes,
     escalationsRes,
     incidentsRes,
     whitelistRes,
@@ -387,6 +401,7 @@ export async function loadControlCenterTabDataAction(): Promise<
     worksQuery,
     safeProjectsQuery,
     membersQuery,
+    channelsQuery,
     escalationsQuery,
     supabase
       .from('hub_dlp_incidents')
@@ -413,6 +428,9 @@ export async function loadControlCenterTabDataAction(): Promise<
   }
   if (membersRes.error) {
     console.error('[loadControlCenterTabDataAction] membersRes error:', membersRes.error.message);
+  }
+  if (channelsRes.error) {
+    console.error('[loadControlCenterTabDataAction] channelsRes error:', channelsRes.error.message);
   }
   if (escalationsRes.error) {
     console.error('[loadControlCenterTabDataAction] escalationsRes error:', escalationsRes.error.message);
@@ -447,6 +465,17 @@ export async function loadControlCenterTabDataAction(): Promise<
   }
 
   const seatCountsByWork = new Map<string, { clients: number; staff: number }>();
+  const rawClientSeatsByWork = new Map<
+    string,
+    Array<{
+      user_id: string;
+      public_display_alias: string | null;
+      member_role: string;
+      status: string;
+    }>
+  >();
+  const clientUserIds: string[] = [];
+
   for (const row of membersRes.data ?? []) {
     if (row.expires_at && new Date(String(row.expires_at)).getTime() <= nowMs) {
       continue;
@@ -456,6 +485,19 @@ export async function loadControlCenterTabDataAction(): Promise<
     const role = String(row.member_role);
     if (role === 'client_primary' || role === 'client_stakeholder') {
       current.clients += 1;
+      const userId = String(row.user_id);
+      clientUserIds.push(userId);
+      const list = rawClientSeatsByWork.get(workId) ?? [];
+      list.push({
+        user_id: userId,
+        public_display_alias:
+          typeof row.public_display_alias === 'string' && row.public_display_alias.length > 0
+            ? row.public_display_alias
+            : null,
+        member_role: role,
+        status: String(row.status),
+      });
+      rawClientSeatsByWork.set(workId, list);
     } else {
       current.staff += 1;
     }
@@ -471,21 +513,52 @@ export async function loadControlCenterTabDataAction(): Promise<
   }
 
   const rawIncidents = incidentsRes.data ?? [];
-  const offenderIds = Array.from(
-    new Set(
-      rawIncidents
-        .map((inc) => (typeof inc.offender_id === 'string' ? inc.offender_id : null))
-        .filter((id): id is string => id !== null)
-    )
-  );
-  const offenderNameMap = new Map<string, string>();
-  if (offenderIds.length > 0) {
-    const { data: offenderProfiles } = await adminClient
+  const offenderIds = rawIncidents
+    .map((inc) => (typeof inc.offender_id === 'string' ? inc.offender_id : null))
+    .filter((id): id is string => id !== null);
+  const profileIdsToFetch = Array.from(new Set([...offenderIds, ...clientUserIds]));
+  const profileNameMap = new Map<string, string | null>();
+  if (profileIdsToFetch.length > 0) {
+    const { data: resolvedProfiles } = await adminClient
       .from('profiles')
       .select('id, full_name')
-      .in('id', offenderIds);
-    for (const p of offenderProfiles ?? []) {
-      offenderNameMap.set(String(p.id), String(p.full_name || 'Unknown'));
+      .in('id', profileIdsToFetch);
+    for (const p of resolvedProfiles ?? []) {
+      profileNameMap.set(
+        String(p.id),
+        typeof p.full_name === 'string' && p.full_name.length > 0 ? p.full_name : null
+      );
+    }
+  }
+
+  const clientUsersByWork = new Map<string, HubPortfolioUserAvatar[]>();
+  for (const [workId, seats] of rawClientSeatsByWork.entries()) {
+    clientUsersByWork.set(
+      workId,
+      seats.map((seat) => ({
+        user_id: seat.user_id,
+        full_name: profileNameMap.get(seat.user_id) ?? null,
+        public_display_alias: seat.public_display_alias,
+        member_role: seat.member_role,
+        status: seat.status,
+      }))
+    );
+  }
+
+  const activeChannelsCountByWork = new Map<string, number>();
+  const lastClientActivityByWork = new Map<string, string | null>();
+  const channelRows = channelsRes.data ?? [];
+  for (const ch of channelRows) {
+    const workId = String(ch.work_id);
+    activeChannelsCountByWork.set(workId, (activeChannelsCountByWork.get(workId) ?? 0) + 1);
+    if (typeof ch.last_message_at === 'string' && ch.last_message_at.length > 0) {
+      const prev = lastClientActivityByWork.get(workId);
+      if (
+        !prev ||
+        new Date(ch.last_message_at).getTime() > new Date(prev).getTime()
+      ) {
+        lastClientActivityByWork.set(workId, ch.last_message_at);
+      }
     }
   }
 
@@ -502,7 +575,7 @@ export async function loadControlCenterTabDataAction(): Promise<
       channel_id: String(inc.channel_id),
       message_id: typeof inc.message_id === 'string' ? inc.message_id : null,
       offender_id: offenderId,
-      offender_name: offenderId ? (offenderNameMap.get(offenderId) ?? null) : null,
+      offender_name: offenderId ? (profileNameMap.get(offenderId) ?? null) : null,
       detection_layer: inc.detection_layer as HubDlpDetectionLayer,
       incident_type: inc.incident_type as HubDlpIncidentType,
       action_taken: inc.action_taken as HubDlpActionTaken,
@@ -522,17 +595,8 @@ export async function loadControlCenterTabDataAction(): Promise<
 
   const unreadClientMessagesByWork = new Map<string, number>();
   if (activeHubWorkIds.length > 0) {
-    let chQuery = adminClient
-      .from('hub_channels')
-      .select('id, work_id')
-      .in('work_id', activeHubWorkIds)
-      .eq('is_archived', false);
-    if (!isSuperAdmin) {
-      chQuery = chQuery.neq('channel_type', 'super_admin_client_only');
-    }
-
-    const [channelsForUnreadRes, channelMembersRes, clientMessagesRes] = await Promise.all([
-      chQuery,
+    const activeHubWorkSet = new Set(activeHubWorkIds);
+    const [channelMembersRes, clientMessagesRes] = await Promise.all([
       adminClient
         .from('hub_channel_members')
         .select('channel_id, access_mode, last_read_at')
@@ -549,7 +613,9 @@ export async function loadControlCenterTabDataAction(): Promise<
     ]);
 
     const visibleChannelIds = new Set(
-      (channelsForUnreadRes.data ?? []).map((c) => String(c.id))
+      channelRows
+        .filter((c) => activeHubWorkSet.has(String(c.work_id)))
+        .map((c) => String(c.id))
     );
     const channelMemberMap = new Map<
       string,
@@ -624,6 +690,9 @@ export async function loadControlCenterTabDataAction(): Promise<
       unreviewed_dlp_count: unreviewedDlpByWork.get(workId) ?? 0,
       unread_client_messages_count: unreadClientMessagesByWork.get(workId) ?? 0,
       updated_at: String(cw.updated_at),
+      client_users: clientUsersByWork.get(workId) ?? [],
+      active_channels_count: activeChannelsCountByWork.get(workId) ?? 0,
+      last_client_activity_at: lastClientActivityByWork.get(workId) ?? null,
     };
   });
 
@@ -1130,6 +1199,16 @@ export async function loadSingleProjectHubDetailAction(
         .eq('work_id', workId)
         .eq('channel_type', 'super_admin_client_only');
 
+  let detailChannelsQuery = adminClient
+    .from('hub_channels')
+    .select('id, slug, name, channel_type, last_message_at')
+    .eq('work_id', workId)
+    .eq('is_archived', false)
+    .order('created_at', { ascending: true });
+  if (!isSuperAdmin) {
+    detailChannelsQuery = detailChannelsQuery.neq('channel_type', 'super_admin_client_only');
+  }
+
   const [
     projectRes,
     membersRes,
@@ -1139,6 +1218,9 @@ export async function loadSingleProjectHubDetailAction(
     whitelistRes,
     assigneesRes,
     secretChannelsRes,
+    detailChannelsRes,
+    unreadCountsRes,
+    recentMessagesRes,
   ] = await Promise.all([
     adminClient
       .from('client_works')
@@ -1185,6 +1267,18 @@ export async function loadSingleProjectHubDetailAction(
       .order('full_name', { ascending: true })
       .limit(2000),
     secretChannelsPromise,
+    detailChannelsQuery,
+    supabase.rpc('get_hub_channel_unread_counts', {
+      p_user_id: actor.userId,
+      p_work_id: workId,
+    }),
+    adminClient
+      .from('hub_messages')
+      .select('channel_id, body, message_kind, sender_display_snapshot, created_at')
+      .eq('work_id', workId)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(500),
   ]);
 
   if (projectRes.error || !projectRes.data) {
@@ -1337,6 +1431,63 @@ export async function loadSingleProjectHubDetailAction(
     client_progress_percent: Number(proj.client_progress_percent ?? 0),
   };
 
+  const unreadByChannel = new Map<string, number>();
+  if (Array.isArray(unreadCountsRes.data)) {
+    for (const row of unreadCountsRes.data as Array<Record<string, unknown>>) {
+      unreadByChannel.set(String(row.channel_id), Number(row.unread_count ?? 0));
+    }
+  }
+
+  const latestMessageByChannel = new Map<
+    string,
+    {
+      preview: string | null;
+      sender_alias: string | null;
+      created_at: string;
+    }
+  >();
+  for (const msg of recentMessagesRes.data ?? []) {
+    const chId = String(msg.channel_id);
+    if (latestMessageByChannel.has(chId)) {
+      continue;
+    }
+    const rawBody = typeof msg.body === 'string' ? msg.body.trim() : '';
+    let preview: string | null = rawBody.length > 0 ? rawBody.slice(0, 140) : null;
+    if (!preview) {
+      if (msg.message_kind === 'voice_note') {
+        preview = 'Voice note';
+      } else if (msg.message_kind === 'drive_share') {
+        preview = 'Shared a Drive file';
+      }
+    }
+    latestMessageByChannel.set(chId, {
+      preview,
+      sender_alias:
+        typeof msg.sender_display_snapshot === 'string' && msg.sender_display_snapshot.length > 0
+          ? msg.sender_display_snapshot
+          : null,
+      created_at: String(msg.created_at),
+    });
+  }
+
+  const channelPreviews: ProjectChannelPreviewItem[] = (detailChannelsRes.data ?? []).map((ch) => {
+    const channelId = String(ch.id);
+    const latest = latestMessageByChannel.get(channelId);
+    return {
+      channel_id: channelId,
+      slug: String(ch.slug),
+      name: String(ch.name),
+      channel_type: String(ch.channel_type),
+      unread_count: unreadByChannel.get(channelId) ?? 0,
+      last_message_at:
+        typeof ch.last_message_at === 'string'
+          ? ch.last_message_at
+          : (latest?.created_at ?? null),
+      last_message_preview: latest?.preview ?? null,
+      last_sender_alias: latest?.sender_alias ?? null,
+    };
+  });
+
   return {
     success: true,
     data: {
@@ -1347,6 +1498,7 @@ export async function loadSingleProjectHubDetailAction(
       incidents,
       whitelist,
       assignees,
+      channelPreviews,
     },
   };
 }

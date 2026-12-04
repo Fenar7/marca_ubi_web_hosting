@@ -423,6 +423,25 @@ export interface HubAuditLogEntry {
   created_at: string;
 }
 
+export interface HubPortfolioUserAvatar {
+  user_id: string;
+  full_name: string | null;
+  public_display_alias: string | null;
+  member_role: string;
+  status: string;
+}
+
+export interface ProjectChannelPreviewItem {
+  channel_id: string;
+  slug: string;
+  name: string;
+  channel_type: string;
+  unread_count: number;
+  last_message_at: string | null;
+  last_message_preview: string | null;
+  last_sender_alias: string | null;
+}
+
 export interface HubControlCenterProjectRow {
   work_id: string;
   project_code: string;
@@ -442,6 +461,9 @@ export interface HubControlCenterProjectRow {
   unreviewed_dlp_count: number;
   unread_client_messages_count: number;
   updated_at: string;
+  client_users?: HubPortfolioUserAvatar[];
+  active_channels_count?: number;
+  last_client_activity_at?: string | null;
 }
 
 export interface HubAgencyAssigneeOption {
