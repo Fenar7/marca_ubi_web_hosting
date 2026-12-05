@@ -5,10 +5,12 @@
 
 .breadcrumbList {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 6px;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
   white-space: nowrap;
 }

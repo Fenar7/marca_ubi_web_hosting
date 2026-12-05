@@ -1,68 +1,125 @@
 .container {
-  padding: 24px;
+  padding: 18px 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
+  background-color: #f6f6f4;
+  min-width: 0;
+
+  @media (max-width: 768px) {
+    padding: 14px 12px;
+  }
 }
 
 .summaryCard {
   background-color: #ffffff;
-  border: 1px solid #e4e4e0;
+  border: 1px solid #e6e6e1;
   border-radius: 12px;
-  padding: 20px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
+  gap: 10px;
+}
+
+.summaryTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
 }
 
 .summaryTitle {
   margin: 0;
   font-family: var(--font-hub-display), sans-serif;
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 600;
   color: #111111;
+  font-variant-numeric: tabular-nums;
+}
+
+.readOnlyBadge {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #fafaf8;
+  border: 1px solid #e6e6e1;
+  color: #454542;
 }
 
 .progressTrack {
   height: 8px;
   border-radius: 999px;
-  background-color: #efefed;
+  background-color: #e6e6e1;
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
-  background-color: #111111;
+  background-color: #059669;
   border-radius: 999px;
+  transition: width 0.2s ease;
 }
 
 .milestoneCard {
   background-color: #ffffff;
-  border: 1px solid #e4e4e0;
+  border: 1px solid #e6e6e1;
   border-radius: 12px;
   overflow: hidden;
 }
 
-.milestoneHeader {
+.milestoneEmptyRow {
+  background-color: #ffffff;
+  border: 1px solid #e6e6e1;
+  border-radius: 12px;
   padding: 14px 18px;
-  background-color: #fafaf9;
-  border-bottom: 1px solid #e4e4e0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
+.milestoneHeader {
+  padding: 14px 18px;
+  background-color: #fafaf8;
+  border-bottom: 1px solid #e6e6e1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.milestoneTitleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .milestoneTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   color: #111111;
 }
 
+.deliverableCountTag {
+  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b6b66;
+  font-variant-numeric: tabular-nums;
+}
+
 .taskRow {
-  padding: 16px 18px;
-  border-top: 1px solid #efefed;
+  padding: 14px 18px;
+  border-top: 1px solid #e6e6e1;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -82,19 +139,58 @@
 
 .taskTitle {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #111111;
 }
 
 .statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-hub-mono), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background-color: #efefed;
-  color: #111111;
+  text-transform: capitalize;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  flex-shrink: 0;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: currentColor;
+    flex-shrink: 0;
+  }
+}
+
+.statusEmerald {
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.statusSky {
+  background-color: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+.statusAmber {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.statusCrimson {
+  background-color: #fff1f2;
+  border-color: #fecdd3;
+  color: #b91c1c;
 }
 
 .actionRow {
@@ -109,14 +205,20 @@
   padding: 0 16px;
   border-radius: 8px;
   border: none;
-  background-color: #111111;
+  background-color: #ea002a;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.14s ease;
 
   &:hover:not(:disabled) {
-    background-color: #065f46;
+    background-color: #c80023;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ea002a;
+    outline-offset: 2px;
   }
 }
 
@@ -124,7 +226,7 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #d8d8d4;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
   color: #111111;
   font-size: 13px;
@@ -132,9 +234,9 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background-color: #fef2f2;
-    border-color: #fecaca;
-    color: #991b1b;
+    background-color: #fff1f2;
+    border-color: #fecdd3;
+    color: #b91c1c;
   }
 }
 
@@ -144,16 +246,24 @@
   min-width: 220px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #d8d8d4;
+  border: 1px solid #d5d5cf;
+  background-color: #ffffff;
+  color: #111111;
   font-size: 13px;
+
+  &:focus {
+    outline: none;
+    border-color: #ea002a;
+    box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.14);
+  }
 }
 
 .alertError {
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid #fecaca;
-  background-color: #fef2f2;
-  color: #991b1b;
+  border: 1px solid #fecdd3;
+  background-color: #fff1f2;
+  color: #b91c1c;
   font-size: 13px;
 }
 
@@ -162,13 +272,8 @@
   border-radius: 8px;
   border: 1px solid #a7f3d0;
   background-color: #ecfdf5;
-  color: #065f46;
+  color: #047857;
   font-size: 13px;
-}
-
-.emptyText {
-  font-size: 13px;
-  color: #454542;
 }
 
 .clientSummary {
@@ -177,9 +282,41 @@
   color: #454542;
 }
 
-.driveLink {
+.driveActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.previewDriveBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #d5d5cf;
+  background-color: #ffffff;
+  color: #111111;
   font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #fafaf8;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ea002a;
+    outline-offset: 2px;
+  }
+}
+
+.driveLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
   color: #ea002a;
   text-decoration: none;
 

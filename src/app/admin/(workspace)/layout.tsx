@@ -20,6 +20,7 @@ import type { CrmUserRole } from "@/types/crm";
 import { AdminWorkspaceShell } from "@/app/admin/components/layout/AdminWorkspaceShell";
 import { isTabAuthorized } from "@/app/admin/components/layout/navigationConfig";
 import { getUtcDayWindow } from "@/app/admin/lib/followUpQueue";
+import { getAdminHubNotificationsSummaryAction } from "@/app/actions/admin-notifications";
 
 /**
  * Guarantees dynamic request-time rendering and zero stale cache across all authenticated CRM routes.
@@ -86,41 +87,62 @@ export default async function AdminWorkspaceLayout({
     feature_permissions: profile?.feature_permissions || undefined,
   };
 
-  // Match visible overdue + today queues; unavailable counts are omitted instead of reported as zero.
-  let dueTasksCount: number | undefined;
-  try {
-    if (isTabAuthorized("tasks", userDisplay)) {
-      const { end, date } = getUtcDayWindow(new Date());
-      const tasksQuery = supabase
-        .from("leads")
-        .select("id, funnel_statuses!inner(bucket)", {
-          count: "exact",
-          head: true,
-        })
-        .not("next_follow_up", "is", null)
-        .lte("next_follow_up", end)
-        .in("funnel_statuses.bucket", ["open", "potential"])
-        .or(
-          `and(or(revisit_date.is.null,revisit_date.lte.${date}),or(brief_payload->synthetic_benchmark.is.null,brief_payload->>synthetic_benchmark.neq.true))`,
-        );
-      const { count, error } = await tasksQuery;
-      if (error)
-        console.error("[workspace] Due follow-up count unavailable", {
-          code: error.code,
-        });
-      else if (count !== null) dueTasksCount = count;
+  // Match visible overdue + today queues in parallel with Client Hub notification summary.
+  const dueTasksPromise = (async (): Promise<number | undefined> => {
+    try {
+      if (isTabAuthorized("tasks", userDisplay)) {
+        const { end, date } = getUtcDayWindow(new Date());
+        const tasksQuery = supabase
+          .from("leads")
+          .select("id, funnel_statuses!inner(bucket)", {
+            count: "exact",
+            head: true,
+          })
+          .not("next_follow_up", "is", null)
+          .lte("next_follow_up", end)
+          .in("funnel_statuses.bucket", ["open", "potential"])
+          .or(
+            `and(or(revisit_date.is.null,revisit_date.lte.${date}),or(brief_payload->synthetic_benchmark.is.null,brief_payload->>synthetic_benchmark.neq.true))`,
+          );
+        const { count, error } = await tasksQuery;
+        if (error) {
+          console.error("[workspace] Due follow-up count unavailable", {
+            code: error.code,
+          });
+          return undefined;
+        }
+        return count !== null ? count : undefined;
+      }
+    } catch (cause: unknown) {
+      console.error(
+        "[workspace] Due follow-up count request failed",
+        cause instanceof Error ? cause.name : "UnknownError",
+      );
     }
-  } catch (cause: unknown) {
-    console.error(
-      "[workspace] Due follow-up count request failed",
-      cause instanceof Error ? cause.name : "UnknownError",
-    );
-  }
+    return undefined;
+  })();
+
+  const hubSummaryPromise = getAdminHubNotificationsSummaryAction().catch(
+    (cause: unknown) => {
+      console.error(
+        "[workspace] Hub notification summary unavailable",
+        cause instanceof Error ? cause.name : "UnknownError",
+      );
+      return undefined;
+    },
+  );
+
+  const [dueTasksCount, hubSummary] = await Promise.all([
+    dueTasksPromise,
+    hubSummaryPromise,
+  ]);
+  const hubNotificationsCount = hubSummary?.total;
 
   return (
     <AdminWorkspaceShell
       currentUser={userDisplay}
       dueTasksCount={dueTasksCount}
+      hubNotificationsCount={hubNotificationsCount}
     >
       {children}
     </AdminWorkspaceShell>

@@ -21,6 +21,7 @@ export interface WorksToolbarProps {
   selectedDue: string;
   selectedMemberId: string;
   selectedAccount: string;
+  selectedHub: string;
   includeArchived: boolean;
   sortMode: WorksSortMode;
   canViewFinancials: boolean;
@@ -33,7 +34,7 @@ export interface WorksToolbarProps {
 }
 
 interface FilterChip {
-  key: 'q' | 'stage' | 'health' | 'due' | 'member' | 'account' | 'archived' | 'sort';
+  key: 'q' | 'stage' | 'health' | 'due' | 'member' | 'account' | 'hub' | 'archived' | 'sort';
   label: string;
   valueLabel: string;
 }
@@ -51,6 +52,7 @@ export function WorksToolbar({
   selectedDue,
   selectedMemberId,
   selectedAccount,
+  selectedHub,
   includeArchived,
   sortMode,
   canViewFinancials,
@@ -176,6 +178,13 @@ export function WorksToolbar({
       key: 'account',
       label: 'Account',
       valueLabel: selectedAccount,
+    });
+  }
+  if (selectedHub === 'active' || selectedHub === 'off') {
+    activeChips.push({
+      key: 'hub',
+      label: 'Hub Status',
+      valueLabel: selectedHub === 'active' ? 'Hub Active' : 'Hub Off',
     });
   }
   if (includeArchived) {
@@ -309,6 +318,21 @@ export function WorksToolbar({
                   {member.full_name}
                 </option>
               ))}
+            </select>
+          </label>
+
+          <label className={styles.selectField}>
+            <span className={styles.srOnly}>Filter by Client Hub status</span>
+            <select
+              aria-label="Filter by Client Hub status"
+              value={selectedHub}
+              onChange={(e) =>
+                applyFilterChange({ hub: e.target.value === 'all' ? null : e.target.value })
+              }
+            >
+              <option value="all">Hub Status: All</option>
+              <option value="active">Hub Active</option>
+              <option value="off">Hub Off</option>
             </select>
           </label>
 

@@ -1,11 +1,15 @@
 "use client";
 import React from "react";
 import { AdminBreadcrumbs } from "./AdminBreadcrumbs";
+import { AdminNotificationBell } from "./AdminNotificationBell";
+import type { CrmUserRole } from "@/types/crm";
 import styles from "./AdminHeader.module.scss";
 
 interface AdminHeaderProps {
   isMobileNavOpen: boolean;
   onOpenMobileNav: () => void;
+  userRole: CrmUserRole;
+  initialHubNotificationsCount?: number;
   className?: string;
 }
 
@@ -13,8 +17,12 @@ interface AdminHeaderProps {
 export function AdminHeader({
   isMobileNavOpen,
   onOpenMobileNav,
+  userRole,
+  initialHubNotificationsCount,
   className,
 }: AdminHeaderProps): React.ReactElement {
+  const canViewHubNotifications = userRole === "admin" || userRole === "sales_manager";
+
   return (
     <header className={`${styles.executiveToolbar} ${className || ""}`} role="banner">
       <div className={styles.toolbarLeft}>
@@ -36,6 +44,12 @@ export function AdminHeader({
       </div>
 
       <div className={styles.toolbarRight}>
+        {canViewHubNotifications ? (
+          <AdminNotificationBell
+            userRole={userRole}
+            initialCount={initialHubNotificationsCount}
+          />
+        ) : null}
         <button
           type="button"
           className={styles.searchPill}

@@ -1,36 +1,92 @@
 .rail {
-  padding: 18px 14px 28px;
+  padding: 16px 12px 64px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  min-height: 100%;
+  min-width: 0;
+  background-color: #fafaf8;
+  color: #111111;
+
+  :where(a, button):focus-visible {
+    outline: 2px solid #ea002a;
+    outline-offset: 2px;
+  }
 }
 
 .projectCard {
-  padding: 12px;
-  border-radius: 10px;
-  background-color: #fafaf9;
-  border: 1px solid #e4e4e0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 1px solid #e6e6e1;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .projectCode {
-  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  font-family: var(--font-hub-mono, ui-monospace, monospace);
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.04em;
   color: #ea002a;
 }
 
 .projectName {
   margin: 0;
+  font-family: var(--font-hub-display, sans-serif);
   font-size: 14.5px;
   font-weight: 600;
+  line-height: 1.3;
   color: #111111;
+  overflow-wrap: anywhere;
+}
+
+.meterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meterTrack {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.meterBar {
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background-color: #e6e6e1;
+  transition: background-color 0.16s ease;
+}
+
+.meterBarEmerald {
+  background-color: #059669;
+}
+
+.meterBarCrimson {
+  background-color: #ea002a;
+}
+
+.meterBarAmber {
+  background-color: #d97706;
 }
 
 .progressMeta {
-  font-size: 12px;
+  font-family: var(--font-hub-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  font-weight: 600;
   color: #454542;
   font-variant-numeric: tabular-nums;
 }
@@ -38,61 +94,146 @@
 .navGroup {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
 }
 
 .groupLabel {
-  font-family: var(--font-hub-mono), ui-monospace, monospace;
+  font-family: var(--font-hub-mono, ui-monospace, monospace);
   font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #595954;
+  color: #6b6b66;
   padding: 0 8px 4px;
 }
 
 .channelBtn {
+  position: relative;
   min-height: 44px;
   width: 100%;
+  min-width: 0;
   padding: 0 10px;
   border-radius: 8px;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
-  color: #111111;
+  color: #454542;
   font-size: 13.5px;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 
   &:hover {
     background-color: #efefed;
+    color: #111111;
   }
 }
 
 .channelBtnActive {
-  background-color: #111111;
-  color: #ffffff;
+  background-color: #ffffff;
+  border-color: #e6e6e1;
+  color: #111111;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.06);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background-color: #ea002a;
+  }
 
   &:hover {
-    background-color: #111111;
+    background-color: #ffffff;
+    color: #111111;
   }
 }
 
+.channelLabelWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.channelName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.channelIcon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-hub-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid transparent;
+}
+
+.iconInk {
+  background-color: #f6f6f4;
+  border-color: #d5d5cf;
+  color: #111111;
+}
+
+.iconSky {
+  background-color: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+.iconAmber {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.iconEmerald {
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.iconCrimson {
+  background-color: #fff1f2;
+  border-color: #fecdd3;
+  color: #ea002a;
+}
+
 .badgePill {
-  font-family: var(--font-hub-mono), ui-monospace, monospace;
-  font-size: 10px;
-  padding: 2px 6px;
+  flex-shrink: 0;
+  font-family: var(--font-hub-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
   border-radius: 999px;
   background-color: #ea002a;
   color: #ffffff;
+  font-variant-numeric: tabular-nums;
 }
 
 .memberBtn {
   min-height: 44px;
   width: 100%;
+  min-width: 0;
   padding: 6px 10px;
   border-radius: 8px;
   border: 1px solid transparent;
@@ -103,10 +244,11 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 
   &:hover:not(:disabled) {
-    background-color: #fafaf9;
-    border-color: #e4e4e0;
+    background-color: #ffffff;
+    border-color: #e6e6e1;
   }
 
   &:disabled {
@@ -118,29 +260,61 @@
 .memberAlias {
   font-size: 13px;
   font-weight: 600;
+  color: #111111;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .memberRole {
   font-size: 11px;
-  color: #454542;
+  color: #6b6b66;
 }
 
 .footerLinks {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid #e4e4e0;
+  border-top: 1px solid #e6e6e1;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 12.5px;
+  font-weight: 500;
   color: #454542;
   text-decoration: none;
-  padding: 6px 8px;
+  padding: 0 10px;
+  border-radius: 8px;
+  transition: background-color 0.14s ease, color 0.14s ease;
 
   &:hover {
+    background-color: #ffffff;
     color: #111111;
+  }
+}
+
+.signOutWrap {
+  display: flex;
+  flex-direction: column;
+
+  button {
+    width: 100%;
+    min-height: 44px;
+    background-color: #ffffff;
+    border: 1px solid #d5d5cf;
+    color: #111111;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+
+    &:hover:not(:disabled) {
+      background-color: #f6f6f4;
+      border-color: #bcbcb5;
+    }
   }
 }

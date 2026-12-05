@@ -1,7 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { HubStatusSignOutButton } from '@/app/hub/components/HubStatusSignOutButton';
 import styles from '@/app/hub/styles/hub-status.module.scss';
 
@@ -33,9 +32,12 @@ export default function HubRevokedPage(): React.ReactElement {
 
         <div className={styles.statusActions}>
           <HubStatusSignOutButton />
-          <Link href="/hub/login" className={styles.secondaryLink}>
-            Return to sign in
-          </Link>
+          <HubStatusSignOutButton
+            label="Return to sign in"
+            pendingLabel="Returning to sign in..."
+            redirectTo="/hub/login"
+            variant="secondary"
+          />
         </div>
       </section>
     </main>

@@ -745,6 +745,7 @@ export type CrmTabKey =
   | 'leads'
   | 'deals'
   | 'works'
+  | 'client_hub'
   | 'tasks'
   | 'users'
   | 'analytics'
@@ -800,6 +801,13 @@ export const CRM_TAB_REGISTRY: TabMetadata[] = [
     iconName: 'FolderGit2',
   },
   {
+    key: 'client_hub',
+    label: 'Client Hub',
+    route: '/admin/client-hub',
+    description: 'Client portal messages, SLA escalations, and DLP moderation workspace.',
+    iconName: 'MessageSquare',
+  },
+  {
     key: 'tasks',
     label: 'Follow-up Tasks',
     route: '/admin/tasks',
@@ -842,6 +850,7 @@ export const ROLE_DEFAULT_TABS: Record<CrmUserRole, TabPermissions> = {
     leads: true,
     deals: true,
     works: true,
+    client_hub: true,
     tasks: true,
     users: true,
     analytics: true,
@@ -853,6 +862,7 @@ export const ROLE_DEFAULT_TABS: Record<CrmUserRole, TabPermissions> = {
     leads: true,
     deals: true,
     works: true,
+    client_hub: true,
     tasks: true,
     users: true,
     analytics: true,
@@ -864,6 +874,7 @@ export const ROLE_DEFAULT_TABS: Record<CrmUserRole, TabPermissions> = {
     leads: true,
     deals: true,
     works: true,
+    client_hub: false,
     tasks: true,
     users: false,
     analytics: false,
@@ -875,6 +886,7 @@ export const ROLE_DEFAULT_TABS: Record<CrmUserRole, TabPermissions> = {
     leads: true,
     deals: true,
     works: true,
+    client_hub: false,
     tasks: false,
     users: false,
     analytics: true,
@@ -1001,6 +1013,7 @@ export interface ClientWorkItem {
   hub_enabled_by?: string | null;
   dlp_client_mode?: 'hard_redact' | 'flag_and_alert';
   client_progress_percent?: number;
+  client_seat_count?: number;
   is_sample?: boolean;
   created_at: string;
   updated_at: string;

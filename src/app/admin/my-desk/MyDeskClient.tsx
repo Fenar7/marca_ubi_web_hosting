@@ -59,6 +59,15 @@ function getMilestoneTitle(project: MyDeskProjectSummary | undefined, milestoneI
   return match ? match.title : milestoneId;
 }
 
+function isSafeHttpUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export function MyDeskClient({
   initialProjects,
   initialTasks,
@@ -212,7 +221,7 @@ export function MyDeskClient({
                     </div>
                     <h2 className={styles.projectName}>
                       {project?.client_display_name ?? 'Assigned Project'}
-                      {project?.company ? ` — ${project.company}` : ''}
+                      {project?.company ? ` · ${project.company}` : ''}
                     </h2>
                   </div>
                   <div className={styles.projectMeta}>
@@ -264,11 +273,42 @@ export function MyDeskClient({
                           )}
                         </div>
 
+                        {(task.description?.trim() || task.client_summary?.trim()) && (
+                          <div className={styles.taskBrief}>
+                            {task.description?.trim() && (
+                              <div className={styles.briefField}>
+                                <span className={styles.briefLabel}>Task Brief</span>
+                                <p className={styles.briefText}>{task.description.trim()}</p>
+                              </div>
+                            )}
+                            {task.client_summary?.trim() && (
+                              <div className={styles.briefField}>
+                                <span className={styles.briefLabel}>Client Summary</span>
+                                <p className={styles.briefText}>{task.client_summary.trim()}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         {task.revision_feedback && (
                           <div role="note" className={styles.alertBanner}>
                             <strong>Client Revision Request:</strong> {task.revision_feedback}
                           </div>
                         )}
+
+                        {task.deliverable_drive_url?.trim() &&
+                          isSafeHttpUrl(task.deliverable_drive_url.trim()) && (
+                            <div className={styles.deliverableLinkRow}>
+                              <a
+                                href={task.deliverable_drive_url.trim()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.deliverableLink}
+                              >
+                                Open Submitted Deliverable ↗
+                              </a>
+                            </div>
+                          )}
 
                         {!locked && (
                           <div className={styles.taskControls}>

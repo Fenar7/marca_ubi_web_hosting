@@ -30,7 +30,7 @@ export interface WorksTableViewProps {
 }
 
 /**
- * Responsive Client Works directory: compact 6-column editorial table on desktop (>= 760px)
+ * Responsive Client Works directory: compact 7-column editorial table on desktop (>= 760px)
  * and structured operational cards on mobile (< 760px).
  */
 export function WorksTableView({
@@ -55,6 +55,7 @@ export function WorksTableView({
               <th scope="col">Contract Value</th>
               <th scope="col">Stage &amp; Health</th>
               <th scope="col">Progress &amp; Target</th>
+              <th scope="col">Client Hub</th>
               <th scope="col" className={styles.actionsColHeader}>Open</th>
             </tr>
           </thead>
@@ -65,6 +66,7 @@ export function WorksTableView({
               const stats = getMilestoneStats(work);
               const overdue = isOverdueWork(work, referenceNowMs);
               const detailHref = `/admin/works/${work.id}`;
+              const seatCount = work.client_seat_count ?? 0;
 
               return (
                 <tr
@@ -208,6 +210,22 @@ export function WorksTableView({
                     </div>
                   </td>
 
+                  <td>
+                    {work.hub_enabled ? (
+                      <Link
+                        href={`/admin/client-hub/${work.id}`}
+                        className={styles.hubActivePill}
+                      >
+                        <span className={styles.hubDotActive} aria-hidden="true" />
+                        <span>
+                          Hub Active · {seatCount} {seatCount === 1 ? 'seat' : 'seats'}
+                        </span>
+                      </Link>
+                    ) : (
+                      <span className={styles.hubOffPill}>Hub Off</span>
+                    )}
+                  </td>
+
                   <td className={styles.actionsCell}>
                     <Link href={detailHref} className={styles.openPillBtn}>
                       Open
@@ -227,6 +245,7 @@ export function WorksTableView({
           const stats = getMilestoneStats(work);
           const overdue = isOverdueWork(work, referenceNowMs);
           const detailHref = `/admin/works/${work.id}`;
+          const seatCount = work.client_seat_count ?? 0;
 
           return (
             <article
@@ -301,6 +320,22 @@ export function WorksTableView({
                   <span className={styles.mobileMetaText}>
                     {stats.completed} / {stats.total} ({stats.percent}%)
                   </span>
+                </div>
+                <div>
+                  <span className={styles.mobileMetaLabel}>Client Hub</span>
+                  {work.hub_enabled ? (
+                    <Link
+                      href={`/admin/client-hub/${work.id}`}
+                      className={styles.hubActivePill}
+                    >
+                      <span className={styles.hubDotActive} aria-hidden="true" />
+                      <span>
+                        Hub Active · {seatCount} {seatCount === 1 ? 'seat' : 'seats'}
+                      </span>
+                    </Link>
+                  ) : (
+                    <span className={styles.hubOffPill}>Hub Off</span>
+                  )}
                 </div>
               </div>
 

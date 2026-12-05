@@ -2,71 +2,47 @@
  * @file client-hub-admin.ts
  * @description Super-Admin-only Server Actions for Client Hub lifecycle governance:
  *              - `toggleClientHubAction`: Enable/disable Hub + Kill Switch global signOut & Realtime eviction
- *              - `provisionClientHubSeatAction`: Two-phase Auth + DB seat provisioning with `deleteUser` rollback & 72h TTL
+ *              - `provisionClientHubSeatAction`: Two-phase Auth + DB seat provisioning with `deleteUser` rollback & admin-set password
  *              - `revokeHubMemberAction`: Seat revocation + orphaned-client global token revocation
- *              - `issueHubPasswordResetAction`: Forced 72h temporary password rotation + global signOut
+ *              - `issueHubPasswordResetAction`: Admin-set password rotation + global signOut
+ *              - `updateClientSeatPermissionsAction`: Client seat role & permission governance
+ *              - `reactivateHubMemberAction`: Revoked seat reactivation
+ *              - `getHubAuditTimelineAction`: Role-scoped Client Hub audit ledger reader
  * @module actions/client-hub-admin
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
 'use server';
 
-import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/app/lib/supabase/server';
+import { createClient, getCachedCallerProfile } from '@/app/lib/supabase/server';
 import { getAdminClient } from '@/app/lib/supabase/admin';
 import { checkRateLimit, recordFailedAttempt } from '@/app/lib/auth-rate-limit';
 import {
+  auditLogFilterSchema,
   issueHubPasswordResetSchema,
   provisionClientHubSeatSchema,
+  reactivateHubMemberSchema,
   revokeHubMemberSchema,
   toggleClientHubSchema,
+  updateClientSeatPermissionsSchema,
 } from '@/app/lib/client-hub-schemas';
 import {
-  dispatchHubInviteEmail,
   dispatchHubKillSwitchNotice,
-  dispatchHubPasswordResetEmail,
   maskRecipientForAudit,
 } from '@/app/lib/hub-email-relay';
-import type { HubActionResult } from '@/types/client-hub';
-
-const TEMP_PASSWORD_TTL_HOURS = 72;
+import type {
+  ClientInviteCredentials,
+  HubActionResult,
+  HubAuditConfidentialScope,
+  HubAuditEventType,
+  HubAuditLogEntry,
+  HubAuditTargetType,
+} from '@/types/client-hub';
 
 interface VerifiedSuperAdmin {
   id: string;
   email: string;
-}
-
-/**
- * Generates a 20-character cryptographically random temporary password containing uppercase,
- * lowercase, numeric, and symbol characters matching `ResetPasswordSchema` complexity.
- */
-function generateCryptographicTempPassword(): string {
-  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const lower = 'abcdefghijkmnopqrstuvwxyz';
-  const digits = '23456789';
-  const symbols = '!@#$%^&*_-+=';
-  const all = `${upper}${lower}${digits}${symbols}`;
-
-  const chars: string[] = [
-    upper[crypto.randomInt(upper.length)],
-    lower[crypto.randomInt(lower.length)],
-    digits[crypto.randomInt(digits.length)],
-    symbols[crypto.randomInt(symbols.length)],
-  ];
-
-  for (let i = chars.length; i < 20; i += 1) {
-    chars.push(all[crypto.randomInt(all.length)]);
-  }
-
-  for (let i = chars.length - 1; i > 0; i -= 1) {
-    const j = crypto.randomInt(i + 1);
-    const tmp = chars[i];
-    chars[i] = chars[j];
-    chars[j] = tmp;
-  }
-
-  return chars.join('');
 }
 
 function resolveHubLoginUrl(): string {
@@ -151,7 +127,7 @@ async function revokeOrphanedClientSessions(candidateUserIds: string[]): Promise
 /**
  * Super-Admin Kill Switch & Hub Activation action.
  * Enables Hub + bootstraps default channels, or disables Hub + broadcasts `access_revoked`
- * + kills orphaned client sessions globally + dispatches Kill Switch SMTP notices.
+ * + kills orphaned client sessions globally + dispatches Kill Switch notices.
  */
 export async function toggleClientHubAction(
   rawInput: unknown
@@ -177,12 +153,12 @@ export async function toggleClientHubAction(
     };
   }
 
-  const { workId, enabled, dlpClientMode } = parsed.data;
+  const { workId, enabled, dlpClientMode, canSeeFullTeamNames } = parsed.data;
   const adminClient = getAdminClient();
 
   const { data: work, error: workErr } = await adminClient
     .from('client_works')
-    .select('id, project_code, company, client_name, hub_enabled, dlp_client_mode')
+    .select('id, project_code, company, client_name, hub_enabled, dlp_client_mode, can_see_full_team_names')
     .eq('id', workId)
     .maybeSingle();
 
@@ -200,6 +176,9 @@ export async function toggleClientHubAction(
   }
   if (dlpClientMode) {
     updatePayload.dlp_client_mode = dlpClientMode;
+  }
+  if (typeof canSeeFullTeamNames === 'boolean') {
+    updatePayload.can_see_full_team_names = canSeeFullTeamNames;
   }
 
   const { error: updateErr } = await adminClient
@@ -283,19 +262,24 @@ export async function toggleClientHubAction(
     adminClient.from('hub_audit_logs').insert({
       work_id: workId,
       actor_id: caller.id,
-      action: enabled ? 'hub_enabled' : 'hub_kill_switch',
-      target_type: 'client_works',
+      event_type: enabled ? 'hub_enabled' : 'kill_switch_triggered',
+      target_type: 'project',
       target_id: workId,
       confidential_scope: 'standard',
       metadata: {
         hub_enabled: enabled,
         revoked_sessions: revokedUserCount,
+        can_see_full_team_names:
+          typeof canSeeFullTeamNames === 'boolean'
+            ? canSeeFullTeamNames
+            : Boolean(work.can_see_full_team_names),
       },
     }),
   ]);
 
   try {
     revalidatePath(`/admin/works/${workId}`);
+    revalidatePath('/admin/client-hub');
     revalidatePath('/hub');
   } catch {
     // Safe outside Next.js request context
@@ -309,11 +293,19 @@ export async function toggleClientHubAction(
 
 /**
  * Two-phase Client Hub external seat provisioning with compensating `deleteUser` rollback on DB errors,
- * 72-hour temporary password TTL, `client_hub` domain isolation, and Custom SMTP invitation dispatch.
+ * admin-managed password assignment (zero SMTP dependency), `client_hub` domain isolation,
+ * and immediate `ClientInviteCredentials` return for admin copy-paste handoff.
  */
 export async function provisionClientHubSeatAction(
   rawInput: unknown
-): Promise<HubActionResult<{ userId: string; workId: string; emailDelivered: boolean }>> {
+): Promise<
+  HubActionResult<{
+    userId: string;
+    workId: string;
+    emailDelivered: boolean;
+    inviteCredentials: ClientInviteCredentials;
+  }>
+> {
   const parsed = provisionClientHubSeatSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
@@ -341,6 +333,7 @@ export async function provisionClientHubSeatAction(
     fullName,
     publicDisplayAlias,
     memberRole,
+    password,
     canAccessFinancials,
     canFileEscalations,
   } = parsed.data;
@@ -386,26 +379,23 @@ export async function provisionClientHubSeatAction(
 
   let targetUserId = existingProfile?.id ?? '';
   let createdFreshAuthUser = false;
-  let tempPassword: string | null = null;
-  const expiresAtIso = new Date(Date.now() + TEMP_PASSWORD_TTL_HOURS * 60 * 60 * 1000).toISOString();
 
   try {
     if (!existingProfile) {
-      tempPassword = generateCryptographicTempPassword();
       const { data: authData, error: authCreateErr } = await adminClient.auth.admin.createUser({
         email: normalizedEmail,
-        password: tempPassword,
+        password,
         email_confirm: true,
         app_metadata: {
           role: 'client',
           account_domain: 'client_hub',
           status: 'active',
-          must_change_password: true,
+          must_change_password: false,
           allowed_tabs: [],
         },
         user_metadata: {
           full_name: fullName,
-          must_change_password: true,
+          must_change_password: false,
         },
       });
 
@@ -427,13 +417,53 @@ export async function provisionClientHubSeatAction(
         role: 'client',
         account_domain: 'client_hub',
         status: 'active',
-        must_change_password: true,
-        client_temp_password_expires_at: expiresAtIso,
+        must_change_password: false,
+        client_temp_password_expires_at: null,
         allowed_tabs: [],
       });
 
       if (profileUpsertErr) {
         throw new Error(`Profile upsert failed: ${profileUpsertErr.message}`);
+      }
+    } else {
+      const { data: authUserRes } = await adminClient.auth.admin.getUserById(targetUserId);
+      const existingAppMeta = authUserRes?.user?.app_metadata ?? {};
+
+      const { error: authUpdateErr } = await adminClient.auth.admin.updateUserById(targetUserId, {
+        password,
+        app_metadata: {
+          ...existingAppMeta,
+          role: 'client',
+          account_domain: 'client_hub',
+          status: 'active',
+          must_change_password: false,
+          allowed_tabs: [],
+        },
+        user_metadata: {
+          ...(authUserRes?.user?.user_metadata ?? {}),
+          full_name: fullName,
+          must_change_password: false,
+        },
+      });
+
+      if (authUpdateErr) {
+        throw new Error(`Auth password update failed: ${authUpdateErr.message}`);
+      }
+
+      await adminClient.auth.admin.signOut(targetUserId, 'global');
+
+      const { error: profileUpdateErr } = await adminClient
+        .from('profiles')
+        .update({
+          full_name: fullName,
+          must_change_password: false,
+          client_temp_password_expires_at: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', targetUserId);
+
+      if (profileUpdateErr) {
+        throw new Error(`Profile update failed: ${profileUpdateErr.message}`);
       }
     }
 
@@ -489,19 +519,7 @@ export async function provisionClientHubSeatAction(
     return { success: false, code: 'INTERNAL_ERROR', error: msg };
   }
 
-  let emailDelivered = false;
-  if (tempPassword) {
-    const relayRes = await dispatchHubInviteEmail({
-      recipientEmail: normalizedEmail,
-      recipientName: fullName,
-      projectCode: work.project_code,
-      projectTitle: work.company || work.client_name || work.project_code,
-      temporaryPassword: tempPassword,
-      hubLoginUrl: resolveHubLoginUrl(),
-      expiresInHours: TEMP_PASSWORD_TTL_HOURS,
-    });
-    emailDelivered = relayRes.delivered;
-  }
+  const emailDelivered = false;
 
   await Promise.all([
     adminClient.from('team_audit_logs').insert({
@@ -519,8 +537,8 @@ export async function provisionClientHubSeatAction(
     adminClient.from('hub_audit_logs').insert({
       work_id: workId,
       actor_id: caller.id,
-      action: 'hub_seat_provisioned',
-      target_type: 'work_members',
+      event_type: 'client_seat_provisioned',
+      target_type: 'member',
       target_id: targetUserId,
       confidential_scope: 'standard',
       metadata: {
@@ -533,13 +551,24 @@ export async function provisionClientHubSeatAction(
 
   try {
     revalidatePath(`/admin/works/${workId}`);
+    revalidatePath('/admin/client-hub');
   } catch {
     // Safe outside Next.js request context
   }
 
   return {
     success: true,
-    data: { userId: targetUserId, workId, emailDelivered },
+    data: {
+      userId: targetUserId,
+      workId,
+      emailDelivered,
+      inviteCredentials: {
+        email: normalizedEmail,
+        password,
+        hubLoginUrl: resolveHubLoginUrl(),
+        projectCode: work.project_code,
+      },
+    },
   };
 }
 
@@ -640,8 +669,8 @@ export async function revokeHubMemberAction(
     adminClient.from('hub_audit_logs').insert({
       work_id: workId,
       actor_id: caller.id,
-      action: 'hub_seat_revoked',
-      target_type: 'work_members',
+      event_type: 'member_revoked',
+      target_type: 'member',
       target_id: memberId,
       confidential_scope: 'standard',
       metadata: {
@@ -653,6 +682,7 @@ export async function revokeHubMemberAction(
 
   try {
     revalidatePath(`/admin/works/${workId}`);
+    revalidatePath('/admin/client-hub');
   } catch {
     // Safe outside Next.js request context
   }
@@ -664,12 +694,19 @@ export async function revokeHubMemberAction(
 }
 
 /**
- * Issues a forced 72-hour temporary password reset for a Client Hub member, immediately revokes
- * all existing sessions globally, and dispatches the masked SMTP reset notification.
+ * Rotates a Client Hub member's password to an admin-set credential, immediately revokes
+ * all existing sessions globally, and returns `ClientInviteCredentials` for immediate handoff.
  */
 export async function issueHubPasswordResetAction(
   rawInput: unknown
-): Promise<HubActionResult<{ userId: string; workId: string; emailDelivered: boolean }>> {
+): Promise<
+  HubActionResult<{
+    userId: string;
+    workId: string;
+    emailDelivered: boolean;
+    inviteCredentials: ClientInviteCredentials;
+  }>
+> {
   const parsed = issueHubPasswordResetSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
@@ -691,7 +728,7 @@ export async function issueHubPasswordResetAction(
     };
   }
 
-  const { workId, userId } = parsed.data;
+  const { workId, userId, password } = parsed.data;
   const resetRateKey = `hub-reset:${caller.id}:${userId}`;
   const resetLimit = checkRateLimit(resetRateKey);
   if (!resetLimit.allowed) {
@@ -726,50 +763,41 @@ export async function issueHubPasswordResetAction(
     };
   }
 
-  const tempPassword = generateCryptographicTempPassword();
-  const expiresAtIso = new Date(Date.now() + TEMP_PASSWORD_TTL_HOURS * 60 * 60 * 1000).toISOString();
-
   const { data: authUserRes } = await adminClient.auth.admin.getUserById(userId);
   const existingAppMeta = authUserRes?.user?.app_metadata ?? {};
 
   const { error: authUpdateErr } = await adminClient.auth.admin.updateUserById(userId, {
-    password: tempPassword,
+    password,
     app_metadata: {
       ...existingAppMeta,
       role: 'client',
       account_domain: 'client_hub',
-      must_change_password: true,
+      must_change_password: false,
       allowed_tabs: [],
     },
     user_metadata: {
       ...(authUserRes?.user?.user_metadata ?? {}),
-      must_change_password: true,
+      must_change_password: false,
     },
   });
 
   if (authUpdateErr) {
-    return { success: false, code: 'INTERNAL_ERROR', error: 'Failed to rotate temporary password.' };
+    return { success: false, code: 'INTERNAL_ERROR', error: 'Failed to update client Hub password.' };
   }
 
   await adminClient
     .from('profiles')
     .update({
-      must_change_password: true,
-      client_temp_password_expires_at: expiresAtIso,
+      must_change_password: false,
+      client_temp_password_expires_at: null,
       updated_at: new Date().toISOString(),
     })
     .eq('id', userId);
 
   await adminClient.auth.admin.signOut(userId, 'global');
 
-  const relayRes = await dispatchHubPasswordResetEmail({
-    recipientEmail: String(prof.email),
-    recipientName: String(prof.full_name || 'Client Partner'),
-    projectCode: String(cw?.project_code || 'HUB'),
-    temporaryPassword: tempPassword,
-    hubLoginUrl: resolveHubLoginUrl(),
-    expiresInHours: TEMP_PASSWORD_TTL_HOURS,
-  });
+  const emailDelivered = false;
+  const projectCode = String(cw?.project_code || 'HUB');
 
   await Promise.all([
     adminClient.from('team_audit_logs').insert({
@@ -779,25 +807,429 @@ export async function issueHubPasswordResetAction(
       details: {
         work_id: workId,
         target_user_id: userId,
-        expires_at: expiresAtIso,
+        admin_managed: true,
         timestamp: new Date().toISOString(),
       },
     }),
     adminClient.from('hub_audit_logs').insert({
       work_id: workId,
       actor_id: caller.id,
-      action: 'password_reset_dispatched',
-      target_type: 'profiles',
+      event_type: 'password_reset_dispatched',
+      target_type: 'member',
       target_id: userId,
       confidential_scope: 'standard',
       metadata: {
-        expires_at: expiresAtIso,
+        admin_managed: true,
       },
     }),
   ]);
 
+  try {
+    revalidatePath(`/admin/works/${workId}`);
+    revalidatePath('/admin/client-hub');
+  } catch {
+    // Safe outside Next.js request context
+  }
+
   return {
     success: true,
-    data: { userId, workId, emailDelivered: relayRes.delivered },
+    data: {
+      userId,
+      workId,
+      emailDelivered,
+      inviteCredentials: {
+        email: String(prof.email),
+        password,
+        hubLoginUrl: resolveHubLoginUrl(),
+        projectCode,
+      },
+    },
   };
+}
+
+/**
+ * Updates an external client seat's role (`client_primary` / `client_stakeholder`),
+ * `#financials` access, and escalation filing permission. Broadcasts `access_revoked`
+ * to the user's private channel if `#financials` access was removed.
+ */
+export async function updateClientSeatPermissionsAction(
+  rawInput: unknown
+): Promise<
+  HubActionResult<{
+    workId: string;
+    memberId: string;
+    memberRole: 'client_primary' | 'client_stakeholder';
+    canAccessFinancials: boolean;
+    canFileEscalations: boolean;
+  }>
+> {
+  const parsed = updateClientSeatPermissionsSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: parsed.error.issues[0]?.message || 'Invalid seat permissions payload.',
+    };
+  }
+
+  let caller: VerifiedSuperAdmin;
+  try {
+    caller = await assertSuperAdminCaller();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Forbidden';
+    return {
+      success: false,
+      code: msg.startsWith('UNAUTHORIZED') ? 'UNAUTHORIZED' : 'FORBIDDEN',
+      error: msg,
+    };
+  }
+
+  const { workId, memberId, memberRole, canAccessFinancials, canFileEscalations } = parsed.data;
+  const adminClient = getAdminClient();
+
+  const { data: existingMember, error: fetchErr } = await adminClient
+    .from('work_members')
+    .select('id, work_id, user_id, member_role, can_access_financials, can_file_escalations')
+    .eq('id', memberId)
+    .eq('work_id', workId)
+    .maybeSingle();
+
+  if (fetchErr || !existingMember) {
+    return { success: false, code: 'NOT_FOUND', error: 'Project member seat not found.' };
+  }
+
+  if (
+    existingMember.member_role !== 'client_primary' &&
+    existingMember.member_role !== 'client_stakeholder'
+  ) {
+    return {
+      success: false,
+      code: 'CONFLICT',
+      error: 'Seat permission governance is restricted to external client seats.',
+    };
+  }
+
+  const wasFinancialsEnabled = Boolean(existingMember.can_access_financials);
+  const financialsRevoked = wasFinancialsEnabled && !canAccessFinancials;
+
+  const { error: updateErr } = await adminClient
+    .from('work_members')
+    .update({
+      member_role: memberRole,
+      can_access_financials: canAccessFinancials,
+      can_file_escalations: canFileEscalations,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', memberId)
+    .eq('work_id', workId);
+
+  if (updateErr) {
+    return { success: false, code: 'INTERNAL_ERROR', error: 'Failed to update client seat permissions.' };
+  }
+
+  const targetUserId = String(existingMember.user_id);
+
+  await adminClient.from('hub_audit_logs').insert({
+    work_id: workId,
+    actor_id: caller.id,
+    event_type: 'seat_permissions_updated',
+    target_type: 'member',
+    target_id: memberId,
+    confidential_scope: 'standard',
+    metadata: {
+      target_user_id: targetUserId,
+      member_role: memberRole,
+      can_access_financials: canAccessFinancials,
+      can_file_escalations: canFileEscalations,
+    },
+  });
+
+  try {
+    const projectChannel = adminClient.channel(`hub:project:${workId}`, {
+      config: { private: true },
+    });
+    await projectChannel.send({
+      type: 'broadcast',
+      event: 'project_updated',
+      payload: { workId, memberId, updatedAt: new Date().toISOString() },
+    });
+    await adminClient.removeChannel(projectChannel);
+
+    if (financialsRevoked) {
+      const userChannel = adminClient.channel(`hub:user:${targetUserId}`, {
+        config: { private: true },
+      });
+      await userChannel.send({
+        type: 'broadcast',
+        event: 'access_revoked',
+        payload: { workId, reason: 'FINANCIALS_ACCESS_REVOKED' },
+      });
+      await adminClient.removeChannel(userChannel);
+    }
+  } catch {
+    // Non-fatal realtime notification
+  }
+
+  try {
+    revalidatePath(`/admin/works/${workId}`);
+    revalidatePath('/admin/client-hub');
+    revalidatePath('/hub');
+  } catch {
+    // Safe outside Next.js request context
+  }
+
+  return {
+    success: true,
+    data: {
+      workId,
+      memberId,
+      memberRole,
+      canAccessFinancials,
+      canFileEscalations,
+    },
+  };
+}
+
+/**
+ * Reactivates a previously revoked project seat (`status = 'active'`, clears `revoked_at` / `revoked_by`)
+ * and records both `hub_audit_logs` (`seat_reactivated`) and `team_audit_logs`.
+ */
+export async function reactivateHubMemberAction(
+  rawInput: unknown
+): Promise<HubActionResult<{ workId: string; memberId: string; status: 'active' }>> {
+  const parsed = reactivateHubMemberSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: parsed.error.issues[0]?.message || 'Invalid reactivation payload.',
+    };
+  }
+
+  let caller: VerifiedSuperAdmin;
+  try {
+    caller = await assertSuperAdminCaller();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Forbidden';
+    return {
+      success: false,
+      code: msg.startsWith('UNAUTHORIZED') ? 'UNAUTHORIZED' : 'FORBIDDEN',
+      error: msg,
+    };
+  }
+
+  const { workId, memberId } = parsed.data;
+  const adminClient = getAdminClient();
+
+  const { data: memberRow, error: fetchErr } = await adminClient
+    .from('work_members')
+    .select('id, user_id, member_role, status, profiles!inner(email, status)')
+    .eq('id', memberId)
+    .eq('work_id', workId)
+    .maybeSingle();
+
+  if (fetchErr || !memberRow) {
+    return { success: false, code: 'NOT_FOUND', error: 'Project member seat not found.' };
+  }
+
+  const prof = Array.isArray(memberRow.profiles) ? memberRow.profiles[0] : memberRow.profiles;
+  if (prof?.status === 'suspended') {
+    return {
+      success: false,
+      code: 'CONFLICT',
+      error: 'Cannot reactivate seat while the underlying user profile is suspended.',
+    };
+  }
+
+  const { error: updateErr } = await adminClient
+    .from('work_members')
+    .update({
+      status: 'active',
+      revoked_at: null,
+      revoked_by: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', memberId)
+    .eq('work_id', workId);
+
+  if (updateErr) {
+    return { success: false, code: 'INTERNAL_ERROR', error: 'Failed to reactivate project seat.' };
+  }
+
+  const targetUserId = String(memberRow.user_id);
+
+  await Promise.all([
+    adminClient.from('team_audit_logs').insert({
+      actor_id: caller.id,
+      action: 'hub_seat_reactivated',
+      target_user_email: prof?.email ? maskRecipientForAudit(String(prof.email)) : targetUserId,
+      details: {
+        work_id: workId,
+        member_id: memberId,
+        target_user_id: targetUserId,
+        timestamp: new Date().toISOString(),
+      },
+    }),
+    adminClient.from('hub_audit_logs').insert({
+      work_id: workId,
+      actor_id: caller.id,
+      event_type: 'seat_reactivated',
+      target_type: 'member',
+      target_id: memberId,
+      confidential_scope: 'standard',
+      metadata: {
+        target_user_id: targetUserId,
+        member_role: String(memberRow.member_role),
+      },
+    }),
+  ]);
+
+  try {
+    revalidatePath(`/admin/works/${workId}`);
+    revalidatePath('/admin/client-hub');
+    revalidatePath('/hub');
+  } catch {
+    // Safe outside Next.js request context
+  }
+
+  return {
+    success: true,
+    data: { workId, memberId, status: 'active' },
+  };
+}
+
+/**
+ * Queries `hub_audit_logs` for a project (or global timeline when `workId` is omitted)
+ * with role-scoped visibility: Super Admins (`admin`) see all entries; active Project
+ * Managers (`sales_manager`) see only `confidential_scope = 'standard'` entries for
+ * works they actively manage. Uses `getCachedCallerProfile()` to avoid duplicate auth/profile lookups.
+ */
+export async function getHubAuditTimelineAction(
+  rawInput: unknown
+): Promise<HubActionResult<HubAuditLogEntry[]>> {
+  const parsed = auditLogFilterSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: parsed.error.issues[0]?.message || 'Invalid audit log filter payload.',
+    };
+  }
+
+  const { user, profile: callerProfile, error: profErr } = await getCachedCallerProfile();
+
+  if (!user) {
+    return { success: false, code: 'UNAUTHORIZED', error: 'Authentication required.' };
+  }
+
+  if (
+    profErr ||
+    !callerProfile ||
+    callerProfile.status !== 'active' ||
+    callerProfile.account_domain !== 'internal_crm' ||
+    (callerProfile.role !== 'admin' && callerProfile.role !== 'sales_manager')
+  ) {
+    return {
+      success: false,
+      code: 'FORBIDDEN',
+      error: 'Only active Super Admins and Project Managers may inspect Hub audit logs.',
+    };
+  }
+
+  const adminClient = getAdminClient();
+  const { workId, eventType, limit, offset } = parsed.data;
+  const isSuperAdmin = callerProfile.role === 'admin';
+
+  let managedWorkIds: string[] | null = null;
+  if (!isSuperAdmin) {
+    if (workId) {
+      const { data: pmSeat } = await adminClient
+        .from('work_members')
+        .select('id, expires_at')
+        .eq('work_id', workId)
+        .eq('user_id', callerProfile.id)
+        .eq('member_role', 'manager')
+        .eq('status', 'active')
+        .maybeSingle();
+
+      const isExpired =
+        pmSeat?.expires_at && new Date(String(pmSeat.expires_at)).getTime() <= Date.now();
+      if (!pmSeat || isExpired) {
+        return {
+          success: false,
+          code: 'FORBIDDEN',
+          error: 'Project Managers may only inspect audit logs for works they actively manage.',
+        };
+      }
+    } else {
+      const { data: pmSeats } = await adminClient
+        .from('work_members')
+        .select('work_id, expires_at')
+        .eq('user_id', callerProfile.id)
+        .eq('member_role', 'manager')
+        .eq('status', 'active');
+
+      const nowMs = Date.now();
+      managedWorkIds = (pmSeats ?? [])
+        .filter((s) => !s.expires_at || new Date(String(s.expires_at)).getTime() > nowMs)
+        .map((s) => String(s.work_id));
+
+      if (managedWorkIds.length === 0) {
+        return { success: true, data: [] };
+      }
+    }
+  }
+
+  let query = adminClient
+    .from('hub_audit_logs')
+    .select(
+      'id, work_id, actor_id, event_type, target_type, target_id, confidential_scope, metadata, created_at, profiles(full_name)'
+    )
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (workId) {
+    query = query.eq('work_id', workId);
+  } else if (managedWorkIds !== null) {
+    query = query.in('work_id', managedWorkIds);
+  }
+
+  if (!isSuperAdmin) {
+    query = query.eq('confidential_scope', 'standard');
+  }
+  if (eventType) {
+    query = query.eq('event_type', eventType);
+  }
+
+  const { data: rows, error: queryErr } = await query;
+  if (queryErr) {
+    return {
+      success: false,
+      code: 'INTERNAL_ERROR',
+      error: 'Failed to load Client Hub audit timeline.',
+    };
+  }
+
+  const entries: HubAuditLogEntry[] = (rows ?? []).map((row) => {
+    const prof = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    const rawMeta =
+      row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+        ? (row.metadata as Record<string, string | number | boolean | null>)
+        : {};
+
+    return {
+      id: String(row.id),
+      work_id: row.work_id ? String(row.work_id) : null,
+      actor_id: row.actor_id ? String(row.actor_id) : null,
+      actor_name: prof?.full_name ? String(prof.full_name) : null,
+      event_type: String(row.event_type) as HubAuditEventType,
+      target_type: row.target_type ? (String(row.target_type) as HubAuditTargetType) : null,
+      target_id: row.target_id ? String(row.target_id) : null,
+      confidential_scope: String(row.confidential_scope) as HubAuditConfidentialScope,
+      metadata: rawMeta,
+      created_at: String(row.created_at),
+    };
+  });
+
+  return { success: true, data: entries };
 }

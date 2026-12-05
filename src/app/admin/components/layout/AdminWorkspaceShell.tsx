@@ -38,6 +38,7 @@ interface AdminWorkspaceShellProps {
   currentUser: CurrentUserSession;
   children: React.ReactNode;
   dueTasksCount?: number;
+  hubNotificationsCount?: number;
 }
 
 /**
@@ -113,6 +114,7 @@ function AdminWorkspaceShellState({
   currentUser,
   children,
   dueTasksCount,
+  hubNotificationsCount,
 }: AdminWorkspaceShellProps): React.ReactElement {
   const router = useRouter();
   const pathname = usePathname();
@@ -302,6 +304,7 @@ function AdminWorkspaceShellState({
         isCollapsed={isCollapsed}
         onToggleCollapse={toggleSidebar}
         dueTasksCount={dueTasksCount}
+        hubNotificationsCount={hubNotificationsCount}
       />
 
       {/* Mobile Off-Canvas Drawer (Screens < 1024px) */}
@@ -310,6 +313,7 @@ function AdminWorkspaceShellState({
         onClose={closeMobileNav}
         currentUser={currentUser}
         dueTasksCount={dueTasksCount}
+        hubNotificationsCount={hubNotificationsCount}
       />
 
       {/* Main Viewport Enclave */}
@@ -320,6 +324,8 @@ function AdminWorkspaceShellState({
         <AdminHeader
           isMobileNavOpen={isMobileOpen}
           onOpenMobileNav={() => setIsMobileOpen(true)}
+          userRole={currentUser.role}
+          initialHubNotificationsCount={hubNotificationsCount}
           className={isOverview ? styles.overviewHeader : undefined}
         />
         <main className={styles.contentContainer} id="main-content">

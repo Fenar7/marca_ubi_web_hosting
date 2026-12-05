@@ -1,10 +1,10 @@
 .workspaceShell {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   height: 100vh;
   overflow: hidden;
-  background-color: var(--hub-canvas-bg, #f5f5f3);
-  color: var(--hub-ink-primary, #111111);
+  background-color: #f6f6f4;
+  color: #111111;
 
   @media (max-width: 960px) {
     grid-template-columns: minmax(0, 1fr);
@@ -12,10 +12,10 @@
 }
 
 .workspaceWithDrawer {
-  grid-template-columns: 280px minmax(0, 1fr) 380px;
+  grid-template-columns: 240px minmax(0, 1fr) 360px;
 
-  @media (max-width: 1200px) {
-    grid-template-columns: 280px minmax(0, 1fr);
+  @media (max-width: 1360px) {
+    grid-template-columns: 240px minmax(0, 1fr);
   }
 
   @media (max-width: 960px) {
@@ -24,10 +24,12 @@
 }
 
 .leftRailWrapper {
-  border-right: 1px solid #e4e4e0;
-  background-color: #ffffff;
+  border-right: 1px solid #e6e6e1;
+  background-color: #fafaf8;
+  color: #111111;
   height: 100%;
   overflow-y: auto;
+  min-width: 0;
 
   @media (max-width: 960px) {
     display: none;
@@ -41,7 +43,7 @@
     inset: 0 auto 0 0;
     width: min(300px, 88vw);
     z-index: 60;
-    box-shadow: 12px 0 32px rgba(17, 17, 17, 0.16);
+    box-shadow: 12px 0 32px rgba(17, 17, 17, 0.14);
   }
 }
 
@@ -50,18 +52,24 @@
   flex-direction: column;
   height: 100%;
   min-width: 0;
-  background-color: #f5f5f3;
+  background-color: #f6f6f4;
 }
 
 .stageHeader {
   background-color: #ffffff;
-  border-bottom: 1px solid #e4e4e0;
+  border-bottom: 1px solid #e6e6e1;
   padding: 12px 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
+
+  :where(button, select):focus-visible {
+    outline: 2px solid #ea002a;
+    outline-offset: 2px;
+  }
 }
 
 .stageTitleGroup {
@@ -76,11 +84,16 @@
   min-width: 44px;
   min-height: 44px;
   border-radius: 8px;
-  border: 1px solid #d8d8d4;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
   color: #111111;
   font-size: 16px;
   cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover {
+    background-color: #f6f6f4;
+  }
 
   @media (max-width: 960px) {
     display: inline-flex;
@@ -95,19 +108,75 @@
   font-size: 17px;
   font-weight: 600;
   color: #111111;
+  overflow-wrap: anywhere;
 }
 
 .channelSub {
   margin: 2px 0 0;
   font-size: 12.5px;
   color: #454542;
+  overflow-wrap: anywhere;
 }
 
 .headerControls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.viewTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.modeBtn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #6b6b66;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease;
+
+  &:hover {
+    color: #111111;
+  }
+}
+
+.modeBtnActive {
+  color: #ea002a;
+  border-bottom-color: #ea002a;
+  font-weight: 600;
+
+  &:hover {
+    color: #ea002a;
+  }
+}
+
+.actionBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #fecdd3;
+  background-color: #fff1f2;
+  color: #ea002a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+
+  &:hover {
+    background-color: #ffe4e6;
+    border-color: #fda4af;
+  }
 }
 
 .monitoredBanner {
@@ -121,43 +190,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+
+  button {
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid #fecaca;
+    background-color: #ffffff;
+    color: #991b1b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
 }
 
 .reclassifySelect {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px solid #d8d8d4;
+  border: 1px solid #d5d5cf;
   background-color: #ffffff;
   color: #111111;
   font-size: 12.5px;
-}
-
-.modeBtn {
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 8px;
-  border: 1px solid #d8d8d4;
-  background-color: #ffffff;
-  color: #111111;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-
-  &:hover {
-    background-color: #efefed;
-  }
-}
-
-.modeBtnActive {
-  background-color: #111111;
-  border-color: #111111;
-  color: #ffffff;
-
-  &:hover {
-    background-color: #ea002a;
-    border-color: #ea002a;
-  }
 }
 
 .mobileBackdrop {
@@ -178,4 +232,5 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }

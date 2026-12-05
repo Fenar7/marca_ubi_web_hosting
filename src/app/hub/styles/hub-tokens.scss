@@ -1,32 +1,98 @@
 /**
  * @file hub-tokens.scss
- * @description Marca Ubi Editorial Luxury Design Tokens scoped strictly to `[data-hub-root="true"]`
- *              for the external Client Hub portal (`/hub/*`).
+ * @description Client Hub & Client Portal v7.0 (Conceptzilla Warm Stone + Marca Ubi Crimson)
+ *              Design Tokens scoped to `[data-hub-root="true"]` (external `/hub/*` portal) and
+ *              `[data-client-hub-workspace="true"]` (internal `/admin/client-hub` workspace).
+ *              Uses a warm-stone light elevation palette (`#F6F6F4` canvas/rail,
+ *              `#FFFFFF` elevated surfaces, `#E6E6E1` hairlines) with Marca Ubi Crimson
+ *              (`#EA002A`) accent and semantic soft-tinted status tokens. Legacy `--hub-*`
+ *              aliases map directly to `--ch-*` tokens so all `/hub` and `/admin/client-hub`
+ *              stylesheets inherit the updated palette without breaking selectors.
  */
 
-[data-hub-root='true'] {
-  --hub-canvas-bg: #f5f5f3;
-  --hub-surface-bg: #ffffff;
-  --hub-surface-quiet: #efefed;
-  --hub-ink-primary: #111111;
-  --hub-ink-secondary: #454542;
-  --hub-ink-muted: #595954;
-  --hub-border-hairline: #d8d8d4;
-  --hub-accent-brand: #ea002a;
-  --hub-accent-hover: #c40023;
-  --hub-focus-ring: #9c001e;
-  --hub-emerald: #065f46;
-  --hub-emerald-bg: #ecfdf5;
-  --hub-danger: #991b1b;
-  --hub-danger-bg: #fef2f2;
+[data-hub-root='true'],
+[data-client-hub-workspace='true'] {
+  /* Conceptzilla Warm Stone Elevation Surfaces & Borders */
+  --ch-canvas: #F6F6F4;
+  --ch-rail-bg: #F6F6F4;
+  --ch-surface: #FFFFFF;
+  --ch-surface-subtle: #F7F7F5;
+  --ch-surface-tinted: #F7F7F5;
+  --ch-surface-hover: #F1F1EE;
+  --ch-border: #E6E6E1;
+  --ch-border-strong: #D4D4CE;
+
+  /* Integrated Light Rail Compatibility Aliases */
+  --ch-rail-surface: var(--ch-surface);
+  --ch-rail-hover: var(--ch-surface-hover);
+  --ch-rail-active-bg: var(--ch-surface);
+  --ch-rail-active-accent: var(--ch-accent);
+  --ch-rail-ink: var(--ch-ink);
+  --ch-rail-ink-secondary: var(--ch-ink-secondary);
+  --ch-rail-ink-muted: var(--ch-ink-muted);
+  --ch-rail-border: var(--ch-border);
+
+  /* Typography & Ink */
+  --ch-ink: #111827;
+  --ch-ink-secondary: #4B5563;
+  --ch-ink-muted: #6B7280;
+
+  /* Signature Workspace Accent (Marca Ubi Crimson) */
+  --ch-accent: #EA002A;
+  --ch-accent-hover: #C40023;
+  --ch-accent-soft: #FFF1F2;
+  --ch-accent-border: #FECDD3;
+  --ch-indigo: #EA002A;
+  --ch-teal: #0F766E;
+
+  /* Semantic Soft-Tinted Status Tokens */
+  --ch-emerald: #047857;
+  --ch-emerald-soft: #ECFDF5;
+  --ch-emerald-border: #A7F3D0;
+
+  --ch-sky: #0369A1;
+  --ch-sky-soft: #F0F9FF;
+  --ch-sky-border: #BAE6FD;
+
+  --ch-amber: #B45309;
+  --ch-amber-soft: #FFFBEB;
+  --ch-amber-border: #FDE68A;
+
+  --ch-violet: #6D28D9;
+  --ch-violet-soft: #F5F3FF;
+  --ch-violet-border: #DDD6FE;
+
+  --ch-crimson: #B91C1C;
+  --ch-crimson-soft: #FEF2F2;
+  --ch-crimson-border: #FECACA;
+  --ch-brand-crimson: #EA002A;
+
+  /* Legacy /hub aliases mapped to --ch-* */
+  --hub-canvas-bg: var(--ch-canvas);
+  --hub-surface-bg: var(--ch-surface);
+  --hub-surface-quiet: var(--ch-surface-subtle);
+  --hub-ink-primary: var(--ch-ink);
+  --hub-ink-secondary: var(--ch-ink-secondary);
+  --hub-ink-muted: var(--ch-ink-muted);
+  --hub-border-hairline: var(--ch-border);
+  --hub-accent-brand: var(--ch-accent);
+  --hub-accent-hover: var(--ch-accent-hover);
+  --hub-focus-ring: var(--ch-accent);
+  --hub-emerald: var(--ch-emerald);
+  --hub-emerald-bg: var(--ch-emerald-soft);
+  --hub-danger: var(--ch-crimson);
+  --hub-danger-bg: var(--ch-crimson-soft);
 
   --font-hub-display: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-hub-sans: var(--font-graphik), var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-hub-mono: var(--font-admin-code), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  min-height: 100vh;
-  background-color: var(--hub-canvas-bg);
-  color: var(--hub-ink-primary);
+  color: var(--ch-ink);
   font-family: var(--font-hub-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+[data-hub-root='true'] {
+  min-height: 100vh;
+  background-color: var(--hub-canvas-bg);
 }

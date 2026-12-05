@@ -206,8 +206,8 @@ export async function assignWorkMemberAction(
   await adminClient.from('hub_audit_logs').insert({
     work_id: workId,
     actor_id: actor.userId,
-    action: 'squad_member_assigned',
-    target_type: 'work_members',
+    event_type: 'member_enrolled',
+    target_type: 'member',
     target_id: String(memberRow.id),
     confidential_scope: 'standard',
     metadata: {
@@ -220,6 +220,7 @@ export async function assignWorkMemberAction(
   try {
     revalidatePath(`/admin/works/${workId}`);
     revalidatePath('/admin/my-desk');
+    revalidatePath('/admin/client-hub');
   } catch {
     // Safe no-op outside Next.js request context
   }
@@ -370,8 +371,8 @@ export async function upsertWorkTaskAction(
     await adminClient.from('hub_audit_logs').insert({
       work_id: workId,
       actor_id: actor.userId,
-      action: 'task_updated',
-      target_type: 'work_tasks',
+      event_type: 'task_updated',
+      target_type: 'task',
       target_id: taskId,
       confidential_scope: 'standard',
       metadata: { status, assignee_id: assigneeId ?? null },
@@ -380,6 +381,7 @@ export async function upsertWorkTaskAction(
     try {
       revalidatePath(`/admin/works/${workId}`);
       revalidatePath('/admin/my-desk');
+      revalidatePath('/admin/client-hub');
     } catch {
       // Safe no-op
     }
@@ -421,8 +423,8 @@ export async function upsertWorkTaskAction(
   await adminClient.from('hub_audit_logs').insert({
     work_id: workId,
     actor_id: actor.userId,
-    action: 'task_created',
-    target_type: 'work_tasks',
+    event_type: 'task_created',
+    target_type: 'task',
     target_id: String(created.id),
     confidential_scope: 'standard',
     metadata: { milestone_id: milestoneId, status, assignee_id: assigneeId ?? null },
@@ -431,6 +433,7 @@ export async function upsertWorkTaskAction(
   try {
     revalidatePath(`/admin/works/${workId}`);
     revalidatePath('/admin/my-desk');
+    revalidatePath('/admin/client-hub');
   } catch {
     // Safe no-op
   }
@@ -535,8 +538,8 @@ export async function updateMyDeskTaskStatusAction(
   await adminClient.from('hub_audit_logs').insert({
     work_id: workId,
     actor_id: actor.userId,
-    action: 'my_desk_task_updated',
-    target_type: 'work_tasks',
+    event_type: 'task_updated',
+    target_type: 'task',
     target_id: taskId,
     confidential_scope: 'standard',
     metadata: {
@@ -548,6 +551,7 @@ export async function updateMyDeskTaskStatusAction(
   try {
     revalidatePath('/admin/my-desk');
     revalidatePath(`/admin/works/${workId}`);
+    revalidatePath('/admin/client-hub');
   } catch {
     // Safe no-op
   }
@@ -657,8 +661,8 @@ export async function clientRespondDeliverableAction(
   await adminClient.from('hub_audit_logs').insert({
     work_id: workId,
     actor_id: actor.userId,
-    action: decision === 'client_approved' ? 'deliverable_client_approved' : 'deliverable_revision_requested',
-    target_type: 'work_tasks',
+    event_type: decision === 'client_approved' ? 'deliverable_approved' : 'revision_requested',
+    target_type: 'task',
     target_id: taskId,
     confidential_scope: 'standard',
     metadata: { decision, revision_feedback: revisionFeedback?.trim() ?? null },
@@ -676,7 +680,7 @@ export async function clientRespondDeliverableAction(
     const cardBody =
       decision === 'client_approved'
         ? `${actionLabel}: "${taskRow.title}" signed off by ${memberRow.public_display_alias}.`
-        : `${actionLabel}: "${taskRow.title}" — ${revisionFeedback?.trim()}`;
+        : `${actionLabel}: "${taskRow.title}": ${revisionFeedback?.trim()}`;
 
     await adminClient.from('hub_messages').insert({
       channel_id: generalChannel.id,
@@ -692,6 +696,7 @@ export async function clientRespondDeliverableAction(
 
   try {
     revalidatePath(`/admin/works/${workId}`);
+    revalidatePath('/admin/client-hub');
     revalidatePath('/hub');
   } catch {
     // Safe no-op
@@ -748,6 +753,17 @@ export async function addTaskInternalNoteAction(
         error: 'Only active project squad staff may write internal task notes.',
       };
     }
+  }
+
+  const { data: taskRow } = await adminClient
+    .from('work_tasks')
+    .select('id')
+    .eq('id', taskId)
+    .eq('work_id', workId)
+    .maybeSingle();
+
+  if (!taskRow) {
+    return { success: false, code: 'NOT_FOUND', error: 'Task not found for this project.' };
   }
 
   const { data: created, error: insErr } = await adminClient

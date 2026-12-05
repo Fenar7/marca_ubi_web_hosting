@@ -57,6 +57,7 @@ interface AdminWorksPageProps {
     account?: string | string[];
     view?: string | string[];
     archived?: string | string[];
+    hub?: string | string[];
     page?: string | string[];
     workId?: string | string[];
     action?: string | string[];
@@ -116,8 +117,10 @@ function mapRawWorkRow(
   raw: Record<string, unknown>,
   canViewFinancials: boolean,
   staffNameById: Map<string, string>,
-  leadById: Map<string, { lead_id: string }>
+  leadById: Map<string, { lead_id: string }>,
+  seatCountByWorkId: Map<string, number>
 ): ClientWorkItem {
+  const workId = raw.id as string;
   const accountLeadId = (raw.account_lead_id as string) || null;
   const creativeLeadId = (raw.creative_lead_id as string) || null;
   const techLeadId = (raw.tech_lead_id as string) || null;
@@ -149,6 +152,10 @@ function mapRawWorkRow(
     notes: (raw.notes as string) || null,
     deliverables_url: (raw.deliverables_url as string) || null,
     archived_at: (raw.archived_at as string) || null,
+    hub_enabled: Boolean(raw.hub_enabled),
+    dlp_client_mode:
+      raw.dlp_client_mode === 'flag_and_alert' ? 'flag_and_alert' : 'hard_redact',
+    client_seat_count: seatCountByWorkId.get(workId) ?? 0,
     is_sample: Boolean(raw.is_sample),
     created_at: (raw.created_at as string) || '',
     updated_at: (raw.updated_at as string) || '',
@@ -235,6 +242,8 @@ export default async function AdminWorksPage({
   const rawMember = pickParam(resolvedParams.member);
   const rawAccount = pickParam(resolvedParams.account);
   const includeArchived = pickParam(resolvedParams.archived) === '1';
+  const rawHub = pickParam(resolvedParams.hub);
+  const hubFilter = rawHub === 'active' || rawHub === 'off' ? rawHub : null;
   const rawSort = pickParam(resolvedParams.sort);
   const rawPage = Number(pickParam(resolvedParams.page) || '1');
 
@@ -275,6 +284,8 @@ export default async function AdminWorksPage({
     'notes',
     'deliverables_url',
     'archived_at',
+    'hub_enabled',
+    'dlp_client_mode',
     'is_sample',
     'created_at',
     'updated_at',
@@ -287,6 +298,11 @@ export default async function AdminWorksPage({
 
   if (!includeArchived) {
     worksQuery = worksQuery.is('archived_at', null);
+  }
+  if (hubFilter === 'active') {
+    worksQuery = worksQuery.eq('hub_enabled', true);
+  } else if (hubFilter === 'off') {
+    worksQuery = worksQuery.eq('hub_enabled', false);
   }
   if (stageFilter) {
     worksQuery = worksQuery.eq('delivery_stage', stageFilter);
@@ -445,17 +461,30 @@ export default async function AdminWorksPage({
     ),
   ];
 
-  const [extraStaffMap, leadCodesResult, linkedLeadRowsResult] = await Promise.all([
-    missingStaffIds.length > 0
-      ? getCrmDirectoryMap(supabase, missingStaffIds)
-      : Promise.resolve(new Map<string, string>()),
-    leadIds.length > 0
-      ? supabase.from('leads').select('id, lead_id').in('id', leadIds)
-      : Promise.resolve({ data: null, error: null }),
-    canCreateProject && recentLeadIds.length > 0
-      ? supabase.from('client_works').select('lead_id').in('lead_id', recentLeadIds)
-      : Promise.resolve({ data: null, error: null }),
-  ]);
+  const workIds = allRawRows
+    .map((row) => row.id)
+    .filter((id): id is string => typeof id === 'string' && id.length > 0);
+
+  const [extraStaffMap, leadCodesResult, linkedLeadRowsResult, clientSeatsResult] =
+    await Promise.all([
+      missingStaffIds.length > 0
+        ? getCrmDirectoryMap(supabase, missingStaffIds)
+        : Promise.resolve(new Map<string, string>()),
+      leadIds.length > 0
+        ? supabase.from('leads').select('id, lead_id').in('id', leadIds)
+        : Promise.resolve({ data: null, error: null }),
+      canCreateProject && recentLeadIds.length > 0
+        ? supabase.from('client_works').select('lead_id').in('lead_id', recentLeadIds)
+        : Promise.resolve({ data: null, error: null }),
+      workIds.length > 0
+        ? supabase
+            .from('work_members')
+            .select('work_id')
+            .in('work_id', workIds)
+            .eq('status', 'active')
+            .in('member_role', ['client_primary', 'client_stakeholder'])
+        : Promise.resolve({ data: null, error: null }),
+    ]);
 
   for (const [id, name] of extraStaffMap.entries()) {
     staffNameById.set(id, name);
@@ -468,8 +497,15 @@ export default async function AdminWorksPage({
     }
   }
 
+  const seatCountByWorkId = new Map<string, number>();
+  if (Array.isArray(clientSeatsResult.data)) {
+    for (const row of clientSeatsResult.data as Array<{ work_id: string }>) {
+      seatCountByWorkId.set(row.work_id, (seatCountByWorkId.get(row.work_id) ?? 0) + 1);
+    }
+  }
+
   const clientWorks: ClientWorkItem[] = ((rawWorks || []) as Array<Record<string, unknown>>).map(
-    (row) => mapRawWorkRow(row, canViewFinancials, staffNameById, leadById)
+    (row) => mapRawWorkRow(row, canViewFinancials, staffNameById, leadById, seatCountByWorkId)
   );
 
   const linkedLeadIdSet = new Set(

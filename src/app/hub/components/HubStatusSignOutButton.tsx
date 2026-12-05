@@ -11,14 +11,26 @@ import { hubLogoutAction } from '@/app/actions/auth';
 import { purgeHubClientCaches } from '@/app/hub/HubRootClientProvider';
 import styles from '@/app/hub/styles/hub-status.module.scss';
 
-export function HubStatusSignOutButton(): React.ReactElement {
+export interface HubStatusSignOutButtonProps {
+  label?: string;
+  pendingLabel?: string;
+  redirectTo?: string;
+  variant?: 'primary' | 'secondary';
+}
+
+export function HubStatusSignOutButton({
+  label = 'Sign out & clear local drafts',
+  pendingLabel = 'Signing out...',
+  redirectTo,
+  variant = 'primary',
+}: HubStatusSignOutButtonProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
 
   const handleSignOut = () => {
     startTransition(async () => {
       await purgeHubClientCaches();
       const result = await hubLogoutAction();
-      window.location.href = result.redirectTo || '/hub/login';
+      window.location.href = redirectTo || result.redirectTo || '/hub/login';
     });
   };
 
@@ -27,9 +39,9 @@ export function HubStatusSignOutButton(): React.ReactElement {
       type="button"
       onClick={handleSignOut}
       disabled={isPending}
-      className={styles.primaryActionBtn}
+      className={variant === 'secondary' ? styles.secondaryLink : styles.primaryActionBtn}
     >
-      {isPending ? 'Signing out...' : 'Sign out & clear local drafts'}
+      {isPending ? pendingLabel : label}
     </button>
   );
 }

@@ -297,6 +297,7 @@ export async function updateEscalationStatusAction(
 
   try {
     revalidatePath('/admin/hub-inbox');
+    revalidatePath('/admin/client-hub');
     revalidatePath('/hub');
   } catch {
     // Safe no-op
@@ -335,13 +336,30 @@ export async function redactDlpMessageAction(
   const adminClient = getAdminClient();
   const { data: incident } = await adminClient
     .from('hub_dlp_incidents')
-    .select('id, message_id')
+    .select('id, message_id, channel_id')
     .eq('id', incidentId)
     .eq('work_id', workId)
     .maybeSingle();
 
   if (!incident) {
     return { success: false, code: 'NOT_FOUND', error: 'DLP incident not found.' };
+  }
+
+  if (actor.role !== 'admin' && incident.channel_id) {
+    const { data: channel } = await adminClient
+      .from('hub_channels')
+      .select('channel_type')
+      .eq('id', incident.channel_id)
+      .eq('work_id', workId)
+      .maybeSingle();
+
+    if (channel?.channel_type === 'super_admin_client_only') {
+      return {
+        success: false,
+        code: 'FORBIDDEN',
+        error: 'Confidential executive channel DLP incidents may only be moderated by Super Admins.',
+      };
+    }
   }
 
   if (incident.message_id) {
@@ -365,8 +383,22 @@ export async function redactDlpMessageAction(
     .eq('id', incidentId)
     .eq('work_id', workId);
 
+  await adminClient.from('hub_audit_logs').insert({
+    work_id: workId,
+    actor_id: actor.userId,
+    event_type: 'dlp_redacted',
+    target_type: 'message',
+    target_id: incident.message_id ?? null,
+    confidential_scope: 'standard',
+    metadata: {
+      incident_id: incidentId,
+      review_notes: reviewNotes?.trim() || 'Redacted PII via Moderation Inbox',
+    },
+  });
+
   try {
     revalidatePath('/admin/hub-inbox');
+    revalidatePath('/admin/client-hub');
     revalidatePath('/hub');
   } catch {
     // Safe no-op
@@ -404,6 +436,36 @@ export async function whitelistDlpPatternAction(
   }
 
   const adminClient = getAdminClient();
+  if (incidentId) {
+    const { data: incident } = await adminClient
+      .from('hub_dlp_incidents')
+      .select('id, channel_id')
+      .eq('id', incidentId)
+      .eq('work_id', workId)
+      .maybeSingle();
+
+    if (!incident) {
+      return { success: false, code: 'NOT_FOUND', error: 'DLP incident not found.' };
+    }
+
+    if (actor.role !== 'admin' && incident.channel_id) {
+      const { data: channel } = await adminClient
+        .from('hub_channels')
+        .select('channel_type')
+        .eq('id', incident.channel_id)
+        .eq('work_id', workId)
+        .maybeSingle();
+
+      if (channel?.channel_type === 'super_admin_client_only') {
+        return {
+          success: false,
+          code: 'FORBIDDEN',
+          error: 'Confidential executive channel DLP incidents may only be moderated by Super Admins.',
+        };
+      }
+    }
+  }
+
   const { error: wlErr } = await adminClient.from('hub_dlp_whitelist').upsert(
     {
       work_id: workId,
@@ -431,8 +493,24 @@ export async function whitelistDlpPatternAction(
       .eq('work_id', workId);
   }
 
+  await adminClient.from('hub_audit_logs').insert({
+    work_id: workId,
+    actor_id: actor.userId,
+    event_type: 'dlp_pattern_whitelisted',
+    target_type: 'project',
+    target_id: workId,
+    confidential_scope: 'standard',
+    metadata: {
+      incident_id: incidentId ?? null,
+      pattern_type: patternType,
+      pattern_value: patternValue.trim(),
+      reason: reason.trim(),
+    },
+  });
+
   try {
     revalidatePath('/admin/hub-inbox');
+    revalidatePath('/admin/client-hub');
   } catch {
     // Safe no-op
   }

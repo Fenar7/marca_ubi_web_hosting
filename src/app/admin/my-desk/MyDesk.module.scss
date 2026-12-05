@@ -48,7 +48,7 @@
 }
 
 .signOutBtn {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
   border: 1px solid #d8d8d4;
@@ -196,7 +196,7 @@
   font-family: var(--font-admin-code), ui-monospace, monospace;
   font-size: 12px;
   font-weight: 600;
-  color: #ea002a;
+  color: #9c001e;
 }
 
 .projectName {
@@ -265,7 +265,7 @@
 .selectInput,
 .urlInput,
 .noteInput {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
   border: 1px solid #d8d8d4;
@@ -286,7 +286,7 @@
 }
 
 .saveBtn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   border-radius: 8px;
   border: none;
@@ -328,7 +328,70 @@
 
 .noteForm {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.taskBrief {
+  background-color: #fafaf9;
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.briefField {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.briefLabel {
+  font-family: var(--font-admin-code), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #454542;
+}
+
+.briefText {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #111111;
+  white-space: pre-wrap;
+}
+
+.deliverableLinkRow {
+  display: flex;
+  align-items: center;
+}
+
+.deliverableLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background-color: #f5f5f3;
+  color: #111111;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: #efefed;
+    color: #9c001e;
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9c001e;
+    outline-offset: 2px;
+  }
 }
 
 .noteInput {

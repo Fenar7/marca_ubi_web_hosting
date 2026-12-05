@@ -22,6 +22,7 @@ import styles from './VoiceRecorderComposer.module.scss';
 export interface VoiceRecorderComposerProps {
   workId: string;
   channelId: string;
+  parentMessageId?: string | null;
   onVoiceSent: () => void;
 }
 
@@ -35,6 +36,7 @@ function formatSeconds(ms: number): string {
 export function VoiceRecorderComposer({
   workId,
   channelId,
+  parentMessageId = null,
   onVoiceSent,
 }: VoiceRecorderComposerProps): React.ReactElement {
   const sessionRef = useRef<VoiceRecorderSession | null>(null);
@@ -97,6 +99,7 @@ export function VoiceRecorderComposer({
         channelId,
         messageKind: 'voice_note',
         body: `Voice note (${formatSeconds(result.durationMs)})`,
+        parentMessageId: parentMessageId ?? null,
         clientNonce: crypto.randomUUID(),
         voiceNote: {
           storagePath: slotJson.storagePath,

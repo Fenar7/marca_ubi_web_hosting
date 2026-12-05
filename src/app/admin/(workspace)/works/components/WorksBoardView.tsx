@@ -76,6 +76,7 @@ export function WorksBoardView({
                   const isPending = pendingWorkIds.has(work.id);
                   const stats = getMilestoneStats(work);
                   const overdue = isOverdueWork(work, referenceNowMs);
+                  const seatCount = work.client_seat_count ?? 0;
 
                   return (
                     <article key={work.id} className={styles.boardCard}>
@@ -140,6 +141,22 @@ export function WorksBoardView({
 
                       <div className={styles.boardLeadLine}>
                         Lead: {work.account_lead?.full_name ?? work.creative_lead?.full_name ?? 'Unassigned'}
+                      </div>
+
+                      <div className={styles.boardHubRow}>
+                        {work.hub_enabled ? (
+                          <Link
+                            href={`/admin/client-hub?tab=chat&workId=${work.id}`}
+                            className={styles.hubActivePill}
+                          >
+                            <span className={styles.hubDotActive} aria-hidden="true" />
+                            <span>
+                              Hub Active · {seatCount} {seatCount === 1 ? 'seat' : 'seats'}
+                            </span>
+                          </Link>
+                        ) : (
+                          <span className={styles.hubOffPill}>Hub Off</span>
+                        )}
                       </div>
 
                       <div className={styles.boardCardFooter}>

@@ -2,16 +2,19 @@
 
 /**
  * @file HubRightDrawer.tsx
- * @description 380px single-level thread drawer for `/hub/[projectCode]`. Displays the root
- *              message, fetches thread replies, and enforces `parentMessageId` + `client_nonce`.
+ * @description 360px single-level thread drawer for `/hub/[projectCode]`. Switches to a fixed
+ *              overlay at `max-width: 1360px`, displays the root message and thread replies, and
+ *              provides a unified multi-line composer enforcing `parentMessageId` + `client_nonce`.
  * @module hub/components/HubRightDrawer
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useEffect, useState, useTransition } from 'react';
+import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { sendHubMessageAction } from '@/app/actions/client-hub-messaging';
 import type { HubMessageItem as HubMessageRecord } from '@/types/client-hub';
+import { HubComposerDlpBanner } from './HubComposerDlpBanner';
 import { HubMessageItem } from './HubMessageItem';
+import { VoiceRecorderComposer } from './VoiceRecorderComposer';
 import styles from './HubRightDrawer.module.scss';
 
 export interface HubRightDrawerProps {
@@ -36,8 +39,20 @@ export function HubRightDrawer({
   onReplySent,
 }: HubRightDrawerProps): React.ReactElement {
   const [replyBody, setReplyBody] = useState('');
+  const [driveUrl, setDriveUrl] = useState('');
+  const [showDriveInput, setShowDriveInput] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const isDriveInputVisible = showDriveInput || driveUrl.trim().length > 0;
+
+  useEffect(() => {
+    const el = textAreaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [replyBody]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
@@ -50,19 +65,23 @@ export function HubRightDrawer({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  function handleSendReply(event: React.FormEvent): void {
-    event.preventDefault();
-    if (!replyBody.trim()) return;
+  function submitReply(): void {
+    const trimmedBody = replyBody.trim();
+    const trimmedDrive = driveUrl.trim();
+    if (!trimmedBody && !trimmedDrive) return;
     setErrorMsg(null);
+
+    const kind = trimmedDrive ? 'drive_share' : 'text';
 
     startTransition(async () => {
       const res = await sendHubMessageAction({
         workId,
         channelId: parentMessage.channel_id,
-        messageKind: 'text',
-        body: replyBody.trim(),
+        messageKind: kind,
+        body: trimmedBody || 'Shared Google Drive link',
         parentMessageId: parentMessage.id,
         clientNonce: crypto.randomUUID(),
+        driveUrls: trimmedDrive ? [trimmedDrive] : undefined,
       });
 
       if (!res.success) {
@@ -71,8 +90,24 @@ export function HubRightDrawer({
       }
 
       setReplyBody('');
+      setDriveUrl('');
+      setShowDriveInput(false);
       onReplySent();
     });
+  }
+
+  function handleSendReply(event: React.FormEvent): void {
+    event.preventDefault();
+    submitReply();
+  }
+
+  function handleComposerKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>): void {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      if (!isPending) {
+        submitReply();
+      }
+    }
   }
 
   return (
@@ -99,7 +134,9 @@ export function HubRightDrawer({
           onMessageMutated={onReplySent}
         />
 
-        <div className={styles.divider}>{replies.length} Replies</div>
+        <div className={styles.divider}>
+          {replies.length} {replies.length === 1 ? 'Reply' : 'Replies'}
+        </div>
 
         {replies.map((reply) => (
           <HubMessageItem
@@ -120,23 +157,74 @@ export function HubRightDrawer({
         </div>
       )}
 
-      <form className={styles.composer} onSubmit={handleSendReply}>
-        <input
-          type="text"
-          aria-label="Reply in thread"
-          className={styles.input}
-          placeholder="Reply in thread..."
-          value={replyBody}
-          onChange={(e) => setReplyBody(e.target.value)}
-        />
-        <button
-          type="submit"
-          className={styles.sendBtn}
-          disabled={isPending || !replyBody.trim()}
-        >
-          Reply
-        </button>
-      </form>
+      <div className={styles.composerDock}>
+        <form className={styles.composer} onSubmit={handleSendReply}>
+          <div className={styles.composerBox}>
+            <div className={styles.composerTopSlot}>
+              <HubComposerDlpBanner draftText={replyBody} />
+
+              {isDriveInputVisible && (
+                <input
+                  type="url"
+                  aria-label="Optional Google Drive URL"
+                  className={styles.driveInput}
+                  placeholder="Paste Google Drive link..."
+                  value={driveUrl}
+                  onChange={(e) => setDriveUrl(e.target.value)}
+                />
+              )}
+            </div>
+
+            <div className={styles.composerMiddleSlot}>
+              <textarea
+                ref={textAreaRef}
+                rows={1}
+                aria-label="Reply in thread"
+                className={styles.textArea}
+                placeholder="Reply in thread... (Enter to send, Shift+Enter for newline)"
+                value={replyBody}
+                onChange={(e) => setReplyBody(e.target.value)}
+                onKeyDown={handleComposerKeyDown}
+              />
+            </div>
+
+            <div className={styles.composerActions}>
+              <div className={styles.actionsLeft}>
+                <button
+                  type="button"
+                  className={styles.driveToggleBtn}
+                  aria-expanded={isDriveInputVisible}
+                  onClick={() => {
+                    if (isDriveInputVisible) {
+                      setDriveUrl('');
+                      setShowDriveInput(false);
+                    } else {
+                      setShowDriveInput(true);
+                    }
+                  }}
+                >
+                  + Drive Link
+                </button>
+
+                <VoiceRecorderComposer
+                  workId={workId}
+                  channelId={parentMessage.channel_id}
+                  parentMessageId={parentMessage.id}
+                  onVoiceSent={onReplySent}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className={styles.sendBtn}
+                disabled={isPending || (!replyBody.trim() && !driveUrl.trim())}
+              >
+                {isPending ? 'Sending...' : 'Reply'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
     </aside>
   );
 }

@@ -145,6 +145,7 @@ export interface HubProjectSafe {
   client_progress_percent: number;
   hub_enabled: boolean;
   dlp_client_mode: HubDlpClientMode;
+  can_see_full_team_names: boolean;
   hub_enabled_at: string | null;
   milestones: ClientWorkMilestone[];
   deliverables_url: string | null;
@@ -327,4 +328,170 @@ export interface HubRealtimeBroadcastEvent {
   channelId?: string;
   targetUserId?: string;
   payload?: unknown;
+}
+
+export interface ClientInviteCredentials {
+  email: string;
+  password: string;
+  hubLoginUrl: string;
+  projectCode: string;
+}
+
+export type HubDlpDetectionLayer = 'server_action' | 'postgres_trigger' | 'filename_upload';
+
+export type HubDlpActionTaken = 'redacted' | 'flagged_only' | 'blocked';
+
+export interface HubDlpIncidentRow {
+  id: string;
+  work_id: string;
+  channel_id: string;
+  message_id: string | null;
+  offender_id: string | null;
+  offender_name: string | null;
+  detection_layer: HubDlpDetectionLayer;
+  incident_type: HubDlpIncidentType;
+  action_taken: HubDlpActionTaken;
+  raw_excerpt: string;
+  matched_pattern: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_notes: string | null;
+  created_at: string;
+}
+
+export interface HubDlpWhitelistItem {
+  id: string;
+  work_id: string;
+  pattern_type: HubDlpPatternType;
+  pattern_value: string;
+  reason: string;
+  created_by: string | null;
+  created_at: string;
+}
+
+export type HubAuditEventType =
+  | 'hub_enabled'
+  | 'hub_disabled'
+  | 'kill_switch_triggered'
+  | 'client_seat_provisioned'
+  | 'seat_permissions_updated'
+  | 'seat_reactivated'
+  | 'member_enrolled'
+  | 'member_updated'
+  | 'member_revoked'
+  | 'password_reset_dispatched'
+  | 'channel_created'
+  | 'channel_reclassified'
+  | 'channel_archived'
+  | 'super_admin_private_read'
+  | 'pm_dm_intervened'
+  | 'dlp_incident_detected'
+  | 'dlp_redacted'
+  | 'dlp_pattern_whitelisted'
+  | 'dlp_pattern_removed'
+  | 'escalation_created'
+  | 'escalation_updated'
+  | 'escalation_resolved'
+  | 'deliverable_approved'
+  | 'revision_requested'
+  | 'task_created'
+  | 'task_updated'
+  | 'storage_quota_warning_650mb'
+  | 'storage_quota_blocked_800mb';
+
+export type HubAuditTargetType =
+  | 'project'
+  | 'channel'
+  | 'member'
+  | 'message'
+  | 'escalation'
+  | 'storage'
+  | 'task';
+
+export type HubAuditConfidentialScope = 'standard' | 'super_admin_only';
+
+export interface HubAuditLogEntry {
+  id: string;
+  work_id: string | null;
+  actor_id: string | null;
+  actor_name: string | null;
+  event_type: HubAuditEventType;
+  target_type: HubAuditTargetType | null;
+  target_id: string | null;
+  confidential_scope: HubAuditConfidentialScope;
+  metadata: Record<string, string | number | boolean | null>;
+  created_at: string;
+}
+
+export interface HubPortfolioUserAvatar {
+  user_id: string;
+  full_name: string | null;
+  public_display_alias: string | null;
+  member_role: string;
+  status: string;
+}
+
+export interface ProjectChannelPreviewItem {
+  channel_id: string;
+  slug: string;
+  name: string;
+  channel_type: string;
+  unread_count: number;
+  last_message_at: string | null;
+  last_message_preview: string | null;
+  last_sender_alias: string | null;
+}
+
+export interface HubControlCenterProjectRow {
+  work_id: string;
+  project_code: string;
+  client_name: string;
+  company: string | null;
+  service_scope: string;
+  delivery_stage: ClientWorkDeliveryStage;
+  health_status: ClientWorkHealthStatus;
+  client_progress_percent: number;
+  hub_enabled: boolean;
+  dlp_client_mode: HubDlpClientMode;
+  can_see_full_team_names: boolean;
+  hub_enabled_at: string | null;
+  active_client_seats: number;
+  active_staff_members: number;
+  open_escalations_count: number;
+  unreviewed_dlp_count: number;
+  unread_client_messages_count: number;
+  updated_at: string;
+  client_users?: HubPortfolioUserAvatar[];
+  active_channels_count?: number;
+  last_client_activity_at?: string | null;
+}
+
+export interface HubAgencyAssigneeOption {
+  user_id: string;
+  full_name: string;
+  email: string | null;
+  role: HubPlatformRole;
+  avatar_url: string | null;
+}
+
+export type AdminNotificationKind = 'client_message' | 'escalation' | 'dlp_incident';
+
+export interface AdminNotificationItem {
+  id: string;
+  kind: AdminNotificationKind;
+  work_id: string;
+  channel_id?: string;
+  project_code: string;
+  title: string;
+  preview: string;
+  severity: 'info' | 'warning' | 'critical';
+  href: string;
+  created_at: string;
+}
+
+export interface AdminHubNotificationCounts {
+  unread_client_messages: number;
+  open_escalations: number;
+  unreviewed_dlp: number;
+  total: number;
 }
