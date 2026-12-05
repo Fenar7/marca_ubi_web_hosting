@@ -1281,7 +1281,20 @@ export async function loadSingleProjectHubDetailAction(
       .limit(500),
   ]);
 
-  if (projectRes.error || !projectRes.data) {
+  if (projectRes.error) {
+    console.error('[loadSingleProjectHubDetailAction] project query failed', {
+      workId,
+      code: projectRes.error.code,
+      message: projectRes.error.message,
+    });
+    return {
+      success: false,
+      code: 'INTERNAL_ERROR',
+      error: 'Unable to load the project workspace. Please try again.',
+    };
+  }
+
+  if (!projectRes.data) {
     return {
       success: false,
       code: 'NOT_FOUND',
