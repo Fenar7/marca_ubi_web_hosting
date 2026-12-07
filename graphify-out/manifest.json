@@ -2514,9 +2514,9 @@
     "semantic_hash": ""
   },
   "supabase/migrations/20261023000001_avatar_storage_and_governance.sql": {
-    "mtime": 1793001816.1820314,
-    "seen": 1795588569.896896,
-    "ast_hash": "",
+    "mtime": 1796630333.205315,
+    "seen": 1796639246.955801,
+    "ast_hash": "55f469fc513dcd5441df0f5354b7950b",
     "semantic_hash": ""
   },
   "supabase/migrations/20261026000001_harden_reassignment_and_search_paths.sql": {
@@ -8208,9 +8208,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/ClientHubDetailClient.tsx": {
-    "mtime": 1796638675.5757425,
-    "seen": 1796638925.060895,
-    "ast_hash": "d10ca5cdd8f90a1c8675457537f34eb4",
+    "mtime": 1796639322.0319426,
+    "seen": 1796649376.1303756,
+    "ast_hash": "96bc0af61924c80dec521381b4dc9a24",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/error.tsx": {

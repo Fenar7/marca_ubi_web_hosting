@@ -1182,11 +1182,12 @@ export function ClientHubDetailClient({
                           <div className={styles.flatList}>
                             {detail.project.milestones.map((ms) => {
                               const msPct = computeMilestoneProgress(ms, detail.tasks);
+                              const hasLinkedTasks = detail.tasks.some((task) => task.milestone_id === ms.id);
                               return (
                                 <div key={ms.id} className={styles.milestoneOverviewRow}>
                                   <div className={styles.milestoneOverviewTop}>
                                     <span className={styles.controlLabel}>{ms.title}</span>
-                                    <span className={styles.channelTimestamp}>{msPct === null ? 'No task progress' : `${msPct}% of linked tasks`}</span>
+                                    <span className={styles.channelTimestamp}>{msPct === null ? 'No task progress' : hasLinkedTasks ? `${msPct}% of linked tasks` : 'Completed'}</span>
                                   </div>
                                   {msPct !== null && <div
                                     className={styles.progressTrack}
