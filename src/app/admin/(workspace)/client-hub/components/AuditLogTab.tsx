@@ -210,7 +210,11 @@ export function AuditLogTab({
       <section className={styles.surface} aria-label="Audit Event Ledger">
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleGroup}>
-            <h2 className={styles.sectionHeading}>Audit Trail</h2>
+            <div>
+              <p className={styles.eyebrow}>PROJECT HISTORY</p>
+              <h2 className={styles.sectionHeading}>Audit trail</h2>
+              <p className={styles.sectionIntro}>Review recorded changes and security events.</p>
+            </div>
             {activeProject && (
               <span className={styles.projectFilterChip}>
                 {activeProject.project_code} · {activeProject.company || activeProject.client_name}

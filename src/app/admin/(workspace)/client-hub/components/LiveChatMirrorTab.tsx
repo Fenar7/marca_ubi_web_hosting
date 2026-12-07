@@ -343,7 +343,7 @@ export function LiveChatMirrorTab({
             </div>
           )}
 
-          <div className={styles.channelList} role="list">
+          <div className={styles.channelList} aria-label="Project channels">
             {visibleChannels.length === 0 ? (
               <div className={styles.emptyPane}>
                 {isPending ? 'Loading channels...' : 'No channels initialized for this project.'}
@@ -359,6 +359,7 @@ export function LiveChatMirrorTab({
                     className={`${styles.channelBtn} ${
                       isActive ? styles.channelBtnActive : ''
                     }`}
+                    aria-pressed={isActive}
                     onClick={() => handleSwitchChannel(ch)}
                   >
                     <span className={styles.channelRowLeft}>

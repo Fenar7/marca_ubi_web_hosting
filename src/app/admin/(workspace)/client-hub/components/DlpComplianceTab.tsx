@@ -166,7 +166,11 @@ export function DlpComplianceTab({
     <div className={styles.container}>
       <header className={styles.deskHeader}>
         <div><h2 className={styles.deskTitle}>DLP compliance</h2><p className={styles.deskSubtitle}>Review flagged messages and manage approved contact patterns.</p></div>
-        <div className={styles.deskCount}><strong>{incidents.filter((item) => !item.reviewed_at).length}</strong><span>awaiting review in this view</span></div>
+        <div className={styles.deskMetrics} aria-label="Incident summary">
+          <div className={styles.deskCount}><strong>{incidents.filter((item) => !item.reviewed_at).length}</strong><span>Awaiting review</span></div>
+          <div className={styles.deskCount}><strong>{incidents.filter((item) => Boolean(item.reviewed_at)).length}</strong><span>Reviewed</span></div>
+          <div className={styles.deskCount}><strong>{whitelist.length}</strong><span>Approved patterns</span></div>
+        </div>
       </header>
       <div className={styles.toolbar}>
         <div className={styles.filterPills} role="group" aria-label="DLP incident triage filter">

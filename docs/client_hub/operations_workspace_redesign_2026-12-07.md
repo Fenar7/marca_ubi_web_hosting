@@ -1,5 +1,9 @@
 # Client Hub operations workspace redesign
 
+## Revised visual direction
+
+The earlier redesign was rejected because it retained the old card and row composition. The revised portfolio uses a compact editorial masthead, a flat snapshot, one tabbed work surface, and a project directory with aligned rows and a separate card view. The project workspace replaces the repeated icon cards with an integrated project summary, prioritizes milestones and conversations, and groups secondary actions in a project menu. Audit, SLA, DLP, and chat use quieter ledgers and contextual navigation. Existing administrative access checks and mutations remain authoritative.
+
 The portfolio and project console use one global navigation rail, compact project rows, source-labeled metrics, and a contextual channel selector inside Live Chat. Existing workspace sections, role checks, project actions, and channel deep links remain in place. The portfolio no longer renders synthetic sparklines or uses values from unrelated projects as a time series.
 
 Client progress is the stored client-visible progress value; milestone completion is a separate count. A milestone without linked tasks no longer receives an invented 50% value. Active client seat counts exclude expired seats. Project health and update times come from the project record.

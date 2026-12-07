@@ -152,7 +152,11 @@ export function SlaEscalationsTab({
     <div className={styles.container}>
       <header className={styles.deskHeader}>
         <div><h2 className={styles.deskTitle}>Escalations</h2><p className={styles.deskSubtitle}>Review deadlines, assign owners and record resolutions.</p></div>
-        <div className={styles.deskCount}><strong>{escalations.filter((item) => item.status !== 'resolved').length}</strong><span>open in this view</span></div>
+        <div className={styles.deskMetrics} aria-label="Escalation summary">
+          <div className={styles.deskCount}><strong>{escalations.filter((item) => item.status !== 'resolved').length}</strong><span>Open</span></div>
+          <div className={styles.deskCount}><strong>{escalations.filter((item) => item.status === 'resolved').length}</strong><span>Resolved</span></div>
+          <div className={styles.deskCount}><strong>{escalations.length}</strong><span>Total in view</span></div>
+        </div>
       </header>
       <div className={styles.toolbar}>
         {isSuperAdmin ? (

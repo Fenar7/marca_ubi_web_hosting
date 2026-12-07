@@ -865,10 +865,25 @@ export function ClientHubDetailClient({
               </div>
 
               <div className={styles.topDetailActions}>
+                <details
+                  className={styles.actionMenu}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape' && event.currentTarget.open) {
+                      event.preventDefault();
+                      event.currentTarget.open = false;
+                      event.currentTarget.querySelector('summary')?.focus();
+                    }
+                  }}
+                >
+                  <summary className={styles.actionMenuTrigger}>Project actions</summary>
+                  <div className={styles.actionMenuContent}>
                 <button
                   type="button"
                   className={styles.utilityPillBtn}
-                  onClick={() => void handleCopyPortalUrl()}
+                  onClick={(event) => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    void handleCopyPortalUrl();
+                  }}
                 >
                   {portalUrlCopied ? 'Copied URL' : 'Copy URL'}
                 </button>
@@ -889,7 +904,10 @@ export function ClientHubDetailClient({
                       type="button"
                       className={styles.killSwitchBtn}
                       disabled={isPending}
-                      onClick={() => setShowKillSwitchModal(true)}
+                      onClick={(event) => {
+                        event.currentTarget.closest('details')?.removeAttribute('open');
+                        setShowKillSwitchModal(true);
+                      }}
                     >
                       Kill Switch
                     </button>
@@ -898,21 +916,24 @@ export function ClientHubDetailClient({
                       type="button"
                       className={styles.primaryBtn}
                       disabled={isPending}
-                      onClick={() =>
-                        handleSaveGovernance(true, dlpMode, canSeeFullTeamNames)
-                      }
+                      onClick={(event) => {
+                        event.currentTarget.closest('details')?.removeAttribute('open');
+                        void handleSaveGovernance(true, dlpMode, canSeeFullTeamNames);
+                      }}
                     >
                       Activate Hub
                     </button>
                   )
                 ) : null}
+                  </div>
+                </details>
                 {isSuperAdmin ? (
                   <button
                     type="button"
                     className={styles.primaryBtn}
                     onClick={() => setShowAddUserModal(true)}
                   >
-                    + Invite Seat
+                    Add client user
                   </button>
                 ) : (
                   <button
@@ -1003,122 +1024,39 @@ export function ClientHubDetailClient({
           >
             {activeSection === 'overview' ? (
               <div className={styles.columnStack}>
-                <section className={styles.telemetryStrip} aria-label="Project Hub telemetry">
-                  <div className={`${styles.telemetryCell} ${styles.telemetryEmerald}`}>
-                    <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>Client Progress</span>
-                      <span
-                        className={`${styles.telemetryIconChip} ${styles.chipEmerald}`}
-                        aria-hidden="true"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                          <path
-                            d="M2.5 8.5L6 12L13.5 4.5"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                    <span className={styles.telemetryValue}>{clampedProgress}%</span>
-                    <DiscreteProgressMeter percent={clampedProgress} />
-                    <span className={styles.telemetrySub}>
-                      Stored client progress &middot; {completedMilestonesCount}/{detail.project.milestones.length} milestones complete
-                    </span>
+                <section className={styles.projectSnapshot} aria-label="Project summary">
+                  <div className={styles.snapshotIntro}>
+                    <span className={styles.snapshotEyebrow}>PROJECT AT A GLANCE</span>
+                    <strong>Delivery &amp; access</strong>
+                    <span>Current project status</span>
                   </div>
-
-                  <div className={`${styles.telemetryCell} ${styles.telemetryIndigo}`}>
-                    <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>Client Seats</span>
-                      <span
-                        className={`${styles.telemetryIconChip} ${styles.chipIndigo}`}
-                        aria-hidden="true"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                          <circle cx="8" cy="5.5" r="2.75" stroke="currentColor" strokeWidth="1.6" />
-                          <path
-                            d="M3 13.5C3.6 10.9 5.5 9.75 8 9.75C10.5 9.75 12.4 10.9 13 13.5"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                    <span className={styles.telemetryValue}>{activeClientCount}</span>
-                    <span className={styles.telemetrySub}>
-                      {clientSeats.length} provisioned &middot; {activeStaffCount} staff
-                    </span>
+                  <div className={styles.snapshotItem}>
+                    <span>Client progress</span>
+                    <strong>{clampedProgress}%</strong>
+                    <small>{completedMilestonesCount} of {detail.project.milestones.length} milestones complete</small>
                   </div>
-
-                  <div className={`${styles.telemetryCell} ${styles.telemetrySky}`}>
-                    <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>Channels</span>
-                      <span
-                        className={`${styles.telemetryIconChip} ${styles.chipSky}`}
-                        aria-hidden="true"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                          <path
-                            d="M2.5 3.5H13.5V10.5H6.5L3 13V10.5H2.5V3.5Z"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                    <span className={styles.telemetryValue}>{detail.channelPreviews.length}</span>
-                    <span className={styles.telemetrySub}>
-                      {totalUnreadMessages} unread message{totalUnreadMessages === 1 ? '' : 's'}
-                    </span>
+                  <div className={styles.snapshotItem}>
+                    <span>Active client seats</span>
+                    <strong>{activeClientCount}</strong>
+                    <small>{clientSeats.length} provisioned &middot; {activeStaffCount} staff</small>
                   </div>
-
-                  <div
-                    className={`${styles.telemetryCell} ${
-                      queueTotal > 0 ? styles.telemetryCrimson : styles.telemetryAmber
-                    }`}
-                  >
-                    <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>SLA &amp; DLP Queue</span>
-                      <span
-                        className={`${styles.telemetryIconChip} ${
-                          queueTotal > 0 ? styles.chipCrimson : styles.chipAmber
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                          <path
-                            d="M8 2.5L14 13H2L8 2.5Z"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinejoin="round"
-                          />
-                          <path
-                            d="M8 6.5V9.5"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                    <span className={styles.telemetryValue}>{queueTotal}</span>
-                    <span className={styles.telemetrySub}>
-                      {openEscalationsCount} escalation{openEscalationsCount === 1 ? '' : 's'}{' '}
-                      &middot; {unreviewedDlpCount} DLP
-                    </span>
+                  <div className={styles.snapshotItem}>
+                    <span>Channels</span>
+                    <strong>{detail.channelPreviews.length}</strong>
+                    <small>{totalUnreadMessages} unread message{totalUnreadMessages === 1 ? '' : 's'}</small>
+                  </div>
+                  <div className={styles.snapshotItem}>
+                    <span>Open items</span>
+                    <strong>{queueTotal}</strong>
+                    <small>{openEscalationsCount} escalations &middot; {unreviewedDlpCount} DLP reviews</small>
                   </div>
                 </section>
-
                 <div className={styles.commandGrid}>
                   <div className={styles.columnStack}>
-                    <section className={styles.groupedCard}>
+                    <section className={`${styles.groupedCard} ${styles.conversationSection}`}>
                       <div className={styles.groupedCardHeader}>
                         <div className={styles.groupedCardHeaderLeft}>
-                          <h3 className={styles.cardTitle}>Active Channels &amp; Latest Messages</h3>
+                          <h2 className={styles.cardTitle}>Conversations</h2>
                           <span className={styles.countPill}>{detail.channelPreviews.length}</span>
                         </div>
                         <button
@@ -1190,7 +1128,7 @@ export function ClientHubDetailClient({
                       <div className={styles.groupedCardHeader}>
                         <div className={styles.groupedCardHeaderLeft}>
                           <h3 className={styles.cardTitle}>
-                            Milestones &amp; Deliverables Breakdown
+                            Milestones &amp; deliverables
                           </h3>
                           <span className={styles.countPill}>{detail.project.milestones.length}</span>
                         </div>

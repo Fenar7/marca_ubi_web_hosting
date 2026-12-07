@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 /**
  * @file ClientHubShell.tsx
@@ -79,25 +79,6 @@ function PlusIcon(): React.ReactElement {
       aria-hidden="true"
     >
       <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
-}
-
-function AuditTrailIcon(): React.ReactElement {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 8v4l3 3" />
-      <circle cx={12} cy={12} r={9} />
     </svg>
   );
 }
@@ -236,175 +217,25 @@ export function ClientHubShell({
     };
   }, [projects, escalations, incidents]);
 
-  const hasGovernanceAlert = metrics.governanceTotal > 0;
-  const isGovernanceCritical = metrics.openEscCount > 0;
-  const governanceTargetTab: ClientHubTabId =
-    metrics.openEscCount === 0 && metrics.unreviewedDlpCount > 0 ? 'dlp' : 'escalations';
-  const livePct =
-    projects.length > 0 ? Math.round((metrics.activeHubs / projects.length) * 100) : 0;
-  const clientSeatPct =
-    metrics.provisionedSeats > 0
-      ? Math.round((metrics.clientSeats / metrics.provisionedSeats) * 100)
-      : 0;
-
+  const governanceTargetTab: ClientHubTabId = metrics.openEscCount === 0 && metrics.unreviewedDlpCount > 0 ? 'dlp' : 'escalations';
 
   return (
     <div className={styles.workspace} data-client-hub-workspace="true">
-      <header className={styles.headerRail} aria-label="Client Hub Executive Overview">
-        <div className={styles.headerCopy}>
-          <div className={styles.titleRow}>
-            <h1 className={styles.title}>Client Hub</h1>
-            <span className={styles.portalCountPill}>
-              {projects.length.toLocaleString('en-IN')}{' '}
-              {projects.length === 1 ? 'project' : 'projects'}
-            </span>
-          </div>
-          <p className={styles.subtitle}>
-            Manage client access, conversations and project activity.
-          </p>
+      <header className={styles.masthead}>
+        <div>
+          <p className={styles.kicker}>CLIENT OPERATIONS <span>/</span> PORTFOLIO</p>
+          <div className={styles.headingLine}><h1>Client Hub</h1><span>{projects.length} projects</span></div>
+          <p className={styles.intro}>A single view of client access, delivery and conversations.</p>
         </div>
-
-        <div className={styles.headerActions}>
-          <button
-            type="button"
-            className={styles.auditJumpBtn}
-            onClick={() => handleSelectTab('audit')}
-          >
-            <AuditTrailIcon />
-            <span>View Audit Trail</span>
-          </button>
-
-          {isSuperAdmin && (
-            <button
-              type="button"
-              className={styles.wizardBtn}
-              onClick={() => setWizardOpen(true)}
-            >
-              <PlusIcon />
-              <span>Provision Hub</span>
-            </button>
-          )}
-        </div>
+        {isSuperAdmin && <button type="button" className={styles.primaryAction} onClick={() => setWizardOpen(true)}><PlusIcon /> Provision hub</button>}
       </header>
-
-      <section className={styles.kpiStrip} aria-label="Client Hub summary">
-        <div className={styles.kpiCell}>
-          <div className={styles.kpiTop}>
-            <span className={styles.kpiLabel}>Active Portals</span>
-            <span className={`${styles.kpiTrendPill} ${styles.kpiTrendAccent}`}>
-              {projects.length > 0 ? `${livePct}% live` : 'No projects'}
-            </span>
-          </div>
-          <div className={styles.kpiBottom}>
-            <div className={styles.kpiMetricGroup}>
-              <strong className={styles.kpiValue}>
-                {metrics.activeHubs.toLocaleString('en-IN')} /{' '}
-                {projects.length.toLocaleString('en-IN')}
-              </strong>
-              <span className={styles.kpiSubtext}>
-                {projects.length.toLocaleString('en-IN')} total workspaces
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.kpiCell}>
-          <div className={styles.kpiTop}>
-            <span className={styles.kpiLabel}>Provisioned Seats</span>
-            <span className={`${styles.kpiTrendPill} ${styles.kpiTrendEmerald}`}>
-              {metrics.provisionedSeats > 0 ? `${clientSeatPct}% client` : 'No seats'}
-            </span>
-          </div>
-          <div className={styles.kpiBottom}>
-            <div className={styles.kpiMetricGroup}>
-              <strong className={styles.kpiValue}>
-                {metrics.provisionedSeats.toLocaleString('en-IN')}
-              </strong>
-              <span className={styles.kpiSubtext}>
-                {metrics.clientSeats.toLocaleString('en-IN')} client ·{' '}
-                {metrics.staffSeats.toLocaleString('en-IN')} staff
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={styles.kpiCell}
-          onClick={() => handleSelectTab('chat')}
-        >
-          <div className={styles.kpiTop}>
-            <span className={styles.kpiLabel}>Unread Messages</span>
-            <span
-              className={`${styles.kpiTrendPill} ${
-                metrics.unreadMessages > 0 ? styles.kpiTrendSky : styles.kpiTrendNeutral
-              }`}
-            >
-              {metrics.unreadMessages > 0 ? 'Unread' : 'None'}
-            </span>
-          </div>
-          <div className={styles.kpiBottom}>
-            <div className={styles.kpiMetricGroup}>
-              <strong
-                className={`${styles.kpiValue} ${
-                  metrics.unreadMessages > 0 ? styles.kpiValueSky : ''
-                }`}
-              >
-                {metrics.unreadMessages.toLocaleString('en-IN')}
-              </strong>
-              <span className={styles.kpiSubtext}>
-                {metrics.unreadMessages > 0 ? 'Unread client messages' : 'No unread messages'}
-              </span>
-            </div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className={styles.kpiCell}
-          onClick={() => handleSelectTab(governanceTargetTab)}
-        >
-          <div className={styles.kpiTop}>
-            <span className={styles.kpiLabel}>SLA &amp; DLP Queue</span>
-            <span
-              className={`${styles.kpiTrendPill} ${
-                isGovernanceCritical
-                  ? styles.kpiTrendCrimson
-                  : hasGovernanceAlert
-                    ? styles.kpiTrendAmber
-                    : styles.kpiTrendEmerald
-              }`}
-            >
-              {isGovernanceCritical
-                ? 'Open'
-                : hasGovernanceAlert
-                  ? 'Review'
-                  : 'None'}
-            </span>
-          </div>
-          <div className={styles.kpiBottom}>
-            <div className={styles.kpiMetricGroup}>
-              <strong
-                className={`${styles.kpiValue} ${
-                  isGovernanceCritical
-                    ? styles.kpiValueCrimson
-                    : hasGovernanceAlert
-                      ? styles.kpiValueAmber
-                      : ''
-                }`}
-              >
-                {metrics.governanceTotal.toLocaleString('en-IN')}
-              </strong>
-              <span className={styles.kpiSubtext}>
-                {hasGovernanceAlert
-                  ? `${metrics.openEscCount.toLocaleString('en-IN')} esc · ${metrics.unreviewedDlpCount.toLocaleString('en-IN')} DLP`
-                  : 'Zero open alerts'}
-              </span>
-            </div>
-          </div>
-        </button>
+      <section className={styles.snapshot} aria-label="Client Hub summary">
+        <div className={styles.snapshotIntro}><span>PORTFOLIO SNAPSHOT</span><strong>At a glance</strong><small>Across {projects.length} projects</small></div>
+        <div className={styles.snapshotMetric}><span>Live portals</span><strong>{metrics.activeHubs}<small> / {projects.length}</small></strong><small>Client workspaces enabled</small></div>
+        <div className={styles.snapshotMetric}><span>Client seats</span><strong>{metrics.clientSeats}</strong><small>{metrics.staffSeats} agency seats</small></div>
+        <button type="button" className={styles.snapshotMetric} onClick={() => handleSelectTab('chat')}><span>Unread messages</span><strong>{metrics.unreadMessages}</strong><small>View conversations →</small></button>
+        <button type="button" className={styles.snapshotMetric} onClick={() => handleSelectTab(governanceTargetTab)}><span>Needs review</span><strong>{metrics.governanceTotal}</strong><small>{metrics.openEscCount} escalations · {metrics.unreviewedDlpCount} DLP</small></button>
       </section>
-
       <div className={styles.directorySurface}>
         <div className={styles.directoryTabsRow}>
           <div className={styles.tabBar} role="tablist" aria-label="Client Hub Control Center tabs">
