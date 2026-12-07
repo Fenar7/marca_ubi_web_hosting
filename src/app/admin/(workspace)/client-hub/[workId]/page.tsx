@@ -107,6 +107,7 @@ async function ClientHubDetailLoader({
       renderedAtMs={renderedAtMs}
       detail={detailRes.data}
       initialAuditEntries={initialAuditEntries}
+      initialAuditError={!auditRes.success ? 'Unable to load the audit trail.' : null}
     />
   );
 }

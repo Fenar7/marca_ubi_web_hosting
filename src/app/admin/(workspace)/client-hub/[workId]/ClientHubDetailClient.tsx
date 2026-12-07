@@ -110,6 +110,7 @@ export interface ClientHubDetailClientProps {
   renderedAtMs: number;
   detail: SingleProjectHubDetailPayload;
   initialAuditEntries: HubAuditLogEntry[];
+  initialAuditError: string | null;
 }
 
 interface SeatDraft {
@@ -385,6 +386,7 @@ export function ClientHubDetailClient({
   renderedAtMs,
   detail,
   initialAuditEntries,
+  initialAuditError,
 }: ClientHubDetailClientProps): React.ReactElement {
   const router = useRouter();
   const isSuperAdmin = currentUserRole === 'admin';
@@ -1415,7 +1417,7 @@ export function ClientHubDetailClient({
                       <div className={styles.groupedCardHeader}>
                         <div className={styles.groupedCardHeaderLeft}>
                           <h3 className={styles.cardTitle}>Recent Project Audit Trail</h3>
-                          <span className={styles.countPill}>{initialAuditEntries.length}</span>
+                          {!initialAuditError && <span className={styles.countPill}>{initialAuditEntries.length}</span>}
                         </div>
                         <button
                           type="button"
@@ -1427,7 +1429,9 @@ export function ClientHubDetailClient({
                       </div>
 
                       <div className={styles.groupedCardBody}>
-                        {recentAuditSlice.length === 0 ? (
+                        {initialAuditError ? (
+                          <div className={styles.emptyState} role="alert">{initialAuditError}</div>
+                        ) : recentAuditSlice.length === 0 ? (
                           <div className={styles.emptyState}>
                             No audit events recorded for this project yet.
                           </div>
@@ -1936,7 +1940,7 @@ export function ClientHubDetailClient({
                 <div className={styles.groupedCardHeader}>
                   <div className={styles.groupedCardHeaderLeft}>
                     <h3 className={styles.cardTitle}>Project Audit Trail</h3>
-                    <span className={styles.countPill}>{initialAuditEntries.length}</span>
+                    {!initialAuditError && <span className={styles.countPill}>{initialAuditEntries.length}</span>}
                   </div>
                 </div>
                 <div className={styles.groupedCardBody}>
@@ -1944,6 +1948,7 @@ export function ClientHubDetailClient({
                     projects={projectArray}
                     initialWorkId={workId}
                     initialEntries={initialAuditEntries}
+                    initialError={initialAuditError}
                   />
                 </div>
               </section>

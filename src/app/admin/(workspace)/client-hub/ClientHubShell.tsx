@@ -115,6 +115,7 @@ export interface ClientHubShellProps {
   whitelist: HubDlpWhitelistItem[];
   assignees: HubAgencyAssigneeOption[];
   initialAuditEntries: HubAuditLogEntry[];
+  initialAuditError: string | null;
 }
 
 export function ClientHubShell({
@@ -130,6 +131,7 @@ export function ClientHubShell({
   whitelist,
   assignees,
   initialAuditEntries,
+  initialAuditError,
 }: ClientHubShellProps): React.ReactElement {
   const router = useRouter();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -499,6 +501,7 @@ export function ClientHubShell({
               projects={projects}
               initialWorkId={initialWorkId}
               initialEntries={initialAuditEntries}
+              initialError={initialAuditError}
             />
           )}
         </div>

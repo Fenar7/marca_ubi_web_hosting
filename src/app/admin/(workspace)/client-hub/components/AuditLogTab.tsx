@@ -71,6 +71,7 @@ export interface AuditLogTabProps {
   projects: HubControlCenterProjectRow[];
   initialWorkId: string;
   initialEntries: HubAuditLogEntry[];
+  initialError?: string | null;
 }
 
 type EventTone = 'emerald' | 'crimson' | 'indigo' | 'amber';
@@ -126,12 +127,13 @@ export function AuditLogTab({
   projects,
   initialWorkId,
   initialEntries,
+  initialError = null,
 }: AuditLogTabProps): React.ReactElement {
   const [selectedWorkId, setSelectedWorkId] = useState(initialWorkId);
   const [entries, setEntries] = useState<HubAuditLogEntry[]>(initialEntries);
   const [category, setCategory] = useState<AuditCategory>('all');
   const [hasMore, setHasMore] = useState(initialEntries.length >= PAGE_LIMIT);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(initialError);
   const [isPending, startTransition] = useTransition();
 
   const filteredEntries = useMemo(() => {
@@ -201,6 +203,7 @@ export function AuditLogTab({
       {errorMsg && (
         <div role="alert" className={styles.bannerError}>
           {errorMsg}
+          {selectedWorkId && <button type="button" disabled={isPending} onClick={() => handleChangeProject(selectedWorkId)}>Retry</button>}
         </div>
       )}
 
@@ -214,9 +217,9 @@ export function AuditLogTab({
               </span>
             )}
           </div>
-          <span className={styles.countPill}>
+          {(!errorMsg || entries.length > 0) && <span className={styles.countPill}>
             {filteredEntries.length} loaded {filteredEntries.length === 1 ? 'event' : 'events'}
-          </span>
+          </span>}
         </div>
 
         <div className={styles.toolbar}>
@@ -259,7 +262,7 @@ export function AuditLogTab({
           </div>
         </div>
 
-        {filteredEntries.length === 0 ? (
+        {errorMsg && entries.length === 0 ? null : filteredEntries.length === 0 ? (
           <div className={styles.emptyState}>
             {isPending
               ? 'Loading audit timeline...'

@@ -105,6 +105,7 @@ async function ClientHubDataLoader({
       whitelist={whitelist}
       assignees={assignees}
       initialAuditEntries={initialAuditEntries}
+      initialAuditError={auditRes && !auditRes.success ? 'Unable to load the audit trail.' : null}
     />
   );
 }

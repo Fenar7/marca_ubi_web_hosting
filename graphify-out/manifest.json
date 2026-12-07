@@ -8118,15 +8118,15 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/ClientHubShell.tsx": {
-    "mtime": 1796625819.9865384,
-    "seen": 1796625983.8928823,
-    "ast_hash": "713518994ef780c6ff1a847650fe95f6",
+    "mtime": 1796627912.8349764,
+    "seen": 1796628115.3867955,
+    "ast_hash": "6e622979d99ba348dfd21dc4146eee1d",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/AuditLogTab.tsx": {
-    "mtime": 1796625575.8544748,
-    "seen": 1796625983.8928823,
-    "ast_hash": "705cc506e7aee517ac87042ecf40a839",
+    "mtime": 1796628070.42243,
+    "seen": 1796628115.3867955,
+    "ast_hash": "b416efecd0d00c3948f5dfb37ced73e4",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/DlpComplianceTab.tsx": {
@@ -8166,9 +8166,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/page.tsx": {
-    "mtime": 1796625676.1924348,
-    "seen": 1796625983.8928823,
-    "ast_hash": "6240abdcfe3da22237bb934a14cb2d28",
+    "mtime": 1796627932.09567,
+    "seen": 1796628115.3867955,
+    "ast_hash": "12d877a5230106a35ab329f5fbd3e391",
     "semantic_hash": ""
   },
   "src/app/admin/components/client-hub/ClientHubGuidedWizardModal.tsx": {
@@ -8208,9 +8208,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/ClientHubDetailClient.tsx": {
-    "mtime": 1796625553.1056457,
-    "seen": 1796625983.8928823,
-    "ast_hash": "ddaf433fb6e778380bb7bbd669d6fe82",
+    "mtime": 1796627920.7609003,
+    "seen": 1796628115.3867955,
+    "ast_hash": "4cecf490d108e14fde22f1a9a199ca59",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/error.tsx": {
@@ -8232,9 +8232,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/page.tsx": {
-    "mtime": 1796397433.727744,
-    "seen": 1796397947.8289664,
-    "ast_hash": "15eee98d2ece1e50f53d58b5502eb8bf",
+    "mtime": 1796627932.0976968,
+    "seen": 1796628115.3867955,
+    "ast_hash": "9f71cbbd5ff841fd475f87fa02b37c35",
     "semantic_hash": ""
   },
   "src/app/admin/components/client-hub/AddClientUserModal.tsx": {
@@ -8358,9 +8358,9 @@
     "semantic_hash": ""
   },
   "docs/client_hub/operations_workspace_redesign_2026-12-07.md": {
-    "mtime": 1796625768.8123684,
-    "seen": 1796625983.8949099,
-    "ast_hash": "382125c35893dd25c0d116d88cdf709d",
+    "mtime": 1796628035.964605,
+    "seen": 1796628115.3888128,
+    "ast_hash": "2ed512858949687cb35194d06c0915c8",
     "semantic_hash": ""
   },
   "package-lock.json": {
