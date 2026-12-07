@@ -16,6 +16,7 @@
 # next.js
 /.next/
 .next-e2e/
+/.next-client-hub-*/
 /.next_trash_*/
 /.next_dev_trash_*/
 /out/

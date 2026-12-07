@@ -215,7 +215,7 @@ export function AuditLogTab({
             )}
           </div>
           <span className={styles.countPill}>
-            {filteredEntries.length} {filteredEntries.length === 1 ? 'event' : 'events'}
+            {filteredEntries.length} loaded {filteredEntries.length === 1 ? 'event' : 'events'}
           </span>
         </div>
 
@@ -250,6 +250,7 @@ export function AuditLogTab({
                 className={`${styles.pillBtn} ${
                   category === item.id ? styles.pillBtnActive : ''
                 }`}
+                aria-pressed={category === item.id}
                 onClick={() => setCategory(item.id)}
               >
                 {item.label}
@@ -262,7 +263,9 @@ export function AuditLogTab({
           <div className={styles.emptyState}>
             {isPending
               ? 'Loading audit timeline...'
-              : 'No audit log entries match this project and category.'}
+              : hasMore
+                ? 'No loaded entries match this category. Load more to continue searching.'
+                : 'No audit log entries match this project and category.'}
           </div>
         ) : (
           <>
@@ -363,19 +366,15 @@ export function AuditLogTab({
               })}
             </div>
 
-            {hasMore && (
-              <div className={styles.footerBar}>
-                <button
-                  type="button"
-                  className={styles.loadMoreBtn}
-                  disabled={isPending}
-                  onClick={handleLoadMore}
-                >
-                  {isPending ? 'Loading...' : 'Load More'}
-                </button>
-              </div>
-            )}
+
           </>
+        )}
+        {hasMore && (
+          <div className={styles.footerBar}>
+            <button type="button" className={styles.loadMoreBtn} disabled={isPending} onClick={handleLoadMore}>
+              {isPending ? 'Loading...' : 'Load more'}
+            </button>
+          </div>
         )}
       </section>
     </div>

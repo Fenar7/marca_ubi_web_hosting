@@ -2,10 +2,7 @@
 
 /**
  * @file ClientHubDetailClient.tsx
- * @description V7 Cohesive Detail Console (`/admin/client-hub/[workId]`).
- *              Pairs a flush 232px `#FFFFFF` workspace rail (`1px solid #E6E6E1`)
- *              with a unified top detail header bar, `#EA002A` underline view tabs,
- *              connected 4-column `#FFFFFF` KPI strip, and grouped card containers.
+ * @description Project console with contextual channel navigation and compact operational sections.
  * @module admin/client-hub/[workId]/ClientHubDetailClient
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -38,7 +35,7 @@ import type {
   WorkMemberStatus,
   WorkTaskStatus,
 } from '@/types/client-hub';
-import type { ClientWorkDeliveryStage, ClientWorkMilestone } from '@/types/crm';
+import type { ClientWorkDeliveryStage, ClientWorkHealthStatus, ClientWorkMilestone } from '@/types/crm';
 import '@/app/hub/styles/hub-tokens.scss';
 import styles from './ClientHubDetail.module.scss';
 
@@ -86,6 +83,8 @@ export interface SingleProjectHubDetailPayload {
     client_name: string;
     company: string | null;
     delivery_stage: ClientWorkDeliveryStage;
+    health_status: ClientWorkHealthStatus;
+    updated_at: string;
     milestones: ClientWorkMilestone[];
     hub_enabled: boolean;
     hub_enabled_at: string | null;
@@ -141,80 +140,6 @@ function getBadgeToneClass(tone: IconBadgeTone): string {
     case 'violet':
       return styles.badgeViolet;
   }
-}
-
-function renderWorkspaceIconBadge(sectionId: ClientHubDetailSection): React.ReactElement {
-  const tone: IconBadgeTone =
-    sectionId === 'overview'
-      ? 'indigo'
-      : sectionId === 'milestones'
-        ? 'emerald'
-        : sectionId === 'governance'
-          ? 'amber'
-          : sectionId === 'chat'
-            ? 'sky'
-            : 'violet';
-
-  return (
-    <span className={`${styles.railIconBadge} ${getBadgeToneClass(tone)}`} aria-hidden="true">
-      {sectionId === 'overview' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      ) : sectionId === 'users' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <circle cx="8" cy="5.5" r="2.5" stroke="currentColor" strokeWidth="1.5" />
-          <path
-            d="M3 13.5C3.7 11.1 5.6 10 8 10C10.4 10 12.3 11.1 13 13.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      ) : sectionId === 'milestones' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M3 8.5L6.5 12L13 4.5"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : sectionId === 'governance' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M8 2.2L13 4.3V8C13 11 10.9 13.2 8 14C5.1 13.2 3 11 3 8V4.3L8 2.2Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : sectionId === 'chat' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M2.5 3.5H13.5V10.5H6.5L3 13V10.5H2.5V3.5Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M4 2.5H10.5L13 5V13.5H4V2.5Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <path d="M6 7.5H10.5M6 10.2H9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-      )}
-    </span>
-  );
 }
 
 function getChannelBadgeTone(ch: ProjectChannelPreviewItem): IconBadgeTone {
@@ -440,12 +365,10 @@ function buildSeatDrafts(members: SingleProjectHubMemberRow[]): Record<string, S
 function computeMilestoneProgress(
   milestone: ClientWorkMilestone,
   tasks: SingleProjectHubTaskItem[]
-): number {
+): number | null {
   const linked = tasks.filter((t) => t.milestone_id === milestone.id);
   if (linked.length === 0) {
-    if (milestone.status === 'completed') return 100;
-    if (milestone.status === 'in_progress') return 50;
-    return 0;
+    return milestone.status === 'completed' ? 100 : null;
   }
   const doneCount = linked.filter(
     (t) => t.status === 'completed' || t.status === 'client_approved'
@@ -547,26 +470,41 @@ export function ClientHubDetailClient({
   }, [showKillSwitchModal, passwordTarget, isPending]);
 
   const syncSectionUrl = useCallback(
-    (section: ClientHubDetailSection, channelId?: string | null) => {
+    (section: ClientHubDetailSection, channelId?: string | null, addHistory = false) => {
       if (typeof window === 'undefined') return;
       const url = new URL(window.location.href);
       url.searchParams.set('section', section);
       if (channelId) {
         url.searchParams.set('channelId', channelId);
-      } else if (section !== 'chat') {
+      } else {
         url.searchParams.delete('channelId');
       }
-      window.history.replaceState(null, '', url.toString());
+      if (url.toString() !== window.location.href) {
+        window.history[addHistory ? 'pushState' : 'replaceState'](null, '', url.toString());
+      }
     },
     []
   );
+
+  useEffect(() => {
+    const restoreLocation = (): void => {
+      const params = new URLSearchParams(window.location.search);
+      const section = params.get('section');
+      const sections: ClientHubDetailSection[] = ['overview', 'users', 'chat', 'milestones', 'governance', 'audit'];
+      setActiveSection(sections.find((item) => item === section) ?? 'overview');
+      const channelId = params.get('channelId');
+      setSelectedChannelId(channelId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(channelId) ? channelId : null);
+    };
+    window.addEventListener('popstate', restoreLocation);
+    return () => window.removeEventListener('popstate', restoreLocation);
+  }, []);
 
   function handleSelectSection(section: ClientHubDetailSection, channelId?: string | null): void {
     if (channelId !== undefined) {
       setSelectedChannelId(channelId);
     }
     setActiveSection(section);
-    syncSectionUrl(section, section === 'chat' ? (channelId ?? selectedChannelId) : null);
+    syncSectionUrl(section, section === 'chat' ? (channelId ?? selectedChannelId) : null, true);
   }
 
   const clientSeats = useMemo(
@@ -578,8 +516,8 @@ export function ClientHubDetailClient({
   );
 
   const activeClientCount = useMemo(
-    () => clientSeats.filter((m) => m.status === 'active').length,
-    [clientSeats]
+    () => clientSeats.filter((m) => m.status === 'active' && (!m.expires_at || Date.parse(m.expires_at) > renderedAtMs)).length,
+    [clientSeats, renderedAtMs]
   );
 
   const agencyMembers = useMemo(
@@ -591,8 +529,8 @@ export function ClientHubDetailClient({
   );
 
   const activeStaffCount = useMemo(
-    () => agencyMembers.filter((m) => m.status === 'active').length,
-    [agencyMembers]
+    () => agencyMembers.filter((m) => m.status === 'active' && (!m.expires_at || Date.parse(m.expires_at) > renderedAtMs)).length,
+    [agencyMembers, renderedAtMs]
   );
 
   const openEscalationsCount = useMemo(
@@ -633,10 +571,8 @@ export function ClientHubDetailClient({
 
   const completedMilestonesCount = useMemo(
     () =>
-      detail.project.milestones.filter(
-        (ms) => ms.status === 'completed' || computeMilestoneProgress(ms, detail.tasks) === 100
-      ).length,
-    [detail.project.milestones, detail.tasks]
+      detail.project.milestones.filter((ms) => ms.status === 'completed').length,
+    [detail.project.milestones]
   );
 
   const navItems: WorkspaceNavItem[] = useMemo(
@@ -706,7 +642,7 @@ export function ClientHubDetailClient({
       company: detail.project.company,
       service_scope: '',
       delivery_stage: detail.project.delivery_stage,
-      health_status: 'on_track',
+      health_status: detail.project.health_status,
       client_progress_percent: detail.project.client_progress_percent,
       hub_enabled: hubEnabled,
       dlp_client_mode: dlpMode,
@@ -717,7 +653,7 @@ export function ClientHubDetailClient({
       open_escalations_count: openEscalationsCount,
       unreviewed_dlp_count: unreviewedDlpCount,
       unread_client_messages_count: totalUnreadMessages,
-      updated_at: detail.project.hub_enabled_at ?? new Date(renderedAtMs).toISOString(),
+      updated_at: detail.project.updated_at,
     }),
     [
       detail.project,
@@ -729,7 +665,6 @@ export function ClientHubDetailClient({
       openEscalationsCount,
       unreviewedDlpCount,
       totalUnreadMessages,
-      renderedAtMs,
     ]
   );
 
@@ -897,121 +832,15 @@ export function ClientHubDetailClient({
   return (
     <div className={styles.pageShell} data-client-hub-workspace="true">
       <div className={styles.consoleShell}>
-        <aside className={styles.leftRail} aria-label="Project identity and workspace navigation">
-          <Link href="/admin/client-hub" className={styles.backLink}>
-            &larr; All Portals
-          </Link>
-
-          <section className={styles.identityCard} aria-label="Project identity">
-            <div className={styles.identityTopRow}>
-              <span className={styles.projectCodeChip}>{detail.project.project_code}</span>
-              <span
-                className={`${styles.identityStatusPill} ${
-                  hubEnabled ? styles.identityStatusLive : styles.identityStatusLocked
-                }`}
-              >
-                <span className={styles.identityStatusDot} aria-hidden="true" />
-                {hubEnabled ? 'LIVE' : 'OFF'}
-              </span>
-            </div>
-
-            <div className={styles.identityTitles}>
-              <h1 className={styles.identityCompany}>
-                {detail.project.company || detail.project.client_name}
-              </h1>
-              <p className={styles.identityContact}>
-                Primary: {detail.project.client_name} &middot;{' '}
-                {formatStageLabel(detail.project.delivery_stage)}
-              </p>
-            </div>
-
-            <DiscreteProgressMeter percent={clampedProgress} label="Delivery" />
-          </section>
-
-          <div className={styles.railGroup}>
-            <span className={styles.railGroupLabel}>Channels</span>
-            <nav className={styles.railChannelTree} aria-label="Project Slack channels">
-              {detail.channelPreviews.length === 0 ? (
-                <button
-                  type="button"
-                  className={`${styles.railNavItem} ${
-                    activeSection === 'chat' ? styles.railNavItemActive : ''
-                  }`}
-                  onClick={() => handleSelectSection('chat')}
-                >
-                  <span className={styles.railNavLeft}>
-                    {renderWorkspaceIconBadge('chat')}
-                    <span className={styles.railNavLabel}>Live Chat &amp; Channels</span>
-                  </span>
-                </button>
-              ) : (
-                detail.channelPreviews.map((ch, idx) => {
-                  const isActiveChannel =
-                    activeSection === 'chat' &&
-                    (selectedChannelId === ch.channel_id || (!selectedChannelId && idx === 0));
-                  const isDm = ch.channel_type === 'direct_monitored';
-                  const isInternal = ch.channel_type === 'team_internal';
-                  const isExec = ch.channel_type === 'super_admin_client_only';
-                  const cleanChannelLabel = isDm
-                    ? (ch.name || ch.slug).replace(/^[@#]\s*/, '')
-                    : ch.slug.replace(/^#+\s*/, '');
-
-                  return (
-                    <button
-                      key={ch.channel_id}
-                      type="button"
-                      className={`${styles.railNavItem} ${
-                        isActiveChannel ? styles.railNavItemActive : ''
-                      }`}
-                      onClick={() => handleSelectSection('chat', ch.channel_id)}
-                      title={`${isDm ? '@' : '#'}${cleanChannelLabel} (${formatChannelEnclaveLabel(ch.channel_type)})`}
-                    >
-                      <span className={styles.railChannelNameWrap}>
-                        {renderChannelIconBadge(ch)}
-                        <span className={styles.railNavLabel}>{cleanChannelLabel}</span>
-                        {isInternal ? (
-                          <span className={styles.railEnclaveTag}>INT</span>
-                        ) : isExec ? (
-                          <span className={styles.railEnclaveTag}>EXEC</span>
-                        ) : null}
-                      </span>
-                      {ch.unread_count > 0 ? (
-                        <span className={`${styles.railNavBadge} ${styles.railNavBadgeAlert}`}>
-                          {ch.unread_count}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })
-              )}
-            </nav>
-          </div>
-
-          <div className={styles.railFooterLinks}>
-            <Link
-              href={`/hub/${detail.project.project_code}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.railFooterLink}
-            >
-              <span>Open Client Portal</span>
-              <span aria-hidden="true">&#8599;</span>
-            </Link>
-            <Link href={`/admin/works/${workId}`} className={styles.railFooterLink}>
-              <span>View in Works</span>
-              <span aria-hidden="true">&rarr;</span>
-            </Link>
-          </div>
-        </aside>
-
         <main className={styles.mainStage}>
           <header className={styles.topDetailBar}>
             <div className={styles.topDetailMain}>
               <div className={styles.topDetailIdentity}>
+                <Link href="/admin/client-hub" className={styles.backLink}>&larr; All Portals</Link>
                 <div className={styles.topDetailTitleRow}>
-                  <h2 className={styles.topDetailTitle}>
+                  <h1 className={styles.topDetailTitle}>
                     {detail.project.company || detail.project.client_name}
-                  </h2>
+                  </h1>
                   <span className={styles.projectCodeChip}>{detail.project.project_code}</span>
                   <span
                     className={`${styles.statusPill} ${
@@ -1124,6 +953,7 @@ export function ClientHubDetailClient({
                     <span>{tab.label}</span>
                     {typeof tab.badge === 'number' ? (
                       <span
+                        aria-label={tab.id === 'milestones' ? `${tab.badge} pending sign-offs` : undefined}
                         className={`${styles.underlineTabCount} ${
                           showAlertCount ? styles.underlineTabCountAlert : ''
                         }`}
@@ -1193,8 +1023,7 @@ export function ClientHubDetailClient({
                     <span className={styles.telemetryValue}>{clampedProgress}%</span>
                     <DiscreteProgressMeter percent={clampedProgress} />
                     <span className={styles.telemetrySub}>
-                      {completedMilestonesCount}/{detail.project.milestones.length} milestones
-                      complete
+                      Stored client progress &middot; {completedMilestonesCount}/{detail.project.milestones.length} milestones complete
                     </span>
                   </div>
 
@@ -1224,7 +1053,7 @@ export function ClientHubDetailClient({
 
                   <div className={`${styles.telemetryCell} ${styles.telemetrySky}`}>
                     <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>Channel Activity</span>
+                      <span className={styles.telemetryLabel}>Channels</span>
                       <span
                         className={`${styles.telemetryIconChip} ${styles.chipSky}`}
                         aria-hidden="true"
@@ -1417,9 +1246,9 @@ export function ClientHubDetailClient({
                                 <div key={ms.id} className={styles.milestoneOverviewRow}>
                                   <div className={styles.milestoneOverviewTop}>
                                     <span className={styles.controlLabel}>{ms.title}</span>
-                                    <span className={styles.channelTimestamp}>{msPct}%</span>
+                                    <span className={styles.channelTimestamp}>{msPct === null ? 'No task progress' : `${msPct}% of linked tasks`}</span>
                                   </div>
-                                  <div
+                                  {msPct !== null && <div
                                     className={styles.progressTrack}
                                     role="progressbar"
                                     aria-valuenow={msPct}
@@ -1433,7 +1262,7 @@ export function ClientHubDetailClient({
                                       }`}
                                       style={{ width: `${msPct}%` }}
                                     />
-                                  </div>
+                                  </div>}
                                 </div>
                               );
                             })}
@@ -1924,7 +1753,6 @@ export function ClientHubDetailClient({
                 currentUserRole={currentUserRole}
                 renderedAtMs={renderedAtMs}
                 lockedWorkId={workId}
-                hideChannelRail
                 controlledChannelId={selectedChannelId}
                 onSelectProject={() => {}}
                 onSelectChannel={(channelId) => {

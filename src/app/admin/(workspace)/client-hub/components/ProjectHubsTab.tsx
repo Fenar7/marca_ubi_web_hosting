@@ -423,13 +423,13 @@ export function ProjectHubsTab({
           </p>
         </div>
       ) : viewMode === 'list' ? (
-        <div className={styles.listTable} role="list" aria-label="Client portals list">
-          <div className={styles.listHeaderRow} aria-hidden="true">
-            <span>Project / Client</span>
-            <span>Progress</span>
-            <span>Portal &amp; DLP</span>
-            <span>Seats &amp; Activity</span>
-            <span className={styles.listHeaderActions}>Actions</span>
+        <div className={styles.listTable} role="table" aria-label="Client portals">
+          <div className={styles.listHeaderRow} role="row">
+            <span role="columnheader">Project / Client</span>
+            <span role="columnheader">Client progress</span>
+            <span role="columnheader">Portal &amp; DLP</span>
+            <span role="columnheader">Seats &amp; Activity</span>
+            <span role="columnheader" className={styles.listHeaderActions}>Actions</span>
           </div>
           {filteredProjects.map((project) => {
             const healthInfo = formatHealthLabel(project.health_status);
@@ -446,8 +446,8 @@ export function ProjectHubsTab({
             const isFlagOnly = project.dlp_client_mode === 'flag_and_alert';
 
             return (
-              <article key={project.work_id} className={styles.listRow} role="listitem">
-                <div className={styles.identityCol}>
+              <article key={project.work_id} className={styles.listRow} role="row">
+                <div className={styles.identityCol} role="cell">
                   <SpaceMonogramChip
                     projectCode={project.project_code}
                     label={primaryTitle}
@@ -462,17 +462,17 @@ export function ProjectHubsTab({
                         {healthInfo.label}
                       </span>
                     </div>
-                    <h3 className={styles.primaryName}>{primaryTitle}</h3>
+                    <h3 className={styles.primaryName}><Link href={`/admin/client-hub/${project.work_id}`} className={styles.projectLink}>{primaryTitle}</Link></h3>
                     {secondaryTitle && <p className={styles.secondaryMeta}>{secondaryTitle}</p>}
                   </div>
                 </div>
 
-                <DiscreteProgressMeter
+                <div role="cell"><DiscreteProgressMeter
                   percent={project.client_progress_percent}
                   healthStatus={project.health_status}
-                />
+                /></div>
 
-                <div className={styles.stateCol}>
+                <div className={styles.stateCol} role="cell">
                   <span
                     className={`${styles.statusPill} ${
                       project.hub_enabled ? styles.statusPillLive : styles.statusPillOff
@@ -500,7 +500,7 @@ export function ProjectHubsTab({
                   />
                 </div>
 
-                <div className={styles.peopleCol}>
+                <div className={styles.peopleCol} role="cell">
                   <div className={styles.avatarRow}>
                     <ClientAvatarStack users={clientUsers} />
                     {project.unread_client_messages_count > 0 && (
@@ -518,7 +518,7 @@ export function ProjectHubsTab({
                   </div>
                 </div>
 
-                <div className={styles.actionsCol}>
+                <div className={styles.actionsCol} role="cell">
                   <ProjectActions project={project} />
                 </div>
               </article>
@@ -557,7 +557,7 @@ export function ProjectHubsTab({
                             {healthInfo.label}
                           </span>
                         </div>
-                        <h3 className={styles.primaryName}>{primaryTitle}</h3>
+                        <h3 className={styles.primaryName}><Link href={`/admin/client-hub/${project.work_id}`} className={styles.projectLink}>{primaryTitle}</Link></h3>
                         {secondaryTitle && <p className={styles.secondaryMeta}>{secondaryTitle}</p>}
                       </div>
                     </div>

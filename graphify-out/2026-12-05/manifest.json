@@ -3648,9 +3648,9 @@
     "semantic_hash": ""
   },
   "docs/context/context.md": {
-    "mtime": 1796274018.6808548,
-    "seen": 1796311971.7202697,
-    "ast_hash": "0f66553c19835de46f6125425948830e",
+    "mtime": 1796464609.8386948,
+    "seen": 1796472161.362004,
+    "ast_hash": "2d400ba4ab4ead2314741c87ff4d2504",
     "semantic_hash": ""
   },
   "docs/dedicated_works_scroll_experience/PRD.md": {
@@ -8112,9 +8112,9 @@
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-control-center.ts": {
-    "mtime": 1796397332.9060156,
-    "seen": 1796397947.8209512,
-    "ast_hash": "4c3627d890f558bcc135c7bb7cd63fdf",
+    "mtime": 1796466656.880228,
+    "seen": 1796472161.113054,
+    "ast_hash": "6c88f5ca6929a0f4f7fc58a4c4220ccb",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/ClientHubShell.tsx": {
@@ -8271,6 +8271,18 @@
     "mtime": 1796406337.0732038,
     "seen": 1796407277.4919918,
     "ast_hash": "98537d7cc2f6071e9f8a357c64ded3d8",
+    "semantic_hash": ""
+  },
+  "tests/e2e/hub-06-admin-workspace-navigation.spec.ts": {
+    "mtime": 1796466685.2997477,
+    "seen": 1796472161.2852693,
+    "ast_hash": "7f7209735f197b14b215d1a65e52aeaa",
+    "semantic_hash": ""
+  },
+  "docs/context/2026-12-05_15-24-00_client_hub_v7_handoff.md": {
+    "mtime": 1796464609.7932904,
+    "seen": 1796472161.362004,
+    "ast_hash": "e203e406f7ad340bd448b101a30c7cef",
     "semantic_hash": ""
   },
   "package-lock.json": {

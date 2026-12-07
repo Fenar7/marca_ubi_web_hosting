@@ -1,11 +1,4 @@
-/**
- * @file ClientHubDetail.module.scss
- * @description V7 Cohesive Detail Console stylesheet for the Dedicated Project Console
- *              (`/admin/client-hub/[workId]`). Flush 232px `#FFFFFF` workspace rail
- *              (`1px solid #E6E6E1`), transparent shell canvas, unified top detail
- *              header with `#EA002A` underline view tabs, connected 4-column KPI strip,
- *              and `#FFFFFF` card containers with Warm Stone `#F6F6F4` section headers.
- */
+/** Project workspace surfaces share a compact hierarchy across every section. */
 
 .pageShell {
   display: block;
@@ -18,9 +11,7 @@
 }
 
 .consoleShell {
-  display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  gap: 16px;
+  display: block;
   align-items: start;
   width: 100%;
   min-width: 0;
@@ -33,9 +24,6 @@
     outline-offset: 2px;
   }
 
-  @media (max-width: 1099px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .leftRail {
@@ -67,10 +55,10 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 10px;
+  align-self: flex-start;
+  padding: 0;
   border: none;
-  border-radius: 8px;
-  background-color: #f6f6f4;
+  background: transparent;
   color: #454542;
   font-size: 13px;
   font-weight: 500;
@@ -483,10 +471,10 @@
 }
 
 .topDetailBar {
-  background-color: #ffffff;
-  border: 1px solid #e6e6e1;
-  border-radius: 12px;
-  padding: 18px 22px 0 22px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -518,7 +506,7 @@
 .topDetailTitle {
   margin: 0;
   font-family: var(--font-circular), sans-serif;
-  font-size: 21px;
+  font-size: clamp(22px, 2vw, 30px);
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #111827;
@@ -614,8 +602,8 @@
   gap: 6px;
   overflow-x: auto;
   border-top: 1px solid #e6e6e1;
-  margin: 0 -22px;
-  padding: 0 22px;
+  margin: 0;
+  padding: 0;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -678,9 +666,9 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background-color: #ffffff;
   border: 1px solid #e6e6e1;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+  box-shadow: none;
   min-width: 0;
 
   @media (max-width: 1180px) {
@@ -696,11 +684,11 @@
   background-color: transparent;
   border: none;
   border-right: 1px solid #e6e6e1;
-  padding: 16px 20px;
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 
   &:last-child {
@@ -806,7 +794,7 @@
 .commandGrid {
   display: grid;
   grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
-  gap: 18px;
+  gap: 14px;
   align-items: start;
   width: 100%;
   min-width: 0;
@@ -819,7 +807,7 @@
 .columnStack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   min-width: 0;
   width: 100%;
 }
@@ -841,8 +829,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 18px;
-  background-color: #f6f6f4;
+  padding: 10px 16px;
+  background-color: #ffffff;
   border-bottom: 1px solid #e6e6e1;
 }
 
@@ -854,7 +842,7 @@
 }
 
 .groupedCardBody {
-  padding: 16px 18px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1574,8 +1562,8 @@
 }
 
 .emptyState {
-  padding: 24px 18px;
-  text-align: center;
+  padding: 16px;
+  text-align: left;
   font-size: 13px;
   color: #6b6b66;
   background-color: #f6f6f4;
@@ -1631,4 +1619,14 @@
   height: 140px;
   border-radius: 12px;
   background-color: #e6e7ec;
+}
+
+@media (max-width: 600px) {
+  .topDetailMain { gap: 12px; }
+  .topDetailActions { width: 100%; }
+  .topDetailActions > * { flex: 1 1 auto; }
+  .telemetryStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .telemetryCell { border-right: 1px solid #e6e6e1; border-bottom: 1px solid #e6e6e1; }
+  .telemetryCell:nth-child(2n) { border-right: none; }
+  .telemetryCell:nth-last-child(-n + 2) { border-bottom: none; }
 }

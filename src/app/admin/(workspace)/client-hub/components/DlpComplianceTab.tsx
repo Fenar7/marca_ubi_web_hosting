@@ -164,6 +164,10 @@ export function DlpComplianceTab({
 
   return (
     <div className={styles.container}>
+      <header className={styles.deskHeader}>
+        <div><h2 className={styles.deskTitle}>DLP compliance</h2><p className={styles.deskSubtitle}>Review flagged messages and manage approved contact patterns.</p></div>
+        <div className={styles.deskCount}><strong>{incidents.filter((item) => !item.reviewed_at).length}</strong><span>awaiting review in this view</span></div>
+      </header>
       <div className={styles.toolbar}>
         <div className={styles.filterPills} role="group" aria-label="DLP incident triage filter">
           <button
@@ -171,6 +175,7 @@ export function DlpComplianceTab({
             className={`${styles.pillBtn} ${
               triageFilter === 'needs_review' ? styles.pillBtnActive : ''
             }`}
+            aria-pressed={triageFilter === 'needs_review'}
             onClick={() => setTriageFilter('needs_review')}
           >
             Needs Review ({incidents.filter((i) => !i.reviewed_at).length})
@@ -180,6 +185,7 @@ export function DlpComplianceTab({
             className={`${styles.pillBtn} ${
               triageFilter === 'reviewed' ? styles.pillBtnActive : ''
             }`}
+            aria-pressed={triageFilter === 'reviewed'}
             onClick={() => setTriageFilter('reviewed')}
           >
             Reviewed ({incidents.filter((i) => Boolean(i.reviewed_at)).length})
@@ -187,6 +193,7 @@ export function DlpComplianceTab({
           <button
             type="button"
             className={`${styles.pillBtn} ${triageFilter === 'all' ? styles.pillBtnActive : ''}`}
+            aria-pressed={triageFilter === 'all'}
             onClick={() => setTriageFilter('all')}
           >
             All ({incidents.length})
@@ -217,7 +224,7 @@ export function DlpComplianceTab({
 
         {filteredIncidents.length === 0 ? (
           <div className={styles.emptyState}>
-            No DLP incidents in this queue. All flagged contact patterns have been reviewed.
+            No incidents match this filter.
           </div>
         ) : (
           filteredIncidents.map((inc) => {
@@ -263,6 +270,8 @@ export function DlpComplianceTab({
                   {inc.matched_pattern ? ` (Matched: ${inc.matched_pattern})` : ''}
                 </p>
 
+                <details className={styles.recordActions}>
+                  <summary className={styles.recordSummary}>Review incident</summary>
                 <div className={styles.controlsRow}>
                   <input
                     type="text"
@@ -303,6 +312,7 @@ export function DlpComplianceTab({
                     Jump to Channel
                   </button>
                 </div>
+                </details>
               </article>
             );
           })
@@ -320,6 +330,7 @@ export function DlpComplianceTab({
           <button
             type="button"
             className={styles.softTintBtn}
+            aria-expanded={showAddPattern}
             onClick={() => setShowAddPattern((prev) => !prev)}
           >
             {showAddPattern ? 'Cancel' : '+ Add Pattern'}

@@ -3,7 +3,7 @@
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 16px;
   padding: 0;
   background: transparent;
   color: var(--ch-ink, #111827);
@@ -152,9 +152,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background-color: var(--ch-surface, #FFFFFF);
   border: 1px solid var(--ch-border, #E6E7EC);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   min-width: 0;
 
   @media (max-width: 1024px) {
@@ -172,15 +171,14 @@
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
-  min-height: 112px;
-  padding: 16px 20px;
+  min-height: 96px;
+  padding: 14px 18px;
   background-color: transparent;
   border: none;
   border-right: 1px solid var(--ch-border, #E6E7EC);
   color: var(--ch-ink, #111827);
   text-align: left;
   font-family: inherit;
-  cursor: pointer;
   transition: background-color 0.14s ease;
 
   &:last-child {
@@ -211,6 +209,10 @@
       border-bottom: none;
     }
   }
+}
+
+button.kpiCell {
+  cursor: pointer;
 }
 
 .kpiTop {
@@ -335,11 +337,10 @@
 .directorySurface {
   background-color: var(--ch-surface, #FFFFFF);
   border: 1px solid var(--ch-border, #E6E7EC);
-  border-radius: 12px;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 .directoryTabsRow {

@@ -3,8 +3,7 @@
 /**
  * @file ClientHubShell.tsx
  * @description Unified 5-tab Control Center shell for `/admin/client-hub`.
- *              Renders the v6.0 Xorba + Conceptzilla header with live portfolio count,
- *              connected 4-column KPI strip with inline SVG sparklines, Super-Admin
+ *              Renders the portfolio summary, Super-Admin
  *              provisioning wizard trigger, soft-tinted Audit Trail jump, and underline
  *              view tabs (`All Portals`, `Live Chat Desk`, `SLA Escalations`,
  *              `DLP Compliance`, `Audit Trail`) with WAI-ARIA keyboard navigation.
@@ -65,87 +64,6 @@ const TAB_ITEMS: ReadonlyArray<{ id: ClientHubTabId; label: string }> = [
   { id: 'dlp', label: 'DLP Compliance' },
   { id: 'audit', label: 'Audit Trail' },
 ];
-
-type SparklineTone = 'accent' | 'emerald' | 'sky' | 'amber' | 'crimson';
-
-const SPARKLINE_COLORS: Record<SparklineTone, { stroke: string; fill: string }> = {
-  accent: { stroke: '#EA002A', fill: 'rgba(234, 0, 42, 0.16)' },
-  emerald: { stroke: '#047857', fill: 'rgba(4, 120, 87, 0.14)' },
-  sky: { stroke: '#0369A1', fill: 'rgba(3, 105, 161, 0.14)' },
-  amber: { stroke: '#B45309', fill: 'rgba(180, 83, 9, 0.14)' },
-  crimson: { stroke: '#B91C1C', fill: 'rgba(185, 28, 28, 0.14)' },
-};
-
-const ZERO_BASELINE_WAVE: ReadonlyArray<number> = [0.16, 0.28, 0.2, 0.34, 0.24, 0.3, 0.22];
-const STEADY_POSITIVE_WAVE: ReadonlyArray<number> = [0.42, 0.56, 0.48, 0.64, 0.54, 0.7, 0.62];
-
-/**
- * Renders a compact inline SVG sparkline with an area gradient for the 4-column
- * connected KPI strip, normalizing arbitrary numeric series to a 64x26 viewBox.
- * Never renders a flat horizontal straight line: flat or all-zero series fall back
- * to a subtle 7-point baseline wave with soft area fill.
- */
-function KpiSparkline({
-  values,
-  tone,
-  gradientId,
-}: {
-  values: ReadonlyArray<number>;
-  tone: SparklineTone;
-  gradientId: string;
-}): React.ReactElement {
-  const width = 64;
-  const height = 26;
-  const padY = 3;
-  const rawSeries = values.length >= 2 ? values : [0, 0];
-  const min = Math.min(...rawSeries);
-  const max = Math.max(...rawSeries);
-  const isFlat = max === min;
-
-  const normalizedSeries: ReadonlyArray<number> = isFlat
-    ? max <= 0
-      ? ZERO_BASELINE_WAVE
-      : STEADY_POSITIVE_WAVE
-    : rawSeries.map((val) => (val - min) / (max - min));
-
-  const coords = normalizedSeries.map((normalized, idx) => {
-    const x = (idx / (normalizedSeries.length - 1)) * width;
-    const y = height - padY - normalized * (height - padY * 2);
-    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
-  });
-
-  const linePath = coords
-    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`)
-    .join(' ');
-  const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
-  const palette = SPARKLINE_COLORS[tone];
-
-  return (
-    <svg
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      className={styles.sparklineSvg}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={palette.fill} stopOpacity={1} />
-          <stop offset="100%" stopColor={palette.fill} stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      <path d={areaPath} fill={`url(#${gradientId})`} />
-      <path
-        d={linePath}
-        fill="none"
-        stroke={palette.stroke}
-        strokeWidth={1.75}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function PlusIcon(): React.ReactElement {
   return (
@@ -299,7 +217,7 @@ export function ClientHubShell({
     const clientSeats = projects.reduce((sum, p) => sum + p.active_client_seats, 0);
     const staffSeats = projects.reduce((sum, p) => sum + p.active_staff_members, 0);
     const provisionedSeats = clientSeats + staffSeats;
-    const unreadThreads = projects.reduce((sum, p) => sum + p.unread_client_messages_count, 0);
+    const unreadMessages = projects.reduce((sum, p) => sum + p.unread_client_messages_count, 0);
     const openEscCount = escalations.filter((e) => e.status !== 'resolved').length;
     const unreviewedDlpCount = incidents.filter((i) => !i.reviewed_at).length;
     const governanceTotal = openEscCount + unreviewedDlpCount;
@@ -309,7 +227,7 @@ export function ClientHubShell({
       clientSeats,
       staffSeats,
       provisionedSeats,
-      unreadThreads,
+      unreadMessages,
       openEscCount,
       unreviewedDlpCount,
       governanceTotal,
@@ -327,27 +245,6 @@ export function ClientHubShell({
       ? Math.round((metrics.clientSeats / metrics.provisionedSeats) * 100)
       : 0;
 
-  const sparklineSeries = useMemo(() => {
-    const sample = projects.slice(0, 6);
-    const progressVals =
-      sample.length >= 2
-        ? sample.map((p) => p.client_progress_percent)
-        : [42, 58, 54, 72, 68, livePct || 80];
-    const seatVals =
-      sample.length >= 2
-        ? sample.map((p) => p.active_client_seats + p.active_staff_members)
-        : [4, 7, 6, 9, 11, Math.max(2, metrics.provisionedSeats)];
-    const unreadVals =
-      sample.length >= 2
-        ? sample.map((p) => p.unread_client_messages_count)
-        : [1, 3, 2, 4, 1, metrics.unreadThreads];
-    const governanceVals =
-      sample.length >= 2
-        ? sample.map((p) => p.open_escalations_count + p.unreviewed_dlp_count)
-        : [2, 1, 2, 0, 1, metrics.governanceTotal];
-
-    return { progressVals, seatVals, unreadVals, governanceVals };
-  }, [projects, livePct, metrics.provisionedSeats, metrics.unreadThreads, metrics.governanceTotal]);
 
   return (
     <div className={styles.workspace} data-client-hub-workspace="true">
@@ -357,12 +254,11 @@ export function ClientHubShell({
             <h1 className={styles.title}>Client Hub</h1>
             <span className={styles.portalCountPill}>
               {projects.length.toLocaleString('en-IN')}{' '}
-              {projects.length === 1 ? 'Portal' : 'Portals'}
+              {projects.length === 1 ? 'project' : 'projects'}
             </span>
           </div>
           <p className={styles.subtitle}>
-            Portfolio oversight for client portals, live channel messaging, SLA escalations,
-            DLP compliance, and audit trails.
+            Manage client access, conversations and project activity.
           </p>
         </div>
 
@@ -389,16 +285,12 @@ export function ClientHubShell({
         </div>
       </header>
 
-      <section className={styles.kpiStrip} aria-label="Control Center telemetry metrics">
-        <button
-          type="button"
-          className={styles.kpiCell}
-          onClick={() => handleSelectTab('projects')}
-        >
+      <section className={styles.kpiStrip} aria-label="Client Hub summary">
+        <div className={styles.kpiCell}>
           <div className={styles.kpiTop}>
             <span className={styles.kpiLabel}>Active Portals</span>
             <span className={`${styles.kpiTrendPill} ${styles.kpiTrendAccent}`}>
-              {livePct}% live
+              {projects.length > 0 ? `${livePct}% live` : 'No projects'}
             </span>
           </div>
           <div className={styles.kpiBottom}>
@@ -411,23 +303,14 @@ export function ClientHubShell({
                 {projects.length.toLocaleString('en-IN')} total workspaces
               </span>
             </div>
-            <KpiSparkline
-              values={sparklineSeries.progressVals}
-              tone="accent"
-              gradientId="ch-spark-portals"
-            />
           </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
-          className={styles.kpiCell}
-          onClick={() => handleSelectTab('projects')}
-        >
+        <div className={styles.kpiCell}>
           <div className={styles.kpiTop}>
             <span className={styles.kpiLabel}>Provisioned Seats</span>
             <span className={`${styles.kpiTrendPill} ${styles.kpiTrendEmerald}`}>
-              {clientSeatPct}% client
+              {metrics.provisionedSeats > 0 ? `${clientSeatPct}% client` : 'No seats'}
             </span>
           </div>
           <div className={styles.kpiBottom}>
@@ -440,13 +323,8 @@ export function ClientHubShell({
                 {metrics.staffSeats.toLocaleString('en-IN')} staff
               </span>
             </div>
-            <KpiSparkline
-              values={sparklineSeries.seatVals}
-              tone="emerald"
-              gradientId="ch-spark-seats"
-            />
           </div>
-        </button>
+        </div>
 
         <button
           type="button"
@@ -454,33 +332,28 @@ export function ClientHubShell({
           onClick={() => handleSelectTab('chat')}
         >
           <div className={styles.kpiTop}>
-            <span className={styles.kpiLabel}>Unread Channels</span>
+            <span className={styles.kpiLabel}>Unread Messages</span>
             <span
               className={`${styles.kpiTrendPill} ${
-                metrics.unreadThreads > 0 ? styles.kpiTrendSky : styles.kpiTrendNeutral
+                metrics.unreadMessages > 0 ? styles.kpiTrendSky : styles.kpiTrendNeutral
               }`}
             >
-              {metrics.unreadThreads > 0 ? 'Needs reply' : 'All clear'}
+              {metrics.unreadMessages > 0 ? 'Unread' : 'None'}
             </span>
           </div>
           <div className={styles.kpiBottom}>
             <div className={styles.kpiMetricGroup}>
               <strong
                 className={`${styles.kpiValue} ${
-                  metrics.unreadThreads > 0 ? styles.kpiValueSky : ''
+                  metrics.unreadMessages > 0 ? styles.kpiValueSky : ''
                 }`}
               >
-                {metrics.unreadThreads.toLocaleString('en-IN')}
+                {metrics.unreadMessages.toLocaleString('en-IN')}
               </strong>
               <span className={styles.kpiSubtext}>
-                {metrics.unreadThreads > 0 ? 'Awaiting agency reply' : 'Zero unread threads'}
+                {metrics.unreadMessages > 0 ? 'Unread client messages' : 'No unread messages'}
               </span>
             </div>
-            <KpiSparkline
-              values={sparklineSeries.unreadVals}
-              tone="sky"
-              gradientId="ch-spark-unread"
-            />
           </div>
         </button>
 
@@ -501,10 +374,10 @@ export function ClientHubShell({
               }`}
             >
               {isGovernanceCritical
-                ? 'Critical'
+                ? 'Open'
                 : hasGovernanceAlert
                   ? 'Review'
-                  : 'Clear'}
+                  : 'None'}
             </span>
           </div>
           <div className={styles.kpiBottom}>
@@ -526,17 +399,6 @@ export function ClientHubShell({
                   : 'Zero open alerts'}
               </span>
             </div>
-            <KpiSparkline
-              values={sparklineSeries.governanceVals}
-              tone={
-                isGovernanceCritical
-                  ? 'crimson'
-                  : hasGovernanceAlert
-                    ? 'amber'
-                    : 'emerald'
-              }
-              gradientId="ch-spark-governance"
-            />
           </div>
         </button>
       </section>
@@ -549,8 +411,8 @@ export function ClientHubShell({
               let countBadge: number | null = null;
               if (tab.id === 'projects') {
                 countBadge = projects.length;
-              } else if (tab.id === 'chat' && metrics.unreadThreads > 0) {
-                countBadge = metrics.unreadThreads;
+              } else if (tab.id === 'chat' && metrics.unreadMessages > 0) {
+                countBadge = metrics.unreadMessages;
               } else if (tab.id === 'escalations' && metrics.openEscCount > 0) {
                 countBadge = metrics.openEscCount;
               } else if (tab.id === 'dlp' && metrics.unreviewedDlpCount > 0) {
@@ -635,7 +497,7 @@ export function ClientHubShell({
           {activeTab === 'audit' && (
             <AuditLogTab
               projects={projects}
-              initialWorkId={selectedWorkId || projects[0]?.work_id || ''}
+              initialWorkId={initialWorkId}
               initialEntries={initialAuditEntries}
             />
           )}

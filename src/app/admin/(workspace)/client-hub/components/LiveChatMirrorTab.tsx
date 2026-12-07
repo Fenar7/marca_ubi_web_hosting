@@ -171,9 +171,10 @@ export function LiveChatMirrorTab({
   }, [effectiveWorkId]);
 
   useEffect(() => {
-    if (!hideChannelRail || !effectiveWorkId || !controlledChannelId) return;
+    if (!effectiveWorkId || !controlledChannelId) return;
     const target = visibleChannels.find((c) => c.id === controlledChannelId);
     if (!target) return;
+    let cancelled = false;
 
     setErrorMsg(null);
     setThreadParent(null);
@@ -193,6 +194,7 @@ export function LiveChatMirrorTab({
         }),
       ]);
 
+      if (cancelled) return;
       if (!feedRes.success || !feedRes.data) {
         setErrorMsg(feedRes.error ?? 'Failed to load channel messages.');
         return;
@@ -203,8 +205,10 @@ export function LiveChatMirrorTab({
         prev.map((c) => (c.id === target.id ? { ...c, unread_count: 0 } : c))
       );
     });
+    return () => { cancelled = true; };
+    // Channel metadata can change without changing the selected feed; rerun when the list first loads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controlledChannelId, hideChannelRail, effectiveWorkId]);
+  }, [controlledChannelId, effectiveWorkId, channels.length]);
 
   const refreshActiveChannel = useCallback(() => {
     if (!effectiveWorkId || !effectiveChannelId) return;
@@ -246,6 +250,9 @@ export function LiveChatMirrorTab({
     setThreadReplies([]);
     onSelectChannel(channel.id);
     setMobileShowChat(true);
+
+    // The controlled selection effect owns loading when the URL drives the channel.
+    if (controlledChannelId !== undefined) return;
 
     startTransition(async () => {
       const [feedRes] = await Promise.all([
