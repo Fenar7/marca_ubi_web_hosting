@@ -810,7 +810,7 @@ export async function loadProjectChatSnapshotAction(
       return {
         success: false,
         code: 'INTERNAL_ERROR',
-        error: 'Client Hub database updates are pending. Apply the latest Supabase migration, then reload this page.',
+        error: 'The Client Hub database is missing migration 20261208000001_hub_private_channel_management.sql. Apply it to this Supabase project, then retry.',
       };
     }
     console.error('[client-hub] Channel snapshot failed', { code: channelsRes.error.code });

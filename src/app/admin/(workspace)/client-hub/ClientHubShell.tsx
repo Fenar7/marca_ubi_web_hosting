@@ -177,9 +177,9 @@ export function ClientHubShell({
 
   function handleTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number): void {
     let nextIndex: number | null = null;
-    if (event.key === 'ArrowRight') {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       nextIndex = (index + 1) % TAB_ITEMS.length;
-    } else if (event.key === 'ArrowLeft') {
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       nextIndex = (index - 1 + TAB_ITEMS.length) % TAB_ITEMS.length;
     } else if (event.key === 'Home') {
       nextIndex = 0;
@@ -221,36 +221,58 @@ export function ClientHubShell({
 
   return (
     <div className={styles.workspace} data-client-hub-workspace="true">
-      <header className={styles.masthead}>
-        <div>
-          <div className={styles.headingLine}><h1>Client Hub</h1><span>{projects.length} projects</span></div>
-          <p className={styles.intro}>Manage client access and respond to activity across your projects.</p>
+      <header className={styles.pageHeader}>
+        <span className={styles.pageKicker}>CLIENT OPERATIONS <span aria-hidden="true">/</span> PORTFOLIO</span>
+        <div className={styles.pageHeaderMain}>
+          <div>
+            <div className={styles.headingLine}>
+              <h1>Client Hub</h1>
+              <span className={styles.projectCount}>{projects.length} {projects.length === 1 ? 'project' : 'projects'}</span>
+            </div>
+            <p className={styles.intro}>Delivery, access and conversations across your client portfolio.</p>
+          </div>
+          {isSuperAdmin && (
+            <button type="button" className={styles.primaryAction} onClick={() => setWizardOpen(true)}>
+              <PlusIcon /> Provision hub
+            </button>
+          )}
         </div>
-        {isSuperAdmin && <button type="button" className={styles.primaryAction} onClick={() => setWizardOpen(true)}><PlusIcon /> Provision hub</button>}
       </header>
-      <section className={styles.snapshot} aria-label="Client Hub portfolio status">
-        <div className={styles.snapshotLead}>
-          <span className={styles.snapshotEyebrow}>PORTFOLIO STATUS</span>
-          <div className={styles.snapshotLiveCount}>
+      <section className={styles.portfolioLedger} aria-label="Portfolio at a glance">
+        <div className={styles.livePortals}>
+          <span className={styles.metricLabel}>LIVE PORTALS</span>
+          <div className={styles.liveValue}>
             <strong>{metrics.activeHubs}</strong>
-            <span>{projects.length === 0 ? 'No projects available' : `of ${projects.length} portals live`}</span>
+            <span className={styles.liveDenominator}>/ {projects.length}</span>
           </div>
-          <span className={styles.snapshotLeadNote}>Client access currently enabled</span>
+          <span className={styles.metricNote}>{projects.length === 0 ? 'No projects available' : 'Client access enabled'}</span>
         </div>
-        <dl className={styles.snapshotSignals}>
-          <div><dt>Seats</dt><dd>{metrics.clientSeats} client <span>·</span> {metrics.staffSeats} team</dd></div>
-          <div>
-            <dt>Unread messages</dt>
-            <dd><button type="button" onClick={() => handleSelectTab('chat')}>{metrics.unreadMessages} <span>Open Live Chat →</span></button></dd>
+        <dl className={styles.metricRegister}>
+          <div className={styles.metricRow}>
+            <dt>Client seats</dt>
+            <dd>{metrics.clientSeats}<span>{metrics.staffSeats} agency seats</span></dd>
           </div>
-          <div>
-            <dt>Needs review</dt>
-            <dd><button type="button" onClick={() => handleSelectTab(governanceTargetTab)}>{metrics.governanceTotal} <span>{metrics.openEscCount} SLA <span aria-hidden="true">·</span> {metrics.unreviewedDlpCount} DLP</span></button></dd>
+          <div className={styles.metricRow}>
+            <dt>Unread messages</dt>
+            <dd>
+              <button type="button" onClick={() => handleSelectTab('chat')}>
+                {metrics.unreadMessages}<span>Review conversations</span>
+              </button>
+            </dd>
+          </div>
+          <div className={styles.metricRow}>
+            <dt>Open reviews</dt>
+            <dd>
+              <button type="button" onClick={() => handleSelectTab(governanceTargetTab)}>
+                {metrics.governanceTotal}<span>{metrics.openEscCount} SLA <span aria-hidden="true">·</span> {metrics.unreviewedDlpCount} DLP</span>
+              </button>
+            </dd>
           </div>
         </dl>
       </section>
-      <div className={styles.directorySurface}>
-        <div className={styles.directoryTabsRow}>
+      <div className={styles.operationsWorkspace}>
+        <nav className={styles.sectionRail} aria-label="Client Hub sections">
+          <span className={styles.railHeading}>WORKSPACE</span>
           <div className={styles.tabBar} role="tablist" aria-label="Client Hub Control Center tabs">
             {TAB_ITEMS.map((tab, idx) => {
               const isSelected = activeTab === tab.id;
@@ -281,7 +303,8 @@ export function ClientHubShell({
                   onClick={() => handleSelectTab(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 >
-                  <span>{tab.label}</span>
+                  <span className={styles.tabIndex} aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                  <span className={styles.tabLabel}>{tab.label}</span>
                   {countBadge !== null && (
                     <span className={styles.tabCount}>{countBadge.toLocaleString('en-IN')}</span>
                   )}
@@ -289,7 +312,7 @@ export function ClientHubShell({
               );
             })}
           </div>
-        </div>
+        </nav>
 
         <div
           id={`hub-tabpanel-${activeTab}`}

@@ -45,7 +45,7 @@ export async function loadHubChannelMembersAction(input: { workId: string; chann
     const { data: channel, error } = await db.from('hub_channels').select('id,is_private,channel_type').eq('id', channelId).eq('work_id', workId).maybeSingle();
     if (error) {
       console.error('[hub-channels] Channel metadata lookup failed', { code: error.code });
-      return { success: false, error: migrationPending(error.code) ? 'Client Hub database updates are pending. Apply the latest Supabase migration, then reload.' : 'Unable to load private channel settings.' };
+      return { success: false, error: migrationPending(error.code) ? 'The Client Hub database is missing migration 20261208000001_hub_private_channel_management.sql. Apply it to this Supabase project, then retry.' : 'Unable to load private channel settings.' };
     }
     if (!channel || !channel.is_private || channel.channel_type !== 'public_project') return { success: false, error: 'Private channel unavailable.' };
   }
@@ -76,7 +76,7 @@ export async function createHubChannelAction(input: z.infer<typeof createSchema>
     const message = error?.code === '23505'
       ? 'A channel with this name already exists.'
       : migrationPending(error?.code)
-        ? 'Client Hub database updates are pending. Apply the latest Supabase migration, then reload.'
+        ? 'The Client Hub database is missing migration 20261208000001_hub_private_channel_management.sql. Apply it to this Supabase project, then retry.'
         : error?.code === '23514'
           ? 'Use a supported channel name and select valid active project members.'
           : 'Unable to create channel.';
@@ -94,7 +94,7 @@ export async function setHubChannelMembersAction(input: z.infer<typeof updateSch
   const { data, error } = await client.rpc('manage_hub_channel', { p_work_id: workId, p_channel_id: channelId, p_name: null, p_description: null, p_audience: null, p_member_ids: memberIds });
   if (error || typeof data !== 'string') {
     console.error('[hub-channels] Membership update failed', { code: error?.code });
-    return { success: false, error: migrationPending(error?.code) ? 'Client Hub database updates are pending. Apply the latest Supabase migration, then reload.' : error?.code === '23514' ? 'One or more selected members are no longer active on this project.' : 'Unable to update channel members.' };
+    return { success: false, error: migrationPending(error?.code) ? 'The Client Hub database is missing migration 20261208000001_hub_private_channel_management.sql. Apply it to this Supabase project, then retry.' : error?.code === '23514' ? 'One or more selected members are no longer active on this project.' : 'Unable to update channel members.' };
   }
   return { success: true, data: { channelId: data } };
 }

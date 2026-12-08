@@ -792,10 +792,14 @@ export function ClientHubDetailClient({
     <div className={styles.pageShell} data-client-hub-workspace="true">
       <div className={styles.consoleShell}>
         <main className={styles.mainStage}>
-          <header className={styles.topDetailBar}>
+          <header className={`${styles.topDetailBar} ${styles.dossierHeader}`}>
             <div className={styles.topDetailMain}>
               <div className={styles.topDetailIdentity}>
-                <Link href="/admin/client-hub" className={styles.backLink}>&larr; All Portals</Link>
+                <div className={styles.dossierContextLine}>
+                  <Link href="/admin/client-hub" className={styles.backLink}>&larr; Client portfolio</Link>
+                  <span aria-hidden="true">/</span>
+                  <span>PROJECT DOSSIER</span>
+                </div>
                 <div className={styles.topDetailTitleRow}>
                   <h1 className={styles.topDetailTitle}>
                     {detail.project.company || detail.project.client_name}
@@ -811,9 +815,11 @@ export function ClientHubDetailClient({
                   </span>
                 </div>
                 <p className={styles.topDetailSub}>
-                  <span>Primary: {detail.project.client_name}</span>
+                  <span className={styles.dossierOwnerLabel}>CLIENT LEAD</span>
+                  <span>{detail.project.client_name}</span>
                   <span aria-hidden="true">&middot;</span>
-                  <span>Stage: {formatStageLabel(detail.project.delivery_stage)}</span>
+                  <span className={styles.dossierOwnerLabel}>DELIVERY STAGE</span>
+                  <span>{formatStageLabel(detail.project.delivery_stage)}</span>
                   <span aria-hidden="true">&middot;</span>
                   <span className={styles.topDetailCodeInline}>
                     /hub/{detail.project.project_code}
@@ -981,33 +987,33 @@ export function ClientHubDetailClient({
           >
             {activeSection === 'overview' ? (
               <div className={styles.columnStack}>
-                <div className={styles.overviewHeading}>
+                <div className={`${styles.overviewHeading} ${styles.dossierSectionHeading}`}>
                   <div>
-                    <span className={styles.sectionEyebrow}>PROJECT OVERVIEW</span>
-                    <h2>Delivery &amp; collaboration</h2>
-                    <p>A current view of progress, people and conversations.</p>
+                    <span className={styles.sectionEyebrow}>01 / CURRENT POSITION</span>
+                    <h2>Delivery, access &amp; communication</h2>
+                    <p>Operational facts and the next decision for this client workspace.</p>
                   </div>
                   <button type="button" className={styles.overviewLink} onClick={() => handleSelectSection('milestones')}>
                     View milestones <span aria-hidden="true">&rarr;</span>
                   </button>
                 </div>
-                <section className={styles.projectSnapshot} aria-label="Project priorities and status">
+                <section className={`${styles.projectSnapshot} ${styles.dossierBrief}`} aria-label="Project priorities and status">
                   <div className={styles.nextDelivery}>
-                    <span className={styles.snapshotEyebrow}>NEXT DELIVERY</span>
+                    <span className={styles.snapshotEyebrow}>NEXT DELIVERY / ACTION</span>
                     <h3>{nextMilestone?.title ?? (detail.project.milestones.length ? 'All milestones complete' : 'No milestones configured')}</h3>
                     <p>{nextMilestone ? `${nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'No due date recorded'} · ${formatStageLabel(detail.project.delivery_stage)}` : detail.project.milestones.length ? 'There is no outstanding delivery milestone.' : 'Add milestones to define the project delivery sequence.'}</p>
                     <button type="button" className={styles.overviewLink} onClick={() => handleSelectSection('milestones')}>
                       Review delivery plan <span aria-hidden="true">&rarr;</span>
                     </button>
                   </div>
-                  <dl className={styles.snapshotFacts}>
+                  <dl className={`${styles.snapshotFacts} ${styles.dossierLedger}`}>
                     <div><dt>Client progress</dt><dd>{clampedProgress}%</dd><small>Stored project value</small></div>
                     <div><dt>Client seats</dt><dd>{activeClientCount} <small>active</small></dd><small>{clientSeats.length} provisioned · {activeStaffCount} staff</small></div>
                     <div><dt>Conversation</dt><dd>{detail.channelPreviews.length} <small>channels</small></dd><small>{totalUnreadMessages} unread messages</small></div>
                     <div><dt>Needs review</dt><dd>{queueTotal}</dd><small>{openEscalationsCount} SLA · {unreviewedDlpCount} DLP</small></div>
                   </dl>
                 </section>
-                <div className={styles.commandGrid}>
+                <div className={`${styles.commandGrid} ${styles.dossierWorkGrid}`}>
                   <div className={styles.columnStack}>
                     <section className={`${styles.groupedCard} ${styles.conversationSection}`}>
                       <div className={styles.groupedCardHeader}>
@@ -1635,27 +1641,29 @@ export function ClientHubDetailClient({
             ) : null}
 
             {activeSection === 'milestones' ? (
-              <div className={styles.columnStack}>
-                <section className={styles.groupedCard}>
-                  <div className={styles.deliverySummary}>
+              <div className={`${styles.columnStack} ${styles.deliveryDossier}`}>
+                <section className={`${styles.groupedCard} ${styles.deliveryOpening}`}>
+                  <div className={`${styles.deliverySummary} ${styles.deliveryOpeningInner}`}>
                     <div>
-                      <span className={styles.deliveryEyebrow}>CLIENT DELIVERY</span>
+                      <span className={styles.deliveryEyebrow}>02 / DELIVERY RECORD</span>
                       <h3 className={styles.deliveryHeading}>{nextMilestone ? 'Next delivery milestone' : detail.project.milestones.length ? 'Delivery milestones complete' : 'Delivery plan pending'}</h3>
                       <p>{nextMilestone ? `${nextMilestone.title} · ${nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'No due date recorded'}` : detail.project.milestones.length ? 'Every configured milestone is complete.' : 'No milestones have been configured for this project.'}</p>
                     </div>
-                    <dl className={styles.deliveryReading}>
-                      <div><dt>Milestones complete</dt><dd>{completedMilestonesCount} / {detail.project.milestones.length}</dd></div>
-                      <div><dt>Client progress</dt><dd>{clampedProgress}%</dd></div>
-                      <div><dt>Client-visible tasks</dt><dd>{clientVisibleTasks.length}</dd></div>
+                    <dl className={`${styles.deliveryReading} ${styles.deliveryFacts}`}>
+                      <div><dt>Milestones complete</dt><dd className={styles.dossierMetric}>{completedMilestonesCount}<span> / {detail.project.milestones.length}</span></dd></div>
+                      <div><dt>Client progress</dt><dd className={styles.dossierMetric}>{clampedProgress}<span>%</span></dd></div>
+                      <div><dt>Client-visible tasks</dt><dd className={styles.dossierMetric}>{clientVisibleTasks.length}</dd></div>
                     </dl>
                   </div>
                 </section>
 
-                <section className={styles.groupedCard}>
+                <section className={`${styles.groupedCard} ${styles.deliverySequenceSection}`}>
                   <div className={styles.groupedCardHeader}>
                     <div className={styles.groupedCardHeaderLeft}>
-                      <h3 className={styles.cardTitle}>Project Milestones</h3>
-                      <span className={styles.countPill}>{detail.project.milestones.length}</span>
+                      <div>
+                        <span className={styles.sectionEyebrow}>SEQUENCE / {detail.project.milestones.length} ITEMS</span>
+                        <h3 className={styles.cardTitle}>Project milestones</h3>
+                      </div>
                     </div>
                   </div>
                   <div className={styles.groupedCardBody}>
