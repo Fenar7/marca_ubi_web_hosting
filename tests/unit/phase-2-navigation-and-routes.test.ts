@@ -198,7 +198,7 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     assert.strictEqual(isTabAuthorized("settings", managerUser), false);
   });
 
-  it("falls back to role default baseline when allowed_tabs is an empty array []", () => {
+  it("denies explicitly empty tab overrides instead of falling back to role defaults", () => {
     const managerUser: CurrentUserSession = {
       id: "m0000000-0000-0000-0000-000000000099",
       email: "manager@marcaubi.com",
@@ -210,8 +210,8 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
 
     assert.strictEqual(
       isTabAuthorized("users", managerUser),
-      true,
-      "Sales manager baseline grants access when allowed_tabs is empty",
+      false,
+      "An explicit empty override denies access",
     );
   });
 

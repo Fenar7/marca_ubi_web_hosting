@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/app/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { getCachedCallerProfile } from "@/app/lib/supabase/server";
 import { getCrmDirectoryMapWithMeta } from "@/app/admin/lib/crmDirectory";
 import { isCrmReadRole, isCrmWriteRole } from "@/app/lib/team-permissions-config";
 import type { CrmUserRole, FunnelBucket } from "@/types/crm";
@@ -28,6 +28,7 @@ import {
   type OverviewData,
   type OverviewRecord,
 } from "@/app/admin/components/Dashboard/OverviewWorkspace";
+import styles from "@/app/admin/components/Dashboard/OverviewWorkspace.module.scss";
 
 export const metadata: Metadata = {
   title: "Overview | Marca Ubi Commercial Desk",
@@ -75,31 +76,46 @@ interface StageActivityRow {
 const SYNTHETIC_EXCLUSION =
   "brief_payload->synthetic_benchmark.is.null,brief_payload->>synthetic_benchmark.neq.true";
 
+/** Keeps access denials distinct from missing routes while withholding dashboard data. */
+function DashboardAccessUnavailable({ message }: { message: string }): React.ReactElement {
+  return (
+    <section className={styles.overview} role="alert">
+      <h1>Dashboard access unavailable</h1>
+      <p className={styles.quietState}>{message}</p>
+    </section>
+  );
+}
+
 /** Reads authenticated, RLS-visible data; monetary fields are never selected for restricted roles. */
 export default async function AdminDashboardPage({
   searchParams,
 }: {
   searchParams?: Promise<{ timeframe?: string; queue?: string }>;
 }): Promise<React.ReactElement> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, profile, error: profileError } =
+    await getCachedCallerProfile();
   if (!user) redirect("/admin/login?next=%2Fadmin");
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("role, account_domain, status, allowed_tabs, feature_permissions, full_name")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (profileError || !profile || profile.status !== "active") notFound();
+  if (profileError) {
+    console.error("[dashboard] Caller profile lookup failed", {
+      code: "code" in profileError ? profileError.code : "unknown",
+    });
+    throw new Error("Dashboard access could not be verified");
+  }
+  if (!profile || profile.status !== "active") {
+    return <DashboardAccessUnavailable message="Contact your administrator to review your account access." />;
+  }
   if (profile.account_domain === "client_hub") redirect("/hub");
   const userName =
     profile.full_name?.trim() ||
     user.email?.split("@")[0] ||
     "Marca Ubi Root Admin";
-  if (!isCrmReadRole(profile.role)) notFound();
+  if (!isCrmReadRole(profile.role)) {
+    return <DashboardAccessUnavailable message="Your account cannot access this workspace." />;
+  }
   const role: CrmUserRole = profile.role;
-  if (!dashboardTab(role, profile.allowed_tabs, "command_center")) notFound();
+  if (!dashboardTab(role, profile.allowed_tabs, "command_center")) {
+    return <DashboardAccessUnavailable message="Your account does not have access to the overview. Use the navigation to open an available workspace." />;
+  }
   const canFinancial = dashboardFeature(
     role,
     profile.feature_permissions,

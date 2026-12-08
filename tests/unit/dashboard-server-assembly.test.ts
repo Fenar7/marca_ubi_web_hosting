@@ -23,6 +23,7 @@ const reads: Read[] = [];
 let role = "sales_manager";
 let stageFailure = false;
 let missingPreview = false;
+let callerState: 'active' | 'missing' | 'suspended' | 'error' | 'signed_out' | 'denied' | 'empty_tabs' = 'active';
 const today = new Date().toISOString().slice(0, 10);
 const eligible: Row[] = Array.from({ length: 7 }, (_, index) => ({
   id: `lead-${index}`,
@@ -162,7 +163,7 @@ class Query implements PromiseLike<Response> {
 let directory: string;
 let page: (props: {
   searchParams: Promise<{ queue?: string }>;
-}) => Promise<{ props: { data: OverviewData } }>;
+}) => Promise<{ type: unknown; props: { data: OverviewData; message?: string } }>;
 before(async () => {
   directory = await mkdtemp(path.join(tmpdir(), "marca-dashboard-test-"));
   after(() => rm(directory, { recursive: true, force: true }));
@@ -174,6 +175,7 @@ before(async () => {
     platform: "node",
     format: "cjs",
     jsx: "automatic",
+    loader: { '.scss': 'empty' },
     plugins: [
       {
         name: "isolated-dashboard-dependencies",
@@ -195,7 +197,7 @@ before(async () => {
             (args) => ({
               contents:
                 args.path === "client"
-                  ? "export const createClient = async () => globalThis.__dashboardTestClient;"
+                  ? "export const getCachedCallerProfile = async () => globalThis.__dashboardTestCaller();"
                   : args.path === "navigation"
                     ? 'export const redirect = () => { throw new Error("redirect"); }; export const notFound = () => { throw new Error("notFound"); };'
                     : "export const OverviewWorkspace = () => null;",
@@ -207,11 +209,25 @@ before(async () => {
   });
   const testGlobal = globalThis as typeof globalThis & {
     __dashboardTestClient?: unknown;
+    __dashboardTestCaller?: () => unknown;
   };
   testGlobal.__dashboardTestClient = {
     auth: { getUser: async () => ({ data: { user: { id: "actor" } } }) },
     from: (table: string) => new Query(table),
   };
+  testGlobal.__dashboardTestCaller = () => ({
+    supabase: testGlobal.__dashboardTestClient,
+    user: callerState === 'signed_out' ? null : { id: 'actor', email: 'actor@example.test' },
+    profile: callerState === 'missing' || callerState === 'error' || callerState === 'signed_out' ? null : {
+      role,
+      account_domain: 'internal_crm',
+      status: callerState === 'suspended' ? 'suspended' : 'active',
+      allowed_tabs: callerState === 'denied' ? ['leads'] : callerState === 'empty_tabs' ? [] : null,
+      feature_permissions: null,
+      full_name: 'Test user',
+    },
+    error: callerState === 'error' ? { code: 'TEST_PROFILE_UNAVAILABLE' } : null,
+  });
   page = createRequire(path.join(process.cwd(), "package.json"))(
     output,
   ).default;
@@ -219,12 +235,50 @@ before(async () => {
 after(() => {
   delete (globalThis as typeof globalThis & { __dashboardTestClient?: unknown })
     .__dashboardTestClient;
+  delete (globalThis as typeof globalThis & { __dashboardTestCaller?: unknown })
+    .__dashboardTestCaller;
 });
 
 describe(
   "Authenticated overview server assembly",
   { concurrency: false },
   () => {
+    it('fails closed on profile lookup errors without routing to a 404 or reading dashboard data', async () => {
+      callerState = 'error';
+      reads.length = 0;
+      try {
+        await assert.rejects(() => page({ searchParams: Promise.resolve({}) }), /Dashboard access could not be verified/);
+        assert.equal(reads.length, 0);
+      } finally {
+        callerState = 'active';
+      }
+    });
+    it('does not read dashboard data for absent, suspended or restricted profiles', async () => {
+      try {
+        for (const state of ['missing', 'suspended', 'denied', 'empty_tabs'] as const) {
+          callerState = state;
+          role = 'sales_manager';
+          reads.length = 0;
+          const result = await page({ searchParams: Promise.resolve({}) });
+          assert.equal(result.props.data, undefined, state);
+          assert.equal(typeof result.type, 'function', state);
+          assert.ok(result.props.message, state);
+          assert.equal(reads.length, 0, state);
+        }
+      } finally {
+        callerState = 'active';
+      }
+    });
+    it('redirects signed-out callers without reading dashboard data', async () => {
+      callerState = 'signed_out';
+      reads.length = 0;
+      try {
+        await assert.rejects(() => page({ searchParams: Promise.resolve({}) }), /redirect/);
+        assert.equal(reads.length, 0);
+      } finally {
+        callerState = 'active';
+      }
+    });
     it("filters deferred work before limiting and reconciles the loaded preview with its full count", async () => {
       role = "sales_manager";
       stageFailure = false;
