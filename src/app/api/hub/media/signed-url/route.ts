@@ -4,7 +4,7 @@
  *              Verifies caller authentication, channel read access, storage path scoping,
  *              and first-16-byte magic-byte signature (`verifyAudioMagicBytes`, removing
  *              spoofed SVGs/HTMLs). Serves authenticated HTTP 206 Range audio streaming
- *              with `X-Content-Type-Options: nosniff` (or `mode=json` 300s signed URL).
+ *              with per-request channel authorization and non-cacheable responses.
  * @module api/hub/media/signed-url
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -84,13 +84,13 @@ export async function GET(request: Request): Promise<Response> {
   if (mode === 'json') {
     const { data: signedData, error: signedErr } = await adminClient.storage
       .from('hub-media')
-      .createSignedUrl(storagePath, 300);
+      .createSignedUrl(storagePath, 30);
     if (signedErr || !signedData) {
       return NextResponse.json({ error: 'Failed to create signed playback URL.' }, { status: 500 });
     }
     return NextResponse.json(
-      { signedUrl: signedData.signedUrl, expiresInSeconds: 300 },
-      { headers: { 'X-Content-Type-Options': 'nosniff' } }
+      { signedUrl: signedData.signedUrl, expiresInSeconds: 30 },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff' } }
     );
   }
 
@@ -111,7 +111,7 @@ export async function GET(request: Request): Promise<Response> {
             'Content-Length': String(chunk.byteLength),
             'Content-Range': `bytes ${start}-${end}/${totalSize}`,
             'Accept-Ranges': 'bytes',
-            'Cache-Control': 'private, max-age=300',
+            'Cache-Control': 'private, no-store, max-age=0',
             'X-Content-Type-Options': 'nosniff',
           },
         });
@@ -125,7 +125,7 @@ export async function GET(request: Request): Promise<Response> {
       'Content-Type': matchedMime,
       'Content-Length': String(totalSize),
       'Accept-Ranges': 'bytes',
-      'Cache-Control': 'private, max-age=300',
+      'Cache-Control': 'private, no-store, max-age=0',
       'X-Content-Type-Options': 'nosniff',
     },
   });

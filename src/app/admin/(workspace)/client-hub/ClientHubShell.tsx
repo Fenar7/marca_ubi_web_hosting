@@ -223,17 +223,31 @@ export function ClientHubShell({
     <div className={styles.workspace} data-client-hub-workspace="true">
       <header className={styles.masthead}>
         <div>
-          <p className={styles.kicker}>CLIENT OPERATIONS <span>/</span> PORTFOLIO</p>
           <div className={styles.headingLine}><h1>Client Hub</h1><span>{projects.length} projects</span></div>
-          <p className={styles.intro}>A single view of client access, delivery and conversations.</p>
+          <p className={styles.intro}>Manage client access and respond to activity across your projects.</p>
         </div>
         {isSuperAdmin && <button type="button" className={styles.primaryAction} onClick={() => setWizardOpen(true)}><PlusIcon /> Provision hub</button>}
       </header>
-      <section className={styles.snapshot} aria-label="Client Hub summary">
-        <div className={styles.snapshotMetric}><span>Live portals</span><strong>{metrics.activeHubs}<small> / {projects.length}</small></strong><small>Client workspaces enabled</small></div>
-        <div className={styles.snapshotMetric}><span>Client seats</span><strong>{metrics.clientSeats}</strong><small>{metrics.staffSeats} agency seats</small></div>
-        <button type="button" className={styles.snapshotMetric} onClick={() => handleSelectTab('chat')}><span>Unread messages</span><strong>{metrics.unreadMessages}</strong><small>View conversations →</small></button>
-        <button type="button" className={styles.snapshotMetric} onClick={() => handleSelectTab(governanceTargetTab)}><span>Needs review</span><strong>{metrics.governanceTotal}</strong><small>{metrics.openEscCount} escalations · {metrics.unreviewedDlpCount} DLP</small></button>
+      <section className={styles.snapshot} aria-label="Client Hub portfolio status">
+        <div className={styles.snapshotLead}>
+          <span className={styles.snapshotEyebrow}>PORTFOLIO STATUS</span>
+          <div className={styles.snapshotLiveCount}>
+            <strong>{metrics.activeHubs}</strong>
+            <span>{projects.length === 0 ? 'No projects available' : `of ${projects.length} portals live`}</span>
+          </div>
+          <span className={styles.snapshotLeadNote}>Client access currently enabled</span>
+        </div>
+        <dl className={styles.snapshotSignals}>
+          <div><dt>Seats</dt><dd>{metrics.clientSeats} client <span>·</span> {metrics.staffSeats} team</dd></div>
+          <div>
+            <dt>Unread messages</dt>
+            <dd><button type="button" onClick={() => handleSelectTab('chat')}>{metrics.unreadMessages} <span>Open Live Chat →</span></button></dd>
+          </div>
+          <div>
+            <dt>Needs review</dt>
+            <dd><button type="button" onClick={() => handleSelectTab(governanceTargetTab)}>{metrics.governanceTotal} <span>{metrics.openEscCount} SLA <span aria-hidden="true">·</span> {metrics.unreviewedDlpCount} DLP</span></button></dd>
+          </div>
+        </dl>
       </section>
       <div className={styles.directorySurface}>
         <div className={styles.directoryTabsRow}>

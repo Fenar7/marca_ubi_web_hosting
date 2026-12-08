@@ -41,10 +41,7 @@ function needsAttention(project: HubControlCenterProjectRow): boolean {
 function Progress({ value }: { value: number }): React.ReactElement {
   if (!Number.isFinite(value)) return <span className={styles.progress}>Unavailable</span>;
   const percent = Math.max(0, Math.min(100, Math.round(value)));
-  return <div className={styles.progress} aria-label={`Client progress ${percent}%`}>
-    <span className={styles.progressTrack} aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
-    <span>{percent}%</span>
-  </div>;
+  return <span className={styles.progress} aria-label={`Client progress ${percent}%`}>{percent}%</span>;
 }
 
 function AccessStatus({ project }: { project: HubControlCenterProjectRow }): React.ReactElement {
@@ -73,29 +70,30 @@ export function ProjectHubsTab({ projects, renderedAtMs }: ProjectHubsTabProps):
 
   return <section className={styles.directory} aria-label="Project directory">
     <div className={styles.directoryHeading}>
-      <div><p className={styles.eyebrow}>PORTFOLIO</p><h2>Project directory <span>{projects.length}</span></h2><p>Client access and delivery across your projects.</p></div>
+      <div><h2>Projects <span>{projects.length}</span></h2><p>Review access, delivery and client activity.</p></div>
       <div className={styles.viewSwitch} role="group" aria-label="Portfolio view">
         <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
         <button type="button" aria-pressed={view === 'cards'} onClick={() => setView('cards')}>Cards</button>
       </div>
     </div>
     <div className={styles.toolbar}>
-      <label className={styles.search}><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search project, client or code" aria-label="Search client portals by code, client, or company" /></label>
+      <label className={styles.search}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search project, client or code" aria-label="Search client portals by code, client, or company" /></label>
       <div className={styles.filters} role="group" aria-label="Filter portals">
         {filters.map((item) => <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
       </div>
     </div>
     <p className={styles.resultCount}>{filtered.length} {filtered.length === 1 ? 'project' : 'projects'}{filter === 'attention' ? ' · includes unread messages, alerts and at-risk projects' : ''}</p>
-    {filtered.length === 0 ? <div className={styles.empty}><h3>No projects found</h3><p>Try another search or filter.</p><button type="button" onClick={() => { setFilter('all'); setQuery(''); }}>Clear filters</button></div> : view === 'list' ?
-      <div className={styles.table} role="table" aria-label="Client portals">
-        <div className={styles.tableHead} role="row"><span role="columnheader">PROJECT / CLIENT</span><span role="columnheader">DELIVERY</span><span role="columnheader">ACCESS</span><span role="columnheader">CLIENT PROGRESS</span><span role="columnheader">ACTIVITY</span><span role="columnheader">ACTIONS</span></div>
-        {filtered.map((project) => <article className={styles.row} role="row" key={project.work_id}>
-          <div className={styles.identity} role="cell"><span className={styles.projectMark} aria-hidden="true">{(project.company || project.client_name).trim().slice(0, 1).toUpperCase()}</span><div><Link href={`/admin/client-hub/${project.work_id}`} className={styles.projectName}>{project.company || project.client_name}</Link><span className={styles.projectMeta}>{project.project_code} <span aria-hidden="true">·</span> {project.client_name}</span></div></div>
-          <div role="cell" className={styles.delivery}><strong>{displayStage(project.delivery_stage)}</strong><span>Health: {project.health_status === 'at_risk' ? 'At risk' : displayStage(project.health_status)}</span></div>
-          <div role="cell" className={styles.access}><AccessStatus project={project} /><span>{project.active_client_seats} client {project.active_client_seats === 1 ? 'seat' : 'seats'} · {project.dlp_client_mode === 'flag_and_alert' ? 'Flag only' : 'Hard redact'}</span></div>
-          <div role="cell" className={styles.progressCell}><Progress value={project.client_progress_percent} /></div>
-          <div role="cell" className={styles.activity}><span>{lastActivity(project.last_client_activity_at, now)}</span>{needsAttention(project) && <span className={styles.attention}>{project.unread_client_messages_count} unread · {project.open_escalations_count + project.unreviewed_dlp_count} alerts</span>}</div>
-          <div role="cell" className={styles.actions}><Link href={`/admin/client-hub/${project.work_id}`} aria-label={`Open Workspace for ${project.company || project.client_name}`}>Open <span aria-hidden="true">→</span></Link><Link href={`/hub/${project.project_code}`} target="_blank" rel="noopener noreferrer" aria-label={`Open client portal for ${project.company || project.client_name} in a new tab`}>Portal ↗</Link></div>
+    {filtered.length === 0 ? <div className={styles.empty}><h3>{projects.length === 0 ? 'No projects available' : 'No projects found'}</h3><p>{projects.length === 0 ? 'Client works appear here when they are available to you.' : 'Try another search or filter.'}</p>{projects.length > 0 && <button type="button" onClick={() => { setFilter('all'); setQuery(''); }}>Clear filters</button>}</div> : view === 'list' ?
+      <div className={styles.queue} role="list" aria-label="Client projects">
+        {filtered.map((project) => <article className={styles.row} role="listitem" key={project.work_id}>
+          <div className={styles.identity}><span className={styles.projectMark} aria-hidden="true">{(project.company || project.client_name).trim().slice(0, 1).toUpperCase()}</span><div><span className={styles.projectMeta}>{project.project_code} <span aria-hidden="true">·</span> {project.client_name}</span><Link href={`/admin/client-hub/${project.work_id}`} className={styles.projectName}>{project.company || project.client_name}</Link></div></div>
+          <div className={styles.projectBrief}>
+            <div className={styles.delivery}><span className={styles.fieldLabel}>Delivery</span><strong>{displayStage(project.delivery_stage)}</strong><span>{project.health_status === 'at_risk' ? 'At risk' : displayStage(project.health_status)}</span></div>
+            <div className={styles.access}><span className={styles.fieldLabel}>Client access</span><AccessStatus project={project} /><span>{project.active_client_seats} client {project.active_client_seats === 1 ? 'seat' : 'seats'} <span aria-hidden="true">·</span> {project.dlp_client_mode === 'flag_and_alert' ? 'Flag only' : 'Hard redact'}</span></div>
+            <div className={styles.progressCell}><span className={styles.fieldLabel}>Client progress</span><Progress value={project.client_progress_percent} /></div>
+            <div className={styles.activity}><span className={styles.fieldLabel}>Recent activity</span><span>{lastActivity(project.last_client_activity_at, now)}</span>{needsAttention(project) && <span className={styles.attention}>{project.unread_client_messages_count} unread · {project.open_escalations_count + project.unreviewed_dlp_count} open reviews</span>}</div>
+          </div>
+          <div className={styles.actions}><Link href={`/admin/client-hub/${project.work_id}`} aria-label={`Open Workspace for ${project.company || project.client_name}`}>Open <span aria-hidden="true">→</span></Link><Link href={`/hub/${project.project_code}`} target="_blank" rel="noopener noreferrer" aria-label={`Open client portal for ${project.company || project.client_name} in a new tab`}>Portal ↗</Link></div>
         </article>)}
       </div> :
       <div className={styles.cards} role="list" aria-label="Client portals grid">{filtered.map((project) => <article className={styles.card} role="listitem" key={project.work_id}>

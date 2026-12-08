@@ -193,45 +193,6 @@ function renderChannelIconBadge(ch: ProjectChannelPreviewItem): React.ReactEleme
   );
 }
 
-function DiscreteProgressMeter({
-  percent,
-  label,
-}: {
-  percent: number;
-  label?: string;
-}): React.ReactElement {
-  const filledCount = Math.round(percent / 10);
-  const barToneClass = percent >= 40 ? styles.meterBarEmerald : styles.meterBarAmber;
-
-  return (
-    <div className={styles.meterBlock}>
-      {label ? (
-        <div className={styles.meterHeader}>
-          <span className={styles.meterLabel}>{label}</span>
-          <span className={styles.meterPct}>{percent}%</span>
-        </div>
-      ) : null}
-      <div
-        className={styles.meterBars}
-        role="progressbar"
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={label ?? 'Delivery progress'}
-      >
-        {Array.from({ length: 10 }, (_, idx) => (
-          <span
-            key={idx}
-            className={`${styles.meterBar} ${
-              idx < filledCount ? barToneClass : styles.meterBarEmpty
-            }`}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function formatMemberRoleLabel(role: WorkMemberRole): string {
   switch (role) {
     case 'client_primary':
@@ -563,14 +524,6 @@ export function ClientHubDetailClient({
     [clientVisibleTasks]
   );
 
-  const approvedSignOffsCount = useMemo(
-    () =>
-      clientVisibleTasks.filter(
-        (t) => t.status === 'client_approved' || t.status === 'completed'
-      ).length,
-    [clientVisibleTasks]
-  );
-
   const completedMilestonesCount = useMemo(
     () =>
       detail.project.milestones.filter((ms) => ms.status === 'completed').length,
@@ -681,6 +634,10 @@ export function ClientHubDetailClient({
   }, [detail.project.milestones]);
 
   const clampedProgress = Math.min(100, Math.max(0, detail.project.client_progress_percent));
+  const nextMilestone = useMemo(
+    () => detail.project.milestones.find((milestone) => milestone.status !== 'completed') ?? null,
+    [detail.project.milestones]
+  );
   const recentAuditSlice = useMemo(() => initialAuditEntries.slice(0, 5), [initialAuditEntries]);
   const queueTotal = openEscalationsCount + unreviewedDlpCount;
 
@@ -1024,27 +981,31 @@ export function ClientHubDetailClient({
           >
             {activeSection === 'overview' ? (
               <div className={styles.columnStack}>
-                <section className={styles.projectSnapshot} aria-label="Project summary">
-                  <div className={styles.snapshotItem}>
-                    <span>Client progress</span>
-                    <strong>{clampedProgress}%</strong>
-                    <small>{completedMilestonesCount} of {detail.project.milestones.length} milestones complete</small>
+                <div className={styles.overviewHeading}>
+                  <div>
+                    <span className={styles.sectionEyebrow}>PROJECT OVERVIEW</span>
+                    <h2>Delivery &amp; collaboration</h2>
+                    <p>A current view of progress, people and conversations.</p>
                   </div>
-                  <div className={styles.snapshotItem}>
-                    <span>Active client seats</span>
-                    <strong>{activeClientCount}</strong>
-                    <small>{clientSeats.length} provisioned &middot; {activeStaffCount} staff</small>
+                  <button type="button" className={styles.overviewLink} onClick={() => handleSelectSection('milestones')}>
+                    View milestones <span aria-hidden="true">&rarr;</span>
+                  </button>
+                </div>
+                <section className={styles.projectSnapshot} aria-label="Project priorities and status">
+                  <div className={styles.nextDelivery}>
+                    <span className={styles.snapshotEyebrow}>NEXT DELIVERY</span>
+                    <h3>{nextMilestone?.title ?? (detail.project.milestones.length ? 'All milestones complete' : 'No milestones configured')}</h3>
+                    <p>{nextMilestone ? `${nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'No due date recorded'} · ${formatStageLabel(detail.project.delivery_stage)}` : detail.project.milestones.length ? 'There is no outstanding delivery milestone.' : 'Add milestones to define the project delivery sequence.'}</p>
+                    <button type="button" className={styles.overviewLink} onClick={() => handleSelectSection('milestones')}>
+                      Review delivery plan <span aria-hidden="true">&rarr;</span>
+                    </button>
                   </div>
-                  <div className={styles.snapshotItem}>
-                    <span>Channels</span>
-                    <strong>{detail.channelPreviews.length}</strong>
-                    <small>{totalUnreadMessages} unread message{totalUnreadMessages === 1 ? '' : 's'}</small>
-                  </div>
-                  <div className={styles.snapshotItem}>
-                    <span>Open items</span>
-                    <strong>{queueTotal}</strong>
-                    <small>{openEscalationsCount} escalations &middot; {unreviewedDlpCount} DLP reviews</small>
-                  </div>
+                  <dl className={styles.snapshotFacts}>
+                    <div><dt>Client progress</dt><dd>{clampedProgress}%</dd><small>Stored project value</small></div>
+                    <div><dt>Client seats</dt><dd>{activeClientCount} <small>active</small></dd><small>{clientSeats.length} provisioned · {activeStaffCount} staff</small></div>
+                    <div><dt>Conversation</dt><dd>{detail.channelPreviews.length} <small>channels</small></dd><small>{totalUnreadMessages} unread messages</small></div>
+                    <div><dt>Needs review</dt><dd>{queueTotal}</dd><small>{openEscalationsCount} SLA · {unreviewedDlpCount} DLP</small></div>
+                  </dl>
                 </section>
                 <div className={styles.commandGrid}>
                   <div className={styles.columnStack}>
@@ -1137,38 +1098,6 @@ export function ClientHubDetailClient({
                       </div>
 
                       <div className={styles.groupedCardBody}>
-                        <div className={styles.signoffSummaryStrip}>
-                          <span
-                            className={`${styles.statusPill} ${
-                              completedMilestonesCount > 0
-                                ? styles.statusPillActive
-                                : styles.statusPillNeutral
-                            }`}
-                          >
-                            <span className={styles.statusDot} aria-hidden="true" />
-                            {completedMilestonesCount}/{detail.project.milestones.length} Milestones
-                            Complete
-                          </span>
-                          <span
-                            className={`${styles.statusPill} ${
-                              approvedSignOffsCount > 0
-                                ? styles.statusPillActive
-                                : styles.statusPillNeutral
-                            }`}
-                          >
-                            <span className={styles.statusDot} aria-hidden="true" />
-                            {approvedSignOffsCount} Approved
-                          </span>
-                          <span className={`${styles.statusPill} ${styles.statusPillWarn}`}>
-                            <span className={styles.statusDot} aria-hidden="true" />
-                            {pendingSignOffsCount} Pending Sign-Off
-                          </span>
-                          <span className={`${styles.statusPill} ${styles.statusPillNeutral}`}>
-                            <span className={styles.statusDot} aria-hidden="true" />
-                            {clientVisibleTasks.length} Client-Visible Tasks
-                          </span>
-                        </div>
-
                         {detail.project.milestones.length === 0 ? (
                           <div className={styles.emptyState}>
                             No milestones configured for this project yet.
@@ -1191,21 +1120,6 @@ export function ClientHubDetailClient({
                                       <span className={styles.channelTimestamp}>{msPct === null ? 'No task progress' : hasLinkedTasks ? `${msPct}% of linked tasks` : 'Completed'}</span>
                                     </div>
                                   </div>
-                                  {msPct !== null && hasLinkedTasks && <div
-                                    className={styles.progressTrack}
-                                    role="progressbar"
-                                    aria-valuenow={msPct}
-                                    aria-valuemin={0}
-                                    aria-valuemax={100}
-                                    aria-label={`${ms.title} progress`}
-                                  >
-                                    <div
-                                      className={`${styles.progressFill} ${
-                                        msPct === 100 ? styles.progressFillEmerald : ''
-                                      }`}
-                                      style={{ width: `${msPct}%` }}
-                                    />
-                                  </div>}
                                 </div>
                               );
                             })}
@@ -1400,6 +1314,17 @@ export function ClientHubDetailClient({
 
             {activeSection === 'users' ? (
               <div className={styles.columnStack}>
+                <div className={styles.sectionIntro}>
+                  <div>
+                    <span className={styles.sectionEyebrow}>ACCESS MANAGEMENT</span>
+                    <h2>People &amp; access</h2>
+                    <p>Manage project participants and client portal permissions.</p>
+                  </div>
+                  <div className={styles.sectionSummary} aria-label="Active project participants">
+                    <div><strong>{activeClientCount}</strong><span>active clients</span></div>
+                    <div><strong>{activeStaffCount}</strong><span>active staff</span></div>
+                  </div>
+                </div>
                 {latestCredentials ? (
                   <HubInviteCard
                     credentials={latestCredentials}
@@ -1434,7 +1359,9 @@ export function ClientHubDetailClient({
                   <div className={styles.groupedCardBody}>
                     {clientSeats.length === 0 ? (
                       <div className={styles.emptyState}>
-                        No external client seats have been provisioned for this project yet.
+                        <strong>No client users yet</strong>
+                        <p>Client users can access the project portal after a seat is provisioned.</p>
+                        {isSuperAdmin ? <button type="button" className={styles.secondaryBtn} onClick={() => setShowAddUserModal(true)}>Add client user</button> : null}
                       </div>
                     ) : (
                       <div className={styles.tableWrap}>
@@ -1462,7 +1389,7 @@ export function ClientHubDetailClient({
 
                               return (
                                 <tr key={seat.id}>
-                                  <td>
+                                  <td data-label="Client user">
                                     <div className={styles.seatIdentity}>
                                       <span className={styles.seatName}>
                                         {seat.full_name || seat.public_display_alias}
@@ -1474,7 +1401,7 @@ export function ClientHubDetailClient({
                                     </div>
                                   </td>
 
-                                  <td>
+                                  <td data-label="Seat role">
                                     <select
                                       aria-label={`Seat role for ${seat.full_name || seat.public_display_alias}`}
                                       className={styles.selectInput}
@@ -1506,7 +1433,7 @@ export function ClientHubDetailClient({
                                     </select>
                                   </td>
 
-                                  <td>
+                                  <td data-label="Permissions">
                                     <div className={styles.permStack}>
                                       <label className={styles.permCheck}>
                                         <input
@@ -1545,7 +1472,7 @@ export function ClientHubDetailClient({
                                     </div>
                                   </td>
 
-                                  <td>
+                                  <td data-label="Status">
                                     <span
                                       className={`${styles.statusPill} ${
                                         seat.status === 'active'
@@ -1560,7 +1487,7 @@ export function ClientHubDetailClient({
                                     </span>
                                   </td>
 
-                                  <td>
+                                  <td data-label="Actions">
                                     {isSuperAdmin ? (
                                       <div className={styles.actionCluster}>
                                         <button
@@ -1713,14 +1640,14 @@ export function ClientHubDetailClient({
                   <div className={styles.deliverySummary}>
                     <div>
                       <span className={styles.deliveryEyebrow}>CLIENT DELIVERY</span>
-                      <h3 className={styles.deliveryHeading}>Progress at a glance</h3>
-                      <p>{completedMilestonesCount} of {detail.project.milestones.length} milestones complete</p>
+                      <h3 className={styles.deliveryHeading}>{nextMilestone ? 'Next delivery milestone' : detail.project.milestones.length ? 'Delivery milestones complete' : 'Delivery plan pending'}</h3>
+                      <p>{nextMilestone ? `${nextMilestone.title} · ${nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'No due date recorded'}` : detail.project.milestones.length ? 'Every configured milestone is complete.' : 'No milestones have been configured for this project.'}</p>
                     </div>
-                    <div className={styles.deliveryReading}>
-                      <strong>{clampedProgress}%</strong>
-                      <span>client progress</span>
-                    </div>
-                    <div className={styles.deliveryMeter}><DiscreteProgressMeter percent={clampedProgress} /></div>
+                    <dl className={styles.deliveryReading}>
+                      <div><dt>Milestones complete</dt><dd>{completedMilestonesCount} / {detail.project.milestones.length}</dd></div>
+                      <div><dt>Client progress</dt><dd>{clampedProgress}%</dd></div>
+                      <div><dt>Client-visible tasks</dt><dd>{clientVisibleTasks.length}</dd></div>
+                    </dl>
                   </div>
                 </section>
 
@@ -1838,6 +1765,17 @@ export function ClientHubDetailClient({
 
             {activeSection === 'governance' ? (
               <div className={styles.governanceStack}>
+                <div className={styles.sectionIntro}>
+                  <div>
+                    <span className={styles.sectionEyebrow}>PROJECT GOVERNANCE</span>
+                    <h2>Escalations &amp; data protection</h2>
+                    <p>Review project issues and data protection decisions.</p>
+                  </div>
+                  <div className={styles.sectionSummary} aria-label="Open items summary">
+                    <div><strong>{openEscalationsCount}</strong><span>open escalations</span></div>
+                    <div><strong>{unreviewedDlpCount}</strong><span>DLP reviews</span></div>
+                  </div>
+                </div>
                 <section className={styles.groupedCard}>
                   <div className={styles.groupedCardHeader}>
                     <div className={styles.groupedCardHeaderLeft}>
@@ -1883,6 +1821,14 @@ export function ClientHubDetailClient({
             ) : null}
 
             {activeSection === 'audit' ? (
+              <div className={styles.columnStack}>
+              <div className={styles.sectionIntro}>
+                <div>
+                  <span className={styles.sectionEyebrow}>PROJECT HISTORY</span>
+                  <h2>Audit trail</h2>
+                  <p>Review recorded changes and activity for this project.</p>
+                </div>
+              </div>
               <section className={styles.groupedCard}>
                 <div className={styles.groupedCardHeader}>
                   <div className={styles.groupedCardHeaderLeft}>
@@ -1899,6 +1845,7 @@ export function ClientHubDetailClient({
                   />
                 </div>
               </section>
+              </div>
             ) : null}
           </div>
         </main>

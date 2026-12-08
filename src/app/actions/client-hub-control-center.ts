@@ -376,7 +376,7 @@ export async function loadControlCenterTabDataAction(): Promise<
     .order('id', { ascending: true });
 
   const channelsQuery = () => {
-    const query = adminClient
+    const query = supabase
     .from('hub_channels')
     .select('id, work_id, last_message_at', { count: 'exact' })
     .eq('is_archived', false)
@@ -786,7 +786,7 @@ export async function loadProjectChatSnapshotAction(
   let channelsQuery = supabase
     .from('hub_channels')
     .select(
-      'id, work_id, slug, name, description, channel_type, discipline_tag, dm_participant_a, dm_participant_b, is_archived, last_message_at'
+      'id, work_id, slug, name, description, channel_type, discipline_tag, dm_participant_a, dm_participant_b, is_archived, is_private, last_message_at'
     )
     .eq('work_id', workId)
     .order('created_at', { ascending: true });
@@ -804,7 +804,17 @@ export async function loadProjectChatSnapshotAction(
   ]);
 
   if (channelsRes.error) {
-    return { success: false, code: 'INTERNAL_ERROR', error: channelsRes.error.message };
+    const schemaOutOfDate = channelsRes.error.code === '42703' || channelsRes.error.code === 'PGRST204';
+    if (schemaOutOfDate) {
+      console.error('[client-hub] Channel schema migration is pending', { code: channelsRes.error.code });
+      return {
+        success: false,
+        code: 'INTERNAL_ERROR',
+        error: 'Client Hub database updates are pending. Apply the latest Supabase migration, then reload this page.',
+      };
+    }
+    console.error('[client-hub] Channel snapshot failed', { code: channelsRes.error.code });
+    return { success: false, code: 'INTERNAL_ERROR', error: 'Unable to load project channels. Try again.' };
   }
 
   const unreadByChannel = new Map<string, number>();
@@ -827,6 +837,7 @@ export async function loadProjectChatSnapshotAction(
       dm_participant_a: typeof c.dm_participant_a === 'string' ? c.dm_participant_a : null,
       dm_participant_b: typeof c.dm_participant_b === 'string' ? c.dm_participant_b : null,
       is_archived: Boolean(c.is_archived),
+      is_private: Boolean(c.is_private),
       unread_count: unreadByChannel.get(channelId) ?? 0,
       last_message_at: typeof c.last_message_at === 'string' ? c.last_message_at : null,
     };
@@ -1088,74 +1099,15 @@ export async function markHubChannelReadAction(
     };
   }
 
-  let actor: ControlCenterActor;
-  try {
-    const resolved = await resolveActiveCaller();
-    actor = resolved.actor;
-  } catch (err) {
-    return { success: false, code: 'UNAUTHORIZED', error: (err as Error).message };
-  }
-
   const { workId, channelId } = parsed.data;
-  const adminClient = getAdminClient();
-
-  const { data: channelRow } = await adminClient
-    .from('hub_channels')
-    .select('id, channel_type')
-    .eq('id', channelId)
-    .eq('work_id', workId)
-    .maybeSingle();
-
-  if (!channelRow) {
-    return {
-      success: false,
-      code: 'NOT_FOUND',
-      error: 'Channel not found for this project.',
-    };
-  }
-
-  if (actor.role !== 'admin' && channelRow.channel_type === 'super_admin_client_only') {
-    return {
-      success: false,
-      code: 'FORBIDDEN',
-      error: 'Confidential executive channels may only be accessed by Super Admins.',
-    };
-  }
-
-  if (actor.role !== 'admin') {
-    const { data: wm } = await adminClient
-      .from('work_members')
-      .select('id, status, expires_at')
-      .eq('work_id', workId)
-      .eq('user_id', actor.userId)
-      .eq('status', 'active')
-      .maybeSingle();
-
-    const active = Boolean(
-      wm && (!wm.expires_at || new Date(String(wm.expires_at)).getTime() > Date.now())
-    );
-    if (!active) {
-      return {
-        success: false,
-        code: 'FORBIDDEN',
-        error: 'Active project membership is required to mark channels as read.',
-      };
-    }
-  }
-
-  const lastReadAt = new Date().toISOString();
-  const { error: upsertErr } = await adminClient.from('hub_channel_members').upsert(
-    {
-      channel_id: channelId,
-      work_id: workId,
-      user_id: actor.userId,
-      last_read_at: lastReadAt,
-    },
-    { onConflict: 'channel_id,user_id' }
-  );
-
-  if (upsertErr) {
-    return { success: false, code: 'INTERNAL_ERROR', error: upsertErr.message };
+  const caller = await createClient();
+  const { data: lastReadAt, error } = await caller.rpc('mark_hub_channel_read', {
+    p_work_id: workId,
+    p_channel_id: channelId,
+  });
+  if (error || typeof lastReadAt !== 'string') {
+    console.error('[client-hub] Failed to update channel read cursor', { code: error?.code });
+    return { success: false, code: error?.code === '42501' ? 'FORBIDDEN' : 'INTERNAL_ERROR', error: 'Unable to update the channel read status.' };
   }
 
   return { success: true, data: { channelId, lastReadAt } };
@@ -1219,7 +1171,7 @@ export async function loadSingleProjectHubDetailAction(
         .eq('work_id', workId)
         .eq('channel_type', 'super_admin_client_only');
 
-  let detailChannelsQuery = adminClient
+  let detailChannelsQuery = supabase
     .from('hub_channels')
     .select('id, slug, name, channel_type, last_message_at')
     .eq('work_id', workId)
@@ -1292,7 +1244,7 @@ export async function loadSingleProjectHubDetailAction(
       p_user_id: actor.userId,
       p_work_id: workId,
     }),
-    adminClient
+    supabase
       .from('hub_messages')
       .select('channel_id, body, message_kind, sender_display_snapshot, created_at')
       .eq('work_id', workId)

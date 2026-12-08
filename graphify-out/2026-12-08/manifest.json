@@ -7770,9 +7770,9 @@
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-messaging.ts": {
-    "mtime": 1796245749.942458,
-    "seen": 1796246267.2398462,
-    "ast_hash": "d2a5c753986ba7c0f868baaad2119c7f",
+    "mtime": 1796718610.5361712,
+    "seen": 1796719954.1239533,
+    "ast_hash": "767c91f422fd8e2f46c49eb6cd144ec1",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/HubWorkspaceClient.tsx": {
@@ -8118,9 +8118,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/ClientHubShell.tsx": {
-    "mtime": 1796638557.517069,
-    "seen": 1796638925.060895,
-    "ast_hash": "a3ae12cb6d0a558e6fcd39e2a9437117",
+    "mtime": 1796719704.1429267,
+    "seen": 1796719954.1239533,
+    "ast_hash": "ae12fd008506d31b95425e3e1e52da08",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/AuditLogTab.tsx": {
@@ -8142,9 +8142,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/ProjectHubsTab.tsx": {
-    "mtime": 1796638494.5850785,
-    "seen": 1796638925.0619373,
-    "ast_hash": "2318d530b1722257169a1f35c05285c5",
+    "mtime": 1796719453.2315092,
+    "seen": 1796719954.1239533,
+    "ast_hash": "3388bbf8f700fed70e8f58672f1dfda6",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/SlaEscalationsTab.tsx": {
@@ -8208,9 +8208,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/ClientHubDetailClient.tsx": {
-    "mtime": 1796639322.0319426,
-    "seen": 1796649376.1303756,
-    "ast_hash": "96bc0af61924c80dec521381b4dc9a24",
+    "mtime": 1796719481.040234,
+    "seen": 1796719954.1239533,
+    "ast_hash": "8d56165f368d067585357fbafbae91ef",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/error.tsx": {
@@ -8388,8 +8388,8 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1796244583.5969238,
-    "seen": 1796245161.2987378,
+    "mtime": 1796719512.3864703,
+    "seen": 1796719954.1278834,
     "ast_hash": "f193ad35c5d4a7e8509511f3c8791ea6",
     "semantic_hash": ""
   }

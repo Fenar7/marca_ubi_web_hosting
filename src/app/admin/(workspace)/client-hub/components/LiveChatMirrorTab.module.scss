@@ -339,6 +339,17 @@
   font-size: 14px;
 }
 
+.emptyMessage {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  width: min(100%, 420px);
+  text-align: left;
+
+  strong { color: #111111; font-size: 16px; }
+  span { color: #555550; line-height: 1.5; }
+}
+
 .errorBar {
   padding: 10px 14px;
   background-color: #fef2f2;
@@ -366,4 +377,86 @@
     display: inline-flex;
     align-items: center;
   }
+}
+.channelAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #d8d8d2;
+  border-radius: 6px;
+  background: #fff;
+  color: #a60021;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: #f5f5f3; }
+  &:focus-visible { outline: 2px solid #9c001e; outline-offset: 2px; }
+  &:disabled { cursor: wait; opacity: .65; }
+}
+
+.dialogBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(17 17 17 / 48%);
+}
+
+.channelDialog {
+  display: grid;
+  place-items: center;
+  width: min(100%, 560px);
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.dialogContent {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid #deded9;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 18px 52px rgb(17 17 17 / 16%);
+
+  h2, p { margin: 0; }
+  h2 { font-family: var(--font-circular, sans-serif); font-size: 21px; line-height: 1.25; }
+  > p { color: #555550; font-size: 13px; line-height: 1.5; }
+  label { display: grid; gap: 6px; }
+  input:not([type='checkbox']), select { min-height: 44px; padding: 8px 12px; border: 1px solid #aaa; border-radius: 5px; background: #fff; color: #111; font: inherit; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #9c001e; outline-offset: 2px; }
+  fieldset { display: grid; gap: 2px; max-height: 280px; overflow: auto; border: 1px solid #deded9; padding: 10px 12px; }
+  legend { padding-inline: 5px; color: #454542; font-size: 12px; font-weight: 600; }
+  fieldset label { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid #eeeeeb; }
+  fieldset label:last-child { border-bottom: 0; }
+  fieldset label span { font-size: 13px; }
+  fieldset label small { color: #62625d; font-size: 11px; }
+}
+
+.fieldHint { color: #7b171e; font-size: 12px; }
+.dialogError { color: #991b1b; font-size: 13px; }
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+  button { min-height: 44px; padding: 0 18px; border: 1px solid #c6c6c0; border-radius: 5px; background: #fff; color: #111; font: inherit; font-weight: 600; cursor: pointer; }
+  button[type='submit'] { border-color: #c40023; background: #c40023; color: #fff; }
+  button:disabled { cursor: wait; opacity: .6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channelBtn, .portalLink { transition: none; }
 }

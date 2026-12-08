@@ -3648,9 +3648,9 @@
     "semantic_hash": ""
   },
   "docs/context/context.md": {
-    "mtime": 1796711658.5890598,
-    "seen": 1796712220.2051475,
-    "ast_hash": "bbb172047199fe6b5e2d0247a01849aa",
+    "mtime": 1796734525.3604238,
+    "seen": 1796734582.7064886,
+    "ast_hash": "675ec4ca6568f4c25ecf393e302a3271",
     "semantic_hash": ""
   },
   "docs/dedicated_works_scroll_experience/PRD.md": {
@@ -7566,9 +7566,9 @@
     "semantic_hash": ""
   },
   "src/types/client-hub.ts": {
-    "mtime": 1796397300.91135,
-    "seen": 1796397947.987406,
-    "ast_hash": "65a2e52b88f448eed35977d1564ce65b",
+    "mtime": 1796723715.1754906,
+    "seen": 1796734582.6192336,
+    "ast_hash": "cc99d29fffcc888ee5596843f8521249",
     "semantic_hash": ""
   },
   "tests/rls/hub-core-isolation.test.ts": {
@@ -7770,15 +7770,15 @@
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-messaging.ts": {
-    "mtime": 1796718610.5361712,
-    "seen": 1796719954.1239533,
-    "ast_hash": "767c91f422fd8e2f46c49eb6cd144ec1",
+    "mtime": 1796733813.6875525,
+    "seen": 1796734582.5030935,
+    "ast_hash": "a658862714dcfadb0e659457cc6a2328",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/HubWorkspaceClient.tsx": {
-    "mtime": 1796406837.6143484,
-    "seen": 1796407277.4040916,
-    "ast_hash": "f6d1ff805cba4838ff0cf789c3bcbfb3",
+    "mtime": 1796732749.94565,
+    "seen": 1796734582.5925887,
+    "ast_hash": "341dcc97697d7e8816e69279594be3e9",
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/components/HubLeftRail.tsx": {
@@ -7812,15 +7812,15 @@
     "semantic_hash": ""
   },
   "src/app/hub/[projectCode]/page.tsx": {
-    "mtime": 1796312341.5995653,
-    "seen": 1796312719.49447,
-    "ast_hash": "ad102491cd1a60c5cafe96e38c7d5afd",
+    "mtime": 1796723715.1785135,
+    "seen": 1796734582.595587,
+    "ast_hash": "ebbb369d3be4313c31a8712a2a908166",
     "semantic_hash": ""
   },
   "src/app/hub/lib/useHubRealtime.ts": {
-    "mtime": 1796243243.4849088,
-    "seen": 1796243841.976442,
-    "ast_hash": "bda7afcd77056194023fc3649c0a1f26",
+    "mtime": 1796733829.684345,
+    "seen": 1796734582.595587,
+    "ast_hash": "708ef960bbb69efc5576a62c8127ca77",
     "semantic_hash": ""
   },
   "src/app/hub/page.tsx": {
@@ -7866,9 +7866,9 @@
     "semantic_hash": ""
   },
   "src/app/api/hub/media/signed-url/route.ts": {
-    "mtime": 1796244583.6022604,
-    "seen": 1796245161.044878,
-    "ast_hash": "16ba8ea5039e55a054d3bf98271370f6",
+    "mtime": 1796734226.496963,
+    "seen": 1796734582.5660717,
+    "ast_hash": "5cba9061f9c526be539372ff88e30a7b",
     "semantic_hash": ""
   },
   "src/app/api/hub/media/upload-url/route.ts": {
@@ -8112,15 +8112,15 @@
     "semantic_hash": ""
   },
   "src/app/actions/client-hub-control-center.ts": {
-    "mtime": 1796625527.564567,
-    "seen": 1796625983.8928823,
-    "ast_hash": "5f86a5cc37635b8e6d4186086ea76802",
+    "mtime": 1796733606.419808,
+    "seen": 1796734582.5030935,
+    "ast_hash": "632f9e9efdd2c0caa4c3a2ac22e9bca5",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/ClientHubShell.tsx": {
-    "mtime": 1796719704.1429267,
-    "seen": 1796719954.1239533,
-    "ast_hash": "ae12fd008506d31b95425e3e1e52da08",
+    "mtime": 1796733748.5470047,
+    "seen": 1796734582.5030935,
+    "ast_hash": "6bed7b3df73a41837885ea6ad5e46178",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/AuditLogTab.tsx": {
@@ -8130,27 +8130,27 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/DlpComplianceTab.tsx": {
-    "mtime": 1796638389.3977866,
-    "seen": 1796638925.0619373,
-    "ast_hash": "11317d58ba15c4182995179ac309293d",
+    "mtime": 1796724487.0598702,
+    "seen": 1796734582.5030935,
+    "ast_hash": "87624229b30d6b13fd57a4f26b98902b",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/LiveChatMirrorTab.tsx": {
-    "mtime": 1796638263.3371356,
-    "seen": 1796638925.0619373,
-    "ast_hash": "e55cccbf04446cfd6f5da2b08aafd249",
+    "mtime": 1796734297.180606,
+    "seen": 1796734582.5030935,
+    "ast_hash": "686376504747cfddb3239a8827171f7f",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/ProjectHubsTab.tsx": {
-    "mtime": 1796719453.2315092,
-    "seen": 1796719954.1239533,
-    "ast_hash": "3388bbf8f700fed70e8f58672f1dfda6",
+    "mtime": 1796733102.9044843,
+    "seen": 1796734582.5030935,
+    "ast_hash": "200d35ab2777b4da2394c1ec168b39fd",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/components/SlaEscalationsTab.tsx": {
-    "mtime": 1796638389.3993676,
-    "seen": 1796638925.0619373,
-    "ast_hash": "a2324847e7e171325b251397feff0acb",
+    "mtime": 1796724487.063745,
+    "seen": 1796734582.5030935,
+    "ast_hash": "bb52b18daf74c00854583b99ad54211a",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/error.tsx": {
@@ -8208,9 +8208,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/ClientHubDetailClient.tsx": {
-    "mtime": 1796719481.040234,
-    "seen": 1796719954.1239533,
-    "ast_hash": "8d56165f368d067585357fbafbae91ef",
+    "mtime": 1796733762.2594776,
+    "seen": 1796734582.5030935,
+    "ast_hash": "925d02369f9d5d08e14e22f0582fa2b8",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/client-hub/[workId]/error.tsx": {
@@ -8385,6 +8385,18 @@
     "mtime": 1796712295.5600746,
     "seen": 1796712316.9559205,
     "ast_hash": "024d0077e3328343fbbfa94e910b61c2",
+    "semantic_hash": ""
+  },
+  "src/app/actions/client-hub-channels.ts": {
+    "mtime": 1796734081.92131,
+    "seen": 1796734582.5030935,
+    "ast_hash": "3a1fd5dba47217555122d0ba757c70d8",
+    "semantic_hash": ""
+  },
+  "docs/client_hub/2026-12-08_18-20_client-hub-redesign-and-chat-management-delivery.md": {
+    "mtime": 1796734514.559703,
+    "seen": 1796734582.6797385,
+    "ast_hash": "5f4a244ff26aeab9e983617c77d644e2",
     "semantic_hash": ""
   },
   "package-lock.json": {

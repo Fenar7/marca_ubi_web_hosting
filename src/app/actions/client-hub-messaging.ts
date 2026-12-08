@@ -280,6 +280,20 @@ function hydrateDbMessage(row: Record<string, unknown>): HubMessageItem {
   };
 }
 
+/** Rehydrate nonce retries through caller-scoped policies, including committed attachments. */
+async function hydrateMessageWithAttachments(row: Record<string, unknown>): Promise<HubMessageItem> {
+  const caller = await createClient();
+  const [links, voice] = await Promise.all([
+    caller.from('hub_drive_links').select('id,drive_file_id,resource_type,canonical_url,preview_embed_url,title,is_restricted_hint').eq('message_id', row.id),
+    caller.from('hub_voice_notes').select('id,storage_path,mime_type,byte_size,duration_ms,waveform_peaks').eq('message_id', row.id).maybeSingle(),
+  ]);
+  if (links.error || voice.error) {
+    console.error('[HubMessaging] Failed to hydrate attachments', { code: links.error?.code ?? voice.error?.code });
+    throw new Error('Unable to load message attachments.');
+  }
+  return hydrateDbMessage({ ...row, drive_links: links.data ?? [], voice_note: voice.data ?? null });
+}
+
 /**
  * Sends a text, Google Drive share, or voice note message to a Hub channel with
  * strict `client_nonce` idempotency, single-level thread enforcement, and quoted-reply validation.
@@ -333,9 +347,10 @@ export async function sendHubMessageAction(
   }
 
   const adminClient = getAdminClient();
+  const callerClient = await createClient();
 
   // Idempotent lookup by (channel_id, sender_id, client_nonce) to prevent 4G double-send duplicates.
-  const { data: existingNonceRow } = await adminClient
+  const { data: existingNonceRow } = await callerClient
     .from('hub_messages')
     .select('*')
     .eq('channel_id', channelId)
@@ -344,15 +359,16 @@ export async function sendHubMessageAction(
     .maybeSingle();
 
   if (existingNonceRow) {
-    return {
-      success: true,
-      data: hydrateDbMessage(existingNonceRow as Record<string, unknown>),
-    };
+    try {
+      return { success: true, data: await hydrateMessageWithAttachments(existingNonceRow as Record<string, unknown>) };
+    } catch {
+      return { success: false, code: 'INTERNAL_ERROR', error: 'Unable to load message attachments.' };
+    }
   }
 
   // Enforce single-level thread depth (`parent_message_id` must target a root message).
   if (parentMessageId) {
-    const { data: parentRow } = await adminClient
+    const { data: parentRow } = await callerClient
       .from('hub_messages')
       .select('id, parent_message_id, deleted_at')
       .eq('id', parentMessageId)
@@ -373,7 +389,7 @@ export async function sendHubMessageAction(
   }
 
   if (quotedMessageId) {
-    const { data: quotedRow } = await adminClient
+    const { data: quotedRow } = await callerClient
       .from('hub_messages')
       .select('id, deleted_at')
       .eq('id', quotedMessageId)
@@ -401,10 +417,24 @@ export async function sendHubMessageAction(
     dlpScan.flagged && isClientCaller && dlpClientMode === 'hard_redact'
       ? dlpScan.sanitizedBody
       : body.trim();
+  const driveLinks = (driveUrls ?? []).map((rawUrl) => {
+    const parsed = parseGoogleDriveUrl(rawUrl);
+    if (!parsed) throw new Error('Invalid Drive URL after validation.');
+    return {
+      ...parsed,
+      title: `Google ${parsed.resource_type.charAt(0).toUpperCase() + parsed.resource_type.slice(1)}`,
+    };
+  });
+  const dlpIncident = dlpScan.flagged && dlpScan.incidentType ? {
+    incident_type: dlpScan.incidentType,
+    action_taken: isClientCaller && dlpClientMode === 'hard_redact' ? 'redacted' : 'flagged_only',
+    raw_excerpt: body.trim().slice(0, 1000),
+    matched_pattern: dlpScan.matchedPatterns[0]?.slice(0, 120) ?? null,
+  } : null;
 
-  const { data: createdMsg, error: insErr } = await adminClient
-    .from('hub_messages')
-    .insert({
+  const { data: createdMsg, error: insErr } = await adminClient.rpc('insert_authorized_hub_message', {
+    p_actor: actor.userId,
+    p_message: {
       channel_id: channelId,
       work_id: workId,
       sender_id: actor.userId,
@@ -416,14 +446,22 @@ export async function sendHubMessageAction(
       quoted_message_id: quotedMessageId ?? null,
       client_nonce: clientNonce,
       dlp_flagged: dlpScan.flagged,
-    })
-    .select('*')
-    .single();
+      drive_links: driveLinks,
+      voice_note: messageKind === 'voice_note' && voiceNote ? {
+        storage_path: voiceNote.storagePath,
+        mime_type: voiceNote.mimeType,
+        byte_size: voiceNote.byteSize,
+        duration_ms: voiceNote.durationMs,
+        waveform_peaks: voiceNote.waveformPeaks,
+      } : null,
+      dlp_incident: dlpIncident,
+    },
+  });
 
   if (insErr || !createdMsg) {
     // Handle concurrent unique constraint race cleanly by returning the existing nonce row.
     if (insErr?.code === '23505') {
-      const { data: raceRow } = await adminClient
+      const { data: raceRow } = await callerClient
         .from('hub_messages')
         .select('*')
         .eq('channel_id', channelId)
@@ -431,7 +469,11 @@ export async function sendHubMessageAction(
         .eq('client_nonce', clientNonce)
         .maybeSingle();
       if (raceRow) {
-        return { success: true, data: hydrateDbMessage(raceRow as Record<string, unknown>) };
+        try {
+          return { success: true, data: await hydrateMessageWithAttachments(raceRow as Record<string, unknown>) };
+        } catch {
+          return { success: false, code: 'INTERNAL_ERROR', error: 'Unable to load message attachments.' };
+        }
       }
     }
     return {
@@ -441,118 +483,7 @@ export async function sendHubMessageAction(
     };
   }
 
-  const driveLinks: HubMessageItem['drive_links'] = [];
-  if (driveUrls && driveUrls.length > 0) {
-    const parsedLinks = driveUrls
-      .map((u) => parseGoogleDriveUrl(u))
-      .filter((item): item is NonNullable<typeof item> => item !== null);
-
-    if (parsedLinks.length > 0) {
-      const { data: insertedDrive } = await adminClient
-        .from('hub_drive_links')
-        .insert(
-          parsedLinks.map((item) => ({
-            message_id: createdMsg.id,
-            work_id: workId,
-            drive_file_id: item.drive_file_id,
-            resource_type: item.resource_type,
-            canonical_url: item.canonical_url,
-            preview_embed_url: item.preview_embed_url,
-            title: `Google ${item.resource_type.charAt(0).toUpperCase() + item.resource_type.slice(1)}`,
-          }))
-        )
-        .select('*');
-
-      if (Array.isArray(insertedDrive)) {
-        for (const d of insertedDrive) {
-          driveLinks.push({
-            id: String(d.id),
-            drive_file_id: String(d.drive_file_id),
-            resource_type: d.resource_type,
-            canonical_url: String(d.canonical_url),
-            preview_embed_url: String(d.preview_embed_url),
-            title: String(d.title),
-            is_restricted_hint: Boolean(d.is_restricted_hint),
-          });
-        }
-      }
-    }
-  }
-
-  if (dlpScan.flagged && dlpScan.incidentType) {
-    const actionTaken =
-      isClientCaller && dlpClientMode === 'hard_redact' ? 'redacted' : 'flagged_only';
-    await Promise.all([
-      adminClient.from('hub_dlp_incidents').insert({
-        work_id: workId,
-        channel_id: channelId,
-        message_id: createdMsg.id,
-        offender_id: actor.userId,
-        detection_layer: 'server_action',
-        incident_type: dlpScan.incidentType,
-        action_taken: actionTaken,
-        raw_excerpt: body.trim().slice(0, 1000),
-        matched_pattern: dlpScan.matchedPatterns[0]?.slice(0, 120) ?? null,
-      }),
-      adminClient.from('hub_audit_logs').insert({
-        work_id: workId,
-        actor_id: actor.userId,
-        event_type: 'dlp_incident_detected',
-        target_type: 'message',
-        target_id: createdMsg.id,
-        confidential_scope: 'super_admin_only',
-        metadata: {
-          incident_type: dlpScan.incidentType,
-          action_taken: actionTaken,
-        },
-      }),
-    ]);
-
-    try {
-      await adminClient.channel(`hub:project:${workId}`, { config: { private: true } }).send({
-        type: 'broadcast',
-        event: 'dlp_alert',
-        payload: { workId, channelId, messageId: createdMsg.id, incidentType: dlpScan.incidentType },
-      });
-    } catch (dlpBroadcastErr) {
-      console.warn('[HubMessaging] DLP broadcast dispatch failed:', dlpBroadcastErr);
-    }
-  }
-
-  const hydrated = hydrateDbMessage(createdMsg as Record<string, unknown>);
-  hydrated.drive_links = driveLinks;
-
-  if (messageKind === 'voice_note' && voiceNote) {
-    const { data: insertedVoice } = await adminClient
-      .from('hub_voice_notes')
-      .insert({
-        message_id: createdMsg.id,
-        work_id: workId,
-        channel_id: channelId,
-        storage_path: voiceNote.storagePath,
-        mime_type: voiceNote.mimeType,
-        byte_size: voiceNote.byteSize,
-        duration_ms: voiceNote.durationMs,
-        waveform_peaks: voiceNote.waveformPeaks,
-      })
-      .select('*')
-      .single();
-
-    if (insertedVoice) {
-      hydrated.voice_note = {
-        id: String(insertedVoice.id),
-        storage_path: String(insertedVoice.storage_path),
-        mime_type: insertedVoice.mime_type,
-        byte_size: Number(insertedVoice.byte_size),
-        duration_ms: Number(insertedVoice.duration_ms),
-        waveform_peaks: Array.isArray(insertedVoice.waveform_peaks)
-          ? (insertedVoice.waveform_peaks as number[])
-          : voiceNote.waveformPeaks,
-      };
-    }
-  }
-
-  return { success: true, data: hydrated };
+  return { success: true, data: hydrateDbMessage(createdMsg as Record<string, unknown>) };
 }
 
 /**
@@ -584,8 +515,8 @@ export async function editOrSoftDeleteHubMessageAction(
     return access.error;
   }
 
-  const adminClient = getAdminClient();
-  const { data: msgRow } = await adminClient
+  const callerClient = await createClient();
+  const { data: msgRow } = await callerClient
     .from('hub_messages')
     .select('*')
     .eq('id', messageId)
@@ -627,7 +558,7 @@ export async function editOrSoftDeleteHubMessageAction(
       };
     }
 
-    const { data: updated, error: updErr } = await adminClient
+    const { data: updated, error: updErr } = await callerClient
       .from('hub_messages')
       .update({
         body: body!.trim(),
@@ -644,21 +575,20 @@ export async function editOrSoftDeleteHubMessageAction(
     return { success: true, data: hydrateDbMessage(updated as Record<string, unknown>) };
   }
 
-  const { data: deleted, error: delErr } = await adminClient
+  const deletedAt = new Date().toISOString();
+  const { count, error: delErr } = await callerClient
     .from('hub_messages')
     .update({
-      deleted_at: new Date().toISOString(),
+      deleted_at: deletedAt,
       deleted_by: actor.userId,
-    })
+    }, { count: 'exact' })
     .eq('id', messageId)
-    .eq('work_id', workId)
-    .select('*')
-    .single();
+    .eq('work_id', workId);
 
-  if (delErr || !deleted) {
+  if (delErr || count !== 1) {
     return { success: false, code: 'INTERNAL_ERROR', error: delErr?.message || 'Delete failed.' };
   }
-  return { success: true, data: hydrateDbMessage(deleted as Record<string, unknown>) };
+  return { success: true, data: hydrateDbMessage({ ...msgRow, deleted_at: deletedAt, deleted_by: actor.userId }) };
 }
 
 /**
@@ -689,8 +619,8 @@ export async function toggleReactionAction(
     return access.error;
   }
 
-  const adminClient = getAdminClient();
-  const { data: msgExists } = await adminClient
+  const callerClient = await createClient();
+  const { data: msgExists } = await callerClient
     .from('hub_messages')
     .select('id, deleted_at')
     .eq('id', messageId)
@@ -702,7 +632,7 @@ export async function toggleReactionAction(
     return { success: false, code: 'NOT_FOUND', error: 'Message not found.' };
   }
 
-  const { data: existing } = await adminClient
+  const { data: existing } = await callerClient
     .from('hub_message_reactions')
     .select('id')
     .eq('message_id', messageId)
@@ -711,11 +641,12 @@ export async function toggleReactionAction(
     .maybeSingle();
 
   if (existing?.id) {
-    await adminClient.from('hub_message_reactions').delete().eq('id', existing.id);
+    const { count, error } = await callerClient.from('hub_message_reactions').delete({ count: 'exact' }).eq('id', existing.id);
+    if (error || count !== 1) return { success: false, code: 'FORBIDDEN', error: 'Unable to remove reaction.' };
     return { success: true, data: { added: false } };
   }
 
-  const { error: insErr } = await adminClient.from('hub_message_reactions').insert({
+  const { error: insErr } = await callerClient.from('hub_message_reactions').insert({
     message_id: messageId,
     channel_id: channelId,
     work_id: workId,
@@ -1074,7 +1005,8 @@ export async function interveneAsManagerAction(
   }
 
   const adminClient = getAdminClient();
-  const { data: existingNonce } = await adminClient
+  const callerClient = await createClient();
+  const { data: existingNonce } = await callerClient
     .from('hub_messages')
     .select('*')
     .eq('channel_id', channelId)
@@ -1086,20 +1018,18 @@ export async function interveneAsManagerAction(
     return { success: true, data: hydrateDbMessage(existingNonce as Record<string, unknown>) };
   }
 
-  await adminClient.from('hub_messages').insert({
-    channel_id: channelId,
-    work_id: workId,
-    sender_id: null,
-    sender_display_snapshot: 'Project Oversight',
-    sender_role_snapshot: 'system',
-    message_kind: 'system_event',
-    body: `${access.ctx.displayAlias} joined this monitored thread for quality oversight.`,
-    client_nonce: crypto.randomUUID(),
-  });
-
-  const { data: created, error: insErr } = await adminClient
-    .from('hub_messages')
-    .insert({
+  const { data: whitelist, error: whitelistError } = await adminClient
+    .from('hub_dlp_whitelist')
+    .select('pattern_value')
+    .eq('work_id', workId);
+  if (whitelistError) {
+    console.error('[HubMessaging] Failed to load DLP whitelist', { code: whitelistError.code });
+    return { success: false, code: 'INTERNAL_ERROR', error: 'Unable to check message compliance.' };
+  }
+  const dlp = scanHubTextForDlp(body, (whitelist ?? []).map((item) => String(item.pattern_value)));
+  const { data: created, error: insErr } = await adminClient.rpc('intervene_authorized_hub_thread', {
+    p_actor: actor.userId,
+    p_message: {
       channel_id: channelId,
       work_id: workId,
       sender_id: actor.userId,
@@ -1108,27 +1038,33 @@ export async function interveneAsManagerAction(
       message_kind: 'text',
       body: body.trim(),
       client_nonce: clientNonce,
-    })
-    .select('*')
-    .single();
+      dlp_flagged: dlp.flagged,
+      dlp_incident: dlp.flagged && dlp.incidentType ? {
+        incident_type: dlp.incidentType,
+        action_taken: 'flagged_only',
+        raw_excerpt: body.trim().slice(0, 1000),
+        matched_pattern: dlp.matchedPatterns[0]?.slice(0, 120) ?? null,
+      } : null,
+    },
+  });
 
   if (insErr || !created) {
+    if (insErr?.code === '23505') {
+      const { data: raceRow } = await callerClient
+        .from('hub_messages')
+        .select('*')
+        .eq('channel_id', channelId)
+        .eq('sender_id', actor.userId)
+        .eq('client_nonce', clientNonce)
+        .maybeSingle();
+      if (raceRow) return { success: true, data: hydrateDbMessage(raceRow as Record<string, unknown>) };
+    }
     return {
       success: false,
       code: 'INTERNAL_ERROR',
       error: insErr?.message || 'Failed to post manager intervention.',
     };
   }
-
-  await adminClient.from('hub_audit_logs').insert({
-    work_id: workId,
-    actor_id: actor.userId,
-    event_type: 'pm_dm_intervened',
-    target_type: 'channel',
-    target_id: channelId,
-    confidential_scope: 'standard',
-    metadata: { message_id: created.id },
-  });
 
   return { success: true, data: hydrateDbMessage(created as Record<string, unknown>) };
 }

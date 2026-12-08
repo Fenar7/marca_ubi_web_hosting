@@ -22,6 +22,7 @@ export interface UseHubRealtimeOptions {
   onChannelEvent: () => void;
   onProjectUpdated: () => void;
   onAccessRevoked: () => void;
+  onChannelAccessRevoked: (channelId: string) => void;
   onChannelReclassified: (channelId: string) => void;
 }
 
@@ -32,6 +33,7 @@ export function useHubRealtime({
   onChannelEvent,
   onProjectUpdated,
   onAccessRevoked,
+  onChannelAccessRevoked,
   onChannelReclassified,
 }: UseHubRealtimeOptions): void {
   const supabase = useMemo(() => createClient(), []);
@@ -39,6 +41,7 @@ export function useHubRealtime({
     onChannelEvent,
     onProjectUpdated,
     onAccessRevoked,
+    onChannelAccessRevoked,
     onChannelReclassified,
   });
 
@@ -47,6 +50,7 @@ export function useHubRealtime({
       onChannelEvent,
       onProjectUpdated,
       onAccessRevoked,
+      onChannelAccessRevoked,
       onChannelReclassified,
     };
   });
@@ -92,6 +96,7 @@ export function useHubRealtime({
   useEffect(() => {
     if (!activeChannelId) return;
 
+    let cancelled = false;
     const channelTopic = `hub:channel:${activeChannelId}`;
     const channel: RealtimeChannel = supabase
       .channel(channelTopic, { config: { private: true } })
@@ -104,9 +109,21 @@ export function useHubRealtime({
       .on('broadcast', { event: 'reaction_toggled' }, () => {
         callbacksRef.current.onChannelEvent();
       })
+      .on('broadcast', { event: 'hub_channel_changed' }, () => {
+        callbacksRef.current.onChannelEvent();
+      })
+      .on('broadcast', { event: 'channel_access_changed' }, () => {
+        void (async () => {
+          const { data, error } = await supabase.rpc('can_read_hub_channel', { p_channel_id: activeChannelId });
+          if (!cancelled && (error || data !== true)) {
+            callbacksRef.current.onChannelAccessRevoked(activeChannelId);
+          }
+        })();
+      })
       .subscribe();
 
     return () => {
+      cancelled = true;
       void supabase.removeChannel(channel);
     };
   }, [supabase, activeChannelId]);
