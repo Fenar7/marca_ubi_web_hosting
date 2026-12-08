@@ -30,10 +30,10 @@ The PR must remain OPEN for human review. No remote migration, deployment, merge
 ## Verification record
 
 - Focused ESLint passed for the changed application, action, and media-route files.
-- Server Action boundary gate passed: 22 modules audited, 106 valid actions, no boundary violations.
+- Server Action boundary gate passed: 22 modules audited, 107 valid actions, no boundary violations.
+- `npm run typecheck` passed; focused Client Hub message, realtime RLS, media-security, and pagination tests passed (17 tests).
 - Backend engineer’s isolated PostgreSQL smoke checks passed for atomic message/attachment writes, rollback, duplicate nonce behavior, DLP audit behavior, manager-intervention authorization and grants. These checks used a minimal schema plus a Realtime stub, not the complete project schema.
 - Independent UX review confirmed the revised portfolio/dossier hierarchy no longer follows the rejected four-card/progress-meter layout. It also verified the mobile stack rule and project-scoped channel permission gate in source.
-- `npm run typecheck` passed after fixing one discriminated-union narrowing issue found by that gate.
 - `npm run build` with Turbopack failed after worker memory exhaustion. A sequential isolated webpack build (`NEXT_DIST_DIR=.next-client-hub-build`, 1.5 GB Node heap) also failed at about 1.2 GB heap with `Next.js build worker exited with code: 134`. These are not passing build results. Re-run the production build on a machine with more free memory before approval.
 - Authenticated browser screenshots and end-to-end interaction checks remain outstanding because no browser automation session was available. Review desktop and 320px/375px/390px layouts, keyboard dialog behavior, project switching, channel creation, member revocation, and unauthorized-user behavior before calling the PR approval-ready.
 
