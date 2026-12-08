@@ -1738,3 +1738,66 @@
   .telemetryCell:nth-child(2n) { border-right: none; }
   .telemetryCell:nth-last-child(-n + 2) { border-bottom: none; }
 }
+
+/* Project command surface: keep progress legible without turning each milestone into a chart. */
+.topDetailBar {
+  padding: 24px 28px 0;
+  border: 1px solid #e4e4df;
+  border-radius: 12px;
+}
+.topDetailTitle { font-size: clamp(25px, 2.1vw, 34px); color: #111; }
+.projectSnapshot {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  @media (max-width: 960px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.snapshotItem {
+  min-height: 132px;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #e4e4df;
+  border-radius: 10px;
+  background: #fff;
+  padding: 20px;
+  strong { font-size: 30px; }
+  &:last-child { border-right: 1px solid #e4e4df; }
+}
+.commandGrid { gap: 16px; }
+.groupedCard { border: 1px solid #e4e4df; border-radius: 10px; }
+.groupedCardHeader { padding: 20px 22px 16px; }
+.groupedCardBody { padding: 18px 22px 22px; }
+.milestoneOverviewRow { gap: 10px; padding: 15px 0; }
+.milestoneOverviewTop { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.milestoneIndex { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #f3f3f0; color: #555550; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.milestoneIdentity { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+.milestoneIdentity .controlLabel { overflow-wrap: anywhere; }
+.milestoneRow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; padding: 16px 0; }
+.milestoneRow .statusPill { justify-self: end; }
+.milestoneProgressMeta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.milestoneState { color: #595952; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+.milestoneStateComplete { color: #007653; }
+.milestoneOverviewRow .progressTrack { align-self: flex-end; width: min(130px, 50%); height: 4px; }
+.deliverySummary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: center; padding: 24px; background: #f3f3f0; }
+.deliverySummary p { margin: 6px 0 0; color: #555550; font-size: 13px; }
+.deliveryEyebrow { color: #8a001a; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+.deliveryHeading { margin: 8px 0 0; font-size: 20px; color: #111; }
+.deliveryReading { display: flex; flex-direction: column; align-items: flex-end; color: #555550; font-size: 12px; }
+.deliveryReading strong { color: #111; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+.deliveryMeter { grid-column: 1 / -1; max-width: 480px; width: 100%; }
+@media (max-width: 600px) {
+  .topDetailBar { padding: 18px 16px 0; }
+  .projectSnapshot { gap: 8px; }
+  .snapshotItem { min-height: 112px; padding: 14px; }
+  .snapshotItem strong { font-size: 25px; }
+  .groupedCardHeader { padding: 16px; }
+  .groupedCardBody { padding: 16px; }
+  .milestoneOverviewTop { grid-template-columns: 30px minmax(0, 1fr); }
+  .milestoneIndex { width: 30px; height: 30px; }
+  .milestoneProgressMeta { grid-column: 2; align-items: flex-start; }
+  .milestoneRow { grid-template-columns: 30px minmax(0, 1fr); }
+  .milestoneRow .statusPill { grid-column: 2; justify-self: start; }
+  .deliverySummary { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .progressFill { transition: none; } }

@@ -1,17 +1,17 @@
 # Graph Report - marca_ubi_web_hosting  (2026-12-08)
 
 ## Corpus Check
-- 1238 files · ~1,281,063 words
+- 1238 files · ~1,281,197 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 267 file(s) not represented in the graph (top: .scss 203, .ttf 42, .otf 10)
 
 ## Summary
-- 10210 nodes · 18646 edges · 561 communities (520 shown, 41 thin omitted)
+- 10210 nodes · 18647 edges · 561 communities (520 shown, 41 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 1560 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `beae9e32`
+- Built from commit: `8a2746a9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -581,8 +581,8 @@
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 299 edges
 2. `next` - 229 edges
-3. `formatCrmCurrency()` - 101 edges
-4. `createClient()` - 100 edges
+3. `createClient()` - 101 edges
+4. `formatCrmCurrency()` - 101 edges
 5. `getAdminClient()` - 85 edges
 6. `isCrmWriteRole()` - 68 edges
 7. `isCrmReadRole()` - 62 edges
@@ -591,16 +591,16 @@
 10. `ClientHeader()` - 48 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `A. Sidebar & Top Header Global Notification Bell` --references--> `AdminWorkspaceLayout()`  [INFERRED]
-  docs/client_hub/ux_redesign_audit_and_plan.md → src/app/admin/(workspace)/layout.tsx
-- `5.3 Zod Input Schemas & Boundary Security` --references--> `dashboardSelect()`  [INFERRED]
-  docs/sales_funnel/analytics_and_leads_redesign/MASTER_REDESIGN_PLAN.md → src/app/admin/lib/dashboardContracts.ts
-- `5.2 Atomic Batch Mutation Server Actions` --references--> `dashboardCsvCell()`  [INFERRED]
-  docs/sales_funnel/analytics_and_leads_redesign/MASTER_REDESIGN_PLAN.md → src/app/admin/lib/dashboardContracts.ts
 - `3.2 Extended `OverviewRecord` Interface` --references--> `OverviewRecord`  [INFERRED]
   docs/crm_conyest_redesign/MARCA_UBI_AUTHENTIC_CRM_REMEDIATION_PLAN.md → src/app/admin/components/Dashboard/OverviewWorkspace.tsx
 - `Block 3: Anti-AI-Slop & Design Token Audit` --references--> `OverviewRecord`  [INFERRED]
   docs/sales_funnel/dashboard_redesign_2026_11/SENIOR_CTO_PR_122_AUDIT_REPORT.md → src/app/admin/components/Dashboard/OverviewWorkspace.tsx
+- `Finding F-10 (MINOR): Dead State Property `IntakeState.touched`` --references--> `IntakeState`  [INFERRED]
+  docs/chat_pod/cto_adversarial_audit_pr105.md → src/app/chat-pod/intake/useIntakeFlow.ts
+- `3. Data & platform changes` --references--> `SanityImageReference`  [INFERRED]
+  docs/blog_redesign/plan.md → src/sanity/types/blog.ts
+- `Agent 5 — The real intake contract in this codebase (internal) ⚠️ **plan-changing**` --references--> `ProjectFormData`  [INFERRED]
+  docs/chat_pod/02-research-findings.md → src/app/components/ProjectForm/types.ts
 
 ## Import Cycles
 - 4-file cycle: `src/app/admin/components/DossierDrawer/ClientDossierDrawer.tsx -> src/app/admin/components/modals/index.ts -> src/app/admin/components/modals/LeadDetailModal.tsx -> src/app/admin/components/DossierDrawer/index.ts -> src/app/admin/components/DossierDrawer/ClientDossierDrawer.tsx`
@@ -2688,7 +2688,7 @@ Cohesion: 0.06
 Nodes (63): Sprint 0: Security Baseline, Edge Partition Firewall & Positive Role Guards, Client Hub Sprint 0: Security Baseline, Edge Partition Firewall & Positive Role Guards, Executive Summary, Key Engineering Deliverables, Verification Evidence, Round 2 Forensic Audit Findings & Remediations, 1. Security & Server Actions Hardening, Root Cause 1: Fatal Unhandled Exception via `getAdminClient()` in `getPersonnelProfile` & `getPersonnelDeals` (+55 more)
 
 ## Knowledge Gaps
-- **18 isolated node(s):** `RFC-5322`, `RFC-5322`, `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp` (+13 more)
+- **18 isolated node(s):** `RFC-4180`, `RFC-5322`, `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp` (+13 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5216 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **41 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -2696,16 +2696,16 @@ Nodes (63): Sprint 0: Security Baseline, Edge Partition Firewall & Positive Role
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `StageTransitionModal`, `FunnelBucket`, `worksModels.ts`, `analytics/page.tsx`, `getAdminClient`, `AdminHeader`, `RevenueDynamicsCard`, `ClientHubShell.tsx`, `AnalyticsMasthead.tsx`, `chatpod-knowledge-coverage.test.ts`, `LeadPriority`, `content.ts`, `sendHubMessageAction`, `ClientHomeExperience.tsx`, `FunnelVisualizer.tsx`, `ClientDossierDrawer`, `LeadDossierWorkspaceClient.tsx`, `tasks/page.tsx`, `Dashboard/index.ts`, `PersonnelProfileWorkspaceClient.tsx`, `hub/layout.tsx`, `dashboard-server-assembly.test.ts`, `dossierUtils.ts`, `CountryPhoneInput`, `AddTeamMemberModal.tsx`, `workloadActions.ts`, `DossierDrawer/index.ts`, `context.ts`, `avatarActions.ts`, `HubMessageItem.tsx`, `HubProvisioningDrawer`, `TeamMemberRosterItem`, `AdminRootClientProvider`, `inquiries.ts`, `client-hub.ts`, `collect.ts`, `dependencies`, `leads/page.tsx`, `sanitizeScopedRedirectUrl`, `inquiryView.ts`, `AnalyticsWorkspaceClient.tsx`, `server.ts`, `WorksGalleryClient.tsx`, `ClientHeader`, `next`, `next`, `overlayScrollLock.ts`, `client-hub-schemas.ts`, `works.ts`, `createClient`, `team/page.tsx`, `CompanyProfileModal.tsx`, `AboutSection.tsx`, `formatCrmCurrency`, `CommercialDealsLedger.tsx`, `ChatPod.tsx`, `auth.ts`, `schedulerActions.ts`, `settings.ts`, `FilterActionBar`, `Architectural PRD & Remediation Plan: User Management Tab Redirection & Stacking Remediation`, `NavigationOverlay.tsx`, `[workId]/page.tsx`, `AdminAuthShell`, `client-hub-escalations.ts`, `blog/[slug]/page.tsx`, `chatpod-ingest-payload-parity.test.ts`, `FilterActionBar.tsx`, `reassignment.ts`, `admin/layout.tsx`, `package.json`, `HubWelcomeBanner.tsx`, `kpi/KpiRibbon.tsx`, `shouldUseMobileMotion`, `TeamWorkspaceClient.tsx`, `HubStatusSignOutButton.tsx`, `BatchStageModal.tsx`, `Pillar 2: Line Optimization & Dead Code Elimination (~4,500+ Lines)`, `client-hub.ts`, `LeadsWorkspaceClient.tsx`, `StatementCurtain`, `Chip`, `InquiryComposer.tsx`, `DealsWorkspaceClient.tsx`, `ConvertLeadToDealModal.tsx`, `lead-schemas.ts`, `CrmUserRole`, `AdminHeader`, `InitialLoader.tsx`?**
-  _High betweenness centrality (0.178) - this node is a cross-community bridge._
-- **Are the 6 inferred relationships involving `formatCrmCurrency()` (e.g. with `2. Invariants & Rules Preserved` and `2. Invariants & Guardrails`) actually correct?**
-  _`formatCrmCurrency()` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-5322`, `RFC-5322`, `FIGMA_PERSONAL_ACCESS_TOKEN` to the rest of the system?**
+  _High betweenness centrality (0.209) - this node is a cross-community bridge._
+- **What connects `RFC-4180`, `RFC-5322`, `FIGMA_PERSONAL_ACCESS_TOKEN` to the rest of the system?**
   _18 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `⚡ UI UX Pro Max — Design Intelligence & Reference Engine` be split into smaller, more focused modules?**
   _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
 - **Why does `next` connect `next` to `client-hub-escalations.ts`, `StageTransitionModal`, `FunnelBucket`, `react`, `worksModels.ts`, `analytics/page.tsx`, `getAdminClient`, `ClientHubShell.tsx`, `HubStatusSignOutButton.tsx`, `chatpod-knowledge-coverage.test.ts`, `formatCrmCurrency`, `LeadPriority`, `content.ts`, `ClientHomeExperience.tsx`, `FunnelVisualizer.tsx`, `tasks/page.tsx`, `CommercialDealsLedger.tsx`, `LeadDossierWorkspaceClient.tsx`, `Dashboard/index.ts`, `Pillar 2: Line Optimization & Dead Code Elimination (~4,500+ Lines)`, `PersonnelProfileWorkspaceClient.tsx`, `auth.ts`, `blog/[slug]/page.tsx`, `ChatPod.tsx`, `chatpod-ingest-payload-parity.test.ts`, `hub/layout.tsx`, `CountryPhoneInput`, `verify-sprint-2-1.ts`, `auth.ts`, `workloadActions.ts`, `client-hub.ts`, `avatarActions.ts`, `HubProvisioningDrawer`, `TeamMemberRosterItem`, `LeadsWorkspaceClient.tsx`, `inquiries.ts`, `client-hub.ts`, `schedulerActions.ts`, `reassignment.ts`, `settings.ts`, `collect.ts`, `Chip`, `InquiryComposer.tsx`, `dependencies`, `team.ts`, `DealsWorkspaceClient.tsx`, `leads/page.tsx`, `ingest/route.ts`, `sanitizeScopedRedirectUrl`, `inquiryView.ts`, `AnalyticsWorkspaceClient.tsx`, `server.ts`, `WorksGalleryClient.tsx`, `ClientHeader`, `admin/layout.tsx`, `package.json`, `Architectural PRD & Remediation Plan: User Management Tab Redirection & Stacking Remediation`, `NavigationOverlay.tsx`, `next`, `kpi/KpiRibbon.tsx`, `[workId]/page.tsx`, `CrmUserRole`, `overlayScrollLock.ts`, `client-hub-schemas.ts`, `AdminHeader`, `works.ts`, `shouldUseMobileMotion`, `createClient`, `TeamWorkspaceClient.tsx`, `team/page.tsx`, `CompanyProfileModal.tsx`, `AdminAuthShell`?**
-  _High betweenness centrality (0.146) - this node is a cross-community bridge._
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
 - **Should `StageTransitionModal` be split into smaller, more focused modules?**
   _Cohesion score 0.06558441558441558 - nodes in this community are weakly interconnected._
-- **Why does `CompanyProfileModal()` connect `CompanyProfileModal.tsx` to `StageTransitionModal`, `shouldUseMobileMotion`, `overlayScrollLock.ts`, `Marca Ubi — Enterprise Agency CRM & Sales Intelligence Platform`, `11. Comprehensive 10-Phase Production Engineering Delivery Blueprint`, `Marca Ubi — Enterprise Agency CRM & Sales Intelligence Platform`, `Sprint 5.2: Client Form Bindings (`/start-project` & Modal), Deduplication & Alerts`, `CountryPhoneInput`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **Why does `ClientHeader()` connect `ClientHeader` to `Master Implementation Plan: 3-Line Rounded Pill Hamburger Icon`, `1. Deep Technical Audit by Criteria`, `Full Engineering Context Register — 2026-10-30 14:19:25 IST`, `4. 5-Phase Implementation Strategy`, `WorksGalleryClient.tsx`, `1. Motion spec`, `Dedicated Works Showcase: 3D Stacking Card Scroll Experience PRD`, `content.ts`, `NavigationOverlay.tsx`, `next`, `ClientHomeExperience.tsx`, `blog/[slug]/page.tsx`, `Master PRD & UI/UX Design Architecture: Contact Page (`/contact`)`, `collect.ts`, `00 — Chat Pod Master Plan`, `Minimalist Clean Aesthetic & Clutter Eradication PRD`, `Pass 2 (Part D) — One Column, One Lock, and the Typed Message`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Should `FunnelBucket` be split into smaller, more focused modules?**
+  _Cohesion score 0.07474600870827286 - nodes in this community are weakly interconnected._

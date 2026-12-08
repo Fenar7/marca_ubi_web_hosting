@@ -230,7 +230,6 @@ export function ClientHubShell({
         {isSuperAdmin && <button type="button" className={styles.primaryAction} onClick={() => setWizardOpen(true)}><PlusIcon /> Provision hub</button>}
       </header>
       <section className={styles.snapshot} aria-label="Client Hub summary">
-        <div className={styles.snapshotIntro}><span>PORTFOLIO SNAPSHOT</span><strong>At a glance</strong><small>Across {projects.length} projects</small></div>
         <div className={styles.snapshotMetric}><span>Live portals</span><strong>{metrics.activeHubs}<small> / {projects.length}</small></strong><small>Client workspaces enabled</small></div>
         <div className={styles.snapshotMetric}><span>Client seats</span><strong>{metrics.clientSeats}</strong><small>{metrics.staffSeats} agency seats</small></div>
         <button type="button" className={styles.snapshotMetric} onClick={() => handleSelectTab('chat')}><span>Unread messages</span><strong>{metrics.unreadMessages}</strong><small>View conversations →</small></button>

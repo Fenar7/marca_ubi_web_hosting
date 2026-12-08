@@ -1025,11 +1025,6 @@ export function ClientHubDetailClient({
             {activeSection === 'overview' ? (
               <div className={styles.columnStack}>
                 <section className={styles.projectSnapshot} aria-label="Project summary">
-                  <div className={styles.snapshotIntro}>
-                    <span className={styles.snapshotEyebrow}>PROJECT AT A GLANCE</span>
-                    <strong>Delivery &amp; access</strong>
-                    <span>Current project status</span>
-                  </div>
                   <div className={styles.snapshotItem}>
                     <span>Client progress</span>
                     <strong>{clampedProgress}%</strong>
@@ -1180,16 +1175,23 @@ export function ClientHubDetailClient({
                           </div>
                         ) : (
                           <div className={styles.flatList}>
-                            {detail.project.milestones.map((ms) => {
+                            {detail.project.milestones.map((ms, index) => {
                               const msPct = computeMilestoneProgress(ms, detail.tasks);
                               const hasLinkedTasks = detail.tasks.some((task) => task.milestone_id === ms.id);
                               return (
                                 <div key={ms.id} className={styles.milestoneOverviewRow}>
                                   <div className={styles.milestoneOverviewTop}>
-                                    <span className={styles.controlLabel}>{ms.title}</span>
-                                    <span className={styles.channelTimestamp}>{msPct === null ? 'No task progress' : hasLinkedTasks ? `${msPct}% of linked tasks` : 'Completed'}</span>
+                                    <span className={styles.milestoneIndex} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                                    <div className={styles.milestoneIdentity}>
+                                      <span className={styles.controlLabel}>{ms.title}</span>
+                                      <span className={styles.controlHint}>{ms.due_date ? `Due ${ms.due_date}` : 'No due date'}</span>
+                                    </div>
+                                    <div className={styles.milestoneProgressMeta}>
+                                      <span className={`${styles.milestoneState} ${ms.status === 'completed' ? styles.milestoneStateComplete : ''}`}>{ms.status.replace('_', ' ')}</span>
+                                      <span className={styles.channelTimestamp}>{msPct === null ? 'No task progress' : hasLinkedTasks ? `${msPct}% of linked tasks` : 'Completed'}</span>
+                                    </div>
                                   </div>
-                                  {msPct !== null && <div
+                                  {msPct !== null && hasLinkedTasks && <div
                                     className={styles.progressTrack}
                                     role="progressbar"
                                     aria-valuenow={msPct}
@@ -1708,12 +1710,17 @@ export function ClientHubDetailClient({
             {activeSection === 'milestones' ? (
               <div className={styles.columnStack}>
                 <section className={styles.groupedCard}>
-                  <div className={styles.groupedCardHeader}>
-                    <h3 className={styles.cardTitle}>Client Delivery Progress</h3>
-                    <span className={styles.heroStatValue}>{clampedProgress}%</span>
-                  </div>
-                  <div className={styles.groupedCardBody}>
-                    <DiscreteProgressMeter percent={clampedProgress} />
+                  <div className={styles.deliverySummary}>
+                    <div>
+                      <span className={styles.deliveryEyebrow}>CLIENT DELIVERY</span>
+                      <h3 className={styles.deliveryHeading}>Progress at a glance</h3>
+                      <p>{completedMilestonesCount} of {detail.project.milestones.length} milestones complete</p>
+                    </div>
+                    <div className={styles.deliveryReading}>
+                      <strong>{clampedProgress}%</strong>
+                      <span>client progress</span>
+                    </div>
+                    <div className={styles.deliveryMeter}><DiscreteProgressMeter percent={clampedProgress} /></div>
                   </div>
                 </section>
 
@@ -1731,9 +1738,10 @@ export function ClientHubDetailClient({
                       </div>
                     ) : (
                       <div className={styles.milestoneList}>
-                        {detail.project.milestones.map((ms) => (
+                        {detail.project.milestones.map((ms, index) => (
                           <div key={ms.id} className={styles.milestoneRow}>
-                            <div className={styles.controlMeta}>
+                            <span className={styles.milestoneIndex} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                            <div className={styles.milestoneIdentity}>
                               <span className={styles.controlLabel}>{ms.title}</span>
                               <span className={styles.controlHint}>
                                 {ms.due_date ? `Due ${ms.due_date}` : 'No due date'}

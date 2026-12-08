@@ -92,8 +92,26 @@ async function resolveActiveHubActor(): Promise<ActiveHubActor> {
 async function resolveChannelAccess(
   workId: string,
   channelId: string,
-  actor: ActiveHubActor
+  actor: ActiveHubActor,
+  operation: 'read' | 'write' = 'read'
 ): Promise<{ ok: true; ctx: ChannelAccessContext } | { ok: false; error: HubActionResult<never> }> {
+  // Evaluate the same database policy as RLS under the caller's JWT before using
+  // the service-role client, which bypasses row-level security.
+  const callerClient = await createClient();
+  const { data: permitted, error: policyError } = await callerClient.rpc(
+    operation === 'write' ? 'can_write_hub_channel' : 'can_read_hub_channel',
+    { p_channel_id: channelId }
+  );
+  if (policyError || permitted !== true) {
+    if (policyError) {
+      console.error('[hub-messaging] Channel authorization check failed', { code: policyError.code });
+    }
+    return {
+      ok: false,
+      error: { success: false, code: 'FORBIDDEN', error: 'Channel access could not be verified.' },
+    };
+  }
+
   const adminClient = getAdminClient();
 
   const [projectRes, channelRes, memberRes] = await Promise.all([
@@ -297,7 +315,7 @@ export async function sendHubMessageAction(
     driveUrls,
   } = parsed.data;
 
-  const access = await resolveChannelAccess(workId, channelId, actor);
+  const access = await resolveChannelAccess(workId, channelId, actor, 'write');
   if (!access.ok) {
     return access.error;
   }
@@ -561,7 +579,7 @@ export async function editOrSoftDeleteHubMessageAction(
   }
 
   const { workId, channelId, messageId, action, body } = parsed.data;
-  const access = await resolveChannelAccess(workId, channelId, actor);
+  const access = await resolveChannelAccess(workId, channelId, actor, 'write');
   if (!access.ok) {
     return access.error;
   }
@@ -666,7 +684,7 @@ export async function toggleReactionAction(
   }
 
   const { workId, channelId, messageId, emoji } = parsed.data;
-  const access = await resolveChannelAccess(workId, channelId, actor);
+  const access = await resolveChannelAccess(workId, channelId, actor, 'write');
   if (!access.ok) {
     return access.error;
   }
@@ -1034,7 +1052,7 @@ export async function interveneAsManagerAction(
   }
 
   const { workId, channelId, body, clientNonce } = parsed.data;
-  const access = await resolveChannelAccess(workId, channelId, actor);
+  const access = await resolveChannelAccess(workId, channelId, actor, 'write');
   if (!access.ok) {
     return access.error;
   }

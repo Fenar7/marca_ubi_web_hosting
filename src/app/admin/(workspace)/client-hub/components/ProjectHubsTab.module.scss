@@ -57,3 +57,43 @@
 @media (max-width: 1024px) { .tableHead, .row { grid-template-columns: minmax(190px, 1.7fr) minmax(85px, .8fr) minmax(95px, .8fr) minmax(105px, .9fr) 120px; } }
 @media (max-width: 760px) { .directoryHeading { padding: 20px 16px 16px; }.toolbar { padding: 0 16px 12px; }.resultCount { padding-inline: 16px; }.tableHead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }.row { grid-template-columns: 1fr auto; gap: 12px; padding: 16px; }.identity { grid-column: 1 / -1; }.delivery, .access { grid-row: 2; }.progressCell { grid-column: 1 / -1; }.actions { grid-column: 1 / -1; justify-content: flex-start; border-top: 1px solid #efefec; }.row > :nth-child(5) { display: grid; grid-column: 1 / -1; }.cards { grid-template-columns: 1fr; padding: 10px 16px 16px; } }
 @media (max-width: 390px) { .directoryHeading { align-items: flex-start; flex-direction: column; }.filters { gap: 0; }.filters button { padding-inline: 8px; } }
+
+/* Directory rows keep identity prominent while making status and actions scannable. */
+.directoryHeading { padding: 26px 28px 18px; align-items: center; }
+.directoryHeading h2 { font-size: 22px; font-weight: 600; }
+.directoryHeading p { font-size: 13px; }
+.eyebrow { margin-bottom: 7px !important; }
+.viewSwitch { border: 1px solid #e3e3de; }
+.viewSwitch button { min-height: 40px; }
+.toolbar { padding: 0 28px 20px; gap: 20px; }
+.search { flex-basis: 290px; min-height: 44px; background: #f7f7f5; border-color: #e8e8e3; }
+.search svg { flex: none; }
+.filters { gap: 5px; }
+.filters button { min-height: 44px; padding-inline: 12px; }
+.resultCount { padding: 15px 28px 8px; }
+.tableHead, .row { padding-inline: 28px; }
+.tableHead { min-height: 42px; background: #f8f8f6; border-block: 1px solid #ededeb; letter-spacing: .06em; }
+.row { min-height: 82px; border-top: 0; border-bottom: 1px solid #efefec; }
+.row:last-child { border-bottom: 0; }
+.projectMark { flex-basis: 40px; height: 40px; border-radius: 9px; background: #f2eeeb; color: #8c001d; font-size: 15px; }
+.projectName { font-size: 14px; }
+.projectMeta { font-size: 12px; }
+.accessStatus { width: fit-content; padding: 4px 8px; border-radius: 20px; background: #f2f2ef; }
+.accessLive { background: #e9f7ef; }
+.progressTrack { max-width: 100px; height: 6px; }
+.actions a:first-child { padding: 0 10px; border: 1px solid #e5dedc; border-radius: 6px; }
+.actions a:first-child:hover { background: #fbf0f2; text-decoration: none; }
+.cards { padding: 14px 28px 28px; gap: 16px; }
+.card { padding: 22px; border-radius: 10px; background: #fcfcfb; }
+.card h3 { min-height: 42px; font-size: 17px; }
+.cardProgress { padding-top: 17px; border-top: 1px solid #e8e8e3; }
+.cardActions { margin-top: 20px; }
+@media (max-width: 760px) {
+  .directoryHeading { padding: 22px 16px 16px; }
+  .toolbar { padding: 0 16px 14px; }
+  .filters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+  .filters button { flex: none; }
+  .resultCount { padding-inline: 16px; }
+  .row { padding: 16px; }
+  .cards { padding: 12px 16px 18px; }
+}
