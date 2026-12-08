@@ -3648,9 +3648,9 @@
     "semantic_hash": ""
   },
   "docs/context/context.md": {
-    "mtime": 1796734525.3604238,
-    "seen": 1796734582.7064886,
-    "ast_hash": "675ec4ca6568f4c25ecf393e302a3271",
+    "mtime": 1796734833.2171965,
+    "seen": 1796734883.4769049,
+    "ast_hash": "2b53267f422317cacf1932e74c0dfc9a",
     "semantic_hash": ""
   },
   "docs/dedicated_works_scroll_experience/PRD.md": {
@@ -8394,9 +8394,15 @@
     "semantic_hash": ""
   },
   "docs/client_hub/2026-12-08_18-20_client-hub-redesign-and-chat-management-delivery.md": {
-    "mtime": 1796734514.559703,
-    "seen": 1796734582.6797385,
-    "ast_hash": "5f4a244ff26aeab9e983617c77d644e2",
+    "mtime": 1796734820.1842177,
+    "seen": 1796734883.4769049,
+    "ast_hash": "0d5d1ec64a593ed274028dc1b6252b53",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261208000001_hub_private_channel_management.sql": {
+    "mtime": 1796734211.833468,
+    "seen": 1796734883.4764056,
+    "ast_hash": "fde96b51ac158d0f144bddf842aed379",
     "semantic_hash": ""
   },
   "package-lock.json": {
