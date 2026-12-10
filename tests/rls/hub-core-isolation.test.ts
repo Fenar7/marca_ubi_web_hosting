@@ -350,17 +350,55 @@ describe('Client Hub Sprint 1: PostgreSQL RLS & Trigger Isolation Matrix', () =>
     );
     const empInternal = await queryAs(ids.employee, `SELECT count(*)::int AS cnt FROM public.hub_channels WHERE id = $1;`, [internalChannelAId]);
     assert.equal(empInternal.rows[0].cnt, 0);
-    const delDenyRes = await queryAs(
-      ids.employee,
-      `DELETE FROM public.hub_channel_members WHERE channel_id = $1 AND user_id = $2;`,
-      [internalChannelAId, ids.employee]
+    await assert.rejects(
+      () => queryAs(ids.employee, 'DELETE FROM public.hub_channel_members WHERE channel_id = $1 AND user_id = $2', [internalChannelAId, ids.employee]),
+      { code: '42501' },
     );
-    assert.equal(delDenyRes.rowCount, 0, 'RLS must prevent non-manager member from deleting their own deny override');
 
     // 6. Downgrading staff user's profile.role -> viewer immediately cuts off Hub channel access
     await client.query(`UPDATE public.profiles SET role = 'viewer' WHERE id = $1;`, [ids.employee]);
     const downgradedRead = await queryAs(ids.employee, `SELECT count(*)::int AS cnt FROM public.hub_channels WHERE id = $1;`, [generalChannelAId]);
     assert.equal(downgradedRead.rows[0].cnt, 0, 'Downgraded viewer must immediately lose Hub channel access despite active work_members row');
+  });
+
+  it('serializes membership edits, filters private unread activity and keeps read cursors independent of grants', async () => {
+    const create = 'SELECT public.manage_hub_channel($1, NULL, $2, NULL, $3, $4, NULL) AS id';
+    const save = 'SELECT public.manage_hub_channel($1, $2, NULL, NULL, NULL, $3, $4)';
+    const directory = 'SELECT public.hub_channel_member_directory($1, $2) AS snapshot';
+    const mark = 'SELECT public.mark_hub_channel_read($1, $2)';
+    const portfolio = 'SELECT unread_count FROM public.get_hub_portfolio_unread_counts(ARRAY[$1::uuid])';
+    const notifications = 'SELECT unread_client_messages FROM public.get_admin_hub_notification_counts($1)';
+
+    const created = await queryAs(ids.admin, create, [workAId, 'Delivery planning', 'private', [ids.clientPrimary]]);
+    const channelId: string = created.rows[0].id;
+    const managerBefore = await queryAs(ids.manager, portfolio, [workAId]);
+    const notificationsBefore = await queryAs(ids.manager, notifications, [ids.manager]);
+    assert.equal((await queryAs(ids.manager, directory, [workAId, channelId])).rows[0].snapshot, null);
+    assert.equal((await queryAs(ids.unassignedManager, portfolio, [workAId])).rowCount, 0);
+    await assert.rejects(() => queryAs(ids.manager, save, [workAId, channelId, [ids.manager], 1]), { code: '42501' });
+    await client.query(
+      'INSERT INTO public.hub_messages (channel_id,work_id,sender_id,sender_display_snapshot,sender_role_snapshot,body,client_nonce) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+      [channelId, workAId, ids.clientPrimary, 'Client', 'client_primary', 'Review delivery', randomUUID()],
+    );
+    assert.equal((await queryAs(ids.manager, portfolio, [workAId])).rows[0].unread_count, managerBefore.rows[0].unread_count);
+    assert.equal((await queryAs(ids.manager, notifications, [ids.manager])).rows[0].unread_client_messages, notificationsBefore.rows[0].unread_client_messages);
+
+    await queryAs(ids.admin, save, [workAId, channelId, [ids.manager, ids.clientPrimary], 1]);
+    const { snapshot } = (await queryAs(ids.manager, directory, [workAId, channelId])).rows[0];
+    assert.equal(snapshot.revision, 2);
+    // Both editors observed revision 2. The manager cannot restore the removed member using that snapshot.
+    await queryAs(ids.admin, save, [workAId, channelId, [ids.manager], snapshot.revision]);
+    await assert.rejects(() => queryAs(ids.manager, save, [workAId, channelId, [ids.clientPrimary, ids.manager], snapshot.revision]), { code: '40001' });
+    await assert.rejects(() => queryAs(ids.clientPrimary, mark, [workAId, channelId]), { code: '42501' });
+    const audit = await client.query('SELECT metadata FROM public.hub_audit_logs WHERE target_id = $1 AND event_type = $2 ORDER BY created_at DESC LIMIT 1', [channelId, 'member_updated']);
+    assert.equal(audit.rows[0].metadata.previous_revision, 2);
+    assert.equal(audit.rows[0].metadata.revision, 3);
+    assert.equal((await client.query('SELECT 1 FROM public.hub_channel_members WHERE channel_id = $1 AND user_id = $2', [channelId, ids.clientPrimary])).rowCount, 0);
+
+    await queryAs(ids.admin, mark, [workAId, financialsChannelAId]);
+    assert.equal((await client.query('SELECT 1 FROM public.hub_channel_read_cursors WHERE channel_id = $1 AND user_id = $2', [financialsChannelAId, ids.admin])).rowCount, 1);
+    assert.equal((await client.query('SELECT 1 FROM public.hub_channel_members WHERE channel_id = $1 AND user_id = $2', [financialsChannelAId, ids.admin])).rowCount, 0);
+    await assert.rejects(() => queryAs(ids.manager, mark, [workAId, financialsChannelAId]), { code: '42501' });
   });
 
   it('EC #24 / #30 / Directory: isolates manager_complaint from Manager, strips PII in directory, and enforces 800 MiB quota lock', async () => {
@@ -593,7 +631,7 @@ describe('Client Hub Sprint 1: PostgreSQL RLS & Trigger Isolation Matrix', () =>
       (err: { code?: string }) => err.code === '42501'
     );
 
-    // 5. MEDIUM-4: Client Primary can update last_read_at / muted on #financials without triggering enrollment error
+    // 5. MEDIUM-4: Clients may update their mute preference, while read position is stored separately from grants.
     await client.query(
       `INSERT INTO public.hub_channel_members (channel_id, work_id, user_id, access_mode)
        VALUES ($1, $2, $3, 'allow') ON CONFLICT (channel_id, user_id) DO NOTHING;`,
@@ -601,7 +639,7 @@ describe('Client Hub Sprint 1: PostgreSQL RLS & Trigger Isolation Matrix', () =>
     );
     const finReceipt = await queryAs(
       ids.clientPrimary,
-      `UPDATE public.hub_channel_members SET muted = true, last_read_at = now() WHERE channel_id = $1 AND user_id = $2;`,
+      `UPDATE public.hub_channel_members SET muted = true WHERE channel_id = $1 AND user_id = $2;`,
       [financialsChannelAId, ids.clientPrimary]
     );
     assert.equal(finReceipt.rowCount, 1);

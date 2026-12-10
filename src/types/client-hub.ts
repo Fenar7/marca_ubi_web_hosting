@@ -224,6 +224,7 @@ export interface HubChannelItem {
   name: string;
   description: string | null;
   channel_type: HubChannelType;
+  is_private?: boolean;
   discipline_tag: HubDisciplineTag | null;
   dm_participant_a?: string | null;
   dm_participant_b?: string | null;

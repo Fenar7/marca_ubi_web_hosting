@@ -29,7 +29,7 @@ export function isTabAuthorized(
     return user.role === "admin" || user.role === "sales_manager";
   }
   if (user.role === "admin") return true;
-  if (Array.isArray(user.allowed_tabs) && user.allowed_tabs.length > 0)
+  if (Array.isArray(user.allowed_tabs))
     return user.allowed_tabs.includes(tabKey);
   return Boolean(ROLE_DEFAULT_TABS[user.role]?.[tabKey]);
 }

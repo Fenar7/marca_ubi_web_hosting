@@ -2,7 +2,7 @@
  * @file page.tsx
  * @description Unified 5-tab `/admin/client-hub` Control Center Server Page (`force-dynamic`).
  *              Enforces `isCrmWriteRole` + `admin` / `sales_manager` access boundaries and
- *              hydrates Control Center datasets + initial Audit Timeline in parallel inside `<Suspense>`.
+ *              hydrates Control Center datasets and the selected project's audit timeline inside `<Suspense>`.
  * @module app/admin/(workspace)/client-hub/page
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -17,7 +17,7 @@ import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import type { HubAuditLogEntry } from '@/types/client-hub';
 import { ClientHubShell, type ClientHubTabId } from './ClientHubShell';
 import ClientHubLoading from './loading';
-import styles from './ClientHub.module.scss';
+import { HubRecovery } from './components/HubRecovery';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,30 +65,22 @@ async function ClientHubDataLoader({
 }): Promise<React.ReactElement> {
   const validWorkId = UUID_REGEX.test(requestedWorkId) ? requestedWorkId : '';
 
-  const [tabRes, auditRes] = await Promise.all([
-    loadControlCenterTabDataAction(),
-    getHubAuditTimelineAction({
-      workId: validWorkId || undefined,
-      limit: 50,
-      offset: 0,
-    }),
-  ]);
+  const tabRes = await loadControlCenterTabDataAction();
 
   if (!tabRes.success || !tabRes.data) {
-    return (
-      <div className={styles.workspace}>
-        <div className={styles.errorBox} role="alert">
-          <strong>Failed to load Client Hub Control Center data.</strong>
-          <span>{tabRes.error ?? 'Unexpected server error.'}</span>
-        </div>
-      </div>
-    );
+    return <HubRecovery />;
   }
 
   const { projects, escalations, incidents, whitelist, assignees } = tabRes.data;
-  const effectiveWorkId = validWorkId || projects[0]?.work_id || '';
+  const effectiveWorkId = projects.some((project) => project.work_id === validWorkId)
+    ? validWorkId
+    : projects[0]?.work_id || '';
+  // The initial audit page must use the same project shown in the audit selector.
+  const auditRes = effectiveWorkId
+    ? await getHubAuditTimelineAction({ workId: effectiveWorkId, limit: 50, offset: 0 })
+    : null;
   const initialAuditEntries: HubAuditLogEntry[] =
-    auditRes.success && auditRes.data ? auditRes.data : [];
+    auditRes?.success && auditRes.data ? auditRes.data : [];
 
   const renderedAtMs = Date.parse(new Date().toISOString());
 
@@ -106,6 +98,7 @@ async function ClientHubDataLoader({
       whitelist={whitelist}
       assignees={assignees}
       initialAuditEntries={initialAuditEntries}
+      initialAuditError={auditRes && !auditRes.success ? 'Unable to load the audit trail.' : null}
     />
   );
 }

@@ -150,6 +150,14 @@ export function SlaEscalationsTab({
 
   return (
     <div className={styles.container}>
+      <header className={styles.deskHeader}>
+        <div className={styles.titleBlock}><p className={styles.eyebrow}>SERVICE LEVEL REVIEW</p><h2 className={styles.deskTitle}>Escalations</h2><p className={styles.deskSubtitle}>Review deadlines, assign owners and record resolutions.</p></div>
+        <div className={styles.deskMetrics} aria-label="Escalation summary">
+          <div className={styles.deskCount}><strong>{escalations.filter((item) => item.status !== 'resolved').length}</strong><span>Open</span></div>
+          <div className={styles.deskCount}><strong>{escalations.filter((item) => item.status === 'resolved').length}</strong><span>Resolved</span></div>
+          <div className={styles.deskCount}><strong>{escalations.length}</strong><span>Total in view</span></div>
+        </div>
+      </header>
       <div className={styles.toolbar}>
         {isSuperAdmin ? (
           <div className={styles.scopePills} role="group" aria-label="Escalation scope filter">
@@ -158,6 +166,7 @@ export function SlaEscalationsTab({
               className={`${styles.pillBtn} ${
                 scopeFilter === 'all' ? styles.pillBtnActive : ''
               }`}
+              aria-pressed={scopeFilter === 'all'}
               onClick={() => setScopeFilter('all')}
             >
               All Scopes ({escalations.length})
@@ -167,6 +176,7 @@ export function SlaEscalationsTab({
               className={`${styles.pillBtn} ${
                 scopeFilter === 'super_admin_only' ? styles.pillBtnConfidentialActive : ''
               }`}
+              aria-pressed={scopeFilter === 'super_admin_only'}
               onClick={() => setScopeFilter('super_admin_only')}
             >
               Confidential Executive Only (
@@ -177,6 +187,7 @@ export function SlaEscalationsTab({
               className={`${styles.pillBtn} ${
                 scopeFilter === 'manager_and_admin' ? styles.pillBtnActive : ''
               }`}
+              aria-pressed={scopeFilter === 'manager_and_admin'}
               onClick={() => setScopeFilter('manager_and_admin')}
             >
               Standard Project SLA (
@@ -219,7 +230,8 @@ export function SlaEscalationsTab({
 
         {filteredEscalations.length === 0 ? (
           <div className={styles.emptyState}>
-            All clear. No SLA escalations match the active filter.
+            <strong>No escalations in this view</strong>
+            <p>There are no records for the selected scope. New SLA events will appear here when they are recorded.</p>
           </div>
         ) : (
           filteredEscalations.map((esc) => {
@@ -277,6 +289,8 @@ export function SlaEscalationsTab({
                 <h3 className={styles.subject}>{esc.subject}</h3>
                 <p className={styles.description}>{esc.description}</p>
 
+                <details className={styles.recordActions}>
+                  <summary className={styles.recordSummary}>Manage escalation</summary>
                 <div className={styles.controlsRow}>
                   <select
                     aria-label={`Assign ${esc.escalation_code}`}
@@ -342,6 +356,7 @@ export function SlaEscalationsTab({
                     Jump to Chat
                   </button>
                 </div>
+                </details>
               </article>
             );
           })

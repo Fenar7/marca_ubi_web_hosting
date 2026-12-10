@@ -40,7 +40,12 @@ export interface HubMessageFeedProps {
   onRefreshChannel: () => void;
 }
 
-export function HubMessageFeed({
+/** Unmount drafts, quotations and previews when either the actor or conversation changes. */
+export function HubMessageFeed(props: HubMessageFeedProps): React.ReactElement {
+  return <ChannelMessageFeed key={`${props.workId}:${props.channel.id}:${props.currentUserId}`} {...props} />;
+}
+
+function ChannelMessageFeed({
   workId,
   channel,
   messages,
@@ -65,6 +70,12 @@ export function HubMessageFeed({
   const [isPending, startTransition] = useTransition();
   const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
 
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
   const isDriveInputVisible = showDriveInput || driveUrl.trim().length > 0;
 
   useEffect(() => {
@@ -79,12 +90,24 @@ export function HubMessageFeed({
     messageById.set(m.id, m);
   }
 
+  /** Transport failures keep the active draft available for a retry. */
+  function runFeedAction(action: () => Promise<void>): void {
+    startTransition(async () => {
+      try {
+        await action();
+      } catch (error) {
+        console.error('[hub-feed] Request failed', error instanceof Error ? error.name : 'UnknownError');
+        if (mounted.current) setErrorMsg('The chat request failed. Please try again.');
+      }
+    });
+  }
+
   function handleLoadOlder(): void {
     const oldest = messages[0];
     if (!oldest) return;
     setErrorMsg(null);
 
-    startTransition(async () => {
+    runFeedAction(async () => {
       const res = await loadHubChannelFeedAction({
         workId,
         channelId: channel.id,
@@ -92,6 +115,7 @@ export function HubMessageFeed({
         beforeId: oldest.id,
         limit: 50,
       });
+      if (!mounted.current) return;
       if (!res.success || !res.data) {
         setErrorMsg(res.error ?? 'Failed to load earlier messages.');
         return;
@@ -112,7 +136,7 @@ export function HubMessageFeed({
     const clientNonce = crypto.randomUUID();
     const kind = trimmedDrive ? 'drive_share' : 'text';
 
-    startTransition(async () => {
+    runFeedAction(async () => {
       const res = await sendHubMessageAction({
         workId,
         channelId: channel.id,
@@ -123,6 +147,7 @@ export function HubMessageFeed({
         driveUrls: trimmedDrive ? [trimmedDrive] : undefined,
       });
 
+      if (!mounted.current) return;
       if (!res.success) {
         setErrorMsg(res.error ?? 'Failed to send message.');
         return;
@@ -149,13 +174,14 @@ export function HubMessageFeed({
     }
     setErrorMsg(null);
 
-    startTransition(async () => {
+    runFeedAction(async () => {
       const res = await interveneAsManagerAction({
         workId,
         channelId: channel.id,
         body: trimmedBody,
         clientNonce: crypto.randomUUID(),
       });
+      if (!mounted.current) return;
       if (!res.success) {
         setErrorMsg(res.error ?? 'Failed to post intervention.');
         return;

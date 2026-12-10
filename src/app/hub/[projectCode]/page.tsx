@@ -120,6 +120,7 @@ export default async function HubProjectPage({
       dm_participant_a: typeof c.dm_participant_a === 'string' ? c.dm_participant_a : null,
       dm_participant_b: typeof c.dm_participant_b === 'string' ? c.dm_participant_b : null,
       is_archived: Boolean(c.is_archived),
+      is_private: Boolean(c.is_private),
       unread_count: unreadByChannel.get(channelId) ?? 0,
       last_message_at: typeof c.last_message_at === 'string' ? c.last_message_at : null,
     };

@@ -12,14 +12,57 @@
  */
 
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
-const { spawn } = require("node:child_process");
+const { execFileSync, spawn } = require("node:child_process");
 const {
   cleanDevCache,
   probeListeningPidsOnPort,
 } = require("./clean-dev-cache");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
+const LOW_FREE_MEMORY_BYTES = 1024 * 1024 * 1024;
+
+/** Resolve the branch without requiring Git to be installed or a worktree to be attached. */
+function resolveGitRevision(rootDir, runGit = execFileSync) {
+  const run = (args) => String(runGit("git", ["-C", rootDir, ...args], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+    timeout: 1500,
+    windowsHide: true,
+  })).trim();
+
+  try {
+    const branch = run(["symbolic-ref", "--quiet", "--short", "HEAD"]);
+    if (branch) return branch.replace(/[\r\n\x00-\x1f\x7f]/g, "?");
+  } catch {
+    // A detached HEAD and an unavailable Git binary both need a safe fallback.
+  }
+  try {
+    const revision = run(["rev-parse", "--short", "HEAD"]);
+    return /^[0-9a-f]{4,64}$/i.test(revision) ? `detached ${revision}` : "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}
+
+/** Report physical memory as a diagnostic only; a low value does not establish a 404 cause. */
+function buildStartupDiagnostics({ rootDir, port, distRel, revision, freeBytes, totalBytes }) {
+  const gib = (bytes) => (bytes / (1024 ** 3)).toFixed(1);
+  const memoryValid = Number.isFinite(freeBytes) && freeBytes >= 0 &&
+    Number.isFinite(totalBytes) && totalBytes > 0 && freeBytes <= totalBytes;
+  return {
+    lines: [
+      `[Dev Launcher] Workspace: ${rootDir}`,
+      `[Dev Launcher] Revision: ${revision}`,
+      `[Dev Launcher] Port: ${port}; build directory: ${distRel}`,
+      memoryValid
+        ? `[Dev Launcher] Available physical memory: ${gib(freeBytes)} GiB of ${gib(totalBytes)} GiB`
+        : "[Dev Launcher] Available physical memory: unavailable",
+    ],
+    lowMemory: memoryValid && freeBytes < LOW_FREE_MEMORY_BYTES,
+  };
+}
 
 /**
  * Validates and normalizes `NEXT_DIST_DIR` before touching any lock or cache path.
@@ -140,6 +183,19 @@ function main() {
     process.exit(1);
   }
 
+  const diagnostics = buildStartupDiagnostics({
+    rootDir: ROOT_DIR,
+    port: portInfo.port,
+    distRel: distInfo.distRel,
+    revision: resolveGitRevision(ROOT_DIR),
+    freeBytes: os.freemem(),
+    totalBytes: os.totalmem(),
+  });
+  for (const line of diagnostics.lines) console.log(line);
+  if (diagnostics.lowMemory) {
+    console.warn("[Dev Launcher] Less than 1 GiB of physical memory is available; compilation may fail under memory pressure.");
+  }
+
   const probe = probeListeningPidsOnPort(portInfo.port);
   if (probe.pids.length > 0) {
     console.error(
@@ -193,6 +249,11 @@ function main() {
     env: process.env,
   });
 
+  child.once("error", (err) => {
+    console.error(`[Dev Launcher] Failed to start Next.js: ${err.message}`);
+    process.exitCode = 1;
+  });
+
   for (const sig of ["SIGINT", "SIGTERM"]) {
     process.on(sig, () => {
       if (!child.killed) {
@@ -218,4 +279,6 @@ module.exports = {
   resolveValidatedDistDir,
   resolveDevPort,
   buildNextDevArgs,
+  buildStartupDiagnostics,
+  resolveGitRevision,
 };

@@ -89,7 +89,7 @@ export function dashboardTab(
 ): boolean {
   if (!isCrmReadRole(role)) return false;
   if (role === "admin") return true;
-  if (Array.isArray(allowedTabs) && allowedTabs.length > 0)
+  if (Array.isArray(allowedTabs))
     return allowedTabs.includes(key);
   return ROLE_DEFAULT_TABS[role]?.[key] === true;
 }

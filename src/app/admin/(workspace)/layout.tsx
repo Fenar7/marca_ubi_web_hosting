@@ -21,6 +21,7 @@ import { AdminWorkspaceShell } from "@/app/admin/components/layout/AdminWorkspac
 import { isTabAuthorized } from "@/app/admin/components/layout/navigationConfig";
 import { getUtcDayWindow } from "@/app/admin/lib/followUpQueue";
 import { getAdminHubNotificationsSummaryAction } from "@/app/actions/admin-notifications";
+import overviewStyles from "@/app/admin/components/Dashboard/OverviewWorkspace.module.scss";
 
 /**
  * Guarantees dynamic request-time rendering and zero stale cache across all authenticated CRM routes.
@@ -45,22 +46,37 @@ export default async function AdminWorkspaceLayout({
 }: {
   children: React.ReactNode;
 }): Promise<React.ReactElement> {
-  const { supabase, user, profile } = await getCachedCallerProfile();
+  const { supabase, user, profile, error: profileError } = await getCachedCallerProfile();
 
   if (!user) {
     redirect("/admin/login?next=%2Fadmin");
   }
 
-  if (profile?.status === "suspended") {
+  // Access is based on the current database profile, not potentially stale token metadata.
+  if (profileError || !profile) {
+    console.error("[workspace] Caller profile unavailable", {
+      reason: profileError ? "query_failed" : "missing_profile",
+      code: profileError?.code,
+    });
+    return (
+      <main className={overviewStyles.overview} role="alert">
+        <div className={overviewStyles.quietState}>
+          <h1>Workspace temporarily unavailable</h1>
+          <p>We couldn&apos;t verify your account. Please try again.</p>
+          <form action="/admin" method="get">
+            <button className={overviewStyles.secondaryButton} type="submit">Try again</button>
+          </form>
+        </div>
+      </main>
+    );
+  }
+
+  if (profile.status !== "active") {
     redirect("/admin/login?error=account_suspended");
   }
 
-  const resolvedRawRole: string | undefined =
-    (profile?.role as string | undefined) ||
-    (user.app_metadata?.role as string | undefined);
-  const resolvedDomain: string | undefined =
-    profile?.account_domain ||
-    (user.app_metadata?.account_domain as string | undefined);
+  const resolvedRawRole: string | undefined = profile.role;
+  const resolvedDomain: string | undefined = profile.account_domain;
 
   if (resolvedDomain === "client_hub" || isClientRole(resolvedRawRole)) {
     redirect("/hub");

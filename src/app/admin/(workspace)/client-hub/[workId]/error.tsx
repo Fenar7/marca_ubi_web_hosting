@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import Link from 'next/link';
-import styles from './ClientHubDetail.module.scss';
+import { HubRecovery } from '../components/HubRecovery';
 
 export default function ClientHubDetailError({
   error,
@@ -17,23 +16,5 @@ export default function ClientHubDetailError({
     });
   }, [error]);
 
-  return (
-    <div className={styles.pageShell}>
-      <section className={styles.surfaceCard} role="alert">
-        <h1 className={styles.heroTitle}>Unable to load Project Client Hub</h1>
-        <p className={styles.cardDesc}>
-          An unexpected error occurred while loading this project console.
-          {error.digest ? ` Reference: ${error.digest}` : ''}
-        </p>
-        <div className={styles.actionCluster}>
-          <button type="button" className={styles.primaryBtn} onClick={reset}>
-            Try again
-          </button>
-          <Link href="/admin/client-hub" className={styles.secondaryLink}>
-            Back to Client Hubs
-          </Link>
-        </div>
-      </section>
-    </div>
-  );
+  return <HubRecovery project reset={reset} digest={error.digest} />;
 }
