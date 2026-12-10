@@ -38,6 +38,7 @@ import type {
 import type { ClientWorkDeliveryStage, ClientWorkHealthStatus, ClientWorkMilestone } from '@/types/crm';
 import '@/app/hub/styles/hub-tokens.scss';
 import styles from './ClientHubDetail.module.scss';
+import brief from './ProjectBrief.module.scss';
 
 export type ClientHubDetailSection =
   | 'overview'
@@ -245,6 +246,17 @@ function formatStageLabel(stage: ClientWorkDeliveryStage): string {
     .split('_')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
+}
+
+function formatMilestoneStatus(status: ClientWorkMilestone['status']): string {
+  switch (status) {
+    case 'in_progress':
+      return 'In progress';
+    case 'completed':
+      return 'Completed';
+    case 'pending':
+      return 'Pending';
+  }
 }
 
 function formatTaskStatusLabel(status: WorkTaskStatus): string {
@@ -795,11 +807,7 @@ export function ClientHubDetailClient({
           <header className={`${styles.topDetailBar} ${styles.dossierHeader}`}>
             <div className={styles.topDetailMain}>
               <div className={styles.topDetailIdentity}>
-                <div className={styles.dossierContextLine}>
-                  <Link href="/admin/client-hub" className={styles.backLink}>&larr; Client portfolio</Link>
-                  <span aria-hidden="true">/</span>
-                  <span>PROJECT DOSSIER</span>
-                </div>
+                <Link href="/admin/client-hub" className={styles.backLink}>&larr; Client portfolio</Link>
                 <div className={styles.topDetailTitleRow}>
                   <h1 className={styles.topDetailTitle}>
                     {detail.project.company || detail.project.client_name}
@@ -811,14 +819,14 @@ export function ClientHubDetailClient({
                     }`}
                   >
                     <span className={styles.statusDot} aria-hidden="true" />
-                    {hubEnabled ? 'Live' : 'Off'}
+                    {hubEnabled ? 'Portal live' : 'Portal locked'}
                   </span>
                 </div>
                 <p className={styles.topDetailSub}>
-                  <span className={styles.dossierOwnerLabel}>CLIENT LEAD</span>
+                  <span className={styles.dossierOwnerLabel}>Client lead</span>
                   <span>{detail.project.client_name}</span>
                   <span aria-hidden="true">&middot;</span>
-                  <span className={styles.dossierOwnerLabel}>DELIVERY STAGE</span>
+                  <span className={styles.dossierOwnerLabel}>Stage</span>
                   <span>{formatStageLabel(detail.project.delivery_stage)}</span>
                   <span aria-hidden="true">&middot;</span>
                   <span className={styles.topDetailCodeInline}>
@@ -986,35 +994,41 @@ export function ClientHubDetailClient({
             className={styles.tabpanel}
           >
             {activeSection === 'overview' ? (
-              <div className={styles.columnStack}>
-                <div className={`${styles.overviewHeading} ${styles.dossierSectionHeading}`}>
-                  <div>
-                    <span className={styles.sectionEyebrow}>01 / CURRENT POSITION</span>
-                    <h2>Delivery, access &amp; communication</h2>
-                    <p>Operational facts and the next decision for this client workspace.</p>
+              <div className={brief.projectBrief}>
+                <section className={brief.deliveryFocus} aria-labelledby="delivery-focus-title">
+                  <div className={brief.focusMeasure}>
+                    <span>Client progress</span>
+                    <strong>{clampedProgress}<small>%</small></strong>
+                    <span>{completedMilestonesCount} of {detail.project.milestones.length} milestones complete</span>
                   </div>
-                  <button type="button" className={styles.overviewLink} onClick={() => handleSelectSection('milestones')}>
-                    View milestones <span aria-hidden="true">&rarr;</span>
-                  </button>
-                </div>
-                <section className={`${styles.projectSnapshot} ${styles.dossierBrief}`} aria-label="Project priorities and status">
-                  <div className={styles.nextDelivery}>
-                    <span className={styles.snapshotEyebrow}>NEXT DELIVERY / ACTION</span>
-                    <h3>{nextMilestone?.title ?? (detail.project.milestones.length ? 'All milestones complete' : 'No milestones configured')}</h3>
-                    <p>{nextMilestone ? `${nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'No due date recorded'} · ${formatStageLabel(detail.project.delivery_stage)}` : detail.project.milestones.length ? 'There is no outstanding delivery milestone.' : 'Add milestones to define the project delivery sequence.'}</p>
-                    <button type="button" className={styles.overviewLink} onClick={() => handleSelectSection('milestones')}>
-                      Review delivery plan <span aria-hidden="true">&rarr;</span>
-                    </button>
+                  <div className={brief.focusNext}>
+                    <span>Next milestone</span>
+                    <h2 id="delivery-focus-title">{nextMilestone?.title ?? (detail.project.milestones.length ? 'Delivery complete' : 'No milestones scheduled')}</h2>
+                    {nextMilestone && <p>{nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'Due date pending'}</p>}
+                    <button type="button" className={styles.overviewLink} onClick={() => handleSelectSection('milestones')}>Review milestones &amp; sign-offs →</button>
                   </div>
-                  <dl className={`${styles.snapshotFacts} ${styles.dossierLedger}`}>
-                    <div><dt>Client progress</dt><dd>{clampedProgress}%</dd><small>Stored project value</small></div>
-                    <div><dt>Client seats</dt><dd>{activeClientCount} <small>active</small></dd><small>{clientSeats.length} provisioned · {activeStaffCount} staff</small></div>
-                    <div><dt>Conversation</dt><dd>{detail.channelPreviews.length} <small>channels</small></dd><small>{totalUnreadMessages} unread messages</small></div>
-                    <div><dt>Needs review</dt><dd>{queueTotal}</dd><small>{openEscalationsCount} SLA · {unreviewedDlpCount} DLP</small></div>
-                  </dl>
                 </section>
-                <div className={`${styles.commandGrid} ${styles.dossierWorkGrid}`}>
-                  <div className={styles.columnStack}>
+                {detail.project.milestones.length > 0 && (
+                  <ol className={brief.milestoneTrack} aria-label="Delivery sequence">
+                    {detail.project.milestones.map((milestone, index) => {
+                      const progress = computeMilestoneProgress(milestone, detail.tasks);
+                      return (
+                        <li key={milestone.id} data-complete={milestone.status === 'completed'} aria-current={nextMilestone?.id === milestone.id ? 'step' : undefined}>
+                          <span className={brief.trackOrder}>{String(index + 1).padStart(2, '0')}</span>
+                          <strong>{milestone.title}</strong>
+                          <span>{formatMilestoneStatus(milestone.status)}{progress !== null && milestone.status !== 'completed' ? ` · ${progress}% of linked tasks` : ''}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+                <div className={brief.workspacePulse} aria-label="Project activity">
+                  <button type="button" onClick={() => handleSelectSection('users')}><strong>{activeClientCount}</strong><span>Active clients<small>{activeStaffCount} active staff</small></span></button>
+                  <button type="button" onClick={() => handleSelectSection('chat')}><strong>{detail.channelPreviews.length}</strong><span>Channels<small>{totalUnreadMessages} unread messages</small></span></button>
+                  <button type="button" onClick={() => handleSelectSection('governance')}><strong>{queueTotal}</strong><span>Open reviews<small>{openEscalationsCount} SLA · {unreviewedDlpCount} DLP</small></span></button>
+                </div>
+                <div className={brief.projectRecords}>
+                  <div className={brief.conversationLog}>
                     <section className={`${styles.groupedCard} ${styles.conversationSection}`}>
                       <div className={styles.groupedCardHeader}>
                         <div className={styles.groupedCardHeaderLeft}>
@@ -1085,74 +1099,11 @@ export function ClientHubDetailClient({
                         )}
                       </div>
                     </section>
-
-                    <section className={styles.groupedCard}>
-                      <div className={styles.groupedCardHeader}>
-                        <div className={styles.groupedCardHeaderLeft}>
-                          <h3 className={styles.cardTitle}>
-                            Milestones &amp; deliverables
-                          </h3>
-                          <span className={styles.countPill}>{detail.project.milestones.length}</span>
-                        </div>
-                        <button
-                          type="button"
-                          className={styles.inlineActionBtn}
-                          onClick={() => handleSelectSection('milestones')}
-                        >
-                          Manage Sign-Offs &rarr;
-                        </button>
-                      </div>
-
-                      <div className={styles.groupedCardBody}>
-                        {detail.project.milestones.length === 0 ? (
-                          <div className={styles.emptyState}>
-                            No milestones configured for this project yet.
-                          </div>
-                        ) : (
-                          <div className={styles.flatList}>
-                            {detail.project.milestones.map((ms, index) => {
-                              const msPct = computeMilestoneProgress(ms, detail.tasks);
-                              const hasLinkedTasks = detail.tasks.some((task) => task.milestone_id === ms.id);
-                              return (
-                                <div key={ms.id} className={styles.milestoneOverviewRow}>
-                                  <div className={styles.milestoneOverviewTop}>
-                                    <span className={styles.milestoneIndex} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                                    <div className={styles.milestoneIdentity}>
-                                      <span className={styles.controlLabel}>{ms.title}</span>
-                                      <span className={styles.controlHint}>{ms.due_date ? `Due ${ms.due_date}` : 'No due date'}</span>
-                                    </div>
-                                    <div className={styles.milestoneProgressMeta}>
-                                      <span className={`${styles.milestoneState} ${ms.status === 'completed' ? styles.milestoneStateComplete : ''}`}>{ms.status.replace('_', ' ')}</span>
-                                      <span className={styles.channelTimestamp}>{msPct === null ? 'No task progress' : hasLinkedTasks ? `${msPct}% of linked tasks` : 'Completed'}</span>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </section>
                   </div>
-
-                  <div className={styles.columnStack}>
-                    <section className={styles.groupedCard}>
-                      <div className={styles.groupedCardHeader}>
-                        <div className={styles.groupedCardHeaderLeft}>
-                          <h3 className={styles.cardTitle}>Client Seats</h3>
-                          <span className={styles.countPill}>{clientSeats.length}</span>
-                        </div>
-                        {isSuperAdmin ? (
-                          <button
-                            type="button"
-                            className={styles.primaryBtn}
-                            onClick={() => setShowAddUserModal(true)}
-                          >
-                            + Add Client User
-                          </button>
-                        ) : null}
-                      </div>
-
+                  <section className={brief.accessRecord} aria-label="Access and governance">
+                    <h2>Access &amp; governance</h2>
+                  <details className={brief.recordFold}>
+                    <summary><span>Client seats</span><small>{activeClientCount} active · {clientSeats.length} provisioned</small></summary>
                       <div className={styles.groupedCardBody}>
                         {clientSeats.length === 0 ? (
                           <div className={styles.emptyState}>
@@ -1210,13 +1161,9 @@ export function ClientHubDetailClient({
                           Manage Users &rarr;
                         </button>
                       </div>
-                    </section>
-
-                    <section className={styles.groupedCard}>
-                      <div className={styles.groupedCardHeader}>
-                        <h3 className={styles.cardTitle}>DLP &amp; Identity Governance</h3>
-                      </div>
-
+                  </details>
+                  <details className={brief.recordFold}>
+                    <summary><span>Privacy settings</span><small>{dlpMode === 'hard_redact' ? 'Hard redact' : 'Flag and alert'}</small></summary>
                       <div className={styles.groupedCardBody}>
                         <div className={styles.controlRow}>
                           <div className={styles.controlMeta}>
@@ -1272,23 +1219,9 @@ export function ClientHubDetailClient({
                           </label>
                         </div>
                       </div>
-                    </section>
-
-                    <section className={styles.groupedCard}>
-                      <div className={styles.groupedCardHeader}>
-                        <div className={styles.groupedCardHeaderLeft}>
-                          <h3 className={styles.cardTitle}>Recent Project Audit Trail</h3>
-                          {!initialAuditError && <span className={styles.countPill}>{initialAuditEntries.length}</span>}
-                        </div>
-                        <button
-                          type="button"
-                          className={styles.inlineActionBtn}
-                          onClick={() => handleSelectSection('audit')}
-                        >
-                          View Full Log &rarr;
-                        </button>
-                      </div>
-
+                  </details>
+                  <details className={brief.recordFold}>
+                    <summary><span>Recent audit events</span><small>{initialAuditError ? 'Unavailable' : initialAuditEntries.length}</small></summary>
                       <div className={styles.groupedCardBody}>
                         {initialAuditError ? (
                           <div className={styles.emptyState} role="alert">{initialAuditError}</div>
@@ -1312,8 +1245,9 @@ export function ClientHubDetailClient({
                           </div>
                         )}
                       </div>
-                    </section>
-                  </div>
+                    <button type="button" className={styles.inlineActionBtn} onClick={() => handleSelectSection('audit')}>View full audit trail →</button>
+                  </details>
+                  </section>
                 </div>
               </div>
             ) : null}
@@ -1645,7 +1579,7 @@ export function ClientHubDetailClient({
                 <section className={`${styles.groupedCard} ${styles.deliveryOpening}`}>
                   <div className={`${styles.deliverySummary} ${styles.deliveryOpeningInner}`}>
                     <div>
-                      <span className={styles.deliveryEyebrow}>02 / DELIVERY RECORD</span>
+
                       <h3 className={styles.deliveryHeading}>{nextMilestone ? 'Next delivery milestone' : detail.project.milestones.length ? 'Delivery milestones complete' : 'Delivery plan pending'}</h3>
                       <p>{nextMilestone ? `${nextMilestone.title} · ${nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'No due date recorded'}` : detail.project.milestones.length ? 'Every configured milestone is complete.' : 'No milestones have been configured for this project.'}</p>
                     </div>

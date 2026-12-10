@@ -62,6 +62,17 @@ function AccessStatus({ project }: { project: HubControlCenterProjectRow }): Rea
   );
 }
 
+/** Both presentations keep the project UUID internal and reserve the public code for portal links. */
+function ProjectLinks({ project }: { project: HubControlCenterProjectRow }): React.ReactElement {
+  const name = project.company || project.client_name;
+  return (
+    <>
+      <Link href={`/admin/client-hub/${project.work_id}`} aria-label={`Open workspace for ${name}`}>Open workspace</Link>
+      <Link href={`/hub/${project.project_code}`} target="_blank" rel="noopener noreferrer" aria-label={`Open client portal for ${name} in a new tab`}>Portal ↗</Link>
+    </>
+  );
+}
+
 /** Keeps the attention filter aligned with the visible explanation and source-backed counts. */
 export function ProjectHubsTab({ projects, renderedAtMs }: ProjectHubsTabProps): React.ReactElement {
   const [query, setQuery] = useState('');
@@ -80,17 +91,26 @@ export function ProjectHubsTab({ projects, renderedAtMs }: ProjectHubsTabProps):
     });
   }, [projects, query, filter]);
 
+  const stages = useMemo(() => {
+    const groups = new Map<string, HubControlCenterProjectRow[]>();
+    for (const project of filtered) {
+      const stage = project.delivery_stage;
+      const existing = groups.get(stage);
+      if (existing) existing.push(project);
+      else groups.set(stage, [project]);
+    }
+    return groups;
+  }, [filtered]);
+
   return (
     <section className={styles.directory} aria-label="Project directory">
       <div className={styles.directoryHeading}>
         <div className={styles.registerTitle}>
-          <span className={styles.sectionEyebrow}>PORTFOLIO / PROJECT INDEX</span>
           <h2>Project register</h2>
-          <p>Delivery state, client access and recent activity across the portfolio.</p>
         </div>
         <div className={styles.viewSwitch} role="group" aria-label="Project presentation">
           <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>Register</button>
-          <button type="button" aria-pressed={view === 'cards'} onClick={() => setView('cards')}>Overview</button>
+          <button type="button" aria-pressed={view === 'cards'} onClick={() => setView('cards')}>By delivery stage</button>
         </div>
       </div>
 
@@ -123,7 +143,6 @@ export function ProjectHubsTab({ projects, renderedAtMs }: ProjectHubsTabProps):
 
       {filtered.length === 0 ? (
         <div className={styles.empty}>
-          <span className={styles.emptyIndex}>—</span>
           <div>
             <h3>{projects.length === 0 ? 'No projects available' : 'No matching projects'}</h3>
             <p>{projects.length === 0 ? 'Client works appear here when they are available to you.' : 'Change the search or clear the selected filter.'}</p>
@@ -131,70 +150,51 @@ export function ProjectHubsTab({ projects, renderedAtMs }: ProjectHubsTabProps):
           {projects.length > 0 && <button type="button" onClick={() => { setFilter('all'); setQuery(''); }}>Clear search and filters</button>}
         </div>
       ) : view === 'list' ? (
-        <div className={styles.queue} role="list" aria-label="Client projects">
-          <div className={styles.columnHead} aria-hidden="true">
-            <span>Project</span><span>Delivery</span><span>Access</span><span>Progress</span><span>Activity</span>
+        <div className={styles.queue} role="table" aria-label="Project register">
+          <div className={styles.columnHead} role="row">
+            {['Project and client', 'Delivery', 'Portal access', 'Progress', 'Latest activity', 'Actions'].map((title) => (
+              <span role="columnheader" key={title}>{title}</span>
+            ))}
           </div>
-          {filtered.map((project, index) => (
-            <article className={styles.row} role="listitem" key={project.work_id}>
-              <div className={styles.identity}>
-                <span className={styles.rowIndex} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <span className={styles.projectMeta}>{project.project_code} <span aria-hidden="true">·</span> {project.client_name}</span>
-                  <Link href={`/admin/client-hub/${project.work_id}`} className={styles.projectName}>{project.company || project.client_name}</Link>
-                </div>
+          {filtered.map((project) => (
+            <div className={styles.row} role="row" key={project.work_id}>
+              <div className={styles.identity} role="rowheader">
+                <span className={styles.projectCode}>{project.project_code}</span>
+                <Link className={styles.projectName} href={`/admin/client-hub/${project.work_id}`}>{project.company || project.client_name}</Link>
+                <small className={styles.clientName}>{project.client_name}</small>
               </div>
-              <div className={styles.delivery}>
-                <span className={styles.fieldLabel}>Delivery</span>
-                <strong>{displayStage(project.delivery_stage)}</strong>
-                <span className={project.health_status === 'at_risk' || project.health_status === 'blocked' ? styles.riskText : ''}>
-                  {project.health_status === 'at_risk' ? 'At risk' : displayStage(project.health_status)}
-                </span>
+              <div role="cell"><span className={styles.fieldLabel}>Delivery</span><strong>{displayStage(project.delivery_stage)}</strong><small>{displayStage(project.health_status)}</small></div>
+              <div role="cell"><span className={styles.fieldLabel}>Client access</span><AccessStatus project={project} /><small>{project.active_client_seats} client seats · {project.dlp_client_mode === 'flag_and_alert' ? 'Flag only' : 'Hard redact'}</small></div>
+              <div role="cell"><span className={styles.fieldLabel}>Progress</span><Progress value={project.client_progress_percent} /></div>
+              <div role="cell"><span className={styles.fieldLabel}>Activity</span>{lastActivity(project.last_client_activity_at, now)}
+                {needsAttention(project) && <small>{project.unread_client_messages_count} unread · {project.open_escalations_count + project.unreviewed_dlp_count} reviews</small>}
               </div>
-              <div className={styles.access}>
-                <span className={styles.fieldLabel}>Client access</span>
-                <AccessStatus project={project} />
-                <span>{project.active_client_seats} client {project.active_client_seats === 1 ? 'seat' : 'seats'} <span aria-hidden="true">·</span> {project.dlp_client_mode === 'flag_and_alert' ? 'Flag only' : 'Hard redact'}</span>
-              </div>
-              <div className={styles.progressCell}>
-                <span className={styles.fieldLabel}>Progress</span>
-                <Progress value={project.client_progress_percent} />
-              </div>
-              <div className={styles.activity}>
-                <span className={styles.fieldLabel}>Recent activity</span>
-                <span>{lastActivity(project.last_client_activity_at, now)}</span>
-                {needsAttention(project) && (
-                  <span className={styles.attention}>
-                    {project.unread_client_messages_count} unread · {project.open_escalations_count + project.unreviewed_dlp_count} reviews
-                  </span>
-                )}
-              </div>
-              <div className={styles.actions}>
-                <Link href={`/admin/client-hub/${project.work_id}`} aria-label={`Open workspace for ${project.company || project.client_name}`}>Open workspace</Link>
-                <Link href={`/hub/${project.project_code}`} target="_blank" rel="noopener noreferrer" aria-label={`Open client portal for ${project.company || project.client_name} in a new tab`}>Portal ↗</Link>
-              </div>
-            </article>
+              <div className={styles.actions} role="cell"><ProjectLinks project={project} /></div>
+            </div>
           ))}
         </div>
       ) : (
-        <div className={styles.cards} role="list" aria-label="Client project overviews">
-          {filtered.map((project) => (
-            <article className={styles.card} role="listitem" key={project.work_id}>
-              <div className={styles.cardTop}><span className={styles.cardCode}>{project.project_code}</span><AccessStatus project={project} /></div>
-              <h3><Link href={`/admin/client-hub/${project.work_id}`}>{project.company || project.client_name}</Link></h3>
-              <p>{project.client_name} · {project.service_scope}</p>
-              <dl className={styles.cardLedger}>
-                <div><dt>Delivery</dt><dd>{displayStage(project.delivery_stage)}</dd></div>
-                <div><dt>Progress</dt><dd><Progress value={project.client_progress_percent} /></dd></div>
-                <div><dt>Client seats</dt><dd>{project.active_client_seats}</dd></div>
-                <div><dt>Activity</dt><dd>{lastActivity(project.last_client_activity_at, now)}</dd></div>
-              </dl>
-              {needsAttention(project) && <p className={styles.attention}>{project.unread_client_messages_count} unread · {project.open_escalations_count + project.unreviewed_dlp_count} open reviews</p>}
-              <div className={styles.cardActions}>
-                <Link href={`/admin/client-hub/${project.work_id}`}>Open workspace</Link>
-                <Link href={`/hub/${project.project_code}`} target="_blank" rel="noopener noreferrer">Client portal ↗</Link>
-              </div>
-            </article>
+        <div className={styles.stageBoard} aria-label="Projects by delivery stage">
+          {Array.from(stages, ([stage, items]) => (
+            <section className={styles.stage} key={stage} aria-label={displayStage(stage)}>
+              <header><h3>{displayStage(stage)}</h3><span>{items.length}</span></header>
+              <ul>
+                {items.map((project) => (
+                  <li key={project.work_id}>
+                    <div className={styles.stageMeta}><small>{project.project_code}</small><AccessStatus project={project} /></div>
+                    <h4><Link href={`/admin/client-hub/${project.work_id}`}>{project.company || project.client_name}</Link></h4>
+                    <p>{project.client_name} · {project.service_scope}</p>
+                    <dl>
+                      <div><dt>Progress</dt><dd><Progress value={project.client_progress_percent} /></dd></div>
+                      <div><dt>Seats</dt><dd>{project.active_client_seats}</dd></div>
+                      <div><dt>Activity</dt><dd>{lastActivity(project.last_client_activity_at, now)}</dd></div>
+                    </dl>
+                    {needsAttention(project) && <p>{project.unread_client_messages_count} unread · {project.open_escalations_count + project.unreviewed_dlp_count} reviews</p>}
+                    <div className={styles.actions}><ProjectLinks project={project} /></div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
       )}

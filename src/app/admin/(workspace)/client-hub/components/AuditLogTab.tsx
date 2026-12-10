@@ -9,7 +9,7 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useMemo, useState, useTransition } from 'react';
+import React, { useMemo, useRef, useState, useTransition } from 'react';
 import { getHubAuditTimelineAction } from '@/app/actions/client-hub-admin';
 import type {
   HubAuditEventType,
@@ -135,6 +135,7 @@ export function AuditLogTab({
   const [hasMore, setHasMore] = useState(initialEntries.length >= PAGE_LIMIT);
   const [errorMsg, setErrorMsg] = useState<string | null>(initialError);
   const [isPending, startTransition] = useTransition();
+  const requestVersion = useRef(0);
 
   const filteredEntries = useMemo(() => {
     if (category === 'all') return entries;
@@ -143,8 +144,11 @@ export function AuditLogTab({
   }, [entries, category]);
 
   function handleChangeProject(nextWorkId: string): void {
+    const version = ++requestVersion.current;
     setSelectedWorkId(nextWorkId);
     setErrorMsg(null);
+    setEntries([]);
+    setHasMore(false);
     if (!nextWorkId) return;
 
     startTransition(async () => {
@@ -153,6 +157,7 @@ export function AuditLogTab({
         limit: PAGE_LIMIT,
         offset: 0,
       });
+      if (version !== requestVersion.current) return;
       if (!res.success || !res.data) {
         setErrorMsg(res.error ?? 'Failed to load audit timeline for this project.');
         setEntries([]);
@@ -166,20 +171,25 @@ export function AuditLogTab({
 
   function handleLoadMore(): void {
     if (!selectedWorkId) return;
+    const workId = selectedWorkId;
+    const version = requestVersion.current;
+    const offset = entries.length;
     setErrorMsg(null);
 
     startTransition(async () => {
       const res = await getHubAuditTimelineAction({
-        workId: selectedWorkId,
+        workId,
         limit: PAGE_LIMIT,
-        offset: entries.length,
+        offset,
       });
+      if (version !== requestVersion.current) return;
       if (!res.success || !res.data) {
         setErrorMsg(res.error ?? 'Failed to load more audit entries.');
         return;
       }
-      setEntries((prev) => [...prev, ...res.data!]);
-      setHasMore(res.data.length >= PAGE_LIMIT);
+      const incoming = res.data;
+      setEntries((previous) => [...previous, ...incoming]);
+      setHasMore(incoming.length >= PAGE_LIMIT);
     });
   }
 
@@ -192,7 +202,8 @@ export function AuditLogTab({
     return (
       <div className={styles.surface}>
         <div className={styles.emptyState}>
-          No active projects available for audit log inspection.
+          <strong>No projects are available for audit review</strong>
+          <p>Audit events are scoped to active client projects. They will appear here when an eligible project is available.</p>
         </div>
       </div>
     );
@@ -269,10 +280,12 @@ export function AuditLogTab({
         {errorMsg && entries.length === 0 ? null : filteredEntries.length === 0 ? (
           <div className={styles.emptyState}>
             {isPending
-              ? 'Loading audit timeline...'
+              ? 'Loading the selected project’s audit history…'
               : hasMore
                 ? 'No loaded entries match this category. Load more to continue searching.'
-                : 'No audit log entries match this project and category.'}
+                : entries.length === 0
+                  ? 'No audit events have been recorded for this project yet.'
+                  : 'No events match this category. Choose another category to review the loaded history.'}
           </div>
         ) : (
           <>

@@ -7,7 +7,7 @@ test.describe('Client Hub admin workspace navigation', () => {
     await ensureAuthenticatedSession(page, '/admin/client-hub');
     await expect(page).toHaveURL(/\/admin\/client-hub(?:\?.*)?$/);
 
-    const links = page.getByRole('link', { name: /^Open Workspace for / });
+    const links = page.getByRole('link', { name: /^Open workspace for /i });
     await expect(links.first(), 'Seed at least one Client Hub project in the isolated E2E database').toBeVisible();
     const count = await links.count();
     expect(count, 'Seed at least one Client Hub project in the isolated E2E database').toBeGreaterThan(0);
@@ -17,7 +17,7 @@ test.describe('Client Hub admin workspace navigation', () => {
 
     for (const href of hrefs) {
       expect(href).toMatch(/^\/admin\/client-hub\/[0-9a-f-]{36}$/i);
-      await page.getByRole('link', { name: /^Open Workspace for / }).and(page.locator(`a[href="${href}"]`)).first().click();
+      await page.getByRole('link', { name: /^Open workspace for /i }).and(page.locator(`a[href="${href}"]`)).first().click();
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.getByText('Users & Passwords', { exact: true }).first()).toBeVisible();
       await page.reload();

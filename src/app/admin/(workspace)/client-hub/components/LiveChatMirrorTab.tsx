@@ -14,7 +14,7 @@ import React, {
   useEffect,
   useRef,
   useState,
-  useTransition,
+  useLayoutEffect,
 } from "react";
 import Link from "next/link";
 import {
@@ -25,20 +25,14 @@ import {
 } from "@/app/actions/client-hub-channels";
 import {
   loadProjectChatSnapshotAction,
-  markHubChannelReadAction,
 } from "@/app/actions/client-hub-control-center";
-import {
-  loadHubChannelFeedAction,
-  loadHubThreadRepliesAction,
-} from "@/app/actions/client-hub-messaging";
-import { HubMessageFeed } from "@/app/hub/[projectCode]/components/HubMessageFeed";
-import { HubRightDrawer } from "@/app/hub/[projectCode]/components/HubRightDrawer";
+import { MirrorConversation } from "./MirrorConversation";
+import { chatRequestQueue } from "./chat-requests";
 import { useHubRealtime } from "@/app/hub/lib/useHubRealtime";
 import type {
   HubChannelItem,
   HubChannelType,
   HubControlCenterProjectRow,
-  HubMessageItem,
 } from "@/types/client-hub";
 import styles from "./LiveChatMirrorTab.module.scss";
 
@@ -69,7 +63,14 @@ function formatChannelTypeLabel(type: HubChannelType): string {
   }
 }
 
-export function LiveChatMirrorTab({
+/** Project and actor changes retire all pending requests and private dialog state together. */
+export function LiveChatMirrorTab(props: LiveChatMirrorTabProps): React.ReactElement {
+  const requested = props.lockedWorkId ?? props.selectedWorkId;
+  const project = props.projects.find((item) => item.work_id === requested) ?? props.projects[0];
+  return <ProjectChatDesk key={`${props.lockedWorkId ?? project?.work_id}:${props.currentUserId}:${props.currentUserRole}`} {...props} />;
+}
+
+function ProjectChatDesk({
   projects,
   selectedWorkId,
   selectedChannelId,
@@ -83,11 +84,16 @@ export function LiveChatMirrorTab({
   onSelectChannel,
 }: LiveChatMirrorTabProps): React.ReactElement {
   const [channels, setChannels] = useState<HubChannelItem[]>([]);
-  const [messages, setMessages] = useState<HubMessageItem[]>([]);
-  const [threadParent, setThreadParent] = useState<HubMessageItem | null>(null);
-  const [threadReplies, setThreadReplies] = useState<HubMessageItem[]>([]);
+  const [directoryState, setDirectoryState] = useState<"loading" | "error" | "ready">("loading");
+  const [directoryError, setDirectoryError] = useState<string | null>(null);
+  const [feedRevision, setFeedRevision] = useState(0);
+  const [offlineTopics, setOfflineTopics] = useState<string[]>([]);
+  const [memberRevision, setMemberRevision] = useState<number | null>(null);
+  const directoryRequests = useRef(chatRequestQueue());
+  const dialogRequests = useRef(chatRequestQueue());
+  const selectAfterLoad = useRef<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const isPending = directoryState === "loading";
   const [channelDialog, setChannelDialog] = useState<
     "create" | "members" | null
   >(null);
@@ -116,7 +122,8 @@ export function LiveChatMirrorTab({
     projects.find((p) => p.work_id === targetWorkId) ?? projects[0] ?? null;
   const effectiveWorkId = lockedWorkId ?? activeProject?.work_id ?? "";
   const migrationPending =
-    errorMsg?.includes("20261208000001_hub_private_channel_management.sql") ?? false;
+    directoryError?.includes("20261208000001_hub_private_channel_management.sql") === true ||
+    directoryError?.includes("20261209000001_hub_channel_integrity.sql") === true;
 
   useEffect(() => {
     let isCurrentProject = true;
@@ -160,16 +167,20 @@ export function LiveChatMirrorTab({
 
   const activeChannel =
     visibleChannels.find((c) => c.id === effectiveControlledChannelId) ??
-    visibleChannels[0] ??
+    visibleChannels.find((channel) => channel.slug === "general") ?? visibleChannels[0] ??
     null;
   const effectiveChannelId = activeChannel?.id ?? null;
+  const updatesPaused = offlineTopics.includes(`hub:project:${effectiveWorkId}`)
+    || (effectiveChannelId !== null && offlineTopics.includes(`hub:channel:${effectiveChannelId}`));
 
+  /** Editing one directory revision prevents overwriting membership changes made in another session. */
   async function openChannelDialog(
     mode: "create" | "members",
     event?: React.MouseEvent<HTMLButtonElement>,
   ) {
-    focusReturnRef.current =
-      event?.currentTarget ?? (document.activeElement as HTMLElement);
+    const current = dialogRequests.current.begin();
+    if (event) focusReturnRef.current = event.currentTarget;
+    setMemberRevision(null);
     setErrorMsg(null);
     setSaving(true);
     try {
@@ -179,10 +190,12 @@ export function LiveChatMirrorTab({
           ? { channelId: effectiveChannelId }
           : {}),
       });
+      if (!current()) return;
       if (result.success === false) {
         setErrorMsg(result.error);
         return;
       }
+      setMemberRevision(result.data.revision);
       setMembers(
         result.data.members.map((member) => ({
           ...member,
@@ -201,13 +214,15 @@ export function LiveChatMirrorTab({
         workId: effectiveWorkId,
         errorName: error instanceof Error ? error.name : "UnknownError",
       });
-      setErrorMsg("Unable to load project members. Retry the request.");
+      if (current()) setErrorMsg("Unable to load project members. Retry the request.");
     } finally {
-      setSaving(false);
+      if (current()) setSaving(false);
     }
   }
 
   async function saveChannel() {
+    if (!channelDialog || saving || (channelDialog === "members" && memberRevision === null)) return;
+    const current = dialogRequests.current.begin();
     setSaving(true);
     setErrorMsg(null);
     const memberIds =
@@ -229,22 +244,25 @@ export function LiveChatMirrorTab({
           : await setHubChannelMembersAction({
               workId: effectiveWorkId,
               channelId: effectiveChannelId ?? "",
+              expectedRevision: memberRevision!,
               memberIds,
             });
+      if (!current()) return;
       if (!result.success) {
+        if (result.code === "CONFLICT") setMemberRevision(null);
         setErrorMsg(result.error ?? "Could not save channel settings.");
         return;
       }
       setChannelDialog(null);
-      hydrateProjectSnapshot(effectiveWorkId, result.data.channelId);
+      void reloadDirectory(channelDialog === "create" ? result.data.channelId : undefined);
     } catch (error: unknown) {
       console.error("[client-hub-chat] Channel update request failed", {
         workId: effectiveWorkId,
         errorName: error instanceof Error ? error.name : "UnknownError",
       });
-      setErrorMsg("Unable to save channel settings. Retry the request.");
+      if (current()) setErrorMsg("Unable to save channel settings. Retry the request.");
     } finally {
-      setSaving(false);
+      if (current()) setSaving(false);
     }
   }
 
@@ -287,206 +305,91 @@ export function LiveChatMirrorTab({
     return () => document.removeEventListener("keydown", handleDialogKeys);
   }, [channelDialog, saving]);
 
-  const hydrateProjectSnapshot = useCallback(
-    (workId: string, preferredChannelId?: string | null) => {
-      if (!workId) return;
-      setErrorMsg(null);
-      startTransition(async () => {
-        const res = await loadProjectChatSnapshotAction(workId);
-        if (!res.success || !res.data) {
-          setErrorMsg(res.error ?? "Failed to load project chat channels.");
-          setChannels([]);
-          setMessages([]);
-          return;
-        }
-
-        const nextChannels = res.data.channels;
-        setChannels(nextChannels);
-
-        const targetChannel =
-          nextChannels.find((c) => c.id === preferredChannelId) ??
-          nextChannels.find((c) => c.id === res.data?.activeChannelId) ??
-          nextChannels[0] ??
-          null;
-
-        if (!targetChannel) {
-          setMessages([]);
-          onSelectChannel(null);
-          return;
-        }
-
-        if (targetChannel.id !== res.data.activeChannelId) {
-          const feedRes = await loadHubChannelFeedAction({
-            workId,
-            channelId: targetChannel.id,
-            limit: 50,
-          });
-          setMessages(feedRes.success && feedRes.data ? feedRes.data : []);
-        } else {
-          setMessages(res.data.messages);
-        }
-
-        if (targetChannel.id !== selectedChannelId) {
-          onSelectChannel(targetChannel.id);
-        }
-        void markHubChannelReadAction({ workId, channelId: targetChannel.id });
-      });
-    },
-    [onSelectChannel, selectedChannelId],
-  );
-
-  useEffect(() => {
-    if (effectiveWorkId) {
-      setThreadParent(null);
-      setThreadReplies([]);
-      hydrateProjectSnapshot(effectiveWorkId, effectiveControlledChannelId);
+  /** Directory reads never initiate a feed request or advance a channel read cursor. */
+  const reloadDirectory = useCallback(async (newChannelId?: string) => {
+    if (!effectiveWorkId) return;
+    const current = directoryRequests.current.begin();
+    setDirectoryError(null);
+    try {
+      const result = await loadProjectChatSnapshotAction(effectiveWorkId);
+      if (!current()) return;
+      if (!result.success || !result.data) {
+        setChannels([]);
+        setDirectoryState("error");
+        setDirectoryError(result.error || "Project channels could not be loaded.");
+        return;
+      }
+      if (newChannelId) selectAfterLoad.current = newChannelId;
+      setChannels(result.data.channels);
+      setDirectoryState("ready");
+    } catch (error) {
+      if (!current()) return;
+      setChannels([]);
+      setDirectoryState("error");
+      console.error("[client-hub-chat] Directory request failed", error instanceof Error ? error.name : "UnknownError");
+      setDirectoryError("Project channels could not be loaded. Retry the request.");
     }
-    // Intentionally keyed on project change so channel switches do not re-fetch entire project snapshot
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveWorkId]);
 
   useEffect(() => {
-    if (!effectiveWorkId || !controlledChannelId) return;
-    const target = visibleChannels.find((c) => c.id === controlledChannelId);
-    if (!target) return;
-    let cancelled = false;
+    const requests = directoryRequests.current;
+    void reloadDirectory();
+    return () => requests.invalidate();
+  }, [reloadDirectory]);
 
+  useLayoutEffect(() => {
+    const requests = dialogRequests.current;
+    setChannelDialog(null);
     setErrorMsg(null);
-    setThreadParent(null);
-    setThreadReplies([]);
+    setSaving(false);
+    return () => requests.invalidate();
+  }, [effectiveChannelId]);
 
-    startTransition(async () => {
-      const [feedRes] = await Promise.all([
-        loadHubChannelFeedAction({
-          workId: effectiveWorkId,
-          channelId: target.id,
-          limit: 50,
-        }),
-        markHubChannelReadAction({
-          workId: effectiveWorkId,
-          channelId: target.id,
-        }),
-      ]);
+  useEffect(() => {
+    if (directoryState !== "ready") return;
+    const preferred = selectAfterLoad.current;
+    const target = channels.some((channel) => channel.id === preferred) ? preferred : effectiveChannelId;
+    selectAfterLoad.current = null;
+    // When no channel is specified the default is derived, preserving a single history entry per project switch.
+    if ((preferred || effectiveControlledChannelId) && target !== effectiveControlledChannelId) onSelectChannel(target);
+  }, [channels, directoryState, effectiveChannelId, effectiveControlledChannelId, onSelectChannel]);
 
-      if (cancelled) return;
-      if (!feedRes.success || !feedRes.data) {
-        setErrorMsg(feedRes.error ?? "Failed to load channel messages.");
-        return;
-      }
+  const clearUnread = useCallback((channelId: string) => {
+    setChannels((current) => current.map((channel) => channel.id === channelId && channel.unread_count
+      ? { ...channel, unread_count: 0 } : channel));
+  }, []);
 
-      setMessages(feedRes.data);
-      setChannels((prev) =>
-        prev.map((c) => (c.id === target.id ? { ...c, unread_count: 0 } : c)),
-      );
-    });
-    return () => {
-      cancelled = true;
-    };
-    // Channel metadata can change without changing the selected feed; rerun when the list first loads.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controlledChannelId, effectiveWorkId, channels.length]);
-
-  const refreshActiveChannel = useCallback(() => {
-    if (!effectiveWorkId || !effectiveChannelId) return;
-    startTransition(async () => {
-      const feedRes = await loadHubChannelFeedAction({
-        workId: effectiveWorkId,
-        channelId: effectiveChannelId,
-        limit: 50,
-      });
-      if (feedRes.success && feedRes.data) {
-        setMessages(feedRes.data);
-      }
-      if (threadParent) {
-        const repliesRes = await loadHubThreadRepliesAction({
-          workId: effectiveWorkId,
-          channelId: effectiveChannelId,
-          parentMessageId: threadParent.id,
-        });
-        if (repliesRes.success && repliesRes.data) {
-          setThreadReplies(repliesRes.data);
-        }
-      }
-    });
-  }, [effectiveWorkId, effectiveChannelId, threadParent]);
+  /** Hide rendered conversations before rechecking a revoked or reclassified permission. */
+  function invalidateDirectory() {
+    dialogRequests.current.invalidate();
+    selectAfterLoad.current = null;
+    setChannelDialog(null);
+    setSaving(false);
+    setErrorMsg(null);
+    setDirectoryState("loading");
+    setChannels([]);
+    void reloadDirectory();
+  }
 
   useHubRealtime({
     workId: effectiveWorkId,
     activeChannelId: effectiveChannelId,
     currentUserId,
-    onChannelEvent: refreshActiveChannel,
-    onProjectUpdated: () =>
-      hydrateProjectSnapshot(effectiveWorkId, effectiveChannelId),
-    onAccessRevoked: () =>
-      hydrateProjectSnapshot(effectiveWorkId, effectiveChannelId),
-    onChannelAccessRevoked: (channelId) => {
-      setMessages((current) =>
-        current.filter((message) => message.channel_id !== channelId),
-      );
-      setThreadParent(null);
-      setThreadReplies([]);
-      setChannels((current) =>
-        current.filter((channel) => channel.id !== channelId),
-      );
-      if (effectiveChannelId === channelId) {
-        onSelectChannel(null);
-        setErrorMsg(
-          "Your access to this channel changed. Choose another channel to continue.",
-        );
-      }
-      hydrateProjectSnapshot(effectiveWorkId, null);
-    },
-    onChannelReclassified: () =>
-      hydrateProjectSnapshot(effectiveWorkId, effectiveChannelId),
-  });
-
-  function handleSwitchChannel(channel: HubChannelItem): void {
-    setErrorMsg(null);
-    setThreadParent(null);
-    setThreadReplies([]);
-    onSelectChannel(channel.id);
-
-    // The controlled selection effect owns loading when the URL drives the channel.
-    if (controlledChannelId !== undefined) return;
-
-    startTransition(async () => {
-      const [feedRes] = await Promise.all([
-        loadHubChannelFeedAction({
-          workId: effectiveWorkId,
-          channelId: channel.id,
-          limit: 50,
-        }),
-        markHubChannelReadAction({
-          workId: effectiveWorkId,
-          channelId: channel.id,
-        }),
-      ]);
-
-      if (!feedRes.success || !feedRes.data) {
-        setErrorMsg(feedRes.error ?? "Failed to load channel messages.");
-        return;
-      }
-
-      setMessages(feedRes.data);
-      setChannels((prev) =>
-        prev.map((c) => (c.id === channel.id ? { ...c, unread_count: 0 } : c)),
-      );
-    });
-  }
-
-  function handleOpenThread(message: HubMessageItem): void {
-    setThreadParent(message);
-    startTransition(async () => {
-      const res = await loadHubThreadRepliesAction({
-        workId: effectiveWorkId,
-        channelId: message.channel_id,
-        parentMessageId: message.id,
+    onChannelEvent: () => setFeedRevision((revision) => revision + 1),
+    onProjectUpdated: reloadDirectory,
+    onAccessRevoked: invalidateDirectory,
+    onChannelAccessRevoked: invalidateDirectory,
+    onChannelReclassified: invalidateDirectory,
+    onConnectionChange: (topic, connected) => {
+      setOfflineTopics((previous) => {
+        if (connected) return previous.filter((item) => item !== topic);
+        return previous.includes(topic) ? previous : [...previous, topic];
       });
-      if (res.success && res.data) {
-        setThreadReplies(res.data);
-      }
-    });
-  }
+      // A successful join also covers the gap between the initial HTTP read and subscription.
+      if (connected && topic === `hub:project:${effectiveWorkId}`) void reloadDirectory();
+      if (connected && topic === `hub:channel:${effectiveChannelId}`) setFeedRevision((revision) => revision + 1);
+    },
+  });
 
   if (projects.length === 0) {
     return (
@@ -539,7 +442,6 @@ export function LiveChatMirrorTab({
                 value={effectiveWorkId}
                 onChange={(event) => {
                   onSelectProject(event.target.value);
-                  onSelectChannel(null);
                 }}
               >
                 {projects.map((project) => (
@@ -555,7 +457,7 @@ export function LiveChatMirrorTab({
             <button
               type="button"
               className={styles.createButton}
-              disabled={saving || isPending || migrationPending}
+              disabled={saving || directoryState !== "ready"}
               onClick={(event) => void openChannelDialog("create", event)}
             >
               <span aria-hidden="true">+</span> Create channel
@@ -564,7 +466,13 @@ export function LiveChatMirrorTab({
         </div>
       </header>
 
-      {errorMsg && (
+      {updatesPaused && (
+        <div role="status" className={styles.requestState}>
+          Live updates are paused.
+          <button type="button" onClick={() => { void reloadDirectory(); setFeedRevision((revision) => revision + 1); }}>Refresh messages</button>
+        </div>
+      )}
+      {(directoryError || (errorMsg && !channelDialog)) && (
         <div
           role="alert"
           className={`${styles.errorNotice} ${migrationPending ? styles.migrationNotice : ""}`}
@@ -575,23 +483,26 @@ export function LiveChatMirrorTab({
                 ? "Database update required"
                 : "Conversation data could not load"}
             </strong>
-            <p>{errorMsg}</p>
+            <p>{directoryError || errorMsg}</p>
           </div>
           <button
             type="button"
             className={styles.retryButton}
             disabled={isPending}
-            onClick={() =>
-              hydrateProjectSnapshot(effectiveWorkId, effectiveChannelId)
-            }
+            onClick={() => {
+              setErrorMsg(null);
+              setDirectoryState("loading");
+              void reloadDirectory();
+            }}
           >
             {isPending ? "Checking…" : "Retry"}
           </button>
         </div>
       )}
 
+      <div className={`${styles.chatWorkspace} ${hideChannelRail ? styles.chatWorkspaceSolo : ""}`}>
       {!hideChannelRail && (
-        <section
+        <aside
           className={styles.directory}
           aria-labelledby="project-channels-heading"
         >
@@ -617,7 +528,7 @@ export function LiveChatMirrorTab({
                     type="button"
                     className={`${styles.channelEntry} ${isActive ? styles.channelEntryActive : ""}`}
                     aria-pressed={isActive}
-                    onClick={() => handleSwitchChannel(channel)}
+                    onClick={() => onSelectChannel(channel.id)}
                   >
                     <span className={styles.channelEntryTop}>
                       <span className={styles.channelHash} aria-hidden="true">
@@ -640,7 +551,7 @@ export function LiveChatMirrorTab({
               })}
             </nav>
           ) : (
-            <div className={styles.emptyDirectory}>
+            <div className={styles.directoryState} role={directoryState === "error" ? "alert" : "status"}>
               <div className={styles.emptyDirectoryIndex} aria-hidden="true">
                 —
               </div>
@@ -648,23 +559,31 @@ export function LiveChatMirrorTab({
                 <h4>
                   {isPending
                     ? "Loading project channels"
-                    : migrationPending
-                      ? "Channels unavailable until the database update is applied"
-                      : "No channels in this project yet"}
+                    : directoryState === "error" ? "Channel list unavailable" : "No channels in this project yet"}
                 </h4>
                 <p>
                   {isPending
                     ? "The project conversation list is being refreshed."
-                    : migrationPending
-                      ? "The code is ready, but this Supabase project is missing the latest Client Hub schema. Apply the migration, then retry this view."
+                    : directoryState === "error"
+                      ? "The authorized channel list could not be refreshed. Retry before creating or changing access."
                       : canManageChannels
                         ? "Create a channel for project-wide updates, internal coordination, or selected members."
                         : "A project manager can create channels for client updates and internal coordination."}
                 </p>
+                {directoryState === "error" && (
+                  <button type="button" className={styles.directoryRetry} onClick={() => { setDirectoryState("loading"); void reloadDirectory(); }}>
+                    Retry channel list
+                  </button>
+                )}
+                {directoryState === "ready" && visibleChannels.length === 0 && canManageChannels && (
+                  <button type="button" className={styles.directoryCreate} onClick={(event) => void openChannelDialog("create", event)}>
+                    Create the first channel
+                  </button>
+                )}
               </div>
             </div>
           )}
-        </section>
+        </aside>
       )}
 
       {activeChannel && activeProject ? (
@@ -691,7 +610,7 @@ export function LiveChatMirrorTab({
                 <button
                   type="button"
                   className={styles.manageButton}
-                  disabled={saving || isPending || migrationPending}
+                  disabled={saving || directoryState !== "ready"}
                   onClick={(event) => void openChannelDialog("members", event)}
                 >
                   Manage access
@@ -707,46 +626,24 @@ export function LiveChatMirrorTab({
               </Link>
             </div>
           </header>
-          <div className={styles.feedBody}>
-            <div className={styles.feedMain}>
-              <HubMessageFeed
-                workId={effectiveWorkId}
-                channel={activeChannel}
-                messages={messages}
-                currentUserId={currentUserId}
-                currentUserRole={currentUserRole}
-                isProjectManager
-                renderedAtMs={renderedAtMs}
-                onOpenThread={handleOpenThread}
-                onMessagesLoadedOlder={(older) =>
-                  setMessages((previous) => [...older, ...previous])
-                }
-                onRefreshChannel={refreshActiveChannel}
-              />
-            </div>
-            {threadParent && (
-              <HubRightDrawer
-                workId={effectiveWorkId}
-                parentMessage={threadParent}
-                replies={threadReplies}
-                currentUserId={currentUserId}
-                currentUserRole={currentUserRole}
-                renderedAtMs={renderedAtMs}
-                onClose={() => {
-                  setThreadParent(null);
-                  setThreadReplies([]);
-                }}
-                onReplySent={refreshActiveChannel}
-              />
-            )}
-          </div>
+          <MirrorConversation key={activeChannel.id} channel={activeChannel} revision={feedRevision}
+            currentUserId={currentUserId} currentUserRole={currentUserRole} renderedAtMs={renderedAtMs}
+            isProjectManager={canManageChannels} onRead={clearUnread} />
         </section>
-      ) : !migrationPending && visibleChannels.length > 0 ? (
-        <div className={styles.emptyConversation}>
-          <strong>No conversation selected</strong>
-          <p>Select a channel above to review its messages and reply.</p>
-        </div>
-      ) : null}
+      ) : (
+        <section className={`${styles.conversation} ${styles.conversationState}`} aria-labelledby="conversation-state-title">
+          {directoryState === "loading" ? (
+            <div><span className={styles.stateIndex}>01</span><h3 id="conversation-state-title">Loading conversations</h3><p>Checking this project’s channel access before showing messages.</p></div>
+          ) : directoryState === "error" ? (
+            <div><span className={styles.stateIndex}>!</span><h3 id="conversation-state-title">Conversation data is unavailable</h3><p>Messages remain hidden until the channel list can be confirmed.</p><button type="button" className={styles.stateAction} onClick={() => { setDirectoryState("loading"); void reloadDirectory(); setFeedRevision((revision) => revision + 1); }}>Retry access check</button></div>
+          ) : visibleChannels.length === 0 ? (
+            <div><span className={styles.stateIndex}>—</span><h3 id="conversation-state-title">No channels in this project</h3><p>{canManageChannels ? "Create a channel to coordinate with the client or your internal team." : "A project manager can create channels for this workspace."}</p>{canManageChannels && <button type="button" className={styles.stateAction} onClick={(event) => void openChannelDialog("create", event)}>Create channel</button>}</div>
+          ) : (
+            <div><span className={styles.stateIndex}>↖</span><h3 id="conversation-state-title">Choose a conversation</h3><p>Select a channel from the project directory to review messages, reply, or manage private access.</p></div>
+          )}
+        </section>
+      )}
+      </div>
       {channelDialog && (
         <div className={styles.dialogBackdrop}>
           <form
@@ -869,6 +766,9 @@ export function LiveChatMirrorTab({
                   {errorMsg}
                 </p>
               )}
+              {channelDialog === "members" && memberRevision === null && (
+                <button type="button" disabled={saving} className={styles.retryButton} onClick={() => void openChannelDialog("members")}>Reload current access</button>
+              )}
               <div className={styles.dialogActions}>
                 <button
                   type="button"
@@ -880,7 +780,7 @@ export function LiveChatMirrorTab({
                 <button
                   type="submit"
                   disabled={
-                    saving ||
+                    saving || (channelDialog === "members" && memberRevision === null) ||
                     (channelDialog === "create" &&
                       (!channelName.trim() ||
                         (audience === "private" &&

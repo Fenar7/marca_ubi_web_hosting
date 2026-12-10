@@ -36,13 +36,16 @@ test('verifyAudioMagicBytes validates MP4, WebM, and OGG signatures and rejects 
   assert.equal(verifyAudioMagicBytes(spoofedHtml, 'audio/webm;codecs=opus'), false);
 });
 
-test('/api/hub/media/signed-url enforces magic-byte purge, 206 Range, and nosniff', () => {
+test('/api/hub/media/signed-url validates stored voice metadata without mutating storage and preserves Range streaming', () => {
   const source = fs.readFileSync(
     path.resolve(process.cwd(), 'src/app/api/hub/media/signed-url/route.ts'),
     'utf8'
   );
   assert.match(source, /verifyAudioMagicBytes/);
-  assert.match(source, /\.remove\(\[storagePath\]\)/);
+  assert.doesNotMatch(source, /\.remove\(/);
+  assert.match(source, /from\('hub_voice_notes'\)/);
+  assert.match(source, /bytes.byteLength !== note.byte_size/);
+  assert.match(source, /mimeParam !== matchedMime/);
   assert.match(source, /X-Content-Type-Options['"]?:\s*['"]nosniff['"]/);
   assert.match(source, /status:\s*206/);
 });

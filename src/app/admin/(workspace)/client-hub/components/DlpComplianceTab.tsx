@@ -165,7 +165,7 @@ export function DlpComplianceTab({
   return (
     <div className={styles.container}>
       <header className={styles.deskHeader}>
-        <div><h2 className={styles.deskTitle}>DLP compliance</h2><p className={styles.deskSubtitle}>Review flagged messages and manage approved contact patterns.</p></div>
+        <div className={styles.titleBlock}><p className={styles.eyebrow}>MESSAGE SAFETY</p><h2 className={styles.deskTitle}>DLP compliance</h2><p className={styles.deskSubtitle}>Review flagged messages and manage approved contact patterns.</p></div>
         <div className={styles.deskMetrics} aria-label="Incident summary">
           <div className={styles.deskCount}><strong>{incidents.filter((item) => !item.reviewed_at).length}</strong><span>Awaiting review</span></div>
           <div className={styles.deskCount}><strong>{incidents.filter((item) => Boolean(item.reviewed_at)).length}</strong><span>Reviewed</span></div>
@@ -228,7 +228,8 @@ export function DlpComplianceTab({
 
         {filteredIncidents.length === 0 ? (
           <div className={styles.emptyState}>
-            No incidents match this filter.
+            <strong>{triageFilter === 'needs_review' ? 'Review queue is clear' : triageFilter === 'reviewed' ? 'No reviewed incidents in this view' : 'No DLP incidents recorded'}</strong>
+            <p>{triageFilter === 'needs_review' ? 'New findings will appear here after a message is checked.' : 'Try another review filter or return when a new finding is recorded.'}</p>
           </div>
         ) : (
           filteredIncidents.map((inc) => {

@@ -151,7 +151,7 @@ export function SlaEscalationsTab({
   return (
     <div className={styles.container}>
       <header className={styles.deskHeader}>
-        <div><h2 className={styles.deskTitle}>Escalations</h2><p className={styles.deskSubtitle}>Review deadlines, assign owners and record resolutions.</p></div>
+        <div className={styles.titleBlock}><p className={styles.eyebrow}>SERVICE LEVEL REVIEW</p><h2 className={styles.deskTitle}>Escalations</h2><p className={styles.deskSubtitle}>Review deadlines, assign owners and record resolutions.</p></div>
         <div className={styles.deskMetrics} aria-label="Escalation summary">
           <div className={styles.deskCount}><strong>{escalations.filter((item) => item.status !== 'resolved').length}</strong><span>Open</span></div>
           <div className={styles.deskCount}><strong>{escalations.filter((item) => item.status === 'resolved').length}</strong><span>Resolved</span></div>
@@ -230,7 +230,8 @@ export function SlaEscalationsTab({
 
         {filteredEscalations.length === 0 ? (
           <div className={styles.emptyState}>
-            No escalations match this filter.
+            <strong>No escalations in this view</strong>
+            <p>There are no records for the selected scope. New SLA events will appear here when they are recorded.</p>
           </div>
         ) : (
           filteredEscalations.map((esc) => {

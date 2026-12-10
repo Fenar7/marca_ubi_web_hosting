@@ -17,7 +17,7 @@ import { isCrmWriteRole } from '@/app/lib/team-permissions-config';
 import type { HubAuditLogEntry } from '@/types/client-hub';
 import { ClientHubShell, type ClientHubTabId } from './ClientHubShell';
 import ClientHubLoading from './loading';
-import styles from './ClientHub.module.scss';
+import { HubRecovery } from './components/HubRecovery';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,14 +68,7 @@ async function ClientHubDataLoader({
   const tabRes = await loadControlCenterTabDataAction();
 
   if (!tabRes.success || !tabRes.data) {
-    return (
-      <div className={styles.workspace}>
-        <div className={styles.errorBox} role="alert">
-          <strong>Failed to load Client Hub Control Center data.</strong>
-          <span>{tabRes.error ?? 'Unexpected server error.'}</span>
-        </div>
-      </div>
-    );
+    return <HubRecovery />;
   }
 
   const { projects, escalations, incidents, whitelist, assignees } = tabRes.data;
