@@ -11,7 +11,7 @@
   min-width: 0;
   width: 100%;
   flex: 1 1 auto;
-  background: #ffffff;
+  background: var(--admin-surface-card, #ffffff);
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 20px;
   box-shadow: 0 4px 20px -2px rgba(12, 12, 13, 0.03), 0 1px 3px rgba(12, 12, 13, 0.02);
@@ -43,7 +43,7 @@
   font-weight: 500;
   letter-spacing: normal;
   line-height: 1.25;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
 }
 
 .scopeSubtitle {
@@ -104,11 +104,11 @@
 
   &:hover {
     background: #e5e5e2;
-    color: #111111;
+    color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
-    outline: 2px solid #9c001e;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: 2px;
   }
 }
@@ -130,12 +130,12 @@
 
 .perspectiveBtnActive {
   background: var(--admin-surface-inverse, #111111);
-  color: #ffffff;
+  color: var(--admin-surface-card, #ffffff);
   border-color: var(--admin-surface-inverse, #111111);
 
   &:hover {
     background: #222220;
-    color: #ffffff;
+    color: var(--admin-surface-card, #ffffff);
   }
 }
 
@@ -156,13 +156,13 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  background: #ffffff;
-  border: 1px solid #8c8c86;
+  background: var(--admin-surface-card, #ffffff);
+  border: 1px solid var(--admin-viz-tone-3, #8c8c86);
   border-radius: 8px;
   font-family: var(--font-graphik), sans-serif;
   font-size: 13px;
   font-weight: 500;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 
@@ -171,7 +171,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #9c001e;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: 2px;
   }
 }
@@ -196,8 +196,8 @@
   top: calc(100% + 6px);
   right: 0;
   min-width: 220px;
-  background: #ffffff;
-  border: 1px solid #8c8c86;
+  background: var(--admin-surface-card, #ffffff);
+  border: 1px solid var(--admin-viz-tone-3, #8c8c86);
   border-radius: 8px;
   box-shadow: none;
   padding: 4px;
@@ -220,7 +220,7 @@
   font-family: var(--font-graphik), sans-serif;
   font-size: 13px;
   font-weight: 500;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   cursor: pointer;
   text-align: left;
 
@@ -229,7 +229,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #9c001e;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: -2px;
   }
 }
@@ -247,7 +247,7 @@
 
 .optionLabel {
   display: block;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
 }
 
 .optionSubtext {
@@ -298,22 +298,22 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #8c8c86;
-  background: #ffffff;
-  color: #111111;
+  border: 1px solid var(--admin-viz-tone-3, #8c8c86);
+  background: var(--admin-surface-card, #ffffff);
+  color: var(--admin-text-primary, #111111);
   font-family: var(--font-graphik), sans-serif;
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
 
   &:hover {
-    background: #ffffff;
+    background: var(--admin-surface-card, #ffffff);
     color: #c40023;
     border-color: #c40023;
   }
 
   &:focus-visible {
-    outline: 2px solid #9c001e;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: 2px;
   }
 }
@@ -398,7 +398,7 @@
   border-radius: 6px;
 
   &:focus-visible {
-    outline: 2px solid #9c001e;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: 2px;
   }
 }
@@ -422,8 +422,8 @@
 }
 
 .barFillIntakeIdle {
-  background: #fdba74;
-  border: 1px solid #c2410c;
+  background: var(--admin-viz-tone-4, #c4c4c0);
+  border: 1px solid var(--admin-viz-tone-3, #8c8c86);
   border-bottom: none;
 }
 
@@ -481,7 +481,7 @@
 }
 
 .xAxisLabelActive {
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   font-weight: 600;
 }
 
@@ -497,8 +497,8 @@
 }
 
 .selectedIntervalStripIntake {
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
+  background: var(--admin-surface-hover, #f7f7f5);
+  border: 1px solid var(--admin-viz-tone-4, #c4c4c0);
 
   .selectedPeriodLabel {
     color: #9a3412;
@@ -514,8 +514,8 @@
 }
 
 .selectedIntervalStripRealized {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  background: var(--admin-surface-hover, #f7f7f5);
+  border: 1px solid var(--admin-viz-tone-4, #c4c4c0);
 
   .selectedPeriodLabel {
     color: #065f46;
@@ -579,7 +579,7 @@
   font-family: var(--font-graphik), sans-serif;
   font-size: 13px;
   font-weight: 500;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   text-decoration: none;
   border-radius: 6px;
 
@@ -588,7 +588,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #9c001e;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: 2px;
   }
 }
@@ -611,11 +611,11 @@
   padding: 0 4px;
 
   &:hover {
-    color: #111111;
+    color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
-    outline: 2px solid #9c001e;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: 2px;
   }
 }
@@ -630,7 +630,7 @@
   border-collapse: collapse;
   font-family: var(--font-graphik), sans-serif;
   font-size: 13px;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
 
   th,
   td {

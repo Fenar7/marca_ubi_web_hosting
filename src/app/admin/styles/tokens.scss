@@ -127,6 +127,10 @@
   --admin-viz-grid: rgba(0, 0, 0, 0.07);
   --admin-row-height: 44px;
   --admin-row-height-compact: 36px;
+
+  /* Focus ring tone: darkened brand red used for :focus-visible outlines
+     across admin surfaces — contrast-safe on paper at full-token drift. */
+  --admin-accent-focus: #9c001e;
 }
 
 /* Zero-specificity form control inheritance so monospace chips (.tokenChip, .projectCode) are preserved */

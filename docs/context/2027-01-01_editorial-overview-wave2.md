@@ -57,12 +57,24 @@ Leads and Follow-ups deep dressing remain open.
 
 - `npx tsc --noEmit` — exit 0.
 - Pinned suites via `npx tsx --test` (15 files incl. shell, navigation, datagrid,
-  all dashboard suites, currency, auth): **131/131 pass, 0 fail**.
+  all dashboard suites, currency, auth): **131/131 pass, 0 fail**; after the
+  visual-fix follow-up, the 9 dashboard suites reran **69/69 pass**.
+- Browser check on the running dev server (real sign-in, /admin): no console or
+  page errors, no horizontal overflow at 390/768/1440, `₹ 65,40,000` lakh
+  grouping correct, earning empty state rendered, velocity bars confirmed
+  ink/grey on screenshot. Follow-up fixes caught by the visual pass: the
+  velocity base bar fills still carried orange/emerald (only hover rules had
+  been tokenized), the interval summary strips carried orange/emerald tints,
+  and the spline card rendered a pinned "₹ 0" tooltip over zero data — a zero
+  period total now renders the teaching empty state instead.
 - `npm run test:boundaries` — 100% compliant (verified on the pre-Wave-2 tree; no
   Server Actions added or moved since).
 - Known pre-existing failures (baseline, unrelated to this work): `crm-workspace-resilience`
   expects a `crm_team_directory` query in page sources; full `test:unit` is broken by the
   environment's tsx spawn issue (targeted `npx tsx --test` runs are the working runner).
+- Known visual remainders (untouched modules): the velocity peak tooltip can sit
+  over axis labels (pre-existing placement), and "ON-TIME COMMITMENT" in the
+  SLA Velocity card is low-contrast — both belong to the Phase-6 hex/finish pass.
 
 ## Open (next pass)
 

@@ -325,10 +325,13 @@ export const EarningOverviewSplineCard: React.FC<EarningOverviewSplineCardProps>
         )}
       </div>
 
-      {/* Interactive Spline Chart or Honest Empty State */}
-      {points.length === 0 ? (
+      {/* Interactive Spline Chart or Honest Empty State. A zero period total
+          renders the teaching empty state, never a flat zero line with a
+          pinned tooltip — a tooltip on no data is fabricated telemetry. */}
+      {points.length === 0 || activeTotal === 0 ? (
         <div className={styles.emptyChartState} role="status">
-          No closed conversions recorded in this cadence window.
+          No closed revenue in this period. Closed deals will chart here as
+          they land.
         </div>
       ) : (
       <div className={styles.chartContainer}>
