@@ -1,7 +1,7 @@
 # Graph Report - marca_ubi_web_hosting  (2027-01-01)
 
 ## Corpus Check
-- 1259 files · ~1,299,979 words
+- 1259 files · ~1,300,151 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 274 file(s) not represented in the graph (top: .scss 210, .ttf 42, .otf 10)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8fe03aa2`
+- Built from commit: `b7edef57`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -587,16 +587,16 @@
 10. `ClientHeader()` - 48 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Audit of `IngestionBriefMatrix.tsx`` --references--> `formatBriefLabel()`  [INFERRED]
-  docs/sales_funnel/followup_and_dossier_luxury_redesign/TECHNICAL_DATA_FLOW_AND_COMPONENT_ARCHITECTURE_AUDIT.md → src/app/admin/components/DossierDrawer/dossierUtils.ts
-- `3. High-Value Engineering Hardening Applied` --references--> `parseMentionsAndTags()`  [INFERRED]
-  docs/sales_funnel/research_modules/sprint_8_2_audit_signoff.md → src/app/admin/components/DossierDrawer/dossierUtils.ts
-- `Phase 4: Delta Decoder Engine & Activity Ledger Consolidation` --references--> `formatAuditDeltaNarrative()`  [INFERRED]
-  docs/sales_funnel/followup_and_dossier_luxury_redesign/FOLLOW_UPS_AND_LEAD_360_REDESIGN_PLAN.md → src/app/admin/components/DossierDrawer/dossierUtils.ts
-- `2. Living Delta Decoder Engine & Activity Timeline Deduplication (`dossierUtils.ts`, `LeadDossierWorkspaceClient.tsx`)` --references--> `formatAuditDeltaNarrative()`  [INFERRED]
-  docs/sales_funnel/followup_and_dossier_luxury_redesign/pr_body.md → src/app/admin/components/DossierDrawer/dossierUtils.ts
-- `7. Quality Assurance & Production Verification Matrix` --references--> `LeadsDataGrid()`  [INFERRED]
-  docs/sales_funnel/research_modules/frontend_ux_design_systems_spec_phases_6_to_9.md → src/app/admin/components/LeadsTable/LeadsDataGrid.tsx
+- `3.2 Extended `OverviewRecord` Interface` --references--> `OverviewRecord`  [INFERRED]
+  docs/crm_conyest_redesign/MARCA_UBI_AUTHENTIC_CRM_REMEDIATION_PLAN.md → src/app/admin/components/Dashboard/OverviewWorkspace.tsx
+- `Block 3: Anti-AI-Slop & Design Token Audit` --references--> `OverviewRecord`  [INFERRED]
+  docs/sales_funnel/dashboard_redesign_2026_11/SENIOR_CTO_PR_122_AUDIT_REPORT.md → src/app/admin/components/Dashboard/OverviewWorkspace.tsx
+- `Agent 5 — The real intake contract in this codebase (internal) ⚠️ **plan-changing**` --references--> `ProjectFormData`  [INFERRED]
+  docs/chat_pod/02-research-findings.md → src/app/components/ProjectForm/types.ts
+- `8. Parity test (required before M5 sign-off)` --references--> `ProjectFormData`  [INFERRED]
+  docs/chat_pod/04-intake-data-contract.md → src/app/components/ProjectForm/types.ts
+- `Complete Restored Field Matrix:` --references--> `ProjectFormData`  [INFERRED]
+  docs/project_form_restoration/master_form_restoration_plan.md → src/app/components/ProjectForm/types.ts
 
 ## Import Cycles
 - 4-file cycle: `src/app/admin/components/DossierDrawer/ClientDossierDrawer.tsx -> src/app/admin/components/modals/index.ts -> src/app/admin/components/modals/LeadDetailModal.tsx -> src/app/admin/components/DossierDrawer/index.ts -> src/app/admin/components/DossierDrawer/ClientDossierDrawer.tsx`
@@ -2688,7 +2688,7 @@ Cohesion: 0.12
 Nodes (29): SingleProjectHubProject, getWorkActivitiesAction(), MyDeskClientProps, formatWorkDateTime(), toDateInputValue(), HubProvisioningDrawerProps, DISCIPLINES, SquadRosterPanel() (+21 more)
 
 ## Knowledge Gaps
-- **18 isolated node(s):** `RFC-3966`, `RFC-3966`, `RFC-3986`, `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx` (+13 more)
+- **18 isolated node(s):** `RFC-3986`, `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp`, `RFC-3966` (+13 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5302 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -2696,16 +2696,16 @@ Nodes (29): SingleProjectHubProject, getWorkActivitiesAction(), MyDeskClientProp
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `stageTransitionActions.ts`, `admin/layout.tsx`, `worksModels.ts`, `app/layout.tsx`, `Current Engineering Context`, `lead-schemas.ts`, `OverviewWorkspace`, `RevenueDynamicsCard`, `ClientHubShell.tsx`, `ClientDossierDrawer`, `LeadPriority`, `content.ts`, `StageTransitionModal`, `ClientHomeExperience.tsx`, `ShortcutHint.tsx`, `tasks/page.tsx`, `LeadDossierWorkspaceClient.tsx`, `team-permissions-config.ts`, `Dashboard/index.ts`, `QuickMetricsRibbon.tsx`, `works/error.tsx`, `HubMilestonesView.tsx`, `ClientHubDetailClient.tsx`, `createClient`, `core-tabs-conversion-engine.test.ts`, `CountryPhoneInput`, `DossierDrawer/index.ts`, `workloadActions.ts`, `ActivityTimeline.tsx`, `currency.ts`, `PersonnelProfileWorkspaceClient.tsx`, `LiveChatMirrorTab.tsx`, `HubWorkspaceClient.tsx`, `CrmTabKey`, `OverviewWorkspace.tsx`, `WorksGalleryClient.tsx`, `hub/layout.tsx`, `src_app_admin_workspace_ingestion_ingestion_module`, `chatpod-ingest-payload-parity.test.ts`, `isCrmReadRole`, `inquiryView.ts`, `AdminAuthShell`, `ExecutiveTelemetryMasthead.tsx`, `WorkDetailWorkspaceClient.tsx`, `my-desk/layout.tsx`, `ClientHeader`, `navigationConfig.tsx`, `overlayScrollLock.ts`, `team/page.tsx`, `AttentionQueue.tsx`, `CommercialDealsLedger.tsx`, `analytics/page.tsx`, `TeamWorkspaceClient.tsx`, `schedulerActions.ts`, `createClient`, `AdminWorkspaceShell.tsx`, `ClientWorkDeliveryStage`, `DealsWorkspaceClient.tsx`, `services/[slug]/page.tsx`, `ProjectHubsTab.tsx`, `chatpod-knowledge-coverage.test.ts`, `getAdminClient`, `Dashboard/index.ts`, `next`, `FilterControlToolbar.tsx`, `blog/[slug]/page.tsx`, `ProjectForm.tsx`, `HubStatusSignOutButton.tsx`, `dependencies`, `NavigationOverlay.tsx`, `package.json`, `kpi/KpiRibbon.tsx`, `AdminHeader`, `react`, `crm.ts`, `client-hub.ts`, `Summary of Changes`, `Dashboard/types.ts`, `CompanyProfileModal.tsx`, `contactActions.ts`, `MyDeskClient.tsx`, `AddTeamMemberModal.tsx`, `StatementCurtain`, `DealsTable.tsx`, `ChatPod.tsx`, `FilterActionBar.tsx`, `DealCard.tsx`, `ExecutiveSlaVelocityGauge`, `(workspace)/layout.tsx`, `EditLeadModal.tsx`, `CrmUserRole`, `chat-pod/types.ts`, `AdminRootClientProvider`, `career-queries.ts`, `HubLoginForm.tsx`, `InitialLoader.tsx`?**
-  _High betweenness centrality (0.192) - this node is a cross-community bridge._
-- **What connects `RFC-3966`, `RFC-3966`, `RFC-3986` to the rest of the system?**
+  _High betweenness centrality (0.173) - this node is a cross-community bridge._
+- **What connects `RFC-3986`, `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx` to the rest of the system?**
   _18 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `⚡ UI UX Pro Max — Design Intelligence & Reference Engine` be split into smaller, more focused modules?**
   _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
 - **Why does `next` connect `next` to `stageTransitionActions.ts`, `scheduleFollowUpAction`, `admin/layout.tsx`, `worksModels.ts`, `app/layout.tsx`, `Current Engineering Context`, `ClientHubShell.tsx`, `LeadPriority`, `content.ts`, `StageTransitionModal`, `ClientHomeExperience.tsx`, `tasks/page.tsx`, `createClient`, `LeadDossierWorkspaceClient.tsx`, `team-permissions-config.ts`, `Dashboard/index.ts`, `works/error.tsx`, `HubMilestonesView.tsx`, `proxy.ts`, `ClientHubDetailClient.tsx`, `submit-application/route.ts`, `DossierDrawer/index.ts`, `CountryPhoneInput`, `withMockedAuthAndProfile`, `workloadActions.ts`, `PersonnelProfileWorkspaceClient.tsx`, `LiveChatMirrorTab.tsx`, `HubWorkspaceClient.tsx`, `CrmTabKey`, `OverviewWorkspace.tsx`, `inquiries.ts`, `react`, `lib/client.ts`, `WorksGalleryClient.tsx`, `hub/layout.tsx`, `src_app_admin_workspace_ingestion_ingestion_module`, `team.ts`, `getAdminClient`, `isCrmReadRole`, `ingest/route.ts`, `inquiryView.ts`, `AdminAuthShell`, `ExecutiveTelemetryMasthead.tsx`, `WorkDetailWorkspaceClient.tsx`, `my-desk/layout.tsx`, `ClientHeader`, `navigationConfig.tsx`, `overlayScrollLock.ts`, `client-hub-schemas.ts`, `works.ts`, `server.ts`, `team/page.tsx`, `AttentionQueue.tsx`, `CommercialDealsLedger.tsx`, `analytics/page.tsx`, `TeamWorkspaceClient.tsx`, `createClient`, `AdminWorkspaceShell.tsx`, `DealsWorkspaceClient.tsx`, `services/[slug]/page.tsx`, `ProjectHubsTab.tsx`, `getAdminClient`, `Dashboard/index.ts`, `blog/[slug]/page.tsx`, `ProjectForm.tsx`, `HubStatusSignOutButton.tsx`, `dependencies`, `NavigationOverlay.tsx`, `package.json`, `kpi/KpiRibbon.tsx`, `AdminHeader`, `react`, `crm.ts`, `client-hub.ts`, `Summary of Changes`, `Dashboard/types.ts`, `CompanyProfileModal.tsx`, `contactActions.ts`, `MyDeskClient.tsx`, `DealsTable.tsx`, `ChatPod.tsx`, `DealCard.tsx`, `ExecutiveSlaVelocityGauge`, `(workspace)/layout.tsx`, `Session Context Register: Authentic Brand Auth Gateway Full-Bleed Architectural Blueprint`, `zod`, `CrmUserRole`, `chat-pod/types.ts`, `career-queries.ts`, `HubLoginForm.tsx`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
 - **Should `stageTransitionActions.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.09574468085106383 - nodes in this community are weakly interconnected._
 - **Why does `createTeamUser()` connect `createTeamUser` to `2.4 Team Management Dashboard (`/admin/team`) Specification`, `CrmTabKey`, `team/page.tsx`, `2.4 Team Management Dashboard (`/admin/team`) Specification`, `AddTeamMemberModal.tsx`, `TeamWorkspaceClient.tsx`, `11. Comprehensive 10-Phase Production Engineering Delivery Blueprint`, `team.ts`, `getAdminClient`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `scheduleFollowUpAction` be split into smaller, more focused modules?**
   _Cohesion score 0.06859903381642513 - nodes in this community are weakly interconnected._

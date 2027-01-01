@@ -6228,9 +6228,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/EarningOverviewSplineCard.tsx": {
-    "mtime": 1798814693.9164917,
-    "seen": 1798815334.0281298,
-    "ast_hash": "d454e435c34c277101d460a033197f1d",
+    "mtime": 1798816134.6214256,
+    "seen": 1798816394.0211554,
+    "ast_hash": "d0c9f0bdf52f163159d5da752c9db248",
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/RecentTransactionsTable.tsx": {
@@ -8508,9 +8508,9 @@
     "semantic_hash": ""
   },
   "docs/context/2027-01-01_editorial-overview-wave2.md": {
-    "mtime": 1798815268.4574184,
-    "seen": 1798815334.0296352,
-    "ast_hash": "7a7c509d7ba1cdf7dca7a15b1112486f",
+    "mtime": 1798816362.4850652,
+    "seen": 1798816394.0226552,
+    "ast_hash": "f70fc2ee65731e4a3f80cd89aa361a7f",
     "semantic_hash": ""
   },
   "package-lock.json": {
