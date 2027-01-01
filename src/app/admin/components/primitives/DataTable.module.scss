@@ -1,0 +1,113 @@
+/**
+ * Editorial Operations Desk: DataTable styling.
+ * Fixed 44px row rhythm, hairline rules instead of zebra or shadows, header
+ * on the muted surface, hover tint on rows, tabular numerals on end-aligned
+ * columns. Row actions remain in the tab order and are revealed on
+ * hover/focus-within so keyboard users never lose them.
+ */
+
+.ledger {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.headerCell {
+  height: var(--admin-row-height);
+  padding-inline: 16px;
+  background: var(--admin-surface-muted);
+  border-bottom: 1px solid var(--admin-border-subtle);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: left;
+  color: var(--admin-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell {
+  height: var(--admin-row-height);
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--admin-border-subtle);
+  font-size: 0.875rem;
+  color: var(--admin-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row {
+  height: var(--admin-row-height);
+}
+
+.row:hover {
+  background: var(--admin-surface-hover);
+}
+
+.actionsColumn {
+  width: 56px;
+}
+
+.actionsHeader {
+  padding-inline: 8px;
+  background: var(--admin-surface-muted);
+  border-bottom: 1px solid var(--admin-border-subtle);
+}
+
+.actionsCell {
+  padding-inline: 8px;
+  text-align: right;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.row:hover .actionsCell,
+.row:focus-within .actionsCell {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cellEnd {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.actionsCell :focus-visible,
+.cell :focus-visible,
+.headerCell :focus-visible {
+  outline: 2px solid var(--admin-focus-ring);
+  outline-offset: -2px;
+}

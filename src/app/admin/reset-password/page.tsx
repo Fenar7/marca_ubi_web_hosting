@@ -1,6 +1,6 @@
 ﻿/**
  * @file page.tsx
- * @description Mandatory password rotation inside the shared Commercial Desk auth shell.
+ * @description Mandatory password rotation inside the shared auth shell.
  */
 
 import React from 'react';
@@ -12,7 +12,7 @@ import { ResetPasswordForm } from './ResetPasswordForm';
 import styles from './reset-password.module.scss';
 
 export const metadata: Metadata = {
-  title: 'Set New Password | Marca Ubi Commercial Desk',
+  title: 'Set a new password | Marca Ubi',
   robots: { index: false, follow: false },
 };
 

@@ -173,7 +173,7 @@ describe("Phase 1 Redesign: Typography, Master Tokens & Workspace Shell Suite", 
       assert.strictEqual(overviewItem?.label.includes("Command Center"), false);
     });
 
-    it("groups the nine existing navigation tabs by task without changing authorization keys", () => {
+    it("groups the ten canonical navigation tabs by task without changing authorization keys", () => {
       assert.deepStrictEqual(
         NAVIGATION_GROUPS.map((group) => group.groupTitle),
         ["Work", "Workspace"],
@@ -188,6 +188,7 @@ describe("Phase 1 Redesign: Typography, Master Tokens & Workspace Shell Suite", 
         "leads",
         "deals",
         "works",
+        "client_hub",
         "analytics",
         "users",
         "settings",

@@ -324,7 +324,7 @@ function AdminWorkspaceShellState({
         <AdminHeader
           isMobileNavOpen={isMobileOpen}
           onOpenMobileNav={() => setIsMobileOpen(true)}
-          userRole={currentUser.role}
+          currentUser={currentUser}
           initialHubNotificationsCount={hubNotificationsCount}
           className={isOverview ? styles.overviewHeader : undefined}
         />

@@ -1,0 +1,54 @@
+/**
+ * Editorial Operations Desk: SegmentedControl styling.
+ * Hairline container, 44px segments, pure ink emphasis on the selected
+ * segment: primary ink on the active surface with a weight shift, no accent
+ * underline. The brand red stays reserved for CTA, negative delta, SLA
+ * breach and destructive actions.
+ */
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--admin-border-subtle);
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-card-bg);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--admin-row-height);
+  min-width: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--admin-radius-control);
+  background: transparent;
+  font-family: var(--font-admin-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--admin-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.segment:hover {
+  background: var(--admin-surface-hover);
+  color: var(--admin-text-primary);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--admin-focus-ring);
+  outline-offset: 2px;
+}
+
+.segmentSelected,
+.segmentSelected:hover {
+  background: var(--admin-surface-active);
+  color: var(--admin-text-primary);
+  font-weight: 600;
+}

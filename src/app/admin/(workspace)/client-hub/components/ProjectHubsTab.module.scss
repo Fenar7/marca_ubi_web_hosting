@@ -1,15 +1,15 @@
-$ink: #111111;
-$muted: #4b4b46;
-$quiet: #f5f5f3;
-$line: #deded8;
-$soft-line: #ebebe7;
-$accent: #ea002a;
-$accent-ink: #99001c;
+$ink: var(--ch-ink);
+$muted: var(--ch-ink-secondary);
+$quiet: var(--ch-canvas);
+$line: var(--ch-border);
+$soft-line: var(--ch-border);
+$accent: var(--ch-accent);
+$accent-ink: var(--ch-crimson);
 $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
 
 .directory {
   min-width: 0;
-  background: #ffffff;
+  background: var(--ch-surface);
   container: portfolio / inline-size;
   color: $ink;
 }
@@ -62,7 +62,7 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
 
 .viewSwitch button[aria-pressed='true'] {
   border-color: $line;
-  background: #ffffff;
+  background: var(--ch-surface);
   color: $ink;
   font-weight: 600;
 }
@@ -83,7 +83,7 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   min-height: 46px;
   padding: 0 12px;
   border: 1px solid $line;
-  background: #ffffff;
+  background: var(--ch-surface);
   color: $muted;
 }
 
@@ -185,7 +185,7 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   font-size: 12px;
 }
 
-.row:hover { background: #fcfcfb; }
+.row:hover { background: var(--ch-surface-subtle); }
 .row > * { min-width: 0; }
 
 .identity {
@@ -244,9 +244,9 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   font-weight: 600;
 }
 
-.accessStatus > span { width: 7px; height: 7px; border-radius: 50%; background: #6b6b65; }
-.accessLive { color: #006b4f; }
-.accessLive > span { background: #00785a; }
+.accessStatus > span { width: 7px; height: 7px; border-radius: 50%; background: var(--ch-ink-muted); }
+.accessLive { color: var(--ch-emerald); }
+.accessLive > span { background: var(--ch-emerald); }
 .accessLocked { color: $muted; }
 .progress { color: $ink; font-family: $number; font-size: 19px; font-weight: 300; font-variant-numeric: tabular-nums lining-nums; }
 
@@ -286,7 +286,7 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
 
 .empty h3 { margin: 0 0 5px; color: $ink; font: 500 18px/1.3 var(--font-circular), sans-serif; }
 .empty p { margin: 0; font-size: 13px; line-height: 1.5; }
-.empty button { min-height: 44px; padding: 0 14px; border: 1px solid $accent-ink; background: #fff; color: $accent-ink; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.empty button { min-height: 44px; padding: 0 14px; border: 1px solid $accent-ink; background: var(--ch-surface); color: $accent-ink; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 
 /* A stage is a working lane, not a collection of decorative cards. */
 .stageBoard {

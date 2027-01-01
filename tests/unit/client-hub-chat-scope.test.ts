@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chatRequestQueue, prependChatPage, refreshChatPage } from "../../src/app/admin/(workspace)/client-hub/components/chat-requests";
+import { chatRequestQueue, prependChatPage, refreshChatPage } from "../../src/app/admin/(workspace)/client-hub/components/chat-requests.ts";
 
 test("a slow directory response cannot replace a newer one or restore a revoked scope", async () => {
   const requests = chatRequestQueue();

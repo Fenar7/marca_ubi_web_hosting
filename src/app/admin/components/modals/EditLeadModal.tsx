@@ -32,10 +32,6 @@ export interface EditLeadModalProps {
   onSuccess?: (updated: Partial<LeadDossierData>) => void;
 }
 
-function formatCurrencyLive(val: number): string {
-  return formatCrmCurrency(val);
-}
-
 export function EditLeadModal({
   isOpen,
   onClose,
@@ -444,7 +440,7 @@ function EditLeadModalInner({
                       disabled={isPending}
                     />
                     <span className={styles.valuationPreview}>
-                      Formatted: {formatCurrencyLive(expectedValue)}
+                      Formatted: {formatCrmCurrency(expectedValue)}
                     </span>
                   </div>
 

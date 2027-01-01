@@ -108,6 +108,25 @@
   --admin-z-modal: 1000;
   --admin-z-modal-nested: 1100;
   --admin-z-toast: 99999;
+
+  /* Editorial Operations Desk: data-viz ladder + row rhythm.
+     The five tonal steps are the only palette data-viz may draw with: series
+     separate by tone depth of the single ink, never by hue, so charts read as
+     printed ledger tables. --admin-viz-negative aliases the brand accent so
+     declines, SLA breaches and destructive deltas share one token with the
+     primary CTA; --admin-viz-grid is the chart axis hairline at the standard
+     7% ink. Row rhythm pins table and list rows to the 44px touch-target
+     grid; the compact step exists for dense secondary surfaces (dossier side
+     panels) whose own controls still pad their hit areas out to 44px. */
+  --admin-viz-tone-1: #111111;
+  --admin-viz-tone-2: #454542;
+  --admin-viz-tone-3: #8c8c86;
+  --admin-viz-tone-4: #c4c4c0;
+  --admin-viz-tone-5: #e7e7e4;
+  --admin-viz-negative: var(--admin-accent-brand);
+  --admin-viz-grid: rgba(0, 0, 0, 0.07);
+  --admin-row-height: 44px;
+  --admin-row-height-compact: 36px;
 }
 
 /* Zero-specificity form control inheritance so monospace chips (.tokenChip, .projectCode) are preserved */

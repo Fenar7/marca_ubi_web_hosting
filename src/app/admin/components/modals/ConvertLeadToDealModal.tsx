@@ -37,10 +37,6 @@ export interface ConvertLeadToDealModalProps {
   onSuccess?: (leadId: string) => void;
 }
 
-function formatCurrencyLive(val: number): string {
-  return formatCrmCurrency(val);
-}
-
 export function ConvertLeadToDealModal({
   isOpen,
   onClose,
@@ -300,7 +296,7 @@ function ConvertLeadToDealModalInner({
               <div className={styles.leadLiveEstimate}>
                 <span className={styles.estimateLabel}>Initial Value</span>
                 <span className={styles.estimateAmount}>
-                  {formatCurrencyLive(expectedValue)}
+                  {formatCrmCurrency(expectedValue)}
                 </span>
               </div>
             </div>
@@ -325,7 +321,7 @@ function ConvertLeadToDealModalInner({
                 />
               </div>
               <span className={styles.fieldHelper}>
-                Formatted: {formatCurrencyLive(expectedValue)}
+                Formatted: {formatCrmCurrency(expectedValue)}
               </span>
             </div>
 

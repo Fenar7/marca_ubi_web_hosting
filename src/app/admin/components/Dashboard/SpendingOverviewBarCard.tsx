@@ -98,37 +98,42 @@ export const SpendingOverviewBarCard: React.FC<SpendingOverviewBarCardProps> = (
     }
   };
 
-  // Dynamically compute real pipeline category allocations using the multi-color Marca Ubi palette
+  // Tonal allocation ladder: allocation steps from ledger ink to paper tone
+  // so relative weight reads from darkness, never from a hue rainbow. React
+  // style objects resolve custom properties, unlike SVG attributes.
   const { activeTotal, activeDeals, resolvedList } = useMemo(() => {
     const rawTotal = typeof totalValue === "number" ? totalValue : 0;
     const rawDeals = typeof dealCount === "number" ? dealCount : 0;
 
     if (categories && categories.length > 0) {
-      const MULTI_PALETTE = [
+      const TONAL_LADDER = [
         {
-          color: "#f97316",
-          gradient: "linear-gradient(90deg, #ea580c 0%, #fb923c 100%)",
+          color: "var(--admin-viz-tone-1, #111111)",
+          gradient:
+            "linear-gradient(90deg, var(--admin-viz-tone-1, #111111) 0%, var(--admin-viz-tone-2, #454542) 100%)",
         },
         {
-          color: "#ea002a",
-          gradient: "linear-gradient(90deg, #c40023 0%, #ff4d6d 100%)",
+          color: "var(--admin-viz-tone-2, #454542)",
+          gradient:
+            "linear-gradient(90deg, var(--admin-viz-tone-2, #454542) 0%, var(--admin-viz-tone-3, #8c8c86) 100%)",
         },
         {
-          color: "#4f46e5",
-          gradient: "linear-gradient(90deg, #4338ca 0%, #818cf8 100%)",
+          color: "var(--admin-viz-tone-3, #8c8c86)",
+          gradient:
+            "linear-gradient(90deg, var(--admin-viz-tone-3, #8c8c86) 0%, var(--admin-viz-tone-4, #c4c4c0) 100%)",
         },
         {
-          color: "#10b981",
-          gradient: "linear-gradient(90deg, #059669 0%, #34d399 100%)",
+          color: "var(--admin-viz-tone-4, #c4c4c0)",
+          gradient:
+            "linear-gradient(90deg, var(--admin-viz-tone-4, #c4c4c0) 0%, var(--admin-viz-tone-5, #e7e7e4) 100%)",
         },
       ];
+      const lightest = TONAL_LADDER[TONAL_LADDER.length - 1];
       const topItems: SpendingCategoryData[] = categories.slice(0, 4).map((cat, idx) => ({
         name: cat.name,
         value: financials ? cat.value : cat.count,
-        color: MULTI_PALETTE[idx]?.color ?? "#4f46e5",
-        gradient:
-          MULTI_PALETTE[idx]?.gradient ??
-          "linear-gradient(90deg, #4338ca 0%, #818cf8 100%)",
+        color: TONAL_LADDER[idx]?.color ?? lightest.color,
+        gradient: TONAL_LADDER[idx]?.gradient ?? lightest.gradient,
       }));
       const remainderSum = categories
         .slice(4)
@@ -140,8 +145,9 @@ export const SpendingOverviewBarCard: React.FC<SpendingOverviewBarCardProps> = (
               {
                 name: "Others",
                 value: remainderSum,
-                color: "#cbd5e1",
-                gradient: "linear-gradient(90deg, #cbd5e1 0%, #e2e8f0 100%)",
+                color: "var(--admin-viz-tone-5, #e7e7e4)",
+                gradient:
+                  "linear-gradient(90deg, var(--admin-viz-tone-5, #e7e7e4) 0%, var(--admin-viz-grid, rgba(0, 0, 0, 0.07)) 100%)",
               },
             ]
           : topItems;

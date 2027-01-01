@@ -103,9 +103,19 @@ export function FilterActionBar({
   onSortClear,
   className,
 }: FilterActionBarProps): React.ReactElement {
-  const itemTypeLabel = scope === 'leads' ? 'inquiries' : 'deals';
+  /**
+   * Scope-to-entity vocabulary invariant: scope ids name workspaces, and each workspace
+   * renders only its own entity noun — 'leads' → "Leads", 'deals' → "Deals". The
+   * "Inquiries" vocabulary belongs exclusively to the ingestion workspace, so a crossed
+   * mapping here mislabels the workspace's primary filter tab and every aria-label derived
+   * from itemTypeLabel (screen readers would announce "5 inquiries" on a leads screen).
+   * The noun is derived solely from `scope` in this one place and falls back to 'deals',
+   * never to foreign-vocabulary copy, keeping the label fail-closed to a valid workspace
+   * noun when a new scope is added without an explicit branch.
+   */
+  const itemTypeLabel = scope === 'leads' ? 'leads' : 'deals';
   const bucketTabs: readonly BucketTabConfig[] = [
-    { id: 'all', label: scope === 'leads' ? 'All Inquiries' : 'All Deals' },
+    { id: 'all', label: scope === 'leads' ? 'All Leads' : 'All Deals' },
     { id: 'open', label: 'Open' },
     { id: 'potential', label: 'Potential' },
     { id: 'converted', label: 'Won' },

@@ -55,7 +55,7 @@
 
 .title {
   margin: 0;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   font-family: var(--font-circular), sans-serif;
   font-size: 1.25rem;
   font-weight: 500;
@@ -81,7 +81,7 @@
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1, "lnum" 1;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
 }
 
 .summarySeparator {
@@ -146,7 +146,7 @@
   padding: 0 10px;
   border: none;
   background: transparent;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.875rem;
 
@@ -180,7 +180,7 @@
 
   &:hover {
     background: #efefed;
-    color: #111111;
+    color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
@@ -200,7 +200,7 @@
   border-radius: 10px;
   background: #ffffff;
   border: 1px solid #8c8c86;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -306,7 +306,7 @@
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -333,7 +333,7 @@
   line-height: 1.2;
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1, "lnum" 1;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
 }
 
 .stageCardAge {
@@ -342,42 +342,44 @@
   color: #595955;
 }
 
-/* Stage Semantic Tone Tokens (WCAG AA >= 4.5:1) */
+/* Stage Semantic Tone Tokens: tonal ink ladder on paper. Differentiation
+   comes from the background step and the accent dot depth; text stays ink
+   in every cell so WCAG AA holds without per-hue text colours. */
 
 .stageToneNew {
-  --stage-accent: #ea002a;
-  --stage-text: #9c001e;
-  --stage-bg: #fff0f2;
+  --stage-accent: var(--admin-text-primary, #111111);
+  --stage-text: var(--admin-text-primary, #111111);
+  --stage-bg: var(--admin-surface-active, #ececea);
 }
 
 .stageToneContacted {
-  --stage-accent: #f97316;
-  --stage-text: #c2410c;
-  --stage-bg: #fff7ed;
+  --stage-accent: var(--admin-text-secondary, #454542);
+  --stage-text: var(--admin-text-secondary, #454542);
+  --stage-bg: var(--admin-surface-hover, #f7f7f5);
 }
 
 .stageToneHold {
-  --stage-accent: #64748b;
-  --stage-text: #334155;
-  --stage-bg: #f1f5f9;
+  --stage-accent: var(--admin-viz-tone-3, #8c8c86);
+  --stage-text: var(--admin-text-secondary, #454542);
+  --stage-bg: var(--admin-surface-muted, #f5f5f3);
 }
 
 .stageToneQualified {
-  --stage-accent: #4f46e5;
-  --stage-text: #4338ca;
-  --stage-bg: #eef2ff;
+  --stage-accent: var(--admin-text-secondary, #454542);
+  --stage-text: var(--admin-text-secondary, #454542);
+  --stage-bg: var(--admin-surface-muted, #f5f5f3);
 }
 
 .stageToneProposal {
-  --stage-accent: #ea580c;
-  --stage-text: #9a3412;
-  --stage-bg: #ffedd5;
+  --stage-accent: var(--admin-text-primary, #111111);
+  --stage-text: var(--admin-text-primary, #111111);
+  --stage-bg: var(--admin-surface-hover, #f7f7f5);
 }
 
 .stageToneNegotiation {
-  --stage-accent: #10b981;
-  --stage-text: #047857;
-  --stage-bg: #ecfdf5;
+  --stage-accent: var(--admin-text-primary, #111111);
+  --stage-text: var(--admin-text-primary, #111111);
+  --stage-bg: var(--admin-surface-active, #ececea);
 }
 
 /* Tier C: Quick Filter Toolbar */
@@ -417,7 +419,7 @@
   &:hover {
     background: #f5f5f3;
     border-color: #8c8c86;
-    color: #111111;
+    color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
@@ -473,7 +475,7 @@
   border-radius: 10px;
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.8125rem;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
 
   strong {
     font-weight: 600;
@@ -495,7 +497,7 @@
 
   &:hover {
     background: #d8d8d4;
-    color: #111111;
+    color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
@@ -599,7 +601,7 @@
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -622,7 +624,7 @@
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -704,39 +706,39 @@
 }
 
 .stagePillNew {
-  --pill-dot: #ea002a;
-  --pill-text: #9c001e;
-  --pill-bg: #fff0f2;
+  --pill-dot: var(--admin-text-primary, #111111);
+  --pill-text: var(--admin-text-primary, #111111);
+  --pill-bg: var(--admin-surface-active, #ececea);
 }
 
 .stagePillContacted {
-  --pill-dot: #f97316;
-  --pill-text: #c2410c;
-  --pill-bg: #fff7ed;
+  --pill-dot: var(--admin-text-secondary, #454542);
+  --pill-text: var(--admin-text-secondary, #454542);
+  --pill-bg: var(--admin-surface-hover, #f7f7f5);
 }
 
 .stagePillHold {
-  --pill-dot: #64748b;
-  --pill-text: #334155;
-  --pill-bg: #f1f5f9;
+  --pill-dot: var(--admin-viz-tone-3, #8c8c86);
+  --pill-text: var(--admin-text-secondary, #454542);
+  --pill-bg: var(--admin-surface-muted, #f5f5f3);
 }
 
 .stagePillQualified {
-  --pill-dot: #4f46e5;
-  --pill-text: #4338ca;
-  --pill-bg: #eef2ff;
+  --pill-dot: var(--admin-text-secondary, #454542);
+  --pill-text: var(--admin-text-secondary, #454542);
+  --pill-bg: var(--admin-surface-muted, #f5f5f3);
 }
 
 .stagePillProposal {
-  --pill-dot: #ea580c;
-  --pill-text: #9a3412;
-  --pill-bg: #ffedd5;
+  --pill-dot: var(--admin-text-primary, #111111);
+  --pill-text: var(--admin-text-primary, #111111);
+  --pill-bg: var(--admin-surface-hover, #f7f7f5);
 }
 
 .stagePillNegotiation {
-  --pill-dot: #10b981;
-  --pill-text: #047857;
-  --pill-bg: #ecfdf5;
+  --pill-dot: var(--admin-text-primary, #111111);
+  --pill-text: var(--admin-text-primary, #111111);
+  --pill-bg: var(--admin-surface-active, #ececea);
 }
 
 /* Follow-up / SLA Urgency Badges */
@@ -782,7 +784,7 @@
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1, "lnum" 1;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   white-space: nowrap;
 }
 
@@ -811,7 +813,7 @@
   border: 1px solid #8c8c86;
   background: #ffffff;
   border-radius: 10px;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -873,7 +875,7 @@
   &:hover {
     background: #efefed;
     border-color: #d8d8d4;
-    color: #111111;
+    color: var(--admin-text-primary, #111111);
   }
 
   &:focus-visible {
@@ -938,7 +940,7 @@
   background: #ffffff;
   border: 1px solid #8c8c86;
   border-radius: 10px;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -973,7 +975,7 @@
   font-family: var(--font-circular), sans-serif;
   font-size: 1rem;
   font-weight: 500;
-  color: #111111;
+  color: var(--admin-text-primary, #111111);
 }
 
 .emptySubtitle {

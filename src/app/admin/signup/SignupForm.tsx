@@ -2,7 +2,7 @@
 
 /**
  * @file SignupForm.tsx
- * @description Administrative account registration form for the Marca Ubi Commercial Desk.
+ * @description Administrative account registration form for the Marca Ubi workspace.
  *              Renders only the form body inside the shared auth shell, which owns the wordmark,
  *              page heading and subline. Client-side validation gates dispatch to `signupAction`;
  *              server-returned per-field validation errors are mapped onto the same inline slots,

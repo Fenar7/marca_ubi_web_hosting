@@ -149,6 +149,14 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
   },
 ];
 
+/**
+ * Sidebar rail capsules (including the collapsed rail) dispatch this to focus the
+ * topbar launcher combobox instead of opening the quick-action modal, so one
+ * search surface owns ⌘K while the modal remains the account-menu entry for
+ * ⌘L/⌘M quick actions.
+ */
+export const WORKSPACE_LAUNCHER_FOCUS_EVENT = "focus-workspace-launcher";
+
 export interface NavigationSearchResult {
   label: string;
   href: string;

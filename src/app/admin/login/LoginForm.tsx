@@ -2,7 +2,7 @@
 
 /**
  * @file LoginForm.tsx
- * @description Staff sign-in form for the Marca Ubi Commercial Desk.
+ * @description Staff sign-in form for the Marca Ubi workspace.
  *              Renders only the form body inside the shared auth shell, which owns the wordmark,
  *              page heading and subline. Client-side validation gates dispatch to `loginAction`
  *              while server failures, URL error params and progressive lockout state continue to

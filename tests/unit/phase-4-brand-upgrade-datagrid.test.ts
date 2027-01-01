@@ -128,7 +128,7 @@ describe('Phase 4 Brand Upgrade: Inbound Discovery & 9-Column DataGrid Suite', (
   });
 
   describe('2. FilterActionBar Dynamic Scope Separation (Inbound vs Deals)', () => {
-    it('verifies FilterActionBar.tsx supports scope prop and renders All Inquiries for leads', () => {
+    it('verifies FilterActionBar.tsx supports scope prop and renders All Leads for leads', () => {
       const tsx = fs.readFileSync(filterActionBarTsxPath, 'utf8');
 
       assert.ok(
@@ -136,11 +136,11 @@ describe('Phase 4 Brand Upgrade: Inbound Discovery & 9-Column DataGrid Suite', (
         'FilterActionBarProps must define scope'
       );
       assert.ok(
-        tsx.includes("scope === 'leads' ? 'All Inquiries' : 'All Deals'"),
+        tsx.includes("scope === 'leads' ? 'All Leads' : 'All Deals'"),
         'Bucket tabs must dynamically label first tab based on scope'
       );
       assert.ok(
-        tsx.includes("const itemTypeLabel = scope === 'leads' ? 'inquiries' : 'deals';"),
+        tsx.includes("const itemTypeLabel = scope === 'leads' ? 'leads' : 'deals';"),
         'Must compute dynamic itemTypeLabel for aria labels and search placeholder'
       );
     });

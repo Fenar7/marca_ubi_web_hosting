@@ -1,80 +1,53 @@
 /**
  * @file ExecutiveTelemetryMasthead.module.scss
- * @description Swiss Editorial & Luxury Fintech Typography & Scorecard Architecture.
- *              Strictly pure SCSS selectors with accessible control borders and text contrast.
+ * @description Editorial Operations Desk masthead dressing. The masthead is
+ *              deliberately unboxed: the PageHeader primitive owns the
+ *              heading/hairline rhythm and NumbersStrip owns the ledger row,
+ *              so this module only dresses the timeframe dropdown and the
+ *              export trigger. Every colour rides the admin token contract —
+ *              no hardcoded hex, red stays out of the chrome entirely because
+ *              the strip's decline tone is the page's only red consumer.
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
 .mastheadWrapper {
-  margin-bottom: 24px;
-}
-
-.topControlRow {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.identityGroup {
-  min-width: 0;
-}
-
-.deskTitle {
-  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(1.6rem, 2.2vw, 2rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  color: #111827;
-  margin: 0 0 4px;
-}
-
-.deskSubtitle {
-  font-family: var(--font-graphik), sans-serif;
-  font-size: 0.85rem;
-  color: #575753;
-  margin: 0;
-  max-width: 620px;
-}
-
-.controlsCluster {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: var(--admin-space-4, 20px);
 }
 
 .dropdownRelative {
   position: relative;
 }
 
-.timeframeButton,
-.exportButton {
+.timeframeButton {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
-  background: #ffffff;
-  border: 1px solid #8c8c86;
-  border-radius: 9999px;
-  font-family: var(--font-graphik), sans-serif;
-  font-size: 0.8rem;
+  padding: 0 14px;
+  border: 1px solid var(--admin-hairline, #c4c4c0);
+  border-radius: 8px;
+  background: var(--admin-surface-card, #ffffff);
+  color: var(--admin-text-primary);
+  font-size: 13px;
   font-weight: 500;
-  color: #111827;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-  transition: all 140ms ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 
   &:hover {
-    background: #f8fafc;
-    border-color: #454542;
+    background: var(--admin-surface-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid #9c001e;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
   }
 }
 
@@ -82,238 +55,78 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  min-width: 170px;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
-  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.12);
+  z-index: 30;
+  min-width: 200px;
   padding: 6px;
-  z-index: 50;
+  border: 1px solid var(--admin-hairline, #c4c4c0);
+  border-radius: 10px;
+  background: var(--admin-surface-card, #ffffff);
 }
 
 .dropdownItem {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   width: 100%;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 0 12px;
   border: 0;
-  background: transparent;
   border-radius: 6px;
-  font-family: var(--font-graphik), sans-serif;
-  font-size: 0.8rem;
-  color: #111827;
-  cursor: pointer;
+  background: transparent;
+  color: var(--admin-text-secondary);
+  font-size: 13px;
   text-align: left;
+  cursor: pointer;
 
   &:hover {
-    background: #f1f5f9;
+    background: var(--admin-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
+    outline-offset: -2px;
   }
 }
 
 .dropdownItemActive {
-  background: #f1f5f9;
+  color: var(--admin-text-primary);
   font-weight: 600;
+  background: var(--admin-surface-muted);
 }
 
 .activeCheck {
-  color: #ea002a;
-  font-weight: 700;
+  flex: none;
+  color: var(--admin-text-primary);
 }
 
-/* 4-Pod Grid Container */
-.telemetryGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-
-  @media (max-width: 1180px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Base Scorecard Container (Cards 2-4) */
-.scorecard {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 20px;
-  padding: 22px 24px;
-  box-shadow: 0 4px 20px -2px rgba(12, 12, 13, 0.03), 0 1px 3px rgba(12, 12, 13, 0.02);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 180px;
-  position: relative;
+.exportButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--admin-hairline, #c4c4c0);
+  border-radius: 8px;
+  background: var(--admin-surface-card, #ffffff);
+  color: var(--admin-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 
   &:hover {
-    border-color: rgba(0, 0, 0, 0.12);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.08);
-
-    .cardArrow {
-      opacity: 1;
-      transform: translate(2px, -2px);
-    }
+    color: var(--admin-text-primary);
+    background: var(--admin-surface-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid #ea002a;
+    outline: 2px solid var(--admin-accent-focus, #9c001e);
     outline-offset: 2px;
   }
-}
 
-.cardArrow {
-  font-size: 13px;
-  color: #ea002a;
-  opacity: 0.5;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.cardClosedRevenue,
-.cardWeightedValue,
-.cardSalesCycle {
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.cardHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.kickerGroup {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.cardKicker {
-  font-family: var(--font-circular), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.6875rem; /* 11px */
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #575753;
-  line-height: 1;
-}
-
-/* Pill Badges */
-.ratioPill,
-.targetPill {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-graphik), sans-serif;
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 2.5px 8px;
-  border-radius: 9999px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #475569;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.ratioPill {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.targetPill {
-  color: #475569;
-  letter-spacing: 0.02em;
-}
-
-.trendPill {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-graphik), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  padding: 2.5px 8px;
-  border-radius: 9999px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.trendPositive {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-}
-
-.trendNegative {
-  background: #fee2e2;
-  color: #b91c1c;
-  border: 1px solid #fca5a5;
-}
-
-.trendNeutral {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-}
-
-/* Primary Metric Numerals */
-.primaryMetric {
-  font-family: var(--font-helvetica-neue), "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(1.75rem, 2.2vw, 2.25rem);
-  font-weight: 300;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: "tnum" 1, "lnum" 1;
-  color: #111827;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-}
-
-.metricUnit {
-  font-family: var(--font-graphik), sans-serif;
-  font-size: 0.52em;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #575753;
-  margin-left: 4px;
-  vertical-align: baseline;
-}
-
-/* Card Footers */
-.cardFooter {
-  border-top: 1px solid #f1f5f9;
-  padding-top: 10px;
-  margin-top: auto;
-}
-
-.footerMuted {
-  font-family: var(--font-graphik), sans-serif;
-  font-size: 0.72rem;
-  line-height: 1.35;
-  color: #575753;
-  margin: 0;
-  display: block;
-}
-
-.footerLabel {
-  color: #575753;
-}
-
-.footerHighlight {
-  color: #0f172a;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
 }

@@ -43,14 +43,16 @@ describe('Auth Front Door Redesign & Administrative Signup Portal', () => {
     assert.doesNotMatch(authShellStyles, /quoteEyebrow|quoteHairline|showcaseVideo|videoLoaded/);
     assert.match(authShell, /bg-cover-image-2\.png/);
     assert.match(authShell, /work-image\.png/);
-    assert.match(authShellStyles, /max-width: 1440px/);
+    assert.doesNotMatch(authShellStyles, /max-width: 1440px/);
+    assert.match(authShellStyles, /grid-template-columns: minmax\(0, 45fr\) minmax\(0, 55fr\)/);
     assert.match(authShellStyles, /--auth-radius-control: 8px/);
     assert.match(authShell, /<h1 className=\{styles\.title\}>\{title\}<\/h1>/);
   });
 
   it('enforces direct Marca Ubi copy and a single heading across every auth page', () => {
-    assert.match(loginPage, /title="Sign in to the Commercial Desk"/);
-    assert.match(loginPage, /description="Use your Marca Ubi agency account\."/);
+    assert.match(loginPage, /title="Sign in to Marca Ubi"/);
+    assert.match(loginPage, /description="Use your Marca Ubi account\."/);
+    assert.doesNotMatch(loginPage, /Commercial Desk/);
     assert.match(signupPage, /title="Create a staff account"/);
     assert.match(hubLoginPage, /title="Sign in to your project"/);
     assert.match(hubLoginPage, /variant="hub"/);

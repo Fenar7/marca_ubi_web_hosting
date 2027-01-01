@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readControlCenterChunks, readControlCenterPages } from '../../src/app/lib/client-hub-pagination';
+import { readControlCenterChunks, readControlCenterPages } from '../../src/app/lib/client-hub-pagination.ts';
 
 test('reads all ordered pages instead of treating the first page as the total', async () => {
   const data = Array.from({ length: 1201 }, (_, index) => index);

@@ -379,7 +379,7 @@ describe('Round 2 Server Action Financial & Converted Lock Guards', { concurrenc
 
     assert.ok(vcardCss.includes('#111318') && vcardCss.includes('helvetica-neue'), 'LuxuryVirtualCard must render Obsidian anchor with Helvetica Neue light numerals');
     assert.ok(!vcard.includes('watermarkSvg') && vcard.includes('Pipeline unavailable'));
-    assert.ok(chartCss.includes('#ea580c') && chartCss.includes('#059669') && chartCss.includes('helvetica-neue'), 'CommercialVelocityBarChart must use multi-color semantic series & Helvetica Neue numerals');
+    assert.ok(chartCss.includes('var(--admin-viz-tone-1') && chartCss.includes('var(--admin-viz-tone-3') && chartCss.includes('helvetica-neue'), 'CommercialVelocityBarChart must use the tonal ink series (ink intake, grey realized) & Helvetica Neue numerals');
     assert.ok(chartSource.includes('Outcomes & Pipeline Intake'));
     assert.ok(ledger.includes('stagePipelineStrip') && ledger.includes('dealsTable') && !ledger.includes('10L') && ledger.includes('getUtcDayWindow'));
     const filterGroupSection = ledgerCss.slice(

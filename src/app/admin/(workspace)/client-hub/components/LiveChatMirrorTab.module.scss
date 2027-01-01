@@ -1,22 +1,22 @@
-$ink: #111111;
-$muted: #4b4b46;
-$canvas: #f5f5f3;
-$line: #deded8;
-$soft-line: #e9e9e5;
-$accent: #ea002a;
-$accent-ink: #99001c;
+$ink: var(--ch-ink);
+$muted: var(--ch-ink-secondary);
+$canvas: var(--ch-canvas);
+$line: var(--ch-border);
+$soft-line: var(--ch-border);
+$accent: var(--ch-accent);
+$accent-ink: var(--ch-crimson);
 $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
 
 .workspace {
   container: chat-desk / inline-size;
   min-width: 0;
   color: $ink;
-  background: #ffffff;
+  background: var(--ch-surface);
   font-family: var(--font-hub-sans, var(--font-graphik), sans-serif);
 }
 
 .workspace :is(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid $accent;
+  outline: 2px solid $ink;
   outline-offset: 2px;
   z-index: 1;
 }
@@ -28,21 +28,21 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   gap: 28px;
   padding: 24px clamp(18px, 2.4vw, 36px) 20px;
   border-bottom: 1px solid $line;
-  background: #ffffff;
+  background: var(--ch-surface);
 }
 
 .deskTitleBlock { min-width: 0; }
-.eyebrow, .directoryEyebrow { display: block; color: $accent-ink; font-size: 10px; font-weight: 650; letter-spacing: 0.075em; line-height: 1.4; }
+.eyebrow, .directoryEyebrow { display: block; color: var(--ch-ink-muted); font-size: 10px; font-weight: 650; letter-spacing: 0.075em; line-height: 1.4; }
 .titleLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-top: 5px; }
 .titleLine h2 { margin: 0; color: $ink; font: 500 clamp(24px, 2.25vw, 32px)/1.12 var(--font-circular), sans-serif; letter-spacing: -0.035em; }
 .projectCode { color: $muted; font: 11px/1.35 var(--font-admin-code), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 .projectContext { margin: 6px 0 0; color: $muted; font-size: 13px; line-height: 1.45; }
 .deskControls { display: flex; align-items: flex-end; gap: 10px; }
 .projectControl { display: grid; gap: 5px; min-width: min(310px, 34vw); color: $muted; font-size: 10px; font-weight: 600; letter-spacing: 0.035em; text-transform: uppercase; }
-.projectSelect { width: 100%; min-height: 46px; padding: 0 34px 0 12px; border: 1px solid $line; border-radius: 0; background: #ffffff; color: $ink; font: inherit; font-size: 12px; letter-spacing: normal; text-transform: none; }
-.createButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 1px solid #bd0025; background: #bd0025; color: #ffffff; font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
-.createButton > span { color: $accent; font-size: 18px; font-weight: 500; line-height: 1; }
-.createButton:hover:not(:disabled) { border-color: $accent-ink; background: $accent-ink; }
+.projectSelect { width: 100%; min-height: 46px; padding: 0 34px 0 12px; border: 1px solid $line; border-radius: 0; background: var(--ch-surface); color: $ink; font: inherit; font-size: 12px; letter-spacing: normal; text-transform: none; }
+.createButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 1px solid var(--ch-ink); background: var(--ch-ink); color: var(--ch-surface); font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.createButton > span { color: var(--ch-surface); font-size: 18px; font-weight: 500; line-height: 1; }
+.createButton:hover:not(:disabled) { border-color: var(--ch-ink-secondary); background: var(--ch-ink-secondary); }
 .createButton:disabled { cursor: not-allowed; opacity: 0.55; }
 
 .errorNotice {
@@ -53,19 +53,19 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   margin: 14px clamp(18px, 2.4vw, 36px) 0;
   padding: 13px 16px;
   border-inline-start: 3px solid $accent;
-  background: #fff6f6;
-  color: #54161f;
+  background: var(--ch-accent-soft);
+  color: var(--ch-crimson);
 }
 .errorNotice strong { display: block; font-size: 13px; font-weight: 650; }
-.errorNotice p { margin: 4px 0 0; color: #4b3034; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-.retryButton, .directoryRetry, .stateAction { min-height: 44px; padding: 0 13px; border: 1px solid $accent-ink; border-radius: 0; background: #ffffff; color: $accent-ink; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.errorNotice p { margin: 4px 0 0; color: var(--ch-crimson); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.retryButton, .directoryRetry, .stateAction { min-height: 44px; padding: 0 13px; border: 1px solid $ink; border-radius: 0; background: var(--ch-surface); color: $ink; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .retryButton { flex: 0 0 auto; }
 .retryButton:disabled { cursor: wait; opacity: 0.6; }
-.migrationNotice { border-color: #8b5b12; background: #f8f5ef; color: #392b14; }
-.migrationNotice p { color: #4c402b; }
-.migrationNotice .retryButton { border-color: #72501e; color: #54390e; }
+.migrationNotice { border-color: var(--ch-amber); background: var(--ch-surface-subtle); color: var(--ch-amber); }
+.migrationNotice p { color: var(--ch-amber); }
+.migrationNotice .retryButton { border-color: var(--ch-amber); color: var(--ch-amber); }
 .requestState { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; padding: 12px 18px; color: $muted; font-size: 13px; }
-.requestState button { min-height: 44px; padding-inline: 12px; border: 1px solid $line; border-radius: 0; background: #ffffff; color: $accent-ink; font: inherit; font-weight: 600; cursor: pointer; }
+.requestState button { min-height: 44px; padding-inline: 12px; border: 1px solid $line; border-radius: 0; background: var(--ch-surface); color: $ink; font: inherit; font-weight: 600; cursor: pointer; }
 
 /* The directory and feed form one workspace; selection never floats above the message area. */
 .chatWorkspace {
@@ -75,7 +75,7 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   min-width: 0;
   margin: 18px clamp(18px, 2.4vw, 36px) 28px;
   border: 1px solid $line;
-  background: #ffffff;
+  background: var(--ch-surface);
 }
 .chatWorkspaceSolo { grid-template-columns: minmax(0, 1fr); }
 
@@ -93,38 +93,38 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
 .directoryHeading p { margin: 8px 0 0; color: $muted; font-size: 12px; line-height: 1.45; }
 .channelDirectory { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .channelEntry { position: relative; display: grid; align-content: center; gap: 5px; width: 100%; min-height: 72px; padding: 12px 16px 12px 18px; border: 0; border-bottom: 1px solid $soft-line; background: transparent; color: $ink; text-align: left; cursor: pointer; }
-.channelEntry:hover { background: #ffffff; }
-.channelEntryActive { background: #ffffff; box-shadow: inset 3px 0 0 $accent; }
+.channelEntry:hover { background: var(--ch-surface); }
+.channelEntryActive { background: var(--ch-surface); box-shadow: inset 3px 0 0 $ink; }
 .channelEntryTop { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.channelHash, .activeHash { display: grid; flex: none; place-items: center; width: 25px; height: 25px; border: 1px solid #e5dadd; background: #ffffff; color: $accent-ink; font: 14px/1 var(--font-admin-code), ui-monospace, monospace; }
+.channelHash, .activeHash { display: grid; flex: none; place-items: center; width: 25px; height: 25px; border: 1px solid var(--ch-border-strong); background: var(--ch-surface); color: var(--ch-ink-muted); font: 14px/1 var(--font-admin-code), ui-monospace, monospace; }
 .channelSlug { min-width: 0; overflow: hidden; color: $ink; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.unreadCount { flex: none; margin-left: auto; color: $accent-ink; font: 10px/1.3 var(--font-admin-code), ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.unreadCount { flex: none; margin-left: auto; color: var(--ch-ink-secondary); font: 10px/1.3 var(--font-admin-code), ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .channelAudience { padding-left: 33px; color: $muted; font-size: 11px; line-height: 1.35; }
 .directoryState { display: grid; align-content: center; flex: 1 1 auto; min-height: 230px; padding: 22px 18px; border-top: 1px solid $line; color: $muted; }
-.emptyDirectoryIndex { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 12px; border: 1px solid $line; background: #ffffff; color: $accent-ink; font: 300 17px/1 $number; }
+.emptyDirectoryIndex { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 12px; border: 1px solid $line; background: var(--ch-surface); color: var(--ch-ink-muted); font: 300 17px/1 $number; }
 .directoryState h4 { margin: 0; color: $ink; font: 500 17px/1.3 var(--font-circular), sans-serif; }
 .directoryState p { margin: 7px 0 0; font-size: 12px; line-height: 1.5; }
 .directoryRetry, .directoryCreate { margin-top: 14px; }
-.directoryCreate { min-height: 44px; padding: 0 13px; border: 1px solid #bd0025; border-radius: 0; background: #bd0025; color: #ffffff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-.directoryCreate:hover { border-color: $accent-ink; background: $accent-ink; }
+.directoryCreate { min-height: 44px; padding: 0 13px; border: 1px solid var(--ch-ink); border-radius: 0; background: var(--ch-ink); color: var(--ch-surface); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.directoryCreate:hover { border-color: var(--ch-ink-secondary); background: var(--ch-ink-secondary); }
 
-.conversation { display: flex; flex-direction: column; min-width: 0; min-height: 540px; height: min(72dvh, 780px); background: #ffffff; }
+.conversation { display: flex; flex-direction: column; min-width: 0; min-height: 540px; height: min(72dvh, 780px); background: var(--ch-surface); }
 .conversationHeader { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 76px; padding: 12px 22px; border-bottom: 1px solid $line; }
 .conversationIdentity { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.activeHash { width: 34px; height: 34px; background: #fff6f7; font-size: 17px; }
+.activeHash { width: 34px; height: 34px; background: $canvas; font-size: 17px; }
 .conversationIdentity > div { min-width: 0; }
 .conversationIdentity h3 { overflow: hidden; margin: 0; color: $ink; font: 500 17px/1.3 var(--font-circular), sans-serif; text-overflow: ellipsis; white-space: nowrap; }
 .conversationIdentity p { margin: 3px 0 0; color: $muted; font-size: 11px; line-height: 1.35; }
 .conversationActions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
-.portalLink, .manageButton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 1px solid $line; border-radius: 0; background: #ffffff; color: $ink; font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
-.portalLink:hover, .manageButton:hover:not(:disabled) { border-color: #a7a7a0; background: $canvas; }
+.portalLink, .manageButton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 1px solid $line; border-radius: 0; background: var(--ch-surface); color: $ink; font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.portalLink:hover, .manageButton:hover:not(:disabled) { border-color: var(--ch-ink-muted); background: $canvas; }
 .manageButton:disabled { cursor: not-allowed; opacity: 0.55; }
-.portalLink span { color: $accent-ink; font-size: 14px; }
+.portalLink span { color: var(--ch-ink-muted); font-size: 14px; }
 .feedBody { display: flex; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; background: $canvas; }
 .feedMain { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
-.conversationState { display: grid; place-items: center; padding: clamp(22px, 5vw, 64px); background: #ffffff; }
+.conversationState { display: grid; place-items: center; padding: clamp(22px, 5vw, 64px); background: var(--ch-surface); }
 .conversationState > div { width: min(100%, 460px); }
-.stateIndex { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 18px; border: 1px solid $line; background: $canvas; color: $accent-ink; font: 300 18px/1 $number; font-variant-numeric: tabular-nums; }
+.stateIndex { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 18px; border: 1px solid $line; background: $canvas; color: var(--ch-ink-muted); font: 300 18px/1 $number; font-variant-numeric: tabular-nums; }
 .conversationState h3 { margin: 0; color: $ink; font: 500 clamp(22px, 2.2vw, 30px)/1.18 var(--font-circular), sans-serif; letter-spacing: -0.025em; }
 .conversationState p { margin: 8px 0 0; color: $muted; font-size: 13px; line-height: 1.55; }
 .stateAction { margin-top: 18px; }
@@ -132,28 +132,28 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
 .noProjects { max-width: 740px; padding: 36px clamp(18px, 2.4vw, 36px); }
 .noProjects h2 { margin: 8px 0 6px; color: $ink; font: 500 clamp(22px, 2vw, 28px)/1.2 var(--font-circular), sans-serif; letter-spacing: -0.03em; }
 .noProjects p { margin: 0 0 14px; color: $muted; font-size: 13px; line-height: 1.5; }
-.noProjects a { display: inline-flex; align-items: center; min-height: 44px; color: $accent-ink; font-size: 12px; font-weight: 600; }
+.noProjects a { display: inline-flex; align-items: center; min-height: 44px; color: $ink; font-size: 12px; font-weight: 600; }
 
 .dialogBackdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgb(17 17 17 / 48%); }
 .channelDialog { display: grid; place-items: center; width: min(100%, 560px); margin: 0; border: 0; padding: 0; background: transparent; }
-.dialogContent { display: grid; gap: 16px; width: 100%; max-height: 90dvh; overflow: auto; padding: clamp(18px, 3vw, 26px); border: 1px solid $line; border-radius: 0; background: #ffffff; color: $ink; box-shadow: 0 18px 52px rgb(17 17 17 / 16%); }
+.dialogContent { display: grid; gap: 16px; width: 100%; max-height: 90dvh; overflow: auto; padding: clamp(18px, 3vw, 26px); border: 1px solid $line; border-radius: 0; background: var(--ch-surface); color: $ink; }
 .dialogContent h2, .dialogContent p { margin: 0; }
 .dialogContent h2 { color: $ink; font: 500 21px/1.25 var(--font-circular), sans-serif; }
 .dialogContent > p { color: $muted; font-size: 13px; line-height: 1.5; }
 .dialogContent label { display: grid; gap: 6px; color: $ink; font-size: 12px; font-weight: 600; }
-.dialogContent input:not([type='checkbox']), .dialogContent select { min-height: 44px; padding: 8px 12px; border: 1px solid #a9a9a3; border-radius: 0; background: #ffffff; color: $ink; font: inherit; }
+.dialogContent input:not([type='checkbox']), .dialogContent select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--ch-ink-muted); border-radius: 0; background: var(--ch-surface); color: $ink; font: inherit; }
 .dialogContent fieldset { display: grid; gap: 2px; max-height: 280px; overflow: auto; border: 1px solid $line; padding: 10px 12px; }
 .dialogContent legend { padding-inline: 5px; color: $muted; font-size: 12px; font-weight: 600; }
 .dialogContent fieldset label { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid $soft-line; }
 .dialogContent fieldset label:last-child { border-bottom: 0; }
 .dialogContent fieldset label span { font-size: 13px; }
 .dialogContent fieldset label small { color: $muted; font-size: 11px; }
-.fieldHint { color: $accent-ink; font-size: 12px; }
-.dialogError { color: #8f001c; font-size: 13px; }
+.fieldHint { color: var(--ch-ink-secondary); font-size: 12px; }
+.dialogError { color: var(--ch-crimson); font-size: 13px; }
 .dialogActions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px; }
-.dialogActions button { min-height: 44px; padding: 0 18px; border: 1px solid $line; border-radius: 0; background: #ffffff; color: $ink; font: inherit; font-weight: 600; cursor: pointer; }
-.dialogActions button[type='submit'] { border-color: #bd0025; background: #bd0025; color: #ffffff; }
-.dialogActions button:hover:not(:disabled) { border-color: $accent-ink; background: $accent-ink; color: #ffffff; }
+.dialogActions button { min-height: 44px; padding: 0 18px; border: 1px solid $line; border-radius: 0; background: var(--ch-surface); color: $ink; font: inherit; font-weight: 600; cursor: pointer; }
+.dialogActions button[type='submit'] { border-color: var(--ch-ink); background: var(--ch-ink); color: var(--ch-surface); }
+.dialogActions button:hover:not(:disabled) { border-color: var(--ch-ink-secondary); background: var(--ch-ink-secondary); color: var(--ch-surface); }
 .dialogActions button:disabled { cursor: wait; opacity: 0.6; }
 
 @container chat-desk (max-width: 960px) {
@@ -177,7 +177,7 @@ $number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   .directoryHeading > p { margin-top: 5px; }
   .channelDirectory { flex-direction: row; gap: 0; overflow-x: auto; overflow-y: hidden; padding: 0 8px; scrollbar-width: thin; }
   .channelEntry { flex: 0 0 min(78vw, 250px); min-height: 66px; padding: 10px; border-bottom: 0; border-inline-end: 1px solid $soft-line; }
-  .channelEntryActive { box-shadow: inset 0 -3px 0 $accent; }
+  .channelEntryActive { box-shadow: inset 0 -3px 0 $ink; }
   .channelAudience { padding-left: 33px; }
   .directoryState { min-height: 136px; padding: 16px; }
   .conversation { min-height: 440px; height: min(66dvh, 620px); }

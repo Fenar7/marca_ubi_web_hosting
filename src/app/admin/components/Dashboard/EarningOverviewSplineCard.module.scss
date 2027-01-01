@@ -324,7 +324,7 @@
   top: 6px;
   transform: translateX(-50%);
   background: #16181d;
-  border: 1px solid rgba(249, 115, 22, 0.35);
+  border: 1px solid var(--admin-viz-tone-4, #c4c4c0);
   border-radius: 8px;
   padding: 5px 12px;
   box-shadow: 0 6px 20px -2px rgba(17, 24, 39, 0.25), 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -387,4 +387,32 @@
     outline: 2px solid var(--admin-accent-brand, #ea002a);
     outline-offset: 1px;
   }
+}
+
+/* Editorial data-viz language: the curve is ledger ink, context is grey.
+   Colours ride tokens via classes because SVG presentation attributes cannot
+   resolve custom properties inline. */
+.splineLine {
+  stroke: var(--admin-viz-tone-1, #111111);
+}
+
+.splineStem {
+  stroke: var(--admin-viz-tone-4, #c4c4c0);
+}
+
+.areaStopHigh {
+  stop-color: var(--admin-viz-tone-1, #111111);
+}
+
+.areaStopMid {
+  stop-color: var(--admin-viz-tone-2, #454542);
+}
+
+.beaconHalo {
+  fill: var(--admin-viz-tone-1, #111111);
+}
+
+.beaconDot {
+  fill: var(--admin-surface-card, #ffffff);
+  stroke: var(--admin-viz-tone-1, #111111);
 }

@@ -68,10 +68,6 @@ type SortField =
   | 'priority'
   | 'next_follow_up';
 
-function formatCurrency(amount: number): string {
-  return formatCrmCurrency(amount);
-}
-
 function getMonogramInitials(company: string | null, name: string): string {
   const base = company && company.trim().length > 0 ? company : name;
   const parts = base.split(' ').filter(Boolean);
@@ -545,7 +541,7 @@ export function LeadsDataGrid({
                 {/* Col 5: Expected Value Numerals */}
                 <div role="cell">
                   <span className={styles.dealValue}>
-                    {canViewFinancials ? formatCurrency(lead.expected_value) : 'Restricted'}
+                    {canViewFinancials ? formatCrmCurrency(lead.expected_value) : 'Restricted'}
                   </span>
                 </div>
 

@@ -121,17 +121,17 @@
 }
 
 .perspectiveDotIntake {
-  background: #f97316;
+  background: var(--admin-viz-tone-2, #454542);
 }
 
 .perspectiveDotRealized {
-  background: #059669;
+  background: var(--admin-viz-tone-3, #8c8c86);
 }
 
 .perspectiveBtnActive {
-  background: #111111;
+  background: var(--admin-surface-inverse, #111111);
   color: #ffffff;
-  border-color: #111111;
+  border-color: var(--admin-surface-inverse, #111111);
 
   &:hover {
     background: #222220;
@@ -428,25 +428,33 @@
 }
 
 .barColumnBtn:hover .barFillIntakeIdle {
-  background: #fb923c;
+  background: var(--admin-viz-tone-3, #8c8c86);
 }
 
 .barFillIntakeActive {
-  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+  background: linear-gradient(
+    180deg,
+    var(--admin-viz-tone-2, #454542) 0%,
+    var(--admin-viz-tone-1, #111111) 100%
+  );
 }
 
 .barFillRealizedIdle {
-  background: #a7f3d0;
-  border: 1px solid #047857;
+  background: var(--admin-viz-tone-5, #e7e7e4);
+  border: 1px solid var(--admin-viz-tone-4, #c4c4c0);
   border-bottom: none;
 }
 
 .barColumnBtn:hover .barFillRealizedIdle {
-  background: #6ee7b7;
+  background: var(--admin-viz-tone-4, #c4c4c0);
 }
 
 .barFillRealizedActive {
-  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  background: linear-gradient(
+    180deg,
+    var(--admin-viz-tone-4, #c4c4c0) 0%,
+    var(--admin-viz-tone-3, #8c8c86) 100%
+  );
 }
 
 .barZeroTick {
@@ -537,11 +545,11 @@
 }
 
 .selectedDotIntake {
-  background: #ea580c;
+  background: var(--admin-viz-tone-2, #454542);
 }
 
 .selectedDotRealized {
-  background: #059669;
+  background: var(--admin-viz-tone-3, #8c8c86);
 }
 
 .selectedPeriodLabel {

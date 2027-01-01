@@ -1,7 +1,7 @@
-$ink: #111;
-$line: #deded8;
-$muted: #50504b;
-$accent: #b40026;
+$ink: var(--ch-ink);
+$line: var(--ch-border);
+$muted: var(--ch-ink-secondary);
+$accent: var(--ch-accent);
 $num: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
 
 .workspace {
@@ -9,12 +9,12 @@ $num: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   min-width: 0;
   width: 100%;
   color: $ink;
-  background: #fff;
+  background: var(--ch-surface);
   font-family: var(--font-graphik), sans-serif;
 }
 
 .workspace :is(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid $accent;
+  outline: 2px solid $ink;
   outline-offset: 2px;
 }
 
@@ -37,12 +37,12 @@ $num: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   padding: 0 18px;
   border: 0;
   border-radius: 6px;
-  background: #c30028;
-  color: white;
+  background: var(--ch-ink);
+  color: var(--ch-surface);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  &:hover { background: #9c001e; }
+  &:hover { background: var(--ch-ink-secondary); }
 }
 
 .portfolioLedger {
@@ -55,7 +55,7 @@ $num: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
 }
 
 .accessSummary {
-  background: #f5f5f3;
+  background: var(--ch-canvas);
   h2, p { margin: 0; }
   h2 { font: 600 15px/1.4 var(--font-circular), sans-serif; }
   p, small { color: $muted; font-size: 13px; }
@@ -68,9 +68,9 @@ $num: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   margin: 8px 0 5px;
   height: 7px;
   overflow: hidden;
-  background: #e2e2dd;
-  span { flex: 1; background: #cbc9c2; }
-  span[data-live=true] { background: #007259; }
+  background: var(--ch-border);
+  span { flex: 1; background: var(--ch-ink-muted); }
+  span[data-live=true] { background: var(--ch-emerald); }
 }
 
 .seatSummary {
@@ -103,7 +103,7 @@ $num: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
     + button { border-top: 1px solid $line; }
     small { display: block; margin-top: 2px; color: $muted; }
     strong { font: 300 30px/1 $num; font-variant-numeric: tabular-nums; }
-    &:hover { color: $accent; }
+    &:hover { background: var(--ch-canvas); }
   }
 }
 
@@ -125,12 +125,12 @@ $num: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
-  &:hover { color: $ink; background: #f5f5f3; }
+  &:hover { color: $ink; background: var(--ch-canvas); }
 }
-.tabBtnActive { color: $ink; border-bottom-color: $accent; font-weight: 600; }
+.tabBtnActive { color: $ink; border-bottom-color: $ink; font-weight: 600; }
 .tabCount { font-variant-numeric: tabular-nums; }
 .tabPanelPadded { padding: clamp(12px, 2vw, 26px); }
-.skeletonBody { min-height: 8rem; background: #f5f5f3; }
+.skeletonBody { min-height: 8rem; background: var(--ch-canvas); }
 @container hub (max-width: 760px) {
   .portfolioLedger { grid-template-columns: 1fr 1fr; }
   .portfolioLedger > .inbox { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-block: 4px; border-inline: none; border-top: 1px solid $line; }

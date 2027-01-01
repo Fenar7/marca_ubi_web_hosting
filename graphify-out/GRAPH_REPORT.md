@@ -1,17 +1,17 @@
 # Graph Report - marca_ubi_web_hosting  (2027-01-01)
 
 ## Corpus Check
-- 1252 files · ~1,295,596 words
+- 1259 files · ~1,299,979 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 269 file(s) not represented in the graph (top: .scss 205, .ttf 42, .otf 10)
+- Unclassified: 274 file(s) not represented in the graph (top: .scss 210, .ttf 42, .otf 10)
 
 ## Summary
-- 10321 nodes · 18822 edges · 573 communities (534 shown, 39 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 1565 edges (avg confidence: 0.94)
+- 10354 nodes · 18887 edges · 559 communities (521 shown, 38 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 1586 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `30732a6f`
+- Built from commit: `8fe03aa2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,8 +22,8 @@
 - Marca Ubi CRM: Full SaaS Redesign Plan
 - worksModels.ts
 - Contact: Swiss Light Editorial Contact Suite, Live Studio Clocks, CRM Ingestion & SEO Graph
-- analytics/page.tsx
-- crm.ts
+- Current Engineering Context
+- lead-schemas.ts
 - Executive SLA Velocity & Milestone Delivery Gauge: Forensic Engineering Audit & Technical Specification
 - Architectural Remediation Plan: User Management 404 & Lead Dossier Route Desynchronization
 - RevenueDynamicsCard
@@ -38,7 +38,7 @@
 - tasks/page.tsx
 - createClient
 - LeadDossierWorkspaceClient.tsx
-- getPersonnelProfile
+- team-permissions-config.ts
 - Dashboard/index.ts
 - 🚀 Vercel Agent Skills — React 19 & Next.js App Router Engineering
 - core-tabs-conversion-engine.test.ts
@@ -55,15 +55,15 @@
 - ActivityTimeline.tsx
 - Subsystem 37: tests_e2e_chatpod_spec
 - currency.ts
-- Personnel Dossier (`/admin/team/[id]`), Login Telemetry & Commercial Matrix Plan
+- PersonnelProfileWorkspaceClient.tsx
 - works.ts
 - HubWorkspaceClient.tsx
-- Profile
+- CrmTabKey
 - Editorial & Blog Architecture
 - Findings
 - OverviewWorkspace.tsx
 - inquiries.ts
-- Context Register: Authentic Luxury Commercial Desk & Executive Sidebar Recomposition
+- react
 - Architectural & Visual Redesign Plan: Marca Ubi Commercial Desk & Sidebar
 - Query
 - Architectural & Motion Design Plan: Kinetic Crimson Silk Caustic Showcase
@@ -77,19 +77,19 @@
 - Detailed Section Analyses:
 - team.ts
 - createTeamUser
-- useIntakeFlow.ts
+- chatpod-ingest-payload-parity.test.ts
 - steps
-- hub/page.tsx
+- getAdminClient
 - ingest/route.ts
 - 3. Cross-Feature Architectural Integration Audit
 - inquiryView.ts
 - hub-email-relay.ts
 - Marca Ubi — Enterprise Agency CRM
 - AdminAuthShell
-- DetailManagement.tsx
+- ExecutiveTelemetryMasthead.tsx
 - Architectural & Motion Design Plan: AI-Slop Eradication & Dynamic Fluid Silk Waves
 - Key Architectural & UX Transformations
-- auth.ts
+- my-desk/layout.tsx
 - Master Remediation & Full-Content Integration Plan: 160over90 Architecture
 - ClientHeader
 - Deals workspace: reference-led rebuild
@@ -97,7 +97,7 @@
 - 3. Detailed Component Architecture
 - Marca Ubi Enterprise AI Search (GEO) & Content Strategy Architecture
 - match.ts
-- next
+- navigationConfig.tsx
 - Architectural & Creative Motion Plan: The Living Crimson Silk Monolith
 - Master Architectural Plan: Living Obsidian Cinema Showcase & Brand Alignment
 - 4. Step-by-Step Implementation Plan
@@ -105,7 +105,7 @@
 - 3. Granular Component Specifications
 - 5. Granular Sprint Work Breakdown Structure (Phases 6–9)
 - 2. Root Cause Analysis
-- TaskCard.tsx
+- lead_activity_actions.test.ts
 - Part 1: Comprehensive Line-by-Line Copywriting Audit
 - overlayScrollLock.ts
 - Senior CTO PR Auditor Agent — Adversarial Technical & Architectural Audit
@@ -174,12 +174,12 @@
 - kpiFormatters.ts
 - 4. File-by-File Implementation Plan
 - Master Architectural Plan: Marca Ubi Enterprise CRM Visual Redesign & Design System Overhaul
-- FloatingExploreButton
+- 01 — Chat Pod Architecture
 - antislop-human
-- Senior CTO Architecture & PRD Compliance Audit Report: Sprint 10.2
+- analytics/page.tsx
 - Commercial Analytics & Leads Desk — Backend & Telemetry Architecture Specification
 - 3.2 Server Actions (`src/app/actions/team.ts`)
-- LeadActivityWithActor
+- LeadActivityType
 - 7. Security Architecture, Authentication & Row Level Security (RLS) Policies
 - Home
 - 4. Phase-by-Phase Implementation Roadmap
@@ -196,7 +196,7 @@
 - Comments That Add Nothing
 - schedulerActions.ts
 - 10-Phase Architectural Milestone Summary
-- settings.ts
+- createClient
 - Senior CTO Architecture & PRD Compliance Audit Report: Sprint 10.3
 - pr_107_updated_body.md
 - MARCA UBI COMMERCIAL DESK & SIDEBAR: MASTER FROM-SCRATCH REDESIGN PLAN
@@ -211,7 +211,7 @@
 - AGENTS.md
 - 08 — Chat Pod Dark Luxury Redesign Specification & Visual Architecture
 - 1. Deep Technical Audit by Criteria
-- avatarActions.ts
+- AdminWorkspaceShell.tsx
 - 1. Forensic Audit & Root Cause Analysis of Live Deficiencies
 - 1.4 Commit Message & Version Control Standards
 - Master Implementation Plan: Full-Fledged Conyest Luxury CRM Dashboard Redesign
@@ -224,12 +224,12 @@
 - Marca Ubi Enterprise CRM — Commercial Intelligence & Deals Workspace Redesign
 - 3. Comprehensive Remediation Blueprint
 - Phase 8 Milestone: Senior CTO Architecture & PRD Compliance Audit Report
-- InquiryActions.tsx
+- ClientWorkDeliveryStage
 - 3.3 Referential Integrity Architecture: Cascades vs Restraints
 - verify-sprint-10-3.ts
 - DealsWorkspaceClient.tsx
 - 3. Six-Phase Implementation Master Plan
-- 3. Visual Tokens & Style Architecture
+- services/[slug]/page.tsx
 - Sprint 10.1: Senior CTO Architecture & PRD Compliance Audit Report
 - 4. Step-by-Step Production Rollback & PITR Restoration Procedure
 - 5. Granular Sprint Work Breakdown Structure (Phases 6–9)
@@ -244,7 +244,7 @@
 - 4. Component Architecture & Structural Blueprints
 - 2.4 Team Management Dashboard (`/admin/team`) Specification
 - 2. Comprehensive Quality Assurance & Automated Testing Suite (Phase 10)
-- ClientHubShell.tsx
+- ProjectHubsTab.tsx
 - 4-Block Delivery Gate Report
 - 3. The 4-Pillar Permanent Remediation Blueprint
 - Marca Ubi Enterprise CRM — Commercial Intelligence & Leads Desk Redesign
@@ -276,11 +276,11 @@
 - Chat Pod — one column, one lock, and one typed message (Part D)
 - Session Register — Chat Pod Swiss Light Editorial Luxury Overhaul, Brand Red Alignment & Launcher Avatar (`remediation/turbopack-compaction-dev-server`)
 - Dashboard/index.ts
-- react
+- next
 - Engineering Context Register — 5 November 2026 (16:07 IST)
 - Independent Senior CTO PR Audit Report & Verification Dossier
 - 2. Technical Execution Breakdown
-- team-permissions-config.ts
+- FilterControlToolbar.tsx
 - Master Architectural Plan: Commercial Deals Table Context Action Menu & Inline Search Layout Remediation
 - 1.2 Next.js 16 Edge Middleware (`middleware.ts`) Protection Hierarchy
 - Key Work Packages & Architectural Deliverables
@@ -294,14 +294,14 @@
 - DESIGN.md
 - blog/[slug]/page.tsx
 - 4-Block Delivery Gate Report
-- chatpod-ingest-payload-parity.test.ts
+- ProjectForm.tsx
 - 3. React 19 & Next.js 16 Performance Strategy
 - 1. Core Technical Deliverables & Invariants Shipped
 - Master Architectural Plan: Navigation Overlay Left Panel Benchmark Parity
 - Executive Overview Dashboard Ground-Up Redesign Architecture & Implementation Blueprint
 - Marca Ubi Enterprise Agency — Comprehensive Technical SEO & AI Search Architecture Audit & Blueprint
 - 1.1 Mathematical Formulas and Dynamic Aggregation Logic
-- 00 — Chat Pod Master Plan
+- Dev Port 3004 — 2027-01-01
 - Dev Server Performance Acceleration, Font Asset Hygiene & Clean Cache Architecture
 - Full Engineering Context Register — Phase 14 Blog Redesign (branch `feature/blog-redesign`)
 - 3. Interactive Architecture & Implementation Blueprint
@@ -348,7 +348,7 @@
 - Practice Areas Section Removal Plan (About Curtain)
 - verify-sprint-7-2.ts
 - 2.4 Team Management Dashboard (`/admin/team`) Specification
-- verify-sprint-7-1.ts
+- NavigationOverlay.tsx
 - package.json
 - Session Context Register: 2026-11-09 23:00:00
 - Full Engineering Context Register — Graphify Knowledge Graph Architecture & GraphRAG Engine
@@ -359,7 +359,7 @@
 - 12. Interactive Leads Workspace, Data Grid & Optimistic State Machine
 - 9. Offboarding Protocol & Automated Lead Reassignment Wizard
 - 1. Database Architecture, Relational Schema & Stored Logic
-- Sprint 9.2: Senior CTO Architecture & PRD Compliance Audit Report
+- AdminHeader
 - 4. Public Webhook Ingestion Engine & Deduplication Pipeline (Phase 5 Specification)
 - 2. Delivered Work Packages
 - Sprint 6.1 Architectural Specification: High-Performance Pipeline KPI Aggregation RPC, Indexing & Analytics API Gateway
@@ -378,7 +378,7 @@
 - react
 - 13. Client 360° Dossier & Omnichannel Touchpoint Studio
 - Chat Pod — Comprehension and conversation state (Part A architecture)
-- AddTeamMemberModal.tsx
+- crm.ts
 - Phase 6 Milestone: Executive Analytics, Dynamic KPI Ribbon & Aggregation Engine
 - Master Architectural Remediation Plan: CRM Follow-Up Queue & Directory Schema Resilience
 - 5. Granular Sprint Work Breakdown Structure (Phases 2, 3, 4, and 5)
@@ -414,7 +414,7 @@
 - 2. Sprint Work Breakdown Structure for Phase 1 (Database Architecture & Stored Logic)
 - Logip Modern CRM Overhaul & 5-Card Ribbon Eradication Plan
 - 1. Architectural Summary & Scope of V6 Overhaul
-- MockStageQuery
+- website_inquiries_redesign/visual-harness.cjs
 - 2. Comprehensive 5-Point Audit Breakdown
 - 1. Architectural Strategy
 - Part 3: Liveliness Toolkit
@@ -431,8 +431,8 @@
 - README.md
 - Chat Pod — Motion and contrast remediation (Part B)
 - Inquiries inbox and detail redesign
+- CompanyProfileModal.tsx
 - contactActions.ts
-- 6. Contact, careers, logistics
 - Master Implementation Plan: 3-Line Rounded Pill Hamburger Icon
 - Independent review: attempt 2
 - 2. Structural Alternatives to Completely Break the Old Layout
@@ -445,26 +445,26 @@
 - Master Architectural Plan: Ground-Up Brief Modal Overhaul & Scroll Isolation
 - Key Architectural Implementations
 - Research and verification record
-- 8. Technical Architecture: SEO, Metadata, Structured Data & Web Performance
+- AddTeamMemberModal.tsx
 - 3. Offboarding Protocol & Automated Lead Reassignment Wizard (Phase 4 Specification)
 - GitHub Copilot Custom Instructions for Marca Ubi Enterprise
 - 3. Detailed Component Visual Analysis
 - StatementCurtain
 - Marca Ubi Enterprise — Claude Agent Guidelines
-- DealsKanbanBoard.tsx
+- DealsTable.tsx
 - Sprint 2.2: Next.js 16 Edge Middleware Route Guard, Role Resolution & Luxury Admin Login Hardening
-- Transcript.tsx
+- ChatPod.tsx
 - 2. Comprehensive Phase 8 Scope Breakdown
 - 1. Executive Summary & Defect Remediation
 - Sprint 9.1: Senior CTO Architecture & PRD Compliance Audit Report
 - 🏆 Senior CTO PR Auditor Delivery Gate Report
-- Services Accordion Section Architecture & Master Plan (B2B & B2C)
+- FilterActionBar.tsx
 - 2. Scoped Design Token Contract
-- DealsTable.tsx
+- DealCard.tsx
 - Client Hub Sprint 1 — Forensic CTO Audit Report
 - Dashboard redesign delivery
 - Architectural Specification & Master Plan: Full-Page Client 360° Lead/Deal Dossier Workspace
-- LoginForm.tsx
+- 1. Motion spec
 - 1. Key Architectural Deliverables: Swiss 300 Light Editorial Luxury Transformation
 - clean-dev-cache.js
 - Context Register: 2026-11-09 18:50:00 (Full-Display Viewport Adaptation & Social Auth Eradication)
@@ -474,23 +474,23 @@
 - 2026-11-11_dashboard-redesign.md
 - scripts
 - ExecutiveSlaVelocityGauge
-- SENIOR CTO PR AUDIT: PULL REQUEST #105 (BRANCH: `feature/chat-pod`)
+- (workspace)/layout.tsx
 - 3. Deep Component Specifications
 - ref_path
 - Sprint 7.1: Multi-Filter Action Bar, Pipeline Bucket Tabs & Suspense Skeletons
 - Session Context Register: Authentic Brand Auth Gateway Full-Bleed Architectural Blueprint
 - zod
-- lead-schemas.ts
+- EditLeadModal.tsx
 - CrmUserRole
-- Session Context Register: 2026-11-12 00:45:00
+- Services Detail Pages — Implementation Plan (Phase 12)
 - Editorial Metallic Luxury Architecture & Cockpit Harmonization Specification
 - chat-pod/types.ts
 - Audit Log: Deals & Opportunities Dashboard Redesign
-- 9. Granular 8-Sprint Engineering Execution Roadmap (Sprint 0 – Sprint 7)
+- 11. Comprehensive 10-Phase Production Engineering Delivery Blueprint
 - 🛡️ Senior CTO Architecture & PRD Compliance Review Report
 - AdminRootClientProvider
 - Master Architecture & Redesign Plan: PrimeStay People Directory & Avatar Management System
-- 2. Architecture & Remediation Delivered Across Phases 1–4
+- verify-sprint-8-2.ts
 - Master PRD & UI/UX Design Architecture: Contact Page (`/contact`)
 - 4-Block Delivery Gate Report
 - Client Hub redesign and channel management delivery
@@ -502,7 +502,7 @@
 - Marca Ubi Commercial Desk — Technical, Data Flow & Component Architecture Audit
 - career-queries.ts
 - Client Hub Sprint 7: Continuity Cron, Multi-Browser E2E Matrix & CTO Release Gate
-- ref_node_crypto
+- pg
 - HubLoginForm.tsx
 - Client Hub & Client Portal — Full Visual & Color Redesign Plan (`v6.0` — Xorba + Conceptzilla Standard)
 - Sprint 3.2: Team Management Workspace (`/admin/team`), Temporary Credential Security & Audit Logging
@@ -520,135 +520,120 @@
 - Session Context Register: 2026-11-22 21:45:00
 - 2. Delivered Work Packages
 - Follow-Up Queue & Client 360° Dossier Luxury Redesign Pillars
-- 5.2 Right Column: Seamless Friction-Free Inquiry Composer
+- verify-sprint-8-1.ts
 - Client Hub Sprint 1: Core Relational Schema, Safe Projections & RLS Engine
 - Context Register: Full-Fledged Authentic Luxury Commercial Desk & Sidebar Recomposition
 - InitialLoader.tsx
 - 10 — Chat Pod Digital Concierge User Profile Icon & Header Aesthetics Specification
-- Master Architectural Plan: Cadence Calibration & Project Brief Modal
+- Marca Ubi Client Hub — V4 Flagship UI/UX Redesign Plan
 - 1.4 Branded Dark Luxury `/admin/login` Security Hardening & UX
-- Architectural Plan: Multi-Service Selection Engine for Project Brief Questionnaire
+- Key Deliverables & Systems Implemented
 - ref_node_child_process
 - Context Register: Design & Frontend Engineering Skills Suite Integration
 - admin/layout.tsx
 - Phase 7 Milestone: Interactive Leads Workspace, Multi-Filter Engine & Virtualized Data Grid
 - Architectural Specification: ConnectCutout Kinetic Left-to-Right Red Text Fill Wave
-- 2. Complete Architectural Remediation Blueprint
+- app/layout.tsx
 - 2026-11-24_00-45-00.md
 - CRM redesign continuation — 2026-11-07 15:00 local
 - Login & Auth Surface Redesign — Subplan (branch `redesign/client-hub-operations-workspace`, PR #145)
 - OverviewWorkspace
 - 4-Block Delivery Gate Report
 - 2026-11-23_19-54-00.md
-- Services Accordion Header Contrast & 16-Asset High-Res Imagery Plan
+- Query
 - 3. Step-by-Step Architectural Redesign
 - Services Accordion Cinematic Video Replacement Plan
 - 2. Independent CTO PR Auditor Findings & Remediations
-- Session Context Register: 2026-11-17 20:30
-- 2. Changes Delivered
-- Engineering Handoff Register: Deals & Opportunities Editorial Luxury Color & Tactile Depth
-- 2. Technical Audit & Dimensional Specifications
+- chatpod-composer-and-avatar.test.ts
+- Phase 4: Dedicated Funnel Workspaces, Interactive Deals Kanban & Client Works Tracker
+- Phase 13: Start a Project — Dedicated Light Intake Page
+- ShortcutHint.tsx
+- HubMilestonesView.tsx
 - 2. Independent CTO PR Auditor Findings & Remediations
-- 2. Independent CTO PR Auditor Findings & Remediations
-- 4. Complete Feature Specifications & Business Invariants
+- QuickMetricsRibbon.tsx
 - DIRECTORY_AND_DOSSIER_DIAGNOSIS.md
-- 6. Complete PostgreSQL & Supabase Security DDL Specifications (Migrations 1–5)
-- TestOrchestrator
-- verify-server-action-boundaries.ts
-- verify-server-action-boundaries.js
+- stage_transition_modals.test.ts
+- Changes Implemented
+- Header Disciplines Ticker & Logo Spacing Architecture
 - canMoveDeal
 - Sprint 9.2 Architecture Specification: Overdue Escalation Engine, Visual Alert Badges & Rep Workload Oversight
 - Sprint 8.3: Senior CTO Architecture & PRD Compliance Audit Report
 - submit-application/route.ts
-- 7. TypeScript Domain Contracts, Zod Validation & Server Action / API Contracts
-- 3. Critical Security & Forensic Findings
+- withMockedAuthAndProfile
 - Independent Deals rebuild review
-- 3. User Roles, RBAC & Multi-User Governance Engine
-- verify-hub-sprint-1.ts
 - Client Hub Execution Handoff — 2026-12-10
-- FilterableDealQuery
-- 11. Full Verification, RLS Security, Multi-Browser E2E & Ops Runbook
 - LiveChatMirrorTab.tsx
-- 2. Master Git Branching Strategy & Sprint Release Governance
 - 2026-11-23_15-45-00.md
 - Session Context Register: Authentic Marca Ubi Full-Bleed Split Portal Implementation
-- Context Register: Master Luxury Commercial Desk, Brand Assets & Visual Intelligence Cockpit
-- Session Context Register: 2026-11-14 14:10:00
 - lib/client.ts
 - Session Context Register: 2026-11-19 21:15:00
-- Marca Ubi CRM Handoff - 2026-11-24 16:10:00 IST
-- Tasks & Workspace SaaS Light UI Redesign Specification
 - fix-webm-duration.d.ts
-- Phase 9 Milestone: Task Management, Follow-up Scheduler & Overdue Escalations
-- Client Hub Sprint 2 — Forensic CTO Audit Report
 - Supabase Free-Tier Continuity & Weekly Encrypted Backup Runbook
 - workspace_404_investigation_2026-12-05.md
-- 1. Executive Summary & Design Read Declaration
 - hub/layout.tsx
-- Session Context Register: 2026-11-17 14:00
-- (workspace)/page.tsx
-- getCachedCallerProfile
+- isCrmReadRole
+- WorkDetailWorkspaceClient.tsx
 
 ## God Nodes (most connected - your core abstractions)
-1. `react` - 298 edges
-2. `next` - 228 edges
+1. `react` - 303 edges
+2. `next` - 229 edges
 3. `createClient()` - 112 edges
-4. `formatCrmCurrency()` - 101 edges
+4. `formatCrmCurrency()` - 105 edges
 5. `getAdminClient()` - 82 edges
 6. `isCrmWriteRole()` - 68 edges
 7. `isCrmReadRole()` - 62 edges
-8. `CrmUserRole` - 61 edges
+8. `CrmUserRole` - 59 edges
 9. `getCachedCallerProfile` - 52 edges
 10. `ClientHeader()` - 48 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Root Cause 4: Tag Name Mismatch between Suspense Fallback and `LoginForm`` --references--> `LoginForm()`  [INFERRED]
-  docs/sales_funnel/hydration_and_lifecycle/ssr_hydration_and_logout_lifecycle_plan.md → src/app/admin/login/LoginForm.tsx
-- `3.2 Extended `OverviewRecord` Interface` --references--> `OverviewRecord`  [INFERRED]
-  docs/crm_conyest_redesign/MARCA_UBI_AUTHENTIC_CRM_REMEDIATION_PLAN.md → src/app/admin/components/Dashboard/OverviewWorkspace.tsx
-- `Block 3: Anti-AI-Slop & Design Token Audit` --references--> `OverviewRecord`  [INFERRED]
-  docs/sales_funnel/dashboard_redesign_2026_11/SENIOR_CTO_PR_122_AUDIT_REPORT.md → src/app/admin/components/Dashboard/OverviewWorkspace.tsx
-- `Agent 5 — The real intake contract in this codebase (internal) ⚠️ **plan-changing**` --references--> `ProjectFormData`  [INFERRED]
-  docs/chat_pod/02-research-findings.md → src/app/components/ProjectForm/types.ts
-- `8. Parity test (required before M5 sign-off)` --references--> `ProjectFormData`  [INFERRED]
-  docs/chat_pod/04-intake-data-contract.md → src/app/components/ProjectForm/types.ts
+- `Audit of `IngestionBriefMatrix.tsx`` --references--> `formatBriefLabel()`  [INFERRED]
+  docs/sales_funnel/followup_and_dossier_luxury_redesign/TECHNICAL_DATA_FLOW_AND_COMPONENT_ARCHITECTURE_AUDIT.md → src/app/admin/components/DossierDrawer/dossierUtils.ts
+- `3. High-Value Engineering Hardening Applied` --references--> `parseMentionsAndTags()`  [INFERRED]
+  docs/sales_funnel/research_modules/sprint_8_2_audit_signoff.md → src/app/admin/components/DossierDrawer/dossierUtils.ts
+- `Phase 4: Delta Decoder Engine & Activity Ledger Consolidation` --references--> `formatAuditDeltaNarrative()`  [INFERRED]
+  docs/sales_funnel/followup_and_dossier_luxury_redesign/FOLLOW_UPS_AND_LEAD_360_REDESIGN_PLAN.md → src/app/admin/components/DossierDrawer/dossierUtils.ts
+- `2. Living Delta Decoder Engine & Activity Timeline Deduplication (`dossierUtils.ts`, `LeadDossierWorkspaceClient.tsx`)` --references--> `formatAuditDeltaNarrative()`  [INFERRED]
+  docs/sales_funnel/followup_and_dossier_luxury_redesign/pr_body.md → src/app/admin/components/DossierDrawer/dossierUtils.ts
+- `7. Quality Assurance & Production Verification Matrix` --references--> `LeadsDataGrid()`  [INFERRED]
+  docs/sales_funnel/research_modules/frontend_ux_design_systems_spec_phases_6_to_9.md → src/app/admin/components/LeadsTable/LeadsDataGrid.tsx
 
 ## Import Cycles
 - 4-file cycle: `src/app/admin/components/DossierDrawer/ClientDossierDrawer.tsx -> src/app/admin/components/modals/index.ts -> src/app/admin/components/modals/LeadDetailModal.tsx -> src/app/admin/components/DossierDrawer/index.ts -> src/app/admin/components/DossierDrawer/ClientDossierDrawer.tsx`
 
-## Communities (573 total, 39 thin omitted)
+## Communities (559 total, 38 thin omitted)
 
 ### Community 0 - "⚡ UI UX Pro Max — Design Intelligence & Reference Engine"
 Cohesion: 0.09
 Nodes (19): 1. Primary Brand Palette (Immutable Authority: `DESIGN.md`), 2. Commercial Status & Telemetry Palettes, 3. Directional Trend Semantics, UI UX Pro Max — Semantic Palettes & Telemetry Harmonization, 1. Swiss Luxury Editorial (Default Workspace Mode), 2. Obsidian Radial HUD (Telemetry & Highlights), 3. Bento Grid (Multi-Metric Overview Mode), 4. Frosted Glass / Vibrancy (Overlay Mode) (+11 more)
 
 ### Community 1 - "stageTransitionActions.ts"
-Cohesion: 0.09
-Nodes (35): 3.1 State Machine Invariants & Illegal Jump Defenses (PRD §5), zod, authenticateAndAuthorizeCaller(), sanitizeInputText(), transitionToConvertedAction(), transitionToLostAction(), transitionToNegotiationAction(), ConvertedCelebrationInnerProps (+27 more)
+Cohesion: 0.10
+Nodes (39): Verification Findings:, 2. Line-by-Line Deliverable Inspection & Compliance Matrix, 3.1 State Machine Invariants & Illegal Jump Defenses (PRD §5), 6. Recorded R-35 Click-Through Smoke Test Evidence, zod, authenticateAndAuthorizeCaller(), sanitizeInputText(), transitionToConvertedAction() (+31 more)
 
 ### Community 2 - "scheduleFollowUpAction"
-Cohesion: 0.13
-Nodes (23): 3.1 Phase 5 Webhook Ingestion & Brief Payload Preservation, 4.1 RBAC Authorization Matrix, Sprint 9.1: Precision Follow-up Date-Time Scheduler & `On Hold` Revisit Automation, 1. Executive Milestone Summary, 2. Delivered Engineering Modules, 3. Automated 4-Block Delivery Gate Verification (`scripts/verify-sprint-9-1.ts`), 4. Zero AI-Slop & Anti-Pattern Compliance, 🏛️ Sprint 9.1: Precision Follow-up Date-Time Scheduler & On Hold Revisit Automation (+15 more)
+Cohesion: 0.07
+Nodes (42): RFC-5545, 3.1 Phase 5 Webhook Ingestion & Brief Payload Preservation, 4.1 RBAC Authorization Matrix, 1. Executive Summary, 2. Comprehensive Phase 9 Scope Breakdown, 3. Automated Verification Matrix, Phase 9 Milestone: Task Management, Follow-up Scheduler & Overdue Escalations, Sprint 9.1: Precision Follow-up Date-Time Scheduler & `On Hold` Revisit Automation (+34 more)
 
 ### Community 3 - "Marca Ubi CRM: Full SaaS Redesign Plan"
-Cohesion: 0.04
-Nodes (42): CRM Commercial Desk Redesign — Delivery Register, Outstanding verification and runtime evidence, Scope delivered, Verification on the current implementation, 10. Reference research, 11. Execution decisions and remaining dependencies, 1. Product and design intent, 2. Current evidence and investigation gates (+34 more)
+Cohesion: 0.05
+Nodes (35): CRM Commercial Desk Redesign — Delivery Register, Outstanding verification and runtime evidence, Scope delivered, Verification on the current implementation, 10. Reference research, 11. Execution decisions and remaining dependencies, 1. Product and design intent, 2. Current evidence and investigation gates (+27 more)
 
 ### Community 4 - "worksModels.ts"
-Cohesion: 0.10
-Nodes (59): 3. `src/types/crm.ts`, 2.3 `src/types/crm.ts`, Executive Summary & Architectural Deliverables, SingleProjectHubProject, NewProjectModal(), NewProjectModalDialog(), NewProjectModalProps, STARTER_MILESTONES (+51 more)
+Cohesion: 0.18
+Nodes (30): formatCrmCurrency(), WorksAccountsView(), WorksBoardView(), ICON_PATHS, WorksIcon(), WorksIconName, KpiDescriptor, WorksKpiRibbon() (+22 more)
 
 ### Community 5 - "Contact: Swiss Light Editorial Contact Suite, Live Studio Clocks, CRM Ingestion & SEO Graph"
 Cohesion: 0.25
 Nodes (7): 1. Executive Summary, 2. Architecture & Design Blueprint, 3. Senior CTO 4-Block Delivery Gate Report, 4. Author Identity & Commit Verification, Components Delivered:, Contact: Swiss Light Editorial Contact Suite, Live Studio Clocks, CRM Ingestion & SEO Graph, Design Read & Token System (`dial ENERGY 2 / RHYTHM 2 / MOTION 1`)
 
-### Community 6 - "analytics/page.tsx"
-Cohesion: 0.06
-Nodes (44): Commercial Analytics & Inbound Leads Editorial Redesign Register, Completed Implementations, Revenue & Pipeline Analytics (`/admin/analytics`) Editorial Redesign Register (2026-11-25 02:11 IST), Summary of Changes, 6.1 Phase Breakdown, 1. Problems Diagnosed (From Screenshot & Code Audit), 2. Redesign Architecture, 3. Verification Plan (+36 more)
+### Community 6 - "Current Engineering Context"
+Cohesion: 0.11
+Nodes (27): Completed Implementations, Summary of Changes, Current Engineering Context, 6.1 Phase Breakdown, C. Tier 3 & 4 — Revenue Realization Spline, Practice Allocation & Stage Dwell Matrix, FloatingBatchActionBar(), AnalyticsWorkspaceClient(), AnalyticsWorkspaceClientProps (+19 more)
 
-### Community 7 - "crm.ts"
+### Community 7 - "lead-schemas.ts"
 Cohesion: 0.05
-Nodes (56): Sprint 7.2: Virtualized Data Grid, Inline Dropdowns with React 19 `useOptimistic` & Responsive Breakpoints, Sprint 7.2: Virtualized Data Grid, Inline Dropdowns with React 19 `useOptimistic` & Responsive Breakpoints, Package 6.1.3: Zod Validation Contracts & TypeScript Domain Models, 3.2 Role-Based Access Control (RBAC) & Post-Conversion Record Locking, updateLeadInlineAction(), updateLeadPriorityInlineAction(), CommercialDealRow, InlinePrioritySelectProps (+48 more)
+Nodes (54): E. Elimination of Monospace AI-Slop & Developer Tags, 6. Filters and result honesty, NewLeadDrawer, NewLeadDrawerProps, NewLeadModalInnerProps, NewLeadModalProps, StageTargetDescriptor, Stage (+46 more)
 
 ### Community 8 - "Executive SLA Velocity & Milestone Delivery Gauge: Forensic Engineering Audit & Technical Specification"
 Cohesion: 0.08
@@ -660,59 +645,59 @@ Nodes (17): 1. Executive Summary & Problem Formulation, 2.1 Issue 1: Lead Dossie
 
 ### Community 10 - "RevenueDynamicsCard"
 Cohesion: 0.04
-Nodes (59): 1. Executive Summary & Screenshot Defect Matrix, 2. Line-by-Line Root Cause Diagnosis, 3. Master Redesign Blueprint & Visual Architecture, 4. Target Files & Code Change Scope, 5. Verification & Delivery Gate Criteria, A. CSS Module Divergence in `RevenueDynamicsCard`, A. `RevenueDynamicsCard`: Luxury Dark SVG Engineering, B. `PipelineAllocationCard`: Executive Balanced Layout (+51 more)
+Nodes (52): 1. Complete Eradication of the Desktop Top Header Strip (`AdminHeader`), 1. Executive Redesign Deliverables (Ground-Up Conceptual Rebuild), 2. Complete Rebuild of Sidebar Navigation (`AdminSidebar`), 2. Invariants & Guardrails, 4. Revenue Velocity & Pacing Cockpit (`RevenueDynamicsCard`), 5. Briefly-Style Segmented Stage Allocation (`PipelineAllocationCard`), Session Context Register: 2026-11-09 23:45:00, 1. Executive Summary & Screenshot Defect Matrix (+44 more)
 
 ### Community 11 - "ClientHubShell.tsx"
 Cohesion: 0.06
 Nodes (40): 3. Page-by-Page Redesign Blueprint, Surface 1: `/admin/client-hub` (Portfolio Index — Conceptzilla + Xorba Hybrid), Surface 2: `/admin/client-hub/[workId]` (Dedicated Project Console — Xorba Pattern), Surface 3: `/hub/[projectCode]` (External Client Portal — Matching Xorba + Slack Light Workspace), getHubAuditTimelineAction(), ClientHubTabId, AMBER_EVENTS, AuditCategory (+32 more)
 
 ### Community 12 - "ChatPod.tsx"
-Cohesion: 0.06
-Nodes (63): Step 3: Fix `Composer.tsx` (Typing Selection & Auto-Grow Engine), 2.6 Storage and privacy (`persistence.ts`), 6. The last task: adversarial audit and the fix pass, ChatPod(), isFilled(), lastTurnNumber(), matchOption(), menuForMode() (+55 more)
+Cohesion: 0.05
+Nodes (58): 1.1 Static Type Safety (`tsc --noEmit`), 1.2 Specialized Unit & Parity Test Suite, 1.3 Client Regression Suite, 1. COMPILATION & VERIFICATION EVIDENCE, 2. ADVERSARIAL FINDINGS MATRIX, 3. DEEP-DIVE TECHNICAL ANALYSIS OF DEFECTS, 4. CODE QUALITY & ANTI-SLOP AUDIT, 5. PRODUCTION READINESS CERTIFICATION & ACTION PLAN (+50 more)
 
 ### Community 13 - "ClientDossierDrawer"
-Cohesion: 0.07
-Nodes (29): 2. Hardcoded / Fake / AI-Slop Telemetry & Token Violations, Tab 1: Overview (`/admin`), Tab 2: Follow-ups (`/admin/tasks`) & Drawer / Modals, 1. Executive Summary & Production Directives, 2. Real Database Telemetry Mapping (Zero-Mock Invariant), 3. Real Database Seeding Architecture (Idempotent Supabase SQL), 4. Two-Tier SaaS Drill-Down & Navigation Architecture, 5. Technical Implementation Blueprint (+21 more)
+Cohesion: 0.09
+Nodes (25): 3. Broken Employee & Manager Workflows Across the 4 Tabs, Tab 2 — Follow-ups (`/admin/tasks`), Tab 2: Follow-ups (`/admin/tasks`) & Drawer / Modals, Tab 3 — Leads (`/admin/leads`) & Sidebar Drawer -> Dedicated `/admin/leads/[id]`, 1. Executive Summary & Production Directives, 2. Real Database Telemetry Mapping (Zero-Mock Invariant), 3. Real Database Seeding Architecture (Idempotent Supabase SQL), 5. Technical Implementation Blueprint (+17 more)
 
 ### Community 14 - "LeadPriority"
-Cohesion: 0.04
-Nodes (45): Active State, Changes Implemented, Session Context Register — 2026-11-30 13:30 IST, Architectural Summary, Phase 4: Inbound Discovery Leads Workspace & Collision-Free 9-Column DataGrid Architecture, Root Cause Analysis & Rectifications, Verification & Compliance Evidence, 1. Executive Summary & Root Cause Matrix (+37 more)
+Cohesion: 0.06
+Nodes (34): Sprint 0: Security Baseline, Edge Partition Firewall & Positive Role Guards, Architectural Summary, Phase 4: Inbound Discovery Leads Workspace & Collision-Free 9-Column DataGrid Architecture, Root Cause Analysis & Rectifications, Verification & Compliance Evidence, 3.2 Role-Based Access Control (RBAC) & Post-Conversion Record Locking, updateLeadInlineAction(), updateLeadPriorityInlineAction() (+26 more)
 
 ### Community 15 - "content.ts"
-Cohesion: 0.11
-Nodes (21): ACCORDION_CARDS, ALL_DOCS, B2B_SERVICE_DETAILS, B2C_SERVICE_DETAILS, CARD_BY_ID, deckErrors, getAllServiceSlugs(), getServiceBySlug() (+13 more)
+Cohesion: 0.09
+Nodes (24): 1. Executive Summary & Design Read, 2. Component Architecture & Structural Layout, 3. Complete Content Matrix, 4. Technical Implementation Steps, Services Accordion Section Architecture & Master Plan (B2B & B2C), Stream A: B2B Enterprise (8 Services), Stream B: B2C Consumer (8 Services), Visual Specifications (`Screenshot 150824` & `Screenshot 151028` Parity) (+16 more)
 
 ### Community 16 - "StageTransitionModal"
 Cohesion: 0.10
-Nodes (37): Phase 2 — Dedicated Lead Command Page (`/admin/leads/[id]` & `/admin/deals/[id]`), Summary of Changes, 2. Phased Implementation & Remediation Roadmap, Phase 1: Database Migrations, Triggers & RLS Security Hardening (Priority Zero), Phase 2: Dedicated Lead & Deal Command Page (`/admin/leads/[id]`) + Drawer Deprecation, Phase 4: Tab 3 (`Leads /admin/leads`) & Tab 4 (`Deals /admin/deals`) Redesign & Scaling Fixes, Follow-Up Remediation (`redesign/works-detail-and-unified-ui`), Blueprint: (+29 more)
+Nodes (30): Phase 2 — Dedicated Lead Command Page (`/admin/leads/[id]` & `/admin/deals/[id]`), Summary of Changes, Tab 4 — Deals (`/admin/deals`), 2. Phased Implementation & Remediation Roadmap, Phase 1: Database Migrations, Triggers & RLS Security Hardening (Priority Zero), Phase 2: Dedicated Lead & Deal Command Page (`/admin/leads/[id]`) + Drawer Deprecation, Phase 4: Tab 3 (`Leads /admin/leads`) & Tab 4 (`Deals /admin/deals`) Redesign & Scaling Fixes, Follow-Up Remediation (`redesign/works-detail-and-unified-ui`) (+22 more)
 
 ### Community 17 - "Marca Ubi — Client Hub"
 Cohesion: 0.04
 Nodes (45): 10.1 Core Schema Summary & Key Predicates, 10. Relational PostgreSQL Schema, Views & Security Predicates, 11.1 External Client Portal (`/hub/[projectCode]`) — 3-Pane Editorial Layout & Drive Modal, 11.2 Internal Agency Upgrades (`/admin/works/[id]`, `/admin/hub-inbox`, `/admin/my-desk`), 11. Two-Sided Editorial Luxury UI/UX & Multi-Screen Wireframes, 12.1 Verified Free-Tier Ceilings & Projected Usage Across Active Clients, 12. Supabase Free-Tier Quantitative Math, Scaling Budgets & Kill Switch, 13.1 Access Control, Sessions & Kill-Switch Edge Cases (+37 more)
 
 ### Community 18 - "ClientHomeExperience.tsx"
-Cohesion: 0.04
-Nodes (54): Summary, Verification, 6. Implementation Phasing Strategy, Phase 1: Typography & Scoped Tokens, Phase 2: Fixed Video Engine & Cutout Shell, Phase 3: 8 Core Section Components, Phase 4: Interactive Modals & Lead Ingestion, Phase 5: Verification, Anti-Slop Audit & Delivery Gate (+46 more)
+Cohesion: 0.06
+Nodes (39): Summary, Verification, Phase 3: 8 Core Section Components, 4. Complete 11-View Alternating Homepage Stream with Dynamic Sanity Pipelines, Pull Request: Frequently Asked Questions Curtain & Sanity Studio Engine, Summary, Detailed Breakdown of Dead Code to Purge:, 2. Purge Orphaned Client Redesign Sections (~500 Lines) (+31 more)
 
 ### Community 19 - "tasks/page.tsx"
-Cohesion: 0.12
-Nodes (24): 2.2 Follow-Up Queue Data Query & Invariants (`/admin/tasks`), Architectural Resolution: SQL Aggregation & Suspense Streaming, Atomic Follow-up Completion (`clearLeadFollowUp`), The Performance & Data Flow Audit, FollowUpQueue, getUtcDayWindow(), isFollowUpInQueue(), parseFollowUpPage() (+16 more)
+Cohesion: 0.08
+Nodes (40): 3. Purge Dead Legacy Server Actions in `src/app/actions/leads.ts` (346 Lines), 2.2 Follow-Up Queue Data Query & Invariants (`/admin/tasks`), Architectural Resolution: SQL Aggregation & Suspense Streaming, Atomic Follow-up Completion (`clearLeadFollowUp`), The Performance & Data Flow Audit, logLeadActivityAction(), clearLeadFollowUp(), FollowUpQueue (+32 more)
 
 ### Community 20 - "createClient"
-Cohesion: 0.06
-Nodes (55): Client Hub Sprint 4: Editorial Client Portal, Hybrid Channels & Private Realtime, Summary, Verification Evidence, Client Hub Sprint 6: Anti-Bypass DLP Pipeline, Escalation SLA Desk & Moderation Inbox, Summary, Verification Evidence, Round 1 — 3-Agent Adversarial Audit, ActiveHubActor (+47 more)
+Cohesion: 0.05
+Nodes (65): 3. Slack Message Stream & Multi-Line Composer *(Shared by Admin Live Chat & `/hub/[projectCode]`)*, Client Hub Sprint 4: Editorial Client Portal, Hybrid Channels & Private Realtime, Summary, Verification Evidence, Client Hub Sprint 6: Anti-Bypass DLP Pipeline, Escalation SLA Desk & Moderation Inbox, Summary, Verification Evidence, Round 1 — 3-Agent Adversarial Audit (+57 more)
 
 ### Community 21 - "LeadDossierWorkspaceClient.tsx"
-Cohesion: 0.15
-Nodes (22): formatAuditDeltaNarrative(), calculateStageMomentum(), CommercialKpiRibbon(), CommercialKpiRibbonProps, getPrioritySlaDetails(), MomentumMetrics, DossierHeaderBar(), DossierHeaderBarProps (+14 more)
+Cohesion: 0.13
+Nodes (18): calculateStageMomentum(), CommercialKpiRibbon(), CommercialKpiRibbonProps, getPrioritySlaDetails(), MomentumMetrics, DossierHeaderBarProps, IngestionBriefMatrixProps, LeadDossierWorkspaceClientProps (+10 more)
 
-### Community 22 - "getPersonnelProfile"
+### Community 22 - "team-permissions-config.ts"
 Cohesion: 0.06
-Nodes (49): Client Hub Sprint 0: Security Baseline, Edge Partition Firewall & Positive Role Guards, Executive Summary, Key Engineering Deliverables, Verification Evidence, Round 2 Forensic Audit Findings & Remediations, 1. Executive Summary, 2. Forensic Root Cause Breakdown, 3. Comprehensive Remediation Plan (+41 more)
+Nodes (40): 1. Executive Summary, 2. Forensic Root Cause Breakdown, 3. Comprehensive Remediation Plan, 4. Verification Checkpoint & User Authorization, Personnel Profile Workspace (/admin/team/[id]) 404 Root Cause Analysis & Remediation Plan, Phase 1: Refactor `getPersonnelProfile` to Standard Authenticated Client, Phase 2: Refactor `getPersonnelDeals` to Standard Authenticated Client, Phase 3: Harden `src/app/admin/(workspace)/team/[id]/page.tsx` & Elevate `not-found.tsx` (+32 more)
 
 ### Community 23 - "Dashboard/index.ts"
-Cohesion: 0.06
-Nodes (43): Workspace-Wide AI-Slop Stripe, Dot & Jargon Removal, 2.3 Type Safety & Engineering Standards, CommercialDealsLedgerProps, CashFlowPerspective, CommercialVelocityBarChartProps, computeCleanQuarter(), INR_STEP_UNITS, MonthlyBarData (+35 more)
+Cohesion: 0.07
+Nodes (35): 1. Spline Chart Month Label Clipping Fixed (`EarningOverviewSplineCard`), 2. Cash Flow Bar Chart Height Scaled to 400px (`CommercialVelocityBarChart`), 3. Interactive Decoupled Timeframe Dropdowns (`EarningOverviewSplineCard` & `SpendingOverviewBarCard`), Work Completed in this Iteration, CommercialVelocityBarChartProps, EarningOverviewSplineCard(), EarningOverviewSplineCardProps, SplineMonthPoint (+27 more)
 
 ### Community 24 - "🚀 Vercel Agent Skills — React 19 & Next.js App Router Engineering"
 Cohesion: 0.09
@@ -720,15 +705,15 @@ Nodes (19): 1. Barrel File Elimination, 2. Dynamic Component Splitting (`next/dy
 
 ### Community 25 - "core-tabs-conversion-engine.test.ts"
 Cohesion: 0.05
-Nodes (21): CaptureFixture, ContactResponse, globalState, receipt, RpcResponse, state, CallerState, output (+13 more)
+Nodes (23): CaptureFixture, ContactResponse, globalState, receipt, RpcResponse, state, CallerState, output (+15 more)
 
 ### Community 26 - "proxy.ts"
-Cohesion: 0.11
-Nodes (28): Client Hub Sprint 0 — Forensic Adversarial Audit Report, Round 3 Forensic Re-Audit & Final Closeout, Verification Evidence (Post-Remediation Round 2), assert(), runSprint22Verification(), clearAllRateLimits(), LOCKOUT_DURATION_MS, LOCKOUT_TRIGGER_ATTEMPTS (+20 more)
+Cohesion: 0.10
+Nodes (48): 1.1 Existing Codebase Entrypoints & Required Upgrades, Backend Auth, SMTP Relay & Hub Admin Actions, Round 3 Forensic Re-Audit & Final Closeout, Forensic CTO Audit Findings (`e7028aab` + Self-Audit) & Remediations, Changes Delivered, B. Real Login Tracking in `src/app/actions/auth.ts`, assert(), runSprint22Verification() (+40 more)
 
 ### Community 27 - "ClientHubDetailClient.tsx"
-Cohesion: 0.03
-Nodes (94): 1. Sprint-by-Sprint Delivery Summary, 2. Automated Master Release Gate (`scripts/verify-client-hub-release.ts`), 3. R-35 Click-Through Smoke Test Evidence, Marca Ubi Client Hub — CTO Release Audit Report (Sprints 0–7), 2. Full-Fledged Redesign Architecture, Marca Ubi Client Hub — Full-Fledged UI/UX V2 Redesign Plan (Dedicated Console & Theme Alignment), Part B — Dedicated Full-Page Client Hub Management Console (`/admin/client-hub/[workId]`), Part C — Z-Index Contract & `HubProvisioningDrawer` / `Works` Integration (+86 more)
+Cohesion: 0.05
+Nodes (68): 3. Product & System Architecture, A. Internal Agency Control Center (`/admin/client-hub/*`), B. External Client Portal (`/hub/*`), assertSuperAdminCaller(), provisionClientHubSeatAction(), reactivateHubMemberAction(), resolveHubLoginUrl(), revokeHubMemberAction() (+60 more)
 
 ### Community 28 - "Dashboard and sidebar redesign"
 Cohesion: 0.07
@@ -739,16 +724,16 @@ Cohesion: 0.09
 Nodes (21): 1. Why this recovery is necessary, 2. Forensic findings and open hypotheses, 3. Product and design direction, 4. Delivery sequence and gates, 5. Explicit non-goals and safety boundaries, 6. Approval checkpoint, Confirmed from code and screenshots, CRM Commercial Desk recovery and redesign plan (+13 more)
 
 ### Community 30 - "Sales Intelligence & CRM Engine"
-Cohesion: 0.08
-Nodes (29): 2. Line-by-Line Architectural Audit of Work Packages (PRD §4.2), WP1: Database Index Optimization & Connection Pool Tuning, WP2: Synthetic Enterprise Lead Seeding Engine (10,000 Leads), WP3: Automated Query Profiling Suite (< 35ms SLA), WP4: k6 Concurrency Benchmark & Load Testing Suite, calculatePercentiles(), LatencyDistribution, LoadBenchmarkMetrics (+21 more)
+Cohesion: 0.06
+Nodes (40): 1. Database Index Catalog Verification, 1. Executive Summary & Delivery Gate Decision, 2. High-Concurrency Stress Benchmark (50 Virtual Users), 2. Line-by-Line Architectural Audit of Work Packages (PRD §4.2), 3. Automated Test Suite Execution Evidence, 3. Cross-Feature Integration & Regressions Audit, 4. Four-Block Delivery Gate Report, 5. Click-Through Smoke Test & Empirical Evidence Log (+32 more)
 
 ### Community 31 - "CountryPhoneInput"
-Cohesion: 0.18
-Nodes (18): Active State, Changes Implemented, Session Context Register — 2026-11-28 17:55 IST, Current Engineering Context, JobDetailClient(), Step2Business(), CountryPhoneInput(), CountryPhoneInputProps (+10 more)
+Cohesion: 0.13
+Nodes (23): Active State, Changes Implemented, Session Context Register — 2026-11-28 17:55 IST, JobDetailClient(), generateMetadata(), generateStaticParams(), JobDetailPage(), PageProps (+15 more)
 
 ### Community 32 - "DossierDrawer/index.ts"
-Cohesion: 0.23
-Nodes (18): Verification Findings:, LeadDossierData, AuditDeltaRecord, BRIEF_LABEL_MAP, createWhatsAppUri(), extractBriefEntries(), formatBriefLabel(), formatBriefValue() (+10 more)
+Cohesion: 0.16
+Nodes (25): AuditDeltaRecord, BRIEF_LABEL_MAP, createWhatsAppUri(), extractBriefEntries(), formatAuditDeltaNarrative(), formatBriefLabel(), formatBriefValue(), formatDossierCurrency() (+17 more)
 
 ### Community 33 - "contrast-check.py"
 Cohesion: 0.08
@@ -759,36 +744,36 @@ Cohesion: 0.09
 Nodes (24): AnyPortableBlock, BlockSpan, CalloutBlock, CodeBlock, ComparisonMatrix, ComparisonMatrixRow, EmpiricalBenchmark, FaqItem (+16 more)
 
 ### Community 35 - "workloadActions.ts"
-Cohesion: 0.08
-Nodes (37): 3.3 Sprint 7.1 Multi-Filter Action Bar & Overdue Queue, 2. Comprehensive Phase 9 Scope Breakdown, Sprint 9.2: Overdue Escalation Engine, Visual Alert Badges & Rep Workload Oversight, 1. Tiered Overdue Escalation Engine (`badgeUtils.ts` & `OverdueBadge.tsx`), 2. Commercial Representative Workload Oversight (`ManagerWorkloadCard.tsx`), 3. Guarded Batch Lead Reassignment Dialog (`BatchReassignModal.tsx`), 4-Block Delivery Gate Report, 4. Next.js 16 Server Actions & Audit Ledger (`workloadActions.ts`) (+29 more)
+Cohesion: 0.07
+Nodes (45): 5.2 Component Blueprint Details for `/admin/leads`, A. Workspace Header & Quick-Metrics Ribbon, B. Sleek Multi-Filter Action Rail, C. High-Velocity Virtualized Data Grid (72px Luxury Rhythm), D. Floating Executive Batch Action Bar, E. Keyboard Navigation Shortcuts Engine, 3.3 Sprint 7.1 Multi-Filter Action Bar & Overdue Queue, Observation 1: `verify-sprint-9-1.ts` Delivery Gate Check #34 Legacy Assertion (+37 more)
 
 ### Community 36 - "ActivityTimeline.tsx"
-Cohesion: 0.25
-Nodes (12): Verification Findings:, 1. Executive Milestone Summary, 2. Delivered Engineering Modules, 3. Automated 4-Block Delivery Gate Verification (`scripts/verify-sprint-8-2.ts`), 4. Zero AI-Slop & Anti-Pattern Compliance, 🏛️ Sprint 8.2: Omnichannel Activity Timeline & Quick Action Interaction Composer, ActivityTimeline(), getActivityTypeLabel() (+4 more)
+Cohesion: 0.13
+Nodes (23): Verification Findings:, 1. Executive Milestone Summary, 2. Delivered Engineering Modules, 3. Automated 4-Block Delivery Gate Verification (`scripts/verify-sprint-8-2.ts`), 4. Zero AI-Slop & Anti-Pattern Compliance, 🏛️ Sprint 8.2: Omnichannel Activity Timeline & Quick Action Interaction Composer, ActivityTimeline(), ActivityTimelineProps (+15 more)
 
 ### Community 37 - "Subsystem 37: tests_e2e_chatpod_spec"
-Cohesion: 0.14
-Nodes (27): `contact.press`, 5. The gates this pass adds, and the harness bug it found first, Three gates that did not exist, each answering an audit finding, actions(), answerTurn(), ask(), atTheBlank(), chipsAtRest() (+19 more)
+Cohesion: 0.16
+Nodes (25): `contact.press`, 5. The gates this pass adds, and the harness bug it found first, Three gates that did not exist, each answering an audit finding, actions(), answerTurn(), ask(), atTheBlank(), composer() (+17 more)
 
 ### Community 38 - "currency.ts"
-Cohesion: 0.07
-Nodes (33): 1. Executive Summary, 2. Forensic Pathology & Purge Summary, 3. Files Modified, Context Register — 2026-11-11 05:15:00, 2.1 Surface 1: Commercial Pipeline Velocity Dual-Bar Chart (`ConyestCashflowCard`), Phase 1: Database & Currency Reconciliation Engine, 1. Executive Summary & Forensic Engineering Read, The Forensic Diagnosis (+25 more)
+Cohesion: 0.08
+Nodes (29): 1. Executive Summary, 2. Forensic Pathology & Purge Summary, 3. Files Modified, Context Register — 2026-11-11 05:15:00, Phase 1: Database & Currency Reconciliation Engine, ConyestCashflowCardProps, DEFAULT_MONTHS, MonthlyCashflowPoint (+21 more)
 
-### Community 39 - "Personnel Dossier (`/admin/team/[id]`), Login Telemetry & Commercial Matrix Plan"
-Cohesion: 0.22
-Nodes (8): 2. Database & Backend Architecture, 3. Navigation & Multi-Color Editorial Design (`/admin/team` & `/admin/team/[id]`), 4. Verification & Delivery Plan, A. Row Navigation Change (`/admin/team`), A. Supabase Migration (`supabase/migrations/20261125000001_personnel_login_telemetry.sql`), B. Multi-Color Semantic Palette (Anchored in Marca Ubi Red `#ea002a`, Zero Status Dots, Zero Generic `#2563eb`), C. Expanded Real-Data Dossier Query (`getPersonnelProfile` in `src/app/actions/team.ts` + `src/types/crm.ts`), Personnel Dossier (`/admin/team/[id]`), Login Telemetry & Commercial Matrix Plan
+### Community 39 - "PersonnelProfileWorkspaceClient.tsx"
+Cohesion: 0.09
+Nodes (28): 1. Root-Cause Gaps Identified, 2. Database & Backend Architecture, 3. Navigation & Multi-Color Editorial Design (`/admin/team` & `/admin/team/[id]`), 4. Verification & Delivery Plan, A. Row Navigation Change (`/admin/team`), A. Supabase Migration (`supabase/migrations/20261125000001_personnel_login_telemetry.sql`), B. Multi-Color Semantic Palette (Anchored in Marca Ubi Red `#ea002a`, Zero Status Dots, Zero Generic `#2563eb`), C. Dedicated `/admin/team/[id]` Layout Architecture (Responsive 12-Col Grid) (+20 more)
 
 ### Community 40 - "works.ts"
 Cohesion: 0.06
-Nodes (39): isSafeHttpUrl(), ArchiveClientWorkFormData, archiveClientWorkSchema, AssignClientWorkLeadsFormData, assignClientWorkLeadsSchema, clientWorkDeliveryStages, clientWorkHealthEnum, clientWorkHealthStatuses (+31 more)
+Nodes (34): ArchiveClientWorkFormData, archiveClientWorkSchema, AssignClientWorkLeadsFormData, assignClientWorkLeadsSchema, clientWorkDeliveryStages, clientWorkHealthEnum, clientWorkHealthStatuses, clientWorkMilestoneStatusEnum (+26 more)
 
 ### Community 41 - "HubWorkspaceClient.tsx"
-Cohesion: 0.10
-Nodes (29): HubSeatRole, EscalationSlaCard(), EscalationSlaCardProps, ChannelIconTone, getChannelIconTone(), getProgressBarToneClass(), getToneClass(), HubLeftRail() (+21 more)
+Cohesion: 0.09
+Nodes (29): ProjectChatSnapshot, CAPABILITY_TILES, getWelcomeBannerServerSnapshot(), getWelcomeBannerSnapshot(), HubSeatRole, HubWelcomeBanner(), HubWelcomeBannerProps, SEAT_BADGE_MAP (+21 more)
 
-### Community 42 - "Profile"
-Cohesion: 0.14
-Nodes (11): Branch and PR, CRM redesign verification register — 2026-11-07, Design direction, Remaining gates, Verification completed, SuspendUserModalProps, ExecutiveMastheadProps, ENCLAVE_GROUPS (+3 more)
+### Community 42 - "CrmTabKey"
+Cohesion: 0.13
+Nodes (16): adminResetPersonnelPassword(), adminRevokePersonnelSessions(), assertActiveAdmin(), SuspendUserModalProps, ExecutiveMastheadProps, PersonnelSecurityEnclave(), PersonnelSecurityEnclaveProps, summarizeUserAgent() (+8 more)
 
 ### Community 43 - "Editorial & Blog Architecture"
 Cohesion: 0.18
@@ -800,15 +785,15 @@ Nodes (44): 10. Identical wording has different meanings when typed and tapped, 
 
 ### Community 45 - "OverviewWorkspace.tsx"
 Cohesion: 0.04
-Nodes (66): 1. Executive Summary & Problem Resolution, 1. Executive Summary & Problem Resolution, 2. Key Transformations Implemented, 1. Key Architectural Decisions & Visual Remediations, 1. Spline Chart Month Label Clipping Fixed (`EarningOverviewSplineCard`), 2. Cash Flow Bar Chart Height Scaled to 400px (`CommercialVelocityBarChart`), 3. Interactive Decoupled Timeframe Dropdowns (`EarningOverviewSplineCard` & `SpendingOverviewBarCard`), Work Completed in this Iteration (+58 more)
+Nodes (63): 1. Active Task State, 2. Key Transformations Implemented, 3. Verification & Quality Gates, Session Context Register: 2026-11-18 12:50:00, 1. Key Architectural Decisions & Visual Remediations, 2. Verification & Delivery Gate, Session Context Register: 2026-11-19 13:55:00, Active Git State (+55 more)
 
 ### Community 46 - "inquiries.ts"
 Cohesion: 0.08
-Nodes (36): Failure, LeadMatch, Result, addInquirySchema, bulkTriageResultSchema, datetime, duplicateSummaryItemSchema, duplicateSummarySchema (+28 more)
+Nodes (36): Failure, LeadMatch, Result, addInquirySchema, bulkTriageInquiriesSchema, bulkTriageResultSchema, datetime, duplicateSummaryItemSchema (+28 more)
 
-### Community 47 - "Context Register: Authentic Luxury Commercial Desk & Executive Sidebar Recomposition"
-Cohesion: 0.33
-Nodes (5): 1. Executive Summary, 2. Quality & Delivery Gate Verifications, 3. Strict Operating Rules, Context Register: Authentic Luxury Commercial Desk & Executive Sidebar Recomposition, Key Architectural & Visual Transformations:
+### Community 47 - "react"
+Cohesion: 0.06
+Nodes (15): react, AboutSection(), getMetricCountStops(), metrics, renderMetricTitle(), renderServiceTitle(), services, ContactCtaSection() (+7 more)
 
 ### Community 48 - "Architectural & Visual Redesign Plan: Marca Ubi Commercial Desk & Sidebar"
 Cohesion: 0.10
@@ -820,15 +805,15 @@ Nodes (22): 1.1 The User Problem, 1.2 The Solution: Kinetic Crimson Silk Caustic
 
 ### Community 51 - "WorksGalleryClient.tsx"
 Cohesion: 0.11
-Nodes (24): 10. Zero Top Gap & Natural Casing Addendum, 2. Architectural Comparison Matrix, @sanity/image-url, ClientDisplayWork, WorksCurtainProps, WorksSection(), SanityWork, WorksSectionClient() (+16 more)
+Nodes (21): @sanity/image-url, ClientHomeExperienceProps, FaqCurtainProps, ClientDisplayWork, WorksCurtainProps, WorksSection(), SanityWork, WorksSectionClient() (+13 more)
 
 ### Community 52 - "@playwright/test"
-Cohesion: 0.04
-Nodes (33): { chromium, expect }, fs, path, screenshots, verify(), { chromium }, fs, path (+25 more)
+Cohesion: 0.05
+Nodes (26): { chromium, expect }, fs, path, screenshots, verify(), { chromium }, fs, path (+18 more)
 
 ### Community 53 - "03 — Conversation Script & Intent Table"
-Cohesion: 0.06
-Nodes (35): 03 — Conversation Script & Intent Table, 10. Intent count and coverage audit, 11. Strings that must never appear, 1. Opening, 2. Greetings and small talk, 3. Services, 4. Work, 5. Process (+27 more)
+Cohesion: 0.05
+Nodes (41): 03 — Conversation Script & Intent Table, 10. Intent count and coverage audit, 11. Strings that must never appear, 1. Opening, 2. Greetings and small talk, 3. Services, 4. Work, 5. Process (+33 more)
 
 ### Community 54 - "Master Architectural Audit & Remediation Plan: Purging AI Slop & Restoring Marca Ubi Brand & Data Telemetry"
 Cohesion: 0.17
@@ -851,24 +836,24 @@ Cohesion: 0.05
 Nodes (38): §10: Public Webhook Ingestion Engine & Deduplication Pipeline, §11: Executive Analytics, Dynamic KPI Ribbon & Reporting Formulas, §12: Interactive Leads Workspace, Data Grid & Optimistic State Machine, §13: Client 360° Dossier & Omnichannel Touchpoint Studio, §14: Task Management, Follow-up Scheduler & Overdue Escalations, §15: 10-Phase Production Engineering Delivery Roadmap, §16: Quality Assurance, Automated Testing Matrix & Release Verification Suite, §17: Production Deployment, Disaster Recovery & Incident Runbooks (+30 more)
 
 ### Community 59 - "team.ts"
-Cohesion: 0.10
-Nodes (30): BucketFilter, RepresentativeDealLedgerProps, updateClientWorkStageSchema, AdminResetPasswordFormData, adminResetPasswordSchema, AdminRevokeSessionsFormData, adminRevokeSessionsSchema, CreateDeliveryStaffFormData (+22 more)
+Cohesion: 0.11
+Nodes (28): runPhase1Verification(), updateClientWorkHealthSchema, updateClientWorkMilestoneSchema, updateClientWorkStageSchema, AdminResetPasswordFormData, adminResetPasswordSchema, AdminRevokeSessionsFormData, adminRevokeSessionsSchema (+20 more)
 
 ### Community 60 - "createTeamUser"
-Cohesion: 0.09
-Nodes (28): 1. Objectives, 2. Detailed Technical Work Packages, 3. Concrete Deliverables, 4. Edge Cases & Security Safeguards, 5. Acceptance Criteria, Sprint 3.1: Admin SDK Provisioning Engine, Server Action `createTeamUser` & Multi-Role Governance, 2. In-Depth Root Cause Analysis of Gaps, 3. Step-by-Step Architectural Implementation Plan (+20 more)
+Cohesion: 0.08
+Nodes (29): 1. Objectives, 2. Detailed Technical Work Packages, 3. Concrete Deliverables, 4. Edge Cases & Security Safeguards, 5. Acceptance Criteria, Sprint 3.1: Admin SDK Provisioning Engine, Server Action `createTeamUser` & Multi-Role Governance, 2. In-Depth Root Cause Analysis of Gaps, 3. Step-by-Step Architectural Implementation Plan (+21 more)
 
-### Community 61 - "useIntakeFlow.ts"
-Cohesion: 0.07
-Nodes (55): replyChannel(), isServiceInterest(), SERVICE_INTEREST_OPTIONS, SERVICE_INTEREST_ROUTING, UNDECIDED_SERVICE, validateServiceInterests(), allowedServices(), chipsFrom() (+47 more)
+### Community 61 - "chatpod-ingest-payload-parity.test.ts"
+Cohesion: 0.05
+Nodes (96): Finding F-05 (MAJOR): Category Edit Desynchronization in Review Mode, 2.5 Intake: 17 slots, one builder, one route, 3. What "same as the form" means, mechanically, buildPodPayload(), displayValue(), replyChannel(), ReviewRow, reviewRows() (+88 more)
 
 ### Community 62 - "steps"
 Cohesion: 0.08
 Nodes (28): BACKUP_PASSPHRASE, CRON_SECRET, DATABASE_URL, SITE_URL, jobs, keepalive-and-sweep, weekly-encrypted-backup, runs-on (+20 more)
 
-### Community 63 - "hub/page.tsx"
-Cohesion: 0.15
-Nodes (15): CAPABILITY_TILES, getWelcomeBannerServerSnapshot(), getWelcomeBannerSnapshot(), HubWelcomeBanner(), HubWelcomeBannerProps, SEAT_BADGE_MAP, subscribeWelcomeBanner(), dynamic (+7 more)
+### Community 63 - "getAdminClient"
+Cohesion: 0.09
+Nodes (38): B. Server Actions & Schema Fixes, canModerateWork(), ControlCenterActor, hasProjectAccess(), isControlCenterOperator(), loadControlCenterTabDataAction(), loadProjectChatSnapshotAction(), loadProjectMembersForProvisioningAction() (+30 more)
 
 ### Community 64 - "ingest/route.ts"
 Cohesion: 0.11
@@ -876,11 +861,11 @@ Nodes (30): assert(), client, runSprint51Verification(), assert(), client, runSp
 
 ### Community 65 - "3. Cross-Feature Architectural Integration Audit"
 Cohesion: 0.08
-Nodes (25): 1. Executive Summary & Audit Verdict, 2. Line-by-Line PRD Section 14 & Section 15.19 Compliance Matrix, 3.2 Phase 6 Dynamic KPI Ribbon & URL History Synchronization, 3.4 Sprint 7.2 Virtualized Data Grid & Mobile Cards, 3.5 Sprint 8.1 Client 360 Sliding Drawer Shell, 3.6 Sprint 8.2 Omnichannel Timeline & Quick Action Composer, 3. Cross-Feature Architectural Integration Audit, 4.2 Anti-AI-Slop AST Gate Analysis (+17 more)
+Nodes (24): 1. Executive Summary & Audit Verdict, 2. Line-by-Line PRD Section 14 & Section 15.19 Compliance Matrix, 3.2 Phase 6 Dynamic KPI Ribbon & URL History Synchronization, 3.4 Sprint 7.2 Virtualized Data Grid & Mobile Cards, 3.5 Sprint 8.1 Client 360 Sliding Drawer Shell, 3.6 Sprint 8.2 Omnichannel Timeline & Quick Action Composer, 3. Cross-Feature Architectural Integration Audit, 4.2 Anti-AI-Slop AST Gate Analysis (+16 more)
 
 ### Community 66 - "inquiryView.ts"
-Cohesion: 0.06
-Nodes (61): CHANNELS, CloseIcon(), CopyIcon(), ExternalArrowIcon(), InboxProps, IngestionWorkspaceClient(), RowStatus(), QualifyPromoteModal() (+53 more)
+Cohesion: 0.04
+Nodes (102): addInquiryAction(), bulkTriageInquiriesAction(), failure(), findInquiryMatchesAction(), inquiryOperator(), linkInquiryAction(), logInquiryTouchpointAction(), promoteInquiryAction() (+94 more)
 
 ### Community 67 - "hub-email-relay.ts"
 Cohesion: 0.18
@@ -892,11 +877,11 @@ Nodes (35): 10. Component-by-Component SCSS Module Refactoring Matrix, 11. Backe
 
 ### Community 69 - "AdminAuthShell"
 Cohesion: 0.11
-Nodes (20): 2. Completed Scope, Execution record (2027-01-01), AdminAuthShell(), AdminAuthShellProps, BRAND_PHOTOS, metadata, ResetPasswordPage(), getConfirmPasswordError() (+12 more)
+Nodes (19): 2. Completed Scope, AdminAuthShell(), AdminAuthShellProps, BRAND_PHOTOS, LoginField, LoginFieldErrors, LoginForm(), validateLoginFields() (+11 more)
 
-### Community 70 - "DetailManagement.tsx"
-Cohesion: 0.20
-Nodes (22): addInquiryAction(), bulkTriageInquiriesAction(), failure(), inquiryOperator(), linkInquiryAction(), logInquiryTouchpointAction(), promoteInquiryAction(), refreshInquiryViews() (+14 more)
+### Community 70 - "ExecutiveTelemetryMasthead.tsx"
+Cohesion: 0.06
+Nodes (26): 2027-01-01 — Editorial Operations Desk: Overview Wave (Wave 1 + Wave 2), Open (next pass), Verification (this pass), What landed, displayGreetingName(), ExecutiveTelemetryMasthead(), DataTable(), DataTableAlign (+18 more)
 
 ### Community 71 - "Architectural & Motion Design Plan: AI-Slop Eradication & Dynamic Fluid Silk Waves"
 Cohesion: 0.12
@@ -906,9 +891,9 @@ Nodes (16): 1.1 The User Problem, 1. Executive Summary & Forensic Analysis, 2. E
 Cohesion: 0.12
 Nodes (16): 1. Executive Dashboard Overhaul & Copywriting Elevation, 2. KPI Ribbon Dead-Click Remediation, 3. Manager Rep Workload Deep-Linking & Click-Target Elevation, 4-Block Delivery Gate Report, 4. Commercial Data Grid Multi-Column Sorting Engine, 5. Deals Workspace Deep-Link Search Parameter Consumption, 6. Vector SVG Icon Standardization (Anti-Slop R-12), Block 1: Architecture & Structural Cleanliness (+8 more)
 
-### Community 73 - "auth.ts"
-Cohesion: 0.16
-Nodes (25): 1.1 Existing Codebase Entrypoints & Required Upgrades, Backend Auth, SMTP Relay & Hub Admin Actions, Forensic CTO Audit Findings (`e7028aab` + Self-Audit) & Remediations, Changes Delivered, B. Real Login Tracking in `src/app/actions/auth.ts`, hubLoginAction(), loginAction(), LoginSchema (+17 more)
+### Community 73 - "my-desk/layout.tsx"
+Cohesion: 0.28
+Nodes (5): Client Hub Sprint 2 — Forensic CTO Audit Report, Final Post-Remediation Verification Gate, metadata, MyDeskLayout(), MyDeskSignOutButton()
 
 ### Community 74 - "Master Remediation & Full-Content Integration Plan: 160over90 Architecture"
 Cohesion: 0.14
@@ -916,15 +901,15 @@ Nodes (13): 1.1 Root Cause 1: Missing Previous Production Content & Dynamic CMS 
 
 ### Community 75 - "ClientHeader"
 Cohesion: 0.05
-Nodes (55): 1. Verdict from research, 2.1 Homepage "Thinking in Systems" rail (DispatchesCurtain), 2.2 Listing `/blog`, 2.3 Article `/blog/[slug]`, 2. Design direction, 4. Non-negotiable gates (from tests + docs), 5. Execution team & order, 6. Open questions (answer with the approval, or defaults apply) (+47 more)
+Nodes (50): 4. Non-negotiable gates (from tests + docs), 1.4 Scope Addition: Complete Ground-Up Redesign of `/blog` and `/blog/[slug]`, 3.1 The `/blog` Listing Experience Redesign, 3.2 The `/blog/[slug]` Article Reader Experience Redesign, 3. Dedicated Redesign Blueprint for `/blog` & `/blog/[slug]`, 1. Vector Logo Contrast Engine (`MarcaUbiLogo.tsx` & `useHeaderTheme`), 2. 100% Eradication of AI-Slop Pills, Badges & Radar Dots, 3. Authentic Kerala Studio Corridors (Zero Synthetic International Hubs) (+42 more)
 
 ### Community 76 - "Deals workspace: reference-led rebuild"
-Cohesion: 0.13
-Nodes (15): E. Elimination of Monospace AI-Slop & Developer Tags, 10. Execution and acceptance gates after approval, 1. Page composition, 2. Card blueprint, 3. Lane and scrolling design, 4. Move-to-stage interaction, 5. Table rebuild, 6. Filters and result honesty (+7 more)
+Cohesion: 0.14
+Nodes (14): 10. Execution and acceptance gates after approval, 1. Page composition, 2. Card blueprint, 3. Lane and scrolling design, 4. Move-to-stage interaction, 5. Table rebuild, 7. Visual tokens, 8. Responsive, motion and state contracts (+6 more)
 
 ### Community 77 - "Marca Ubi — Enterprise Agency CRM & Sales Intelligence Platform"
-Cohesion: 0.04
-Nodes (50): 10.1 Server Action Contracts, 10. Internal API & Server Actions Contract, 11. Comprehensive 10-Phase Production Engineering Delivery Blueprint, 12.1 Testing Strategy Matrix, 12.2 Production Definition of Done (DoD), 12. Quality Assurance, Automated Testing & Verification Suite, 1.1 The Agency Problem Statement: The Cost of Fragmented Pipelines, 1.2 The Core Value Proposition: A Dedicated In-House Agency CRM (+42 more)
+Cohesion: 0.05
+Nodes (39): 10.1 Server Action Contracts, 10. Internal API & Server Actions Contract, 1.1 The Agency Problem Statement: The Cost of Fragmented Pipelines, 1.2 The Core Value Proposition: A Dedicated In-House Agency CRM, 1.3 Key Architectural Pillars for the Enterprise MVP, 1.4 MVP vs Post-MVP Scope Boundaries, 1. Executive Overview & Strategic Business Objectives, 1. `getLeads(filters: LeadFilterParams): Promise<LeadTableResponse>` (+31 more)
 
 ### Community 78 - "3. Detailed Component Architecture"
 Cohesion: 0.17
@@ -935,12 +920,12 @@ Cohesion: 0.06
 Nodes (33): 1.1 The User's Problem Statement, 1.2 Content & Technical Audit of Current State, 1. Executive Summary & Diagnostic Audit, 2.1 How Generative Engines Extract Citations, 2.2 The Four Pillars of High Information Gain, 2. The Mechanics of AI Search Engines (AEO & GEO), 3.1 B2B Enterprise Service Clusters (8 Hubs & Spokes), 3.2 B2C Consumer Service Clusters (8 Hubs & Spokes) (+25 more)
 
 ### Community 80 - "match.ts"
-Cohesion: 0.04
-Nodes (106): 5. The conversation layer (`engine/context.ts`), 1. What the complaint was, in its own words, 2. The vocabulary change: a typed message is not an authored one, 3. Residue naming: the same question, wrapped in more courtesy, 4. Continuity: the previous turn is allowed to break a tie, 5. Measured, after this pass, 6. The ten intake defects, 7. What was deliberately *not* changed (+98 more)
+Cohesion: 0.05
+Nodes (93): 5. The conversation layer (`engine/context.ts`), 1. What the complaint was, in its own words, 2. The vocabulary change: a typed message is not an authored one, 3. Residue naming: the same question, wrapped in more courtesy, 4. Continuity: the previous turn is allowed to break a tie, 5. Measured, after this pass, 6. The ten intake defects, 7. What was deliberately *not* changed (+85 more)
 
-### Community 81 - "next"
-Cohesion: 0.06
-Nodes (47): 7. Disclosed, not hidden, 1. Architectural Strategy, 2. Universal Viewport Visibility & Instant-On Rendering, Header Disciplines Ticker & Logo Spacing Architecture, Surface 2: Left Sidebar Overhaul (`AdminSidebar`), 1. Delivery Gate Scorecard (`scripts/verify-sprint-8-1.ts`), 2. Verified Remediation Invariants (Commit `63ed81e`), 3. Triple-Auditor Certification Verdicts (+39 more)
+### Community 81 - "navigationConfig.tsx"
+Cohesion: 0.10
+Nodes (22): AdminMobileDrawerProps, getNavigationSearchResults(), isTabAuthorized(), NAVIGATION_GROUPS, NavigationGroup, NavigationItem, QUICK_SEARCH_TARGETS, WORKSPACE_LAUNCHER_FOCUS_EVENT (+14 more)
 
 ### Community 82 - "Architectural & Creative Motion Plan: The Living Crimson Silk Monolith"
 Cohesion: 0.12
@@ -963,16 +948,16 @@ Cohesion: 0.18
 Nodes (10): 1. What Changed Based on Your Feedback, 2. Complete Visual Layout Map, 3. Granular Component Specifications, 4. Implementation Steps (To be executed directly by coordinator upon approval), A. The Donut ("Cookie") Chart Card (`ConyestStatisticDonutCard.tsx`), B. Top Row: Virtual VIP Executive Card (`ConyestVirtualCard.tsx`) + 3 Companion Cards, C. Middle Left: Cash Flow Velocity Bar Chart (`CommercialVelocityBarChart.tsx`), D. New Widget Row: Quick Dispatch Pod & Upcoming SLA Feed (+2 more)
 
 ### Community 87 - "5. Granular Sprint Work Breakdown Structure (Phases 6–9)"
-Cohesion: 0.20
-Nodes (10): 5. Granular Sprint Work Breakdown Structure (Phases 6–9), Phase 10: QA Engineering, Performance & Runbook Sprints, Sprint 6.1: Database Aggregation Functions, RPC Procedures & Analytics Ingestion API, Sprint 6.2: Dark Luxury Executive KPI Ribbon & Real-time Recalculation Engine, Sprint 7.1: Data Grid Layout Hierarchy, Streaming Suspense & Multi-Filter Action Bar, Sprint 8.1: Client 360° Sliding Drawer Shell & Organization Dossier, Sprint 8.2: Omnichannel Activity Timeline & Quick Action Interaction Composer, Sprint 8.3: Guarded Stage Transition Modals, Input Validation & State Machine Locking (+2 more)
+Cohesion: 0.18
+Nodes (11): 5. Granular Sprint Work Breakdown Structure (Phases 6–9), Phase 10: QA Engineering, Performance & Runbook Sprints, Sprint 6.1: Database Aggregation Functions, RPC Procedures & Analytics Ingestion API, Sprint 6.2: Dark Luxury Executive KPI Ribbon & Real-time Recalculation Engine, Sprint 7.1: Data Grid Layout Hierarchy, Streaming Suspense & Multi-Filter Action Bar, Sprint 7.2: Virtualized Data Grid, Inline Dropdowns with React 19 `useOptimistic` & Responsive Breakpoints, Sprint 8.1: Client 360° Sliding Drawer Shell & Organization Dossier, Sprint 8.2: Omnichannel Activity Timeline & Quick Action Interaction Composer (+3 more)
 
 ### Community 88 - "2. Root Cause Analysis"
 Cohesion: 0.13
-Nodes (14): 1. Executive Summary & Problem Anatomy, 2. Root Cause Analysis, 3. Four-Pillar Architectural Remediation Plan, 4. Verification & Testing Matrix, Architecture Specification: Zero-Error SSR Hydration & Session Logout Lifecycle, Pillar 1: Root Layout Extension Shield (`src/app/layout.tsx`), Pillar 2: Clean Session Invalidation & Hard Navigation (`auth.ts` & `UserProfileDropdown.tsx`), Pillar 3: Defensive DOM Guard in `AdminRootClientProvider.tsx` (+6 more)
+Nodes (17): 1. Executive Summary & Problem Anatomy, 2. Root Cause Analysis, 3. Four-Pillar Architectural Remediation Plan, 4. Verification & Testing Matrix, Architecture Specification: Zero-Error SSR Hydration & Session Logout Lifecycle, Pillar 1: Root Layout Extension Shield (`src/app/layout.tsx`), Pillar 2: Clean Session Invalidation & Hard Navigation (`auth.ts` & `UserProfileDropdown.tsx`), Pillar 3: Defensive DOM Guard in `AdminRootClientProvider.tsx` (+9 more)
 
-### Community 89 - "TaskCard.tsx"
-Cohesion: 0.13
-Nodes (26): 3. Broken Employee & Manager Workflows Across the 4 Tabs, Tab 2 — Follow-ups (`/admin/tasks`), Tab 3 — Leads (`/admin/leads`) & Sidebar Drawer -> Dedicated `/admin/leads/[id]`, Tab 4 — Deals (`/admin/deals`), 4. Key Engineering Invariants & Data Flow, logLeadActivityAction(), clearLeadFollowUp(), updateLeadAssignee() (+18 more)
+### Community 89 - "lead_activity_actions.test.ts"
+Cohesion: 0.47
+Nodes (4): LeadActivityInput, leadActivityInputSchema, MockLead, MockUser
 
 ### Community 90 - "Part 1: Comprehensive Line-by-Line Copywriting Audit"
 Cohesion: 0.06
@@ -980,15 +965,15 @@ Nodes (31): 1.1 Shell Navigation & Desktop/Mobile Layout, 1.2 `/admin/team` (Com
 
 ### Community 91 - "overlayScrollLock.ts"
 Cohesion: 0.08
-Nodes (33): Behaviour, measured, Disclosed rather than hidden, Pass 2 (Part D) — One Column, One Lock, and the Typed Message, Pass 2 verification actually executed, Pass 3 verification actually executed, Pass 4: a third auditor, on the pushed commits, and what survived contact, Root causes, established by reading the code before changing it, The scroll contract, and the maths that replaced the guess (+25 more)
+Nodes (32): Behaviour, measured, Disclosed rather than hidden, Pass 2 (Part D) — One Column, One Lock, and the Typed Message, Pass 2 verification actually executed, Pass 3 verification actually executed, Pass 4: a third auditor, on the pushed commits, and what survived contact, Root causes, established by reading the code before changing it, The scroll contract, and the maths that replaced the guess (+24 more)
 
 ### Community 92 - "Senior CTO PR Auditor Agent — Adversarial Technical & Architectural Audit"
 Cohesion: 0.06
 Nodes (30): 1. Executive Summary & Auditor's Verdict, 2.1. Positioning Shift to Bottom-Right & Viewport Calculations, 2.2. Profile & Avatar Redesign (Anti-AI-Slop & Brand Governance), 2.3. Notion-Grade Fluid Animations (GSAP / CSS Springs, CLS=0, Motion Hygiene), 2.4. Typing Selection & Caret Glitch in React 19 Concurrent Mode, 2. In-Depth Adversarial Forensic Analysis, 3. Comprehensive Risk Matrix, 4. Strict Acceptance Criteria & Quality Gates (+22 more)
 
 ### Community 93 - "client-hub-schemas.ts"
-Cohesion: 0.05
-Nodes (62): TypeScript Contracts, Validators & Tests, AuthenticatedActor, POST(), unfurlSchema, GET(), extensionForMime(), POST(), HARD_STOP_DURATION_MS (+54 more)
+Cohesion: 0.04
+Nodes (79): 9. Granular 8-Sprint Engineering Execution Roadmap (Sprint 0 – Sprint 7), Sprint 1: Core Relational Schema, Safe Projections, Channels & RLS Engine, Sprint 2: Client Identity Lifecycle, Custom SMTP Relay & Kill Switch, Sprint 3: Agency Works Governance (`/admin/works/[id]`, `/admin/team` & `/admin/my-desk`), Sprint 4: External Client Portal (`/hub/[projectCode]`) & Hybrid Real-Time Chat Core, Sprint 5: Cross-Browser Voice Messaging, 800 MiB Quota Lock & Google Drive Modal, Sprint 6: Anti-Bypass DLP Pipeline, Escalation SLA Desk & `/admin/hub-inbox`, Sprint 7: Free-Tier Continuity Cron, Weekly Backup Ops, E2E Suite & CTO Gate (+71 more)
 
 ### Community 94 - "Sales Intelligence & CRM Engine"
 Cohesion: 0.18
@@ -1003,8 +988,8 @@ Cohesion: 0.06
 Nodes (30): 1.1 User Problem Statement & Direct Feedback Analysis, 1. Executive Summary & User Problem Diagnosis, 2.1 Viewport Placement Specs, 2.2 Responsive Geometry Breakdown, 2. Spatial Geometry & Viewport Architecture, 3.1 Physics & Bezier Curves, 3.2 Keyframe Specifications, 3. Motion & Animation Choreography (Anti-Slop Luxury Standard) (+22 more)
 
 ### Community 97 - "core-tabs-conversion-engine.test.ts"
-Cohesion: 0.04
-Nodes (43): adapter, esbuild, fs, http, path, root, sass, works (+35 more)
+Cohesion: 0.06
+Nodes (30): adapter, esbuild, fs, http, path, root, sass, works (+22 more)
 
 ### Community 98 - "antislop-layoutmobile"
 Cohesion: 0.07
@@ -1027,23 +1012,23 @@ Cohesion: 0.13
 Nodes (14): 1. Forensic Audit & Root Cause Analysis, 2. Exhaustive Step-by-Step Implementation Blueprint, 3. Strict Verification & Delivery Gates, 4. Immediate Next Step, A. Defect 1: AdminSidebar Was Completely Un-Redesigned, B. Defect 2: Card Fonts Rendered Fat & Heavy Instead of Sleek Swiss Thin, C. Defect 3: Commercial Velocity Looked Like Grim Pitch-Black Monoliths, Complete Overhaul: Sidebar Architecture, Swiss Typography Dual-Font System & Visual Graphics Cockpit (+6 more)
 
 ### Community 103 - "works.ts"
-Cohesion: 0.14
-Nodes (35): 1. Architectural Summary & Strategic Intent, 2. CTO PR Auditor Unanimous Verdicts, 3. Delivery Gatekeeper Verification Report, 4. Anti-Slop & Design Standard Checklist, Core Deliverables Built & Verified:, Phase 4: Dedicated Funnel Workspaces, Interactive Deals Kanban & Client Works Tracker, archiveClientWorkAction(), ASSIGNABLE_STAFF_ROLES (+27 more)
+Cohesion: 0.26
+Nodes (23): Core Deliverables Built & Verified:, archiveClientWorkAction(), ASSIGNABLE_STAFF_ROLES, assignClientWorkDirectorsAction(), authenticateAndAuthorizeCaller(), authenticateWorksReader(), AuthFailure, AuthorizedCallerContext (+15 more)
 
 ### Community 104 - "Master Architecture & Redesign Plan V8: Fundora & Finlo Flash 1:1 Luxury Synthesis & AI Slop Purge"
 Cohesion: 0.12
 Nodes (15): 1. Forensic Audit: What Went Wrong in the Live Output, 2. Benchmark Reference Archetype Analysis (Fundora & Finlo Flash), 3. The Anti-Slop Human Copywriting Replacement Dictionary, 4. Component-by-Component Architectural Blueprint, 5. Verification & Delivery Gates, 6. Execution Protocol & Explicit User Permission Gate, Component 1: `CommercialVelocityBarChart.tsx` (Cash Flow Archetype), Component 2: `PipelineDonutChart.tsx` $\rightarrow$ `PipelineDistributionBarChart.tsx` (+7 more)
 
 ### Community 105 - "server.ts"
-Cohesion: 0.17
-Nodes (17): RFC-3986, baseCspDirectives, distDir, hubScopedSecurityHeaders, nextConfig, securityHeaders, @supabase/ssr, runSprint21Verification() (+9 more)
+Cohesion: 0.19
+Nodes (15): RFC-3986, baseCspDirectives, distDir, hubScopedSecurityHeaders, nextConfig, securityHeaders, @supabase/ssr, runSprint21Verification() (+7 more)
 
 ### Community 106 - "Subsystem 106: agents_mcp"
 Cohesion: 0.40
 Nodes (4): figma, FIGMA_PERSONAL_ACCESS_TOKEN, npx, @smithery/figma-mcp
 
 ### Community 107 - "team/page.tsx"
-Cohesion: 0.06
+Cohesion: 0.05
 Nodes (44): 1. Security & Server Actions Hardening, 2. Directory Workspace (`/admin/team`) & Shell Chrome, 3. Personnel Profile Workspace (`/admin/team/[id]`), Summary of Changes Completed, 1. Server Action Governance & Persistence Engine, 2. Pure Configuration & Taxonomy Separation, 3. Interactive Provisioning Modal Matrix, 4-Block Delivery Gate Report (+36 more)
 
 ### Community 108 - "09 — Forensic Investigation: Reverse Typing ("can you" $\to$ "uoynac"), Caret Collapse, and User Profile Representation"
@@ -1052,7 +1037,7 @@ Nodes (23): 09 — Forensic Investigation: Reverse Typing ("can you" $\to$ "uoyn
 
 ### Community 109 - "CompanyProfileModal"
 Cohesion: 0.09
-Nodes (31): 1. Objectives, 2. Detailed Technical Work Packages, 3. Concrete Deliverables, 4.2.1 Serialization of `/start-project` 4-Step Brief Builder, 4.2.2 `CompanyProfileModal` Direct Capture Binding, 4.2 Form Ingestion Bindings: `/start-project` Brief Builder & `CompanyProfileModal`, 4. Edge Cases & Security Safeguards, 5. Acceptance Criteria (+23 more)
+Nodes (25): 1. Objectives, 2. Detailed Technical Work Packages, 3. Concrete Deliverables, 4.2.1 Serialization of `/start-project` 4-Step Brief Builder, 4.2.2 `CompanyProfileModal` Direct Capture Binding, 4.2 Form Ingestion Bindings: `/start-project` Brief Builder & `CompanyProfileModal`, 4. Edge Cases & Security Safeguards, 5. Acceptance Criteria (+17 more)
 
 ### Community 120 - "verify-sprint-8-3.ts"
 Cohesion: 0.20
@@ -1071,8 +1056,8 @@ Cohesion: 0.07
 Nodes (27): 1.1 Scope of Audited Artifacts, 1. Executive Summary & Audit Mandate, 2. Deep-Dive Threat Model & Security Vector Analysis, 3.1 Invariant Defense & Administrator Lockout Protection, 3.2 Check Constraints & Tamper Resistance, 3.3 Stored Function Security & Search Path Hardening, 3.4 Multi-Role Row Level Security (RLS) Isolation Matrix, 3.5 Zod Boundary Invariants & Type Validation (+19 more)
 
 ### Community 142 - "AttentionQueue.tsx"
-Cohesion: 0.11
-Nodes (17): 1. Root Cause Forensics & Direct Fixes, 2. Invariants & Rules Preserved, A. Sass Compilation Error in `ExecutiveKpiGrid.module.scss`, B. Complete Eradication of the Pitch-Black Boxes ("That Black Box is Same"), C. Live Active Deals Restoration ("Recent Opportunity Data is Unavailable"), D. Ground-Up Layout Restructuring (Amirul Islam 2-Column Archetype), Session Context Register: 2026-11-09 14:15:00 (Updated 15:05:00), AttentionQueue() (+9 more)
+Cohesion: 0.09
+Nodes (23): 1. Root Cause Forensics & Direct Fixes, A. Sass Compilation Error in `ExecutiveKpiGrid.module.scss`, B. Complete Eradication of the Pitch-Black Boxes ("That Black Box is Same"), C. Live Active Deals Restoration ("Recent Opportunity Data is Unavailable"), D. Ground-Up Layout Restructuring (Amirul Islam 2-Column Archetype), 2. Changes Delivered, Build & Dev Environment Fix (`8cf7cc9`), Follow-ups Queue (`/admin/tasks`) SaaS Light UI Overhaul (+15 more)
 
 ### Community 143 - "4. Section-by-Section Component Blueprint (8 Views)"
 Cohesion: 0.09
@@ -1099,16 +1084,16 @@ Cohesion: 0.08
 Nodes (25): 1. Forensic 12-Page Rubric Analysis of the AIOSEO PDF, 2.1 Timeline Audit: Nov 2 (AIOSEO Scan) vs Nov 4 (Phase 16 Deployment), 2.2 Traceability Matrix: What Phase 16 Addressed vs What Remained Unresolved, 2.3 Deep Technical Verification: The Canonical Link Tag Mystery, 2.4 Deep Technical Verification: The 8 Missing Image Alt Attributes, 2. Cross-Verification with Codebase & Phase 16 Deliverables, 3. 100/100 Score Recovery Roadmap, 4.1 Remediation File 1: `src/app/layout.tsx` (+17 more)
 
 ### Community 149 - "CommercialDealsLedger.tsx"
-Cohesion: 0.11
-Nodes (20): 1. Summary of Changes, 2. Quality Gates Status, 3. Standing Rules & Invariants, Engineering Handoff Register: Deals & Opportunities Asymmetric Command Desk Redesign, CommercialDealsLedger(), computeAvgStageAgeDays(), ComputedStageRow, getInitials() (+12 more)
+Cohesion: 0.10
+Nodes (22): 1. Summary of Changes, 2. Quality Gates Status, 3. Standing Rules & Invariants, Engineering Handoff Register: Deals & Opportunities Asymmetric Command Desk Redesign, 2. Hardcoded / Fake / AI-Slop Telemetry & Token Violations, Tab 1: Overview (`/admin`), CommercialDealsLedger(), computeAvgStageAgeDays() (+14 more)
 
 ### Community 150 - "verify-sprint-9-1.ts"
 Cohesion: 0.13
 Nodes (13): actionsContent, cronRouteContent, filesToAudit, migrationContent, onHoldModalContent, requiredFiles, ROOT_DIR, schedulerContent (+5 more)
 
 ### Community 151 - "11 — Senior CTO PR Auditor Agent: Delivery Gate & Architectural Audit"
-Cohesion: 0.08
-Nodes (23): 11 — Senior CTO PR Auditor Agent: Delivery Gate & Architectural Audit, 1. Executive Summary & Auditor's Certification, 2.1 Mechanical Root Cause Breakdown, 2.2 Standard React 19 Controlled Input Invariants, 2.3 Keyboard, IME & Boundary Invariant Verification, 2. Deep Forensic Analysis: Defect 1 — Reverse-Typing in `Composer.tsx`, 3.1 Luxury Visual Identity & Brand Governance, 3.2 Accessibility Tree & Test Locator Invariants (+15 more)
+Cohesion: 0.09
+Nodes (22): 11 — Senior CTO PR Auditor Agent: Delivery Gate & Architectural Audit, 1. Executive Summary & Auditor's Certification, 2.1 Mechanical Root Cause Breakdown, 2.2 Standard React 19 Controlled Input Invariants, 2.3 Keyboard, IME & Boundary Invariant Verification, 2. Deep Forensic Analysis: Defect 1 — Reverse-Typing in `Composer.tsx`, 3.1 Luxury Visual Identity & Brand Governance, 3.2 Accessibility Tree & Test Locator Invariants (+14 more)
 
 ### Community 152 - "4. Full-Platform Module-by-Module Redesign Specifications"
 Cohesion: 0.09
@@ -1134,17 +1119,17 @@ Nodes (21): 1.1 The Visual Mismatch (Screenshot `Screenshot 2026-10-20 172203.pn
 Cohesion: 0.10
 Nodes (20): 1. Executive Summary & Design Philosophy, 2. Design Token Architecture & CSS Custom Properties, 3. WCAG AA / AAA Accessibility & Contrast Verification Matrix, 4. The Accordion Pill Button Anatomy & Mixin, 5. Anti-Slop & Anti-Sci-Fi Vocabulary Transformation Dictionary, 6. Surface-by-Surface Transformation Blueprints, 7. Component-by-Component SCSS Refactoring Map, 8. Phased Implementation Roadmap & Subagent Delegation (+12 more)
 
-### Community 158 - "FloatingExploreButton"
-Cohesion: 0.07
-Nodes (26): 01 — Chat Pod Architecture, 1. Runtime shape, 3. Knowledge base schema, 4. Matching algorithm — deterministic, three tiers, 5. Intake FSM, 6. File map (proposed), 7. Bundle & performance budget, 8. State & persistence (+18 more)
+### Community 158 - "01 — Chat Pod Architecture"
+Cohesion: 0.20
+Nodes (9): 01 — Chat Pod Architecture, 1. Runtime shape, 2. Why the knowledge base is compiled, not fetched, 3. Knowledge base schema, 4. Matching algorithm — deterministic, three tiers, 5. Intake FSM, 6. File map (proposed), 8. State & persistence (+1 more)
 
 ### Community 159 - "antislop-human"
 Cohesion: 0.10
 Nodes (20): antislop-human, Broken Tab Order, Color & Contrast, Color-Only Feedback, Focus & States, How to use this skill, Human Skill Checklist, Keyboard (+12 more)
 
-### Community 160 - "Senior CTO Architecture & PRD Compliance Audit Report: Sprint 10.2"
-Cohesion: 0.17
-Nodes (11): 1. Database Index Catalog Verification, 1. Executive Summary & Delivery Gate Decision, 2. High-Concurrency Stress Benchmark (50 Virtual Users), 3. Automated Test Suite Execution Evidence, 3. Cross-Feature Integration & Regressions Audit, 4. Four-Block Delivery Gate Report, 5. Click-Through Smoke Test & Empirical Evidence Log, 6. Strict Governance & Behavioral Compliance Verification (+3 more)
+### Community 160 - "analytics/page.tsx"
+Cohesion: 0.09
+Nodes (17): 1. Problems Diagnosed (From Screenshot & Code Audit), 2. Redesign Architecture, 3. Verification Plan, A. Tier 1 — Editorial Masthead & 4-Cell Semantic Telemetry Strip (`AnalyticsMasthead`), B. Tier 2 — Zero-Overflow Stepped Editorial Funnel (`FunnelVisualizer` + `page.tsx` Math Audit), Revenue & Pipeline Analytics (`/admin/analytics`) Editorial Redesign Plan, AnalyticsSkeleton(), AnalyticsPageProps (+9 more)
 
 ### Community 161 - "Commercial Analytics & Leads Desk — Backend & Telemetry Architecture Specification"
 Cohesion: 0.33
@@ -1154,17 +1139,17 @@ Nodes (5): 1.1 Supabase Relational Schema Map, 1.2 Security & RLS Matrix, 1. Exe
 Cohesion: 0.10
 Nodes (20): 1.1 The User Critique & Root Cause Analysis, 1. Executive Summary & Problem Root Cause, 1. `getPersonnelProfile(userId: string)`, 2.1 Next.js 16 App Router Conventions, 2.2 Edge Proxy Matching (`src/proxy.ts`), 2.3 Breadcrumb Engine Integration (`AdminBreadcrumbs.tsx`), 2. Dynamic Route & App Router Architecture, 2. `getPersonnelDeals(userId: string)` (+12 more)
 
-### Community 163 - "LeadActivityWithActor"
-Cohesion: 0.09
-Nodes (22): ActivityTimelineProps, CALL_OUTCOMES, ComposerTab, DURATION_PRESETS, MEETING_TYPES, NOTE_TAG_PRESETS, QuickActionComposerProps, WHATSAPP_TYPES (+14 more)
+### Community 163 - "LeadActivityType"
+Cohesion: 0.19
+Nodes (12): DeduplicationAction, DeduplicationDecision, evaluateLeadDeduplication(), ExistingLeadRecord, IncomingInquiryPayload, LeadActivityItem, IngestLeadInput, ingestLeadSchema (+4 more)
 
 ### Community 164 - "7. Security Architecture, Authentication & Row Level Security (RLS) Policies"
 Cohesion: 0.10
 Nodes (20): 1.1.1 PKCE Flow and Token Refresh Lifecycle, 1.1.2 Cookie Chunking and Split Storage Engine, 1.1.3 Multi-Context Supabase Client Factory, 1.1 Supabase Auth & `@supabase/ssr` Cookie Architecture, 1.2.1 Route Protection Hierarchy & Path Matching Topology, 1.2.2 Session Validation Engine: `getUser()` vs `getSession()`, 1.2.3 Prevention of Circular Redirect Loops, 1.2.4 Role-Based Route Gating at the Edge Runtime (+12 more)
 
 ### Community 165 - "Home"
-Cohesion: 0.14
-Nodes (15): Part A — Full-Width, Theme-Aligned `/admin/client-hub` Index, 1. Fritsch-Carlson Monotone Cubic Spline Engine (`PerformanceChart.tsx`), 2. Dedicated Numeric Typography Architecture (`adminNumeric`), 3. SVG ViewBox Geometry & Optical Clearance, 4. Apple HIG Glassmorphic Obsidian Tooltip & Dynamic Variance, 5. Specular Radar Pulse Halo & Multi-Modal Scrubbing, Automated Verification Gates, Block 2: Visual Geometry & Accessibility (+7 more)
+Cohesion: 0.13
+Nodes (17): 1. Fritsch-Carlson Monotone Cubic Spline Engine (`PerformanceChart.tsx`), 2. Dedicated Numeric Typography Architecture (`adminNumeric`), 3. SVG ViewBox Geometry & Optical Clearance, 4. Apple HIG Glassmorphic Obsidian Tooltip & Dynamic Variance, 5. Specular Radar Pulse Halo & Multi-Modal Scrubbing, Automated Verification Gates, Block 1: Architecture & Token Compliance, Block 2: Visual Geometry & Accessibility (+9 more)
 
 ### Community 166 - "4. Phase-by-Phase Implementation Roadmap"
 Cohesion: 0.10
@@ -1199,12 +1184,12 @@ Cohesion: 0.10
 Nodes (20): 1. Executive Architecture Summary, 2.1 Metadata Matrix & Protocol Specifications, 2.2 Next.js App Router Metadata Implementation (`src/app/contact/page.tsx`), 2. Canonical URL, OpenGraph & Twitter Social Graph Architecture, 3.1 Entity Relationship Diagram, 3.2 Production Schema.org Payload, 3.3 TypeScript Implementation Component (`ContactJsonLd.tsx`), 3. Structured Data Architecture (JSON-LD Schema.org) (+12 more)
 
 ### Community 174 - "Marca Ubi Enterprise Digital Platform — Master AI Search (GEO) & Classical SEO Dominance Architecture"
-Cohesion: 0.09
-Nodes (21): 1.1 The Challenge, 1. Executive Summary & Forensic Diagnosis, 2.1 Calibrated `sitemap.ts` Architecture, 2.2 Granular Crawler Governance (`src/app/robots.ts`), 2.3 Instant IndexNow Ingestion Protocol (`/api/indexnow`), 2. Technical SEO Infrastructure Overhaul, 3.1 `/llms.txt` (Concise LLM Index, < 2,000 Tokens), 3.2 `/llms-full.txt` (Comprehensive Ingestion Corpus) (+13 more)
+Cohesion: 0.11
+Nodes (17): 1.1 The Challenge, 1. Executive Summary & Forensic Diagnosis, 3.1 `/llms.txt` (Concise LLM Index, < 2,000 Tokens), 3.2 `/llms-full.txt` (Comprehensive Ingestion Corpus), 3. The Machine-Readable Standard: `llms.txt` & `llms-full.txt`, 4.1 Root Organization Anchor (`src/app/layout.tsx`), 4.2 Cross-Page Graph References, 4. Entity Disambiguation & Unified Schema.org `@graph` (+9 more)
 
 ### Community 175 - "TeamWorkspaceClient.tsx"
-Cohesion: 0.14
-Nodes (18): 1. Exact Mistakes Found in Current UI/UX (Verified Against Screenshots & Flagship CRM Pages), 2026-11-07 verification update, Core Pillars Implemented & Calibrated, TargetMemberAvatarContext, CategoryUnderlineTabs(), CategoryUnderlineTabsProps, TAB_DEFINITIONS, TabCounts (+10 more)
+Cohesion: 0.12
+Nodes (27): 1. Exhaustive Component & Action Audit Matrix, Gap 2: Sole-Admin Invariance & Self-Demotion Vulnerability, 1. Honest Audit of Current Implementation (Screenshots + Source Inspection), runSprint32Verification(), setTeamUserStatus(), updateTeamUserRole(), CategoryUnderlineTabs(), CategoryUnderlineTabsProps (+19 more)
 
 ### Community 176 - "Commercial Personnel Directory (/admin/team) Navigation & 404 Root Cause Analysis & Remediation Plan"
 Cohesion: 0.15
@@ -1215,16 +1200,16 @@ Cohesion: 0.12
 Nodes (16): antislop-code, Code Comment Checklist, Comments That Add Nothing, Decorative Emoji, Decorative Separators, Empty Labels, End Markers, How It Should Read (+8 more)
 
 ### Community 178 - "schedulerActions.ts"
-Cohesion: 0.10
-Nodes (29): RFC-5545, 2.1 Dedicated Schema Modules in `src/app/lib/`, 2. Line-by-Line Deliverable Inspection & Compliance Matrix, CallerIdentity, generateIcsCalendarInviteAction(), DateTimePicker(), DateTimePickerProps, FollowUpScheduler() (+21 more)
+Cohesion: 0.12
+Nodes (22): 2. Line-by-Line Deliverable Inspection & Compliance Matrix, DateTimePicker(), DateTimePickerProps, FollowUpScheduler(), FollowUpSchedulerProps, OnHoldModalProps, applyTimeStep(), calculatePresetDate() (+14 more)
 
 ### Community 179 - "10-Phase Architectural Milestone Summary"
 Cohesion: 0.12
 Nodes (16): 10-Phase Architectural Milestone Summary, Executive Summary & Production Release Scope, Governance & Approval Notice, Operational Runbooks Included in Trunk, Phase 10: QA Engineering, Performance Optimization & Release Runbooks (PR #48), Phase 1: Database Relational Architecture, Schema Triggers & Sequences (PR #17), Phase 2: Auth SSR Foundation, Middleware Route Guards & Enclave UI (PR #20), Phase 3: Admin SDK Provisioning, Multi-Role Governance & Team Workspace (PR #23) (+8 more)
 
-### Community 180 - "settings.ts"
-Cohesion: 0.15
-Nodes (19): assertAdminRole(), assertManagerOrAdminRole(), CallerIdentity, getAgencySettingsAction(), simulateInboundBriefAction(), updateAgencySettingsAction(), AuditLogItem, SettingsWorkspaceClient() (+11 more)
+### Community 180 - "createClient"
+Cohesion: 0.07
+Nodes (52): Client Hub Sprint 0: Security Baseline, Edge Partition Firewall & Positive Role Guards, Executive Summary, Key Engineering Deliverables, Verification Evidence, Round 2 Forensic Audit Findings & Remediations, Phase 1 — Database Triggers, Analytics RPC Hardening & Security Boundaries, 5. Phased Implementation Plan, 1. Critical Database & Conversion Blockers (Will Fail or Corrupt Data in Production) (+44 more)
 
 ### Community 181 - "Senior CTO Architecture & PRD Compliance Audit Report: Sprint 10.3"
 Cohesion: 0.12
@@ -1256,7 +1241,7 @@ Nodes (15): 1. Executive Summary & Root Cause Analysis, 2. Design System Matrix 
 
 ### Community 188 - "FilterActionBar"
 Cohesion: 0.05
-Nodes (38): 3. Verification & Quality Gate Matrix, Marca Ubi CRM — Inbound Leads, Dossier Data & Stacking Remediation Master Plan, 1.1 Business & User Experience Objectives, 1. Executive Summary & Architectural Scope, 2.1 Stacking Index Matrix (`z-index`), 2. Spatial Hierarchy & Stacking Architecture, 3.1 Pipeline Bucket Navigation Tabs, 3.2 Debounced Multi-Field Search Engine (+30 more)
+Nodes (39): 1. Executive Summary & Root Cause Matrix, 2. Detailed Technical Specifications, 3. Verification & Quality Gate Matrix, Marca Ubi CRM — Inbound Leads, Dossier Data & Stacking Remediation Master Plan, Phase 1: Filter Dropdown & Table Header Stacking Hierarchy Fix, Phase 2: Inbound Leads Header & Action Controls, Phase 3: Status Dropdown Clipping & Invisible 'New' Status Fix, Phase 4: Brief Questionnaire Sanitization & Data Management (+31 more)
 
 ### Community 189 - "2. Root Cause Breakdown by Target File"
 Cohesion: 0.12
@@ -1279,12 +1264,12 @@ Cohesion: 0.13
 Nodes (14): 08 — Chat Pod Dark Luxury Redesign Specification & Visual Architecture, 1. Executive Summary & Design Transformation Matrix, 2.1 Coordinate Mathematics, 2. Spatial Architecture & Placement Blueprint, 3.1 The Editorial Digital Concierge Avatar, 3.2 Header Typography Hierarchy, 3. Persona Avatar & Header Hierarchy Architecture, 4.1 Fluid Motion Easing Curve (+6 more)
 
 ### Community 194 - "1. Deep Technical Audit by Criteria"
-Cohesion: 0.13
-Nodes (14): 1. Deep Technical Audit by Criteria, 2. Official 4-Block Delivery Gate Report, Block 1: Hard Gate (Absolute), Block 2: Purpose-Gate (Technique & Rationale), Block 3: Liveliness, Block 4: Craftsmanship & Quality Locks, Criterion 1: Zero AI-Slop Comments & Zero Placeholder Artifacts, Criterion 2: Photographic Lady Concierge Avatar Contract (+6 more)
+Cohesion: 0.12
+Nodes (15): 1. Deep Technical Audit by Criteria, 2. Official 4-Block Delivery Gate Report, 3. Recorded R-35 Click-Through Smoke Test Evidence, Block 1: Hard Gate (Absolute), Block 2: Purpose-Gate (Technique & Rationale), Block 3: Liveliness, Block 4: Craftsmanship & Quality Locks, Criterion 1: Zero AI-Slop Comments & Zero Placeholder Artifacts (+7 more)
 
-### Community 195 - "avatarActions.ts"
-Cohesion: 0.11
-Nodes (22): Confirmed findings, Independent review: attempt 1, Overall verdict: NEEDS REVISION, Source observations, Verification limitations, 5. Step-by-Step Implementation Roadmap, authenticateCallerAndAuthorize(), AvatarActionResult (+14 more)
+### Community 195 - "AdminWorkspaceShell.tsx"
+Cohesion: 0.10
+Nodes (21): 7. Disclosed, not hidden, Confirmed findings, Independent review: attempt 1, Overall verdict: NEEDS REVISION, Source observations, Verification limitations, 1. Delivery Gate Scorecard (`scripts/verify-sprint-8-1.ts`), 2. Verified Remediation Invariants (Commit `63ed81e`) (+13 more)
 
 ### Community 196 - "1. Forensic Audit & Root Cause Analysis of Live Deficiencies"
 Cohesion: 0.14
@@ -1307,8 +1292,8 @@ Cohesion: 0.08
 Nodes (24): 1.1 The Failure of Incremental Patches, 1. Ground-Up Forensic Audit of Existing Interfaces, 2.1 CSS / SCSS Token Architecture, 2. The Exact Swiss Light Typography System, 3.1 Abandoned AI-Slop Artifacts, 3.2 The Replacement: Executive Triage Ledger & Inline Split Inspector, 3. Radical Structural Redesign: Follow-up Queue (`/admin/tasks`), 4.1 Abandoned AI-Slop Artifacts (+16 more)
 
 ### Community 201 - "Marca Ubi CRM — Tier 2 Visual Intelligence Cockpit Equalization & Design Overhaul Specification"
-Cohesion: 0.17
-Nodes (11): 1. Forensic Audit & Root Cause Analysis, 2. The Golden Height Convergence Blueprint (~480px - 490px), 3. Detailed Component-by-Component Specifications, 4. Verification & Delivery Gates, 5. Immediate Next Step, A. Layout Grid Synchronization (`OverviewWorkspace.module.scss`), B. Commercial Velocity Dual-Bar Chart Overhaul (`CommercialVelocityBarChart.tsx` & `.module.scss`), C. Pipeline Distribution Donut Chart Overhaul (`PipelineDonutChart.tsx` & `.module.scss`) (+3 more)
+Cohesion: 0.15
+Nodes (12): 1. Forensic Audit & Root Cause Analysis, 2. The Golden Height Convergence Blueprint (~480px - 490px), 3. Detailed Component-by-Component Specifications, 4. Verification & Delivery Gates, 5. Immediate Next Step, A. Layout Grid Synchronization (`OverviewWorkspace.module.scss`), B. Commercial Velocity Dual-Bar Chart Overhaul (`CommercialVelocityBarChart.tsx` & `.module.scss`), C. Pipeline Distribution Donut Chart Overhaul (`PipelineDonutChart.tsx` & `.module.scss`) (+4 more)
 
 ### Community 202 - "3. Detailed Component Styling Rules (`ChatPod.module.scss`)"
 Cohesion: 0.14
@@ -1331,12 +1316,12 @@ Cohesion: 0.12
 Nodes (16): 1.1 Context & Problem Statement, 1. Executive Summary & Forensic Analysis, 2.1 Expert UI/UX Designer Forensics, 2.2 Expert Frontend Developer Forensics, 2. Multi-Agent Forensic Findings, 3.1 Pillar 1: Recessed Segmented Filter Rail (Purging Floating Bubble Pills), 3.2 Pillar 2: Swiss Helvetica Neue 300 Light Tabular Figures, 3.3 Pillar 3: Tactile Continuous Milestone Progress Track (Purging Dashed Pip Bar) (+8 more)
 
 ### Community 207 - "Phase 8 Milestone: Senior CTO Architecture & PRD Compliance Audit Report"
-Cohesion: 0.15
-Nodes (12): 1. Executive Summary & Delivery Verdict, 2.1 Sprint 8.1: Client 360 Sliding Drawer Shell & Organization Dossier, 2.2 Sprint 8.2: Omnichannel Activity Timeline & Quick Action Interaction Composer, 2.3 Sprint 8.3: Guarded Stage Transition Modals & State Machine Record Locking, 2. Granular Sprint-by-Sprint Audit Findings, 3. Cross-Feature Integration Audit (Phases 1–7), 4. Edge Cases & Resilience Verification, 5. Automated Test Matrix Summary (+4 more)
-
-### Community 208 - "InquiryActions.tsx"
 Cohesion: 0.14
-Nodes (18): findInquiryMatchesAction(), AddInquiry(), AddInquiryForm(), save(), AddInquiryProps, AddInquiryUrlSync(), initialLookup, LinkMode (+10 more)
+Nodes (13): 1. Executive Summary & Delivery Verdict, 2.1 Sprint 8.1: Client 360 Sliding Drawer Shell & Organization Dossier, 2.2 Sprint 8.2: Omnichannel Activity Timeline & Quick Action Interaction Composer, 2.3 Sprint 8.3: Guarded Stage Transition Modals & State Machine Record Locking, 2. Granular Sprint-by-Sprint Audit Findings, 3. Cross-Feature Integration Audit (Phases 1–7), 4. Edge Cases & Resilience Verification, 5. Automated Test Matrix Summary (+5 more)
+
+### Community 208 - "ClientWorkDeliveryStage"
+Cohesion: 0.18
+Nodes (20): 3. `src/types/crm.ts`, 2.3 `src/types/crm.ts`, Executive Summary & Architectural Deliverables, NewProjectModal(), NewProjectModalDialog(), NewProjectModalProps, STARTER_MILESTONES, AccountRollup (+12 more)
 
 ### Community 209 - "3.3 Referential Integrity Architecture: Cascades vs Restraints"
 Cohesion: 0.14
@@ -1347,16 +1332,16 @@ Cohesion: 0.26
 Nodes (9): ColorTokenPair, getContrastRatio(), getRelativeLuminance(), runContrastAudit(), assertAntiSlopRules(), assertFileExists(), GateResult, ROOT_DIR (+1 more)
 
 ### Community 211 - "DealsWorkspaceClient.tsx"
-Cohesion: 0.17
-Nodes (11): ActiveFilterChip, BUCKET_OPTIONS, DealsToolbar(), Option, DealsWorkspaceClient(), updateFilters(), updateSearch(), DealsWorkspaceClientProps (+3 more)
+Cohesion: 0.16
+Nodes (11): ActiveFilterChip, BUCKET_OPTIONS, DealsToolbar(), DealsToolbarProps, Option, DealsWorkspaceClient(), updateFilters(), updateSearch() (+3 more)
 
 ### Community 212 - "3. Six-Phase Implementation Master Plan"
 Cohesion: 0.14
 Nodes (13): 1. Executive Summary & Validation of User Critique, 2. Core Architectural Pillars to Introduce, 3. Six-Phase Implementation Master Plan, Marca Ubi Enterprise CRM: UI/UX Gap Audit & Master Elevation Plan, Phase 1: Database Architecture & Relational Schema, Phase 2: Navigation Rail & Route Restructure, Phase 3: Dedicated User Management & Tab Permission Center, Phase 4: Dedicated Funnel Workspaces (Leads, Deals Kanban, Client Works) (+5 more)
 
-### Community 213 - "3. Visual Tokens & Style Architecture"
-Cohesion: 0.50
-Nodes (4): 3.1 Color System (WCAG AA Certified), 3.2 Typography Stack & Hierarchical Scale, 3. Visual Tokens & Style Architecture, Fluid Typography Ladder:
+### Community 213 - "services/[slug]/page.tsx"
+Cohesion: 0.13
+Nodes (16): 2.1 Problem Analysis & Forensic Baseline Audit, 2.2 Implemented Architectural Deliverables, WORKFLOW 2: Master AI Search Optimization, LLM Indexing Grounding, & Technical SEO Overhaul (Phase 16), 2.1 Calibrated `sitemap.ts` Architecture, 2.2 Granular Crawler Governance (`src/app/robots.ts`), 2.3 Instant IndexNow Ingestion Protocol (`/api/indexnow`), 2. Technical SEO Infrastructure Overhaul, getAllServiceSlugs() (+8 more)
 
 ### Community 214 - "Sprint 10.1: Senior CTO Architecture & PRD Compliance Audit Report"
 Cohesion: 0.14
@@ -1368,7 +1353,7 @@ Nodes (13): 1. Executive Summary & Continuity Objectives, 2. Backup Topology & S
 
 ### Community 216 - "5. Granular Sprint Work Breakdown Structure (Phases 6–9)"
 Cohesion: 0.04
-Nodes (44): 1.1.1 Total Leads ($N_{\text{total}}$), 1.1.2 Potential Pipeline Value ($\mathcal{V}_{\text{potential}}$), 1.1.3 Converted Revenue ($\mathcal{R}_{\text{converted}}$), 1.1.4 Studio Conversion Rate Percentage ($\mathcal{CR}$), 1.1.5 Overdue Follow-ups Alert Badge ($\mathcal{O}_{\text{overdue}}$), 1.1 Mathematical Formulas and Dynamic Aggregation Logic, 1.2.1 High-Performance PostgreSQL Aggregation RPC, 1.2 Dynamic Responsiveness & State Invalidation Architecture (+36 more)
+Nodes (45): 1.1.1 Total Leads ($N_{\text{total}}$), 1.1.2 Potential Pipeline Value ($\mathcal{V}_{\text{potential}}$), 1.1.3 Converted Revenue ($\mathcal{R}_{\text{converted}}$), 1.1.4 Studio Conversion Rate Percentage ($\mathcal{CR}$), 1.1.5 Overdue Follow-ups Alert Badge ($\mathcal{O}_{\text{overdue}}$), 1.1 Mathematical Formulas and Dynamic Aggregation Logic, 1.2.1 High-Performance PostgreSQL Aggregation RPC, 1.2 Dynamic Responsiveness & State Invalidation Architecture (+37 more)
 
 ### Community 217 - "suspendTeamUser"
 Cohesion: 0.21
@@ -1391,16 +1376,16 @@ Cohesion: 0.15
 Nodes (12): 1. Executive Summary & Defect Diagnosis, 2.1 Floating Launcher Button: Luxury Concierge Capsule, 2.2 Modal Dialog Container (`.panel`), 2.3 Message Bubbles & Transcript (`.transcript`), 2.4 Quick-Action Chips (`.chip`), 2.5 Conversational Composer & Send Affordance (`.composer`), 2. Detailed Architectural & Visual Blueprint, 3. Files Targeted for Implementation (+4 more)
 
 ### Community 222 - "Minimalist Clean Aesthetic & Clutter Eradication PRD"
-Cohesion: 0.17
-Nodes (11): 1. Executive Summary & Forensic Audit, 2. Root Cause Analysis & Visual Delta Matrix, 3.1 `HeroCutout.tsx`, 3.2 `HeroCutout.module.scss`, 3.3 `ClientHeader.tsx` & `ClientHeader.module.scss`, 3.4 `ClientHomeExperience.tsx`, 3. Detailed Component Architecture, 5. Execution Steps (Upon User Permission) (+3 more)
+Cohesion: 0.15
+Nodes (12): 1. Executive Summary & Forensic Audit, 2. Root Cause Analysis & Visual Delta Matrix, 3.1 `HeroCutout.tsx`, 3.2 `HeroCutout.module.scss`, 3.3 `ClientHeader.tsx` & `ClientHeader.module.scss`, 3.4 `ClientHomeExperience.tsx`, 3. Detailed Component Architecture, 4. Invariant & Regression Protection (+4 more)
 
 ### Community 223 - "1. Executive Forensic Audit & Root Cause Analysis"
 Cohesion: 0.15
 Nodes (12): 1.1 Root Cause 1: Hallucinatory Sci-Fi HUD & Telemetry Infection, 1.2 Root Cause 2: Link Disconnection via `justify-content: space-between`, 1.3 Root Cause 3: Wireframe Outline Social Boxes vs. Solid Black Badges, 1.4 Root Cause 4: Injected Index Numbers & Corporate Boilerplate, 1. Executive Forensic Audit & Root Cause Analysis, 2.1 Complete Purge Matrix (Zero AI-Slop), 2. Exact Parity Redesign Blueprint, 3.1 Left Panel (`NavigationOverlay.tsx` & `.module.scss`) (+4 more)
 
 ### Community 224 - "Master Release PR #49: Comprehensive Multi-Agent Forensic Audit Report"
-Cohesion: 0.25
-Nodes (7): 1.1 Why Does PR #49 Contain ~1.4 Lakh Lines of Code?, 1. Executive Summary & True Codebase Composition, 2. Quantitative Verification Ledger, 4. Line Optimization & Dead Code Elimination Blueprint (~4,500+ Lines), 5. Frontend Anti-Slop & Ergonomics Cleanup, 6. Actionable 3-Phase Execution Roadmap, Master Release PR #49: Comprehensive Multi-Agent Forensic Audit Report
+Cohesion: 0.15
+Nodes (12): 1.1 Why Does PR #49 Contain ~1.4 Lakh Lines of Code?, 1. Executive Summary & True Codebase Composition, 2. Quantitative Verification Ledger, 3. Critical Security & Forensic Findings, 4. Line Optimization & Dead Code Elimination Blueprint (~4,500+ Lines), 5. Frontend Anti-Slop & Ergonomics Cleanup, 6. Actionable 3-Phase Execution Roadmap, Master Release PR #49: Comprehensive Multi-Agent Forensic Audit Report (+4 more)
 
 ### Community 225 - "4. Component Architecture & Structural Blueprints"
 Cohesion: 0.10
@@ -1414,9 +1399,9 @@ Nodes (13): 2.1.1 Service Role Key Isolation and Execution Boundary, 2.1.2 Trans
 Cohesion: 0.15
 Nodes (13): 2.1 Testing Strategy Matrix & Architectural Pyramid, 2.2 Row Level Security (RLS) Policy Automated Tests, 2.3 Normalization & Deduplication Unit Tests, 2.4 State Machine Transition Unit Tests, 2.7 Accessibility & Design QA (WCAG 2.1 AA Compliance), 2. Comprehensive Quality Assurance & Automated Testing Suite (Phase 10), Automated Axe-Core Playwright Accessibility Audit, Core Normalization Engine Specification (+5 more)
 
-### Community 228 - "ClientHubShell.tsx"
-Cohesion: 0.07
-Nodes (45): 1. Exact Root-Cause Diagnosis (From Screenshots & Flagship Comparison), 2. Clean 3-Route Separation of Concerns, 3. `/admin/client-hub` Redesign (Portfolio Index — No Redundant Inspector), 4. `/admin/client-hub/[workId]` Redesign (Persistent Project Rail + Rich Multi-Module Stage), 5. Backend Data Extensions Needed, A. `280px` Persistent Left Project Rail (Sticky on `>=1024px`, Drawer/Top Bar on Mobile), B. Rich Multi-Module `Command Overview` Stage (Zero Empty Void), Marca Ubi Client Hub — V4 Flagship UI/UX Redesign Plan (+37 more)
+### Community 228 - "ProjectHubsTab.tsx"
+Cohesion: 0.13
+Nodes (17): 1. Fresh-Chat Quickstart for Any AI Agent, 2. Git & Branch Lineage, 4. `v7.0` Design System & Structural Decisions (Lessons Learned), 5. Modified Files in `v7.0` (`28c7c2d`), 6. Verification State & Pending Work, Client Hub & Portal `v7.0` — Comprehensive Engineering & Design Handoff, AccessStatus(), displayStage() (+9 more)
 
 ### Community 229 - "4-Block Delivery Gate Report"
 Cohesion: 0.15
@@ -1443,8 +1428,8 @@ Cohesion: 0.17
 Nodes (10): Four-block delivery gate, Implemented behaviour, Independent review cycles, Local assistant delivery and independent review, Verification, Payload and compatibility, Public service interest and short-brief contract, Representation (+2 more)
 
 ### Community 235 - "Deals & Opportunities Architectural Redesign Plan"
-Cohesion: 0.11
-Nodes (17): 1. Executive Critique: Why the Current 1400px Table is Fundamentally Broken, 2. Benchmark Research & Design Intelligence Synthesis, 3. The 3 Radical Conceptual Design Archetypes, 4.1 Grid & Dimensional Geometry, 4.2 Swiss Editorial Typography Hierarchy, 4.3 Color & Surface Architecture (Strictly Zero AI-Slop), 4.4 Multi-Situation Triage Modes, 4.5 Responsive Breakpoints & Mobile Reflow (+9 more)
+Cohesion: 0.13
+Nodes (14): 2. Benchmark Research & Design Intelligence Synthesis, 3. The 3 Radical Conceptual Design Archetypes, 4.1 Grid & Dimensional Geometry, 4.2 Swiss Editorial Typography Hierarchy, 4.3 Color & Surface Architecture (Strictly Zero AI-Slop), 4.4 Multi-Situation Triage Modes, 4.5 Responsive Breakpoints & Mobile Reflow, 4. Deep-Dive Specification of the Recommended Direction: Archetype 1 (Asymmetric Command Desk) (+6 more)
 
 ### Community 236 - "Follow-Up Queue & Client 360° Lead Dossier — Forensic Audit & Luxury Redesign Blueprint"
 Cohesion: 0.11
@@ -1487,12 +1472,12 @@ Cohesion: 0.17
 Nodes (11): 1. Client Deliverables Workspace (`/admin/works`), 2. Commercial Personnel Directory & Governance (`/admin/team`), 3. Operational Governance & Telemetry (`/admin/settings`), 4. Inbound Lead Ingestion Protocols (`/admin/ingestion`), Branch & Commit Verification, CTO PR Audit Remediation Record, Executive Summary, Official 4-Block Delivery Gate Report (+3 more)
 
 ### Community 246 - "Session Context Register: Edge Session Sanitization, Schema Cache Resilience & CTO Audit Loop"
-Cohesion: 0.15
-Nodes (12): 1. Executive Incident & Problem Statement, 2. Root-Cause Analysis, 3. Architecture & Code Changes Implemented, 4. Senior CTO PR Auditor Multi-Agent Review Loop, 5. Summary of Commits on Branch, 6. Verification Status & Delivery Gates, 7. Standing Architectural Invariants & Rules, A. `src/app/lib/supabase/middleware.ts` (+4 more)
+Cohesion: 0.11
+Nodes (15): 1. Executive Incident & Problem Statement, 2. Root-Cause Analysis, 3. Architecture & Code Changes Implemented, 4. Senior CTO PR Auditor Multi-Agent Review Loop, 5. Summary of Commits on Branch, 6. Verification Status & Delivery Gates, 7. Standing Architectural Invariants & Rules, A. `src/app/lib/supabase/middleware.ts` (+7 more)
 
 ### Community 247 - "4-Block Delivery Gate Report"
-Cohesion: 0.18
-Nodes (10): 1. Navigation Taxonomy & RBAC Configuration, 3. Dedicated Workspace Routes & Edge Route Guards, 4-Block Delivery Gate Report, Block 1: Type Safety & Boundary Gate, Block 2: Automated Unit & Taxonomy Validation, Block 3: PostgreSQL Row Level Security (RLS) & DB Verification, Block 4: Production Build Gate, Detailed Deliverable Breakdown (+2 more)
+Cohesion: 0.17
+Nodes (11): 1. Navigation Taxonomy & RBAC Configuration, 2. Layout Shell & Authentic Session Telemetry, 3. Dedicated Workspace Routes & Edge Route Guards, 4-Block Delivery Gate Report, Block 1: Type Safety & Boundary Gate, Block 2: Automated Unit & Taxonomy Validation, Block 3: PostgreSQL Row Level Security (RLS) & DB Verification, Block 4: Production Build Gate (+3 more)
 
 ### Community 248 - "Sprint 10.2: Performance Indexing, k6 Concurrency Benchmarks & Load Testing"
 Cohesion: 0.17
@@ -1508,7 +1493,7 @@ Nodes (11): 1. Root Cause Analysis of Previous State (`Screenshot 152828`), 1. `
 
 ### Community 251 - "ref_node_assert"
 Cohesion: 0.09
-Nodes (13): calculateContrastRatio(), hexToLuminance(), ROOT_DIR, CHAT_POD_PATH, CHAT_POD_SCSS_PATH, CLIENT_HEADER_PATH, COMPOSER_PATH, NAVIGATION_OVERLAY_PATH (+5 more)
+Nodes (13): ResetPasswordSchema, calculateContrastRatio(), hexToLuminance(), ROOT_DIR, root, root, PRIMITIVE_FILES, MockLead (+5 more)
 
 ### Community 252 - "Layout & Components"
 Cohesion: 0.18
@@ -1519,8 +1504,8 @@ Cohesion: 0.18
 Nodes (11): Background Grid, Dark Mode Default for No Reason, Excessive Accent Color, Excessive Border Radius, Excessive Glassmorphism, Generic Blue-Purple Gradient, Glow Everywhere, Overly Soft Shadows (+3 more)
 
 ### Community 254 - "chatpod-knowledge-coverage.test.ts"
-Cohesion: 0.07
-Nodes (48): exhausted(), handOver(), record(), FALLBACK_LIMIT, ChatEngine, openingTurn(), useChatEngine(), JOURNAL_LIMIT (+40 more)
+Cohesion: 0.05
+Nodes (61): Pass 2: comprehension (Part A), 2. Part A — comprehension, resolver, conversation state (A1–A9), CARDINALS, collapse(), DEPTH_PHRASES, exhausted(), followUp(), handOver() (+53 more)
 
 ### Community 255 - "3. Detailed File-by-File Audit Findings"
 Cohesion: 0.08
@@ -1528,23 +1513,23 @@ Nodes (24): 1. Executive Summary & Audit Scope, 1. `supabase/migrations/20261019
 
 ### Community 256 - "getAdminClient"
 Cohesion: 0.05
-Nodes (56): runSprint31Verification(), removeDlpWhitelistPatternAction(), ActorProfile, canModerateWork(), createHubEscalationAction(), redactDlpInputSchema, redactDlpMessageAction(), resolveActor() (+48 more)
+Nodes (72): Part B — Dedicated Full-Page Client Hub Management Console (`/admin/client-hub/[workId]`), 1. Root Causes Verified (From Screenshots & CSS Inspection), 2. V5 Redesign Architecture (Slack + ClickUp Craft + 100% Responsive `320px`–`1920px`), B. Slack-Style Message Feed & Hover Toolbar (`HubMessageItem.tsx/.module.scss`, `HubMessageFeed.tsx/.module.scss`, `HubRightDrawer.tsx/.module.scss`), C. ClickUp-Style Project Console & Double-Sidebar Elimination (`/admin/client-hub/[workId]` & `LiveChatMirrorTab`), D. Full Responsive Polish Across `/admin/client-hub` Tabs (`320px`–`1920px`), Marca Ubi Client Hub — V5 Slack / ClickUp Chat & Full-Responsive Redesign Plan, ControlCenterTabData (+64 more)
 
 ### Community 257 - "Chat Pod — one column, one lock, and one typed message (Part D)"
-Cohesion: 0.11
-Nodes (14): Disclosed, Register — 2026-11-03 21:07 IST — Chat Pod Part D: one column, one lock, the typed message, Verification run for this record, What the owner said, Disclosed, Register — 2026-11-03 21:55 IST — Chat Pod Part D, pass 3: the independent CTO re-audit, The brief the auditors were given, verbatim, Verification run for this record (+6 more)
+Cohesion: 0.08
+Nodes (21): 10. Pass 4: a third auditor, on the commits rather than the working tree, 1. What the owner reported, in their own words, 2. One column: the mechanics, 3. One lock: the lifecycle, 6. Verification actually run (3 November), 8. Open, in priority order, Chat Pod — one column, one lock, and one typed message (Part D), Disclosed (+13 more)
 
 ### Community 258 - "Session Register — Chat Pod Swiss Light Editorial Luxury Overhaul, Brand Red Alignment & Launcher Avatar (`remediation/turbopack-compaction-dev-server`)"
 Cohesion: 0.20
 Nodes (9): 1. Executive Summary & Root Incident Analysis, 2.1 Design Token Architecture (Swiss Light Editorial Luxury), 2.2 Component Visual Archetype Mapping, 2. Detailed Technical Architecture & Visual Design Specs, 3. Pull Request & Branch Lineage, 4. Modified & Staged File Manifest, 5. Hard-Learned Invariants & Anti-Slop Rules, 6. Verification & Audit Sign-Off (+1 more)
 
 ### Community 259 - "Dashboard/index.ts"
-Cohesion: 0.06
-Nodes (46): 2. Clutter & Slop Elimination (The 5 Excisions), Phase 3 — Overview (`/admin`) & Follow-ups (`/admin/tasks`), CadenceUrgencyRail(), CadenceUrgencyRailProps, CommercialActionDesk(), CommercialActionDeskProps, DeskFilterTab, getInitials() (+38 more)
+Cohesion: 0.05
+Nodes (49): 2. Clutter & Slop Elimination (The 5 Excisions), C. Bottom Section: Commercial Engagements Queue (`ConyestTransactionsTable`), 2.3 Type Safety & Engineering Standards, CadenceUrgencyRail(), CadenceUrgencyRailProps, CommercialActionDesk(), CommercialActionDeskProps, DeskFilterTab (+41 more)
 
-### Community 260 - "react"
-Cohesion: 0.02
-Nodes (29): RFC-4122, Summary of Changes, Root-Cause Controls Implemented, next, react, AdminBreadcrumbLabelUpdateDetail, CrumbItem, LEAD_CODE_REGEX (+21 more)
+### Community 260 - "next"
+Cohesion: 0.04
+Nodes (15): Execution record (2027-01-01), next, RoutePlaceholderProps, AdminSignupPage(), metadata, SignupField, SignupFieldErrors, SignupForm() (+7 more)
 
 ### Community 261 - "Engineering Context Register — 5 November 2026 (16:07 IST)"
 Cohesion: 0.12
@@ -1558,9 +1543,9 @@ Nodes (10): 1. Executive Summary, 2. Requirement-by-Requirement Implementation M
 Cohesion: 0.18
 Nodes (10): 1. Root Cause Analysis & Design Rationalization, 2. Technical Execution Breakdown, A. Scrolled Header Kinetic Morphing, Architectural Implementation Plan: Anchored In-Place Header Disciplines & Hamburger Menu Redesign, B. Hamburger Navigation Drawer (Whoa Mama Benchmark), Step 1: Reference Font Integration (`public/fonts/helvetica/` & `src/app/fonts.ts`), Step 2: Anchored In-Place Header Disciplines Engine (`ClientHeader.tsx`), Step 3: SCSS Modernization for Scrolled Header (`ClientHeader.module.scss`) (+2 more)
 
-### Community 264 - "team-permissions-config.ts"
-Cohesion: 0.13
-Nodes (14): NavigationItem, EditUserPermissionsModalProps, MemberGovernanceDrawerProps, ROLE_SCOPE_HINT, CRM_COMMERCIAL_ROLES, CRM_WRITE_ROLES, CrmWriteRole, DELIVERY_STAFF_ROLES (+6 more)
+### Community 264 - "FilterControlToolbar.tsx"
+Cohesion: 0.11
+Nodes (16): Branch and PR, CRM redesign verification register — 2026-11-07, Design direction, Remaining gates, Verification completed, 2026-11-07 full redesign continuation, 2026-11-07 recovery branch update, 2026-11-07 screenshot correction (+8 more)
 
 ### Community 265 - "Master Architectural Plan: Commercial Deals Table Context Action Menu & Inline Search Layout Remediation"
 Cohesion: 0.18
@@ -1607,16 +1592,16 @@ Cohesion: 0.25
 Nodes (7): Brand and interface intent, Core layout concept, Data rules, Interaction and accessibility, Responsive behavior, Shared page pattern, Visual system
 
 ### Community 276 - "blog/[slug]/page.tsx"
-Cohesion: 0.03
-Nodes (77): 1. Measured evidence (Playwright, 1440x900, live dev server), 2. Slop inventory (each item verified in source, not inferred), 3. Design intent, 4.1 Width utilisation, 4.2 Slop removal (one keeper per function), 4.3 Verification gates (all must pass before this is called done), 4. Fix plan, 5. Independent audit round (A1-A10, second fix pass) (+69 more)
+Cohesion: 0.04
+Nodes (57): 1. Measured evidence (Playwright, 1440x900, live dev server), 2. Slop inventory (each item verified in source, not inferred), 3. Design intent, 4.1 Width utilisation, 4.2 Slop removal (one keeper per function), 4.3 Verification gates (all must pass before this is called done), 4. Fix plan, 5. Independent audit round (A1-A10, second fix pass) (+49 more)
 
 ### Community 277 - "4-Block Delivery Gate Report"
 Cohesion: 0.17
 Nodes (11): 1. Dual-Pane Luxury Auth Gateway (Conyest & Linear Inspired), 2. Grouped Fixed Left Navigation Rail (Rillo & Briefly Inspired), 3. Executive Command Center & Dashboard (Amirul Islam & Briefly Inspired), 4-Block Delivery Gate Report, Block 1: Unit Test Suite, Block 2: Server Action Boundary Gatekeeper, Block 3: TypeScript Compilation, Block 4: Production Build (+3 more)
 
-### Community 278 - "chatpod-ingest-payload-parity.test.ts"
-Cohesion: 0.07
-Nodes (58): Finding F-05 (MAJOR): Category Edit Desynchronization in Review Mode, 2.5 Intake: 17 slots, one builder, one route, 3. What "same as the form" means, mechanically, 1. Executive Summary & Problem Diagnosis, @sanity/icons@^3.7.4, @sanity/icons, buildPodPayload(), displayValue() (+50 more)
+### Community 278 - "ProjectForm.tsx"
+Cohesion: 0.05
+Nodes (49): 00 — Chat Pod Master Plan, 1. What the owner asked for, 2. Scope, 3. Design identity, 4. Conversation behaviour — the honesty contract, 5. The one discrepancy that needs the owner's confirmation, 6. Decisions required from the owner, 8. Definition of done (+41 more)
 
 ### Community 279 - "3. React 19 & Next.js 16 Performance Strategy"
 Cohesion: 0.17
@@ -1642,9 +1627,9 @@ Nodes (35): 1.1 `src/app/sitemap.ts` Audit, 1.2 `src/app/robots.ts` Audit, 1.3 R
 Cohesion: 0.20
 Nodes (10): 11. Executive Analytics, Dynamic KPI Ribbon & Reporting Formulas, 1.1.1 Total Leads ($N_{\text{total}}$), 1.1.2 Potential Pipeline Value ($\mathcal{V}_{\text{potential}}$), 1.1.3 Converted Revenue ($\mathcal{R}_{\text{converted}}$), 1.1.4 Studio Conversion Rate Percentage ($\mathcal{CR}$), 1.1.5 Overdue Follow-ups Alert Badge ($\mathcal{O}_{\text{overdue}}$), 1.1 Mathematical Formulas and Dynamic Aggregation Logic, 1.2.1 High-Performance PostgreSQL Aggregation RPC (+2 more)
 
-### Community 285 - "00 — Chat Pod Master Plan"
-Cohesion: 0.11
-Nodes (16): 00 — Chat Pod Master Plan, 1. What the owner asked for, 2. Scope, 3. Design identity, 4. Conversation behaviour — the honesty contract, 5. The one discrepancy that needs the owner's confirmation, 6. Decisions required from the owner, 7. Risk register (+8 more)
+### Community 285 - "Dev Port 3004 — 2027-01-01"
+Cohesion: 0.40
+Nodes (4): Changed, Decision, Dev Port 3004 — 2027-01-01, Not affected
 
 ### Community 286 - "Dev Server Performance Acceleration, Font Asset Hygiene & Clean Cache Architecture"
 Cohesion: 0.20
@@ -1711,7 +1696,7 @@ Cohesion: 0.20
 Nodes (9): 1. Executive Summary & Purpose, 2. Cryptographic Secret Classification Matrix, 3. Zero-Downtime Secret Rotation Flow, 4.1 Rotating `SUPABASE_SERVICE_ROLE_KEY`, 4.2 Rotating `SUPABASE_DB_PASSWORD` & Pooler Credentials, 4.3 Rotating `INGESTION_WEBHOOK_SECRET` & `CRON_SECRET`, 4. Step-by-Step Rotation Procedures, 5. Emergency Compromised Key Revocation Protocol (+1 more)
 
 ### Community 302 - "chatpod-contrast.test.ts"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (12): 1. The defect that started it: a comment that claimed a number nobody measured, dotOpacities(), flatten(), inkOf(), keyframesBlock(), luminance(), pod, ratio() (+4 more)
 
 ### Community 303 - "2. Technical Implementation Specifications"
@@ -1720,7 +1705,7 @@ Nodes (9): 1. Executive Summary & Problem Diagnosis, 2. Technical Implementation
 
 ### Community 304 - "HubStatusSignOutButton.tsx"
 Cohesion: 0.16
-Nodes (13): Client Hub Sprint 2: Client Identity Provisioning, SMTP Relay & Kill Switch, Deliverables, External Hub Shell & Auth Surfaces (`/hub/*`), Summary, Verification & Forensic Audit Status, hubLogoutAction(), HubStatusSignOutButton(), HubStatusSignOutButtonProps (+5 more)
+Nodes (15): hubLogoutAction(), HubStatusSignOutButton(), HubStatusSignOutButtonProps, dynamic, getMeterToneClass(), getMonogramTone(), getMonogramToneClass(), getSpaceMonogram() (+7 more)
 
 ### Community 305 - "turbopack_compaction_remediation/pr_body.md"
 Cohesion: 0.20
@@ -1731,20 +1716,20 @@ Cohesion: 0.20
 Nodes (9): 1. Executive Summary & Forensic Comparison, 2. Root Cause Analysis, 3. Typographic Weight Architecture & Tokens, 4. File-by-File Refinement Inventory, 5. Automated Regression Test Invariants, 6. Execution Verification Gate, Architectural Blueprint: Typography Weight & Editorial Cadence Restoration, Typographic Invariants (+1 more)
 
 ### Community 307 - "Master Architecture & Redesign Plan V9: Thin Editorial Typography, 100% Functional Interactive Dropdowns & Pure Fundora Parity"
-Cohesion: 0.18
-Nodes (10): 1. Forensic Audit: What the User Flagged in Live Output, 2. Master V9 Architectural Blueprint, 3. Component Contract & Interface Upgrades, 4. Verification & Delivery Gates, 5. Explicit User Permission Gate, `CommercialVelocityBarChart.tsx`, Core Principle 1: Swiss Thin Editorial Typography (`Helvetica Neue Thin / Light`), Core Principle 3: Fundora 1:1 Visual Parity (Chart, Tooltip & Clean Layout) (+2 more)
+Cohesion: 0.14
+Nodes (13): 1. Forensic Audit: What the User Flagged in Live Output, 2. Master V9 Architectural Blueprint, 3. Component Contract & Interface Upgrades, 4. Verification & Delivery Gates, 5. Explicit User Permission Gate, A. Left Card: `TimeframeDropdown` (Replaces Dummy Span in `CommercialVelocityBarChart`), B. Right Card: `ViewModeDropdown` (Replaces Dummy Span in `PipelineDonutChart`), `CommercialVelocityBarChart.tsx` (+5 more)
 
 ### Community 308 - "Executive Performance Chart & Numeric Typography Redesign Plan"
 Cohesion: 0.13
 Nodes (14): 1. Executive Summary & Forensic Defect Analysis, 2. In-Depth Typographic Benchmark: Font Selection for Numbers, 3. Mathematical & Algorithmic Blueprint, 4. UI/UX Visual Specification, 6. Strict Protocol Check, A. Candidate Evaluation Matrix, A. Fritsch-Carlson Monotone Spline Bézier Algorithm, A. Viewport & Coordinate Geometry (+6 more)
 
 ### Community 309 - "dependencies"
-Cohesion: 0.09
-Nodes (23): dependencies, fix-webm-duration@^1.0.6, googleapis@^171.4.0, gsap@^3.14.2, @gsap/react@^2.1.2, lenis@^1.3.17, next@16.1.6, next-sanity@^12.1.0 (+15 more)
+Cohesion: 0.08
+Nodes (25): dependencies, fix-webm-duration@^1.0.6, googleapis@^171.4.0, gsap@^3.14.2, @gsap/react@^2.1.2, lenis@^1.3.17, next@16.1.6, next-sanity@^12.1.0 (+17 more)
 
 ### Community 310 - "1. Five-Point Visual Baseline Comparison"
-Cohesion: 0.25
-Nodes (7): 1.1 Baseline 1: Overall Dashboard Layout, 1.2 Baseline 2: Pipeline Velocity Bar Chart, 1.3 Baseline 3: Pipeline Stage Distribution Donut Widget, 1.5 Baseline 5: 4-Card Executive Metrics Grid, 1. Five-Point Visual Baseline Comparison, 2. Responsive & Viewport Verification Matrix, Visual Verification & Screenshot Regression Report (V2)
+Cohesion: 0.22
+Nodes (8): 1.1 Baseline 1: Overall Dashboard Layout, 1.2 Baseline 2: Pipeline Velocity Bar Chart, 1.3 Baseline 3: Pipeline Stage Distribution Donut Widget, 1.4 Baseline 4: Top Navigation Rail & Shell Header, 1.5 Baseline 5: 4-Card Executive Metrics Grid, 1. Five-Point Visual Baseline Comparison, 2. Responsive & Viewport Verification Matrix, Visual Verification & Screenshot Regression Report (V2)
 
 ### Community 311 - "Architecture & Implementation Plan: Kinetic Stage Asymmetric Scatter, Operational Rail Removal & Social Icons Refinement"
 Cohesion: 0.22
@@ -1830,9 +1815,9 @@ Nodes (15): allSprintCode, assertions, dataGridScss, dataGridTsx, inlineActionsT
 Cohesion: 0.15
 Nodes (13): 2.1.1 Service Role Key Isolation and Execution Boundary, 2.1.2 Transactional Provisioning Pipeline: Two-Phase Identity Creation, 2.1 In-App User Provisioning Architecture via Supabase Admin SDK, 2.2 Production Implementation: `createTeamUser` Server Action, 2.3.1 Hierarchical Role Matrix, 2.3.2 Sole-Admin Protection: Database-Level Stored Trigger, 2.3 Privilege Escalation Prevention & Sole-Admin Lockdown, 2.4.1 Commercial Directory Table Architecture & Portfolio Aggregation (+5 more)
 
-### Community 332 - "verify-sprint-7-1.ts"
-Cohesion: 0.17
-Nodes (10): assertions, filterBarScss, filterBarTsx, leadsPageTsx, requiredFiles, ROOT_DIR, skeletonScss, skeletonTsx (+2 more)
+### Community 332 - "NavigationOverlay.tsx"
+Cohesion: 0.21
+Nodes (11): 1. Executive Summary, 2. Technical Enhancements, Kinetic Stage Capabilities Migration Plan, DEFAULT_STAGE_WORDS, KineticStage(), DEFAULT_NAV_ITEMS, NavigationOverlay(), KineticStageProps (+3 more)
 
 ### Community 333 - "package.json"
 Cohesion: 0.09
@@ -1851,12 +1836,12 @@ Cohesion: 0.25
 Nodes (7): 1. Architectural Summary & Scope, 2. Actionable Implementation Steps, Component Matrix, Navigation Overlay Parity Architecture Plan (Client Specification Update), Step 1: Left Panel Refinements (Already Applied), Step 2: Revert Right Panel to Original Kinetic Constellation Stage, Step 3: Git Commit, Push & PR #84 Update
 
 ### Community 337 - "Marca Ubi CRM — Concept Redesign Master Plan (Finalized Specification)"
-Cohesion: 0.22
-Nodes (8): 2. Synthesis of the 4 Reference Archetypes, 3. Confirmed Architecture: Surface-by-Surface Blueprints, 4. File-by-File Modification Scope, 5. Strict 5-Point Delivery Gate, Cross-Reference Archetype Matrix, Marca Ubi CRM — Concept Redesign Master Plan (Finalized Specification), Surface 1: The New Luxury Login Portal (`/admin/login`), Surface 3: Executive Commercial Desk Dashboard (`/admin`)
+Cohesion: 0.15
+Nodes (14): 1. Executive Summary, Key Architectural & Visual Transformations:, 1. Visual Autopsy: Why the Old Design is in the Trash, 2. Synthesis of the 4 Reference Archetypes, 3. Confirmed Architecture: Surface-by-Surface Blueprints, 4. File-by-File Modification Scope, 5. Strict 5-Point Delivery Gate, Cross-Reference Archetype Matrix (+6 more)
 
 ### Community 338 - "kpi/KpiRibbon.tsx"
 Cohesion: 0.32
-Nodes (5): KpiCard(), KpiCardProps, KpiRibbonProps, KpiSkeleton(), KpiSkeletonProps
+Nodes (6): KpiCard(), KpiCardProps, KpiRibbon(), KpiRibbonProps, KpiSkeleton(), KpiSkeletonProps
 
 ### Community 339 - "10. Public Webhook Ingestion Engine & Deduplication Pipeline"
 Cohesion: 0.25
@@ -1874,9 +1859,9 @@ Nodes (8): 3.1.1 Session Revocation Mechanics: `signOut(targetUserId, 'all')`, 3
 Cohesion: 0.25
 Nodes (8): 1.1 Complete PostgreSQL 15+ Relational Schema DDL, 1.2 Sequence Specification: `lead_code_seq` & Concurrency Mechanics, 1.3.1 Automatic UTC Timestamp Synchronization (`handle_updated_at`), 1.3.2 Agency Sole Administrator Protection Trigger (`protect_sole_admin`), 1.3.3 Automated Delta-Capturing Audit Trigger (`audit_lead_changes_trigger`), 1.3 Database-Level Stored Procedures & Triggers, 1.6 Stored Procedure / RPC Function: `get_pipeline_kpis`, 1. Database Architecture, Relational Schema & Stored Logic
 
-### Community 343 - "Sprint 9.2: Senior CTO Architecture & PRD Compliance Audit Report"
-Cohesion: 0.11
-Nodes (16): 5.2 Component Blueprint Details for `/admin/leads`, A. Workspace Header & Quick-Metrics Ribbon, B. Sleek Multi-Filter Action Rail, C. High-Velocity Virtualized Data Grid (72px Luxury Rhythm), D. Floating Executive Batch Action Bar, E. Keyboard Navigation Shortcuts Engine, 1. Executive Summary & Audit Mandate, 3.1 Mathematical Rigor of the Tiered Overdue Escalation Engine (PRD §14.3) (+8 more)
+### Community 343 - "AdminHeader"
+Cohesion: 0.15
+Nodes (11): RFC-4122, A. Shell & Global Overflow Containment (`admin-shell.module.scss`, `AdminHeader.module.scss`, `AdminBreadcrumbs.module.scss`), AdminBreadcrumbLabelUpdateDetail, AdminBreadcrumbs(), CrumbItem, LEAD_CODE_REGEX, ROUTE_NAME_MAP, UUID_REGEX (+3 more)
 
 ### Community 344 - "4. Public Webhook Ingestion Engine & Deduplication Pipeline (Phase 5 Specification)"
 Cohesion: 0.25
@@ -1903,8 +1888,8 @@ Cohesion: 0.25
 Nodes (7): 1. Architectural Summary & Scope of Overhaul, 2. Technical Quality & Verification Results, A. Master Sidebar Redesign (`AdminSidebar.tsx` & `.module.scss`, `UserProfileDropdown.tsx` & `.module.scss`), B. Dual-Font Swiss Scorecards & Executive Masthead (`ExecutiveTelemetryMasthead.tsx` & `.module.scss`), C. Commercial Velocity Dual-Bar Chart Overhaul (`CommercialVelocityBarChart.tsx` & `.module.scss`), D. Pipeline Distribution Donut Chart Overhaul (`PipelineDonutChart.tsx` & `.module.scss`), Marca Ubi Commercial Desk — Master Sidebar Architecture, Swiss Typography Dual-Font System & Visual Graphics Cockpit Overhaul (V4)
 
 ### Community 350 - "Master Commercial Cockpit & Graph Redesign Specification (V6)"
-Cohesion: 0.22
-Nodes (8): 2. Benchmark Design Principles (Finexy & Fundora Synthesis), 3. Detailed Component-by-Component Specifications, 4. Verification & Quality Gate Plan, 5. Explicit Authorization Requirement, A. Commercial Velocity Bar Chart (`CommercialVelocityBarChart.tsx` & `.module.scss`), B. Pipeline Distribution Donut Gauge (`PipelineDonutChart.tsx` & `.module.scss`), Forensic Space Utilization, Finexy/Fundora Geometry & Luxury Cardlet Architecture, Master Commercial Cockpit & Graph Redesign Specification (V6)
+Cohesion: 0.14
+Nodes (13): 1. Executive Forensic Audit & Root Cause Analysis, 2. Benchmark Design Principles (Finexy & Fundora Synthesis), 3. Detailed Component-by-Component Specifications, 4. Verification & Quality Gate Plan, 5. Explicit Authorization Requirement, A. Commercial Velocity Bar Chart (`CommercialVelocityBarChart.tsx` & `.module.scss`), B. Pipeline Distribution Donut Gauge (`PipelineDonutChart.tsx` & `.module.scss`), Defect 1: The "16% Anorexic Bar & 84% Vacuum" Syndrome (`CommercialVelocityBarChart`) (+5 more)
 
 ### Community 351 - "2. Engineering Solutions"
 Cohesion: 0.25
@@ -1939,8 +1924,8 @@ Cohesion: 0.29
 Nodes (6): 1. Problem Statement & User Directive, 2. Proposed Implementation Strategy, 3. Verification & Safety Strategy, A. Component Refinement (`ProcessCurtain.tsx`), Architectural Plan: Removal of Slash Dividers in Integrated Capabilities Cloud, B. SCSS Layout Refinement (`ProcessCurtain.module.scss`)
 
 ### Community 359 - "react"
-Cohesion: 0.05
-Nodes (51): Agent 7 — Motion, lazy-mount and test conventions (internal), 1.10 Lenis interaction, 1.11 GSAP or CSS?, 1.1 Easing and duration language, 1.2 Launcher → panel, 1.3 Messages, 1.4 Typing indicator, 1.5 Chips (+43 more)
+Cohesion: 0.06
+Nodes (42): 7. Risk register, 7. Bundle & performance budget, 02 — Research Findings, Agent 1 — Deterministic NLU without an LLM (external), Agent 2 — Chat-widget motion & interaction craft (external), Agent 3 — Conversational intake design (external), Agent 4 — Accessibility, performance, privacy & legal (external), Agent 5 — The real intake contract in this codebase (internal) ⚠️ **plan-changing** (+34 more)
 
 ### Community 360 - "13. Client 360° Dossier & Omnichannel Touchpoint Studio"
 Cohesion: 0.29
@@ -1950,9 +1935,9 @@ Nodes (7): 13. Client 360° Dossier & Omnichannel Touchpoint Studio, 3.1 Two-Col
 Cohesion: 0.15
 Nodes (14): 1. Why this stays deterministic, 2. What was broken, stated as arithmetic, 3. The three tiers, as shipped, 4.1 A word we do not publish is charged to the visitor's denominator, 4.2 A contested name is a fact about the catalogue, not a bug in the dictionary, 4.3 Family discounts, 4.4 Keyword hygiene, 4. Two decisions that are load-bearing, and the lesson behind each (+6 more)
 
-### Community 362 - "AddTeamMemberModal.tsx"
-Cohesion: 0.09
-Nodes (35): 1. Exhaustive Component & Action Audit Matrix, Gap 5: Deal Inventory Counting Discrepancy, 1. Honest Audit of Current Implementation (Screenshots + Source Inspection), Phase 5: Harmonize `/admin/team/[id]`, Modals, and Loading Skeleton, runSprint32Verification(), assertActiveAdmin(), assertActiveStaffManager(), executeLeadReassignment() (+27 more)
+### Community 362 - "crm.ts"
+Cohesion: 0.06
+Nodes (44): Archetype 1: Asymmetric Deal Command Desk & Live Stage Velocity Matrix (60/40 Split), Gap 5: Deal Inventory Counting Discrepancy, Package 6.1.3: Zod Validation Contracts & TypeScript Domain Models, runSprint42Verification(), assertActiveAdmin(), assertActiveStaffManager(), executeLeadReassignment(), getRepDealInventory() (+36 more)
 
 ### Community 363 - "Phase 6 Milestone: Executive Analytics, Dynamic KPI Ribbon & Aggregation Engine"
 Cohesion: 0.29
@@ -1971,16 +1956,16 @@ Cohesion: 0.33
 Nodes (6): C-1 — Intentionality, C-2 — Functional Completeness, C-3 — Content-Driven Composition, C-4 — Resilience, C-5 — Evidence Over Claims, The Craftsmanship Standard
 
 ### Community 367 - "client-hub.ts"
-Cohesion: 0.06
-Nodes (58): B. Server Actions & Schema Fixes, formatMessagePreview(), getAdminHubNotificationsFeedAction(), getAdminHubNotificationsSummaryAction(), HubChannelLookupRow, HubDlpFeedRow, HubEscalationFeedRow, HubMessageFeedRow (+50 more)
+Cohesion: 0.10
+Nodes (33): formatMessagePreview(), getAdminHubNotificationsFeedAction(), getAdminHubNotificationsSummaryAction(), HubChannelLookupRow, HubDlpFeedRow, HubEscalationFeedRow, HubMessageFeedRow, HubProjectLookupRow (+25 more)
 
 ### Community 368 - "1. Branch & Pull Request Status Overview"
 Cohesion: 0.33
 Nodes (5): 1. Branch & Pull Request Status Overview, 2. Directory Structure & Context File Location, Active Latest Branch & Open PR, Full Engineering Context Register — 2026-10-31 10:14:00 IST, Previous Branch & PR Status
 
 ### Community 369 - "ingest-service-videos.mjs"
-Cohesion: 0.22
-Nodes (8): __dirname, downloadFile(), __filename, processAll(), ROOT_DIR, TARGET_DIR, TEMP_DIR, VETTED_ASSETS
+Cohesion: 0.07
+Nodes (19): __dirname, downloadFile(), __filename, processAll(), ROOT_DIR, TARGET_DIR, TEMP_DIR, VETTED_ASSETS (+11 more)
 
 ### Community 370 - "Local Development CSS Module Failure"
 Cohesion: 0.33
@@ -2019,12 +2004,12 @@ Cohesion: 0.20
 Nodes (9): CRM workspace redesign — context handoff, Current repository state, Files to consult, Outstanding acceptance work, PR #115 current description, Repository and collaboration rules to preserve, User intent and quality bar, Verification already reported for commit `1f7075c` (+1 more)
 
 ### Community 380 - "Engineering Context Register — 4 November 2026 (18:59 IST)"
-Cohesion: 0.12
-Nodes (15): 1.1 Architectural Rationale & Business Invariant, 1.2 Core Subsystems & Implementation Detail, 1. PR #109 (Merged), 2.1 Problem Analysis & Forensic Baseline Audit, 2.2 Implemented Architectural Deliverables, 2. PR #107 (Merged), 3. PR #106 (Merged), 4. PR #105 (Conflict Resolved & Merged into Production) (+7 more)
+Cohesion: 0.15
+Nodes (12): 1.1 Architectural Rationale & Business Invariant, 1.2 Core Subsystems & Implementation Detail, 1. PR #109 (Merged), 2. PR #107 (Merged), 3. PR #106 (Merged), 4. PR #105 (Conflict Resolved & Merged into Production), Detailed PR Merge History & Branch Hierarchy Traversal, Engineering Context Register — 4 November 2026 (18:59 IST) (+4 more)
 
 ### Community 381 - "Summary of Changes"
-Cohesion: 0.17
-Nodes (8): Active State, Architecture Docs, Context Register — 2026-12-01 15:05 IST, Scope Shipped, Session Register — 2026-12-01 19:25 IST, Session Register — 2026-12-02 11:25 IST, Architectural Changes, Inquiries (`/admin/ingestion`) & Client Works (`/admin/works`) Production Rebuild
+Cohesion: 0.09
+Nodes (13): Active State, Architecture Docs, Context Register — 2026-12-01 15:05 IST, Scope Shipped, Session Register — 2026-12-01 19:25 IST, Session Register — 2026-12-02 11:25 IST, Summary of Changes, Dev Infrastructure Isolation & Editorial Light 404 Boundaries (+5 more)
 
 ### Community 382 - "Architecture & Implementation Plan: Notion-Caliber Top Navigation & Executive Breadcrumbs Redesign"
 Cohesion: 0.11
@@ -2055,8 +2040,8 @@ Cohesion: 0.33
 Nodes (5): Architectural Deliverables, Authorship & Review Policy, Executive Summary & Root Cause Analysis, Quantitative Verification Ledger, Root Cause Diagnosis
 
 ### Community 389 - "Dedicated Works Showcase: 3D Stacking Card Scroll Experience PRD"
-Cohesion: 0.13
-Nodes (14): 11. 160over90 Reference Parity: Left-Anchored Typographic Block & Bottom-Right Action Cluster, 13. 160over90 Reference Parity: Drop Shadow Eradication, Sheer Ambient Scrim & Action Button Stack, 14. Index Badge Elimination & Calibrated Ambient Glaze, 1. Executive Summary & Root Cause Analysis (RCA), 3.1 `src/app/works/WorksGalleryClient.tsx`, 3.2 `src/app/works/Works.module.scss`, 3. Detailed Component Architecture, 4. Mobile & Accessibility Engineering (+6 more)
+Cohesion: 0.12
+Nodes (16): 10. Zero Top Gap & Natural Casing Addendum, 11. 160over90 Reference Parity: Left-Anchored Typographic Block & Bottom-Right Action Cluster, 13. 160over90 Reference Parity: Drop Shadow Eradication, Sheer Ambient Scrim & Action Button Stack, 14. Index Badge Elimination & Calibrated Ambient Glaze, 1. Executive Summary & Root Cause Analysis (RCA), 2. Architectural Comparison Matrix, 3.1 `src/app/works/WorksGalleryClient.tsx`, 3.2 `src/app/works/Works.module.scss` (+8 more)
 
 ### Community 390 - "Marca Ubi Commercial Desk — Forensic Design Audit & Ground-Up Luxury Redesign Specification"
 Cohesion: 0.15
@@ -2067,8 +2052,8 @@ Cohesion: 0.40
 Nodes (5): Block 1: Hard Gate (absolute), Block 2: Purpose-Gate (technique allowed, reason required), Block 3: Liveliness (required to be alive, not just clean), Block 4: Craftsmanship & Quality Locks, Delivery Gate (Mandatory)
 
 ### Community 392 - "context.md"
-Cohesion: 0.05
-Nodes (28): Admin route reliability, Delivery Gate (2026-12-08), Client Hub operations workspace redesign, Revised visual direction, 1. Branch, PR & Active Target, Context Register: 2026-11-09 18:30:00 (Auth Portal Luxury Redesign & Admin Signup Portal), 1. Executive Summary, Context Register: PR #118 Merged & Synchronized into `fix/auth-runtime-diagnostics-and-resilience` (+20 more)
+Cohesion: 0.03
+Nodes (49): Admin route reliability, Delivery Gate (2026-12-08), Client Hub operations workspace redesign, Revised visual direction, 2. Invariants & Rules Preserved, Session Context Register: 2026-11-09 14:15:00 (Updated 15:05:00), 1. Branch, PR & Active Target, Context Register: 2026-11-09 18:30:00 (Auth Portal Luxury Redesign & Admin Signup Portal) (+41 more)
 
 ### Community 393 - "Hamburger Menu Icon: Border Removal & +10% Dimension Refinement Plan"
 Cohesion: 0.40
@@ -2083,12 +2068,16 @@ Cohesion: 0.40
 Nodes (4): 2. Sprint Work Breakdown Structure for Phase 1 (Database Architecture & Stored Logic), Executive Architectural Summary, Marca Ubi Enterprise Agency CRM & Sales Intelligence Platform, Master Product Requirements Document (PRD) — Section 5: Database Architecture, Relational Schema & Stored Logic
 
 ### Community 396 - "Logip Modern CRM Overhaul & 5-Card Ribbon Eradication Plan"
-Cohesion: 0.20
-Nodes (11): 1. Deep Root Cause Analysis: Why Did You See "Zero Difference"?, 2. Comparison: Current Code vs. Logip Target Benchmark, 3. Platform-Wide Architectural Overhaul Plan, 4. Verification & Quality Gates, A. The Browser Was on `/admin/leads` (Inbound Leads), B. The 5-Card Ribbon Was Hard-Coded Across Multiple Pages, Logip Modern CRM Overhaul & 5-Card Ribbon Eradication Plan, Module 1: Complete Platform-Wide Eradication of `KpiRibbon` (+3 more)
+Cohesion: 0.18
+Nodes (10): 1. Deep Root Cause Analysis: Why Did You See "Zero Difference"?, 2. Comparison: Current Code vs. Logip Target Benchmark, 3. Platform-Wide Architectural Overhaul Plan, 4. Verification & Quality Gates, A. The Browser Was on `/admin/leads` (Inbound Leads), B. The 5-Card Ribbon Was Hard-Coded Across Multiple Pages, Logip Modern CRM Overhaul & 5-Card Ribbon Eradication Plan, Module 1: Complete Platform-Wide Eradication of `KpiRibbon` (+2 more)
 
 ### Community 397 - "1. Architectural Summary & Scope of V6 Overhaul"
 Cohesion: 0.33
 Nodes (5): 1. Architectural Summary & Scope of V6 Overhaul, 2. Technical Quality & Verification Results, A. Commercial Velocity Dual-Bar Chart Overhaul (`CommercialVelocityBarChart.tsx` & `.module.scss`), B. Pipeline Distribution Donut Gauge Overhaul (`PipelineDonutChart.tsx` & `.module.scss`), Marca Ubi Commercial Desk — Master Cockpit Redesign, Finexy/Fundora Graph Density & Luxury Micro-Cardlets (V6)
+
+### Community 398 - "website_inquiries_redesign/visual-harness.cjs"
+Cohesion: 0.14
+Nodes (13): componentPath, dir, esbuild, fs, http, modelPath, path, port (+5 more)
 
 ### Community 399 - "2. Comprehensive 5-Point Audit Breakdown"
 Cohesion: 0.18
@@ -2128,7 +2117,7 @@ Nodes (4): 2.6 Performance & Load Benchmarking (k6 & PostgreSQL EXPLAIN ANALYZE)
 
 ### Community 408 - "Dashboard/types.ts"
 Cohesion: 0.06
-Nodes (33): 1. Complete Eradication of the Desktop Top Header Strip (`AdminHeader`), 1. Executive Redesign Deliverables (Ground-Up Conceptual Rebuild), 2. Complete Rebuild of Sidebar Navigation (`AdminSidebar`), 2. Invariants & Guardrails, 3. CONYEST Hero Card & Amirul Islam Elevated Scorecards (`ExecutiveKpiGrid`), 4. Revenue Velocity & Pacing Cockpit (`RevenueDynamicsCard`), 5. Briefly-Style Segmented Stage Allocation (`PipelineAllocationCard`), Session Context Register: 2026-11-09 23:45:00 (+25 more)
+Nodes (35): 3. CONYEST Hero Card & Amirul Islam Elevated Scorecards (`ExecutiveKpiGrid`), 1. Eradicate Isolated Generic Blue `#1d4ed8`, 1. Fix `SEC-API-01`: Public CDN Cache-Control on Confidential Financial Metrics, 1. Itemized Overview of All Discovered Defects & Inefficiencies, 1. Purge Superseded Admin Dashboard Components (~3,300 Lines), 2. Detailed Technical Remediation Blueprint, 2. Fix `SEC-DB-01`: Missing Caller Identity Assertion in Batch Reassignment Stored Procedure, 2. Upgrade Sub-44px Search & Filter Targets in Deals Table (+27 more)
 
 ### Community 409 - "Senior CTO Delivery Gate Report: Conyest Luxury Dashboard Redesign"
 Cohesion: 0.33
@@ -2154,13 +2143,13 @@ Nodes (8): 2.1 The route links were the last failing text pair, 2.2 A graphic me
 Cohesion: 0.25
 Nodes (7): Dedicated detail at /admin/ingestion/[id], Hosted Supabase test records, Inbox at /admin/ingestion, Inquiries inbox and detail redesign, Record creation and authority, Verification and delivery, Why rebuild
 
-### Community 415 - "contactActions.ts"
+### Community 415 - "CompanyProfileModal.tsx"
 Cohesion: 0.14
-Nodes (19): cleanText(), submitContactInquiry(), trackLabels, POST(), runtime, TRACKS, checkRateLimit(), extractClientIp() (+11 more)
+Nodes (21): POST(), runtime, CompanyProfileModalProps, COMPANY_PROFILE_SUBMISSION_FIELD_ORDER, CompanyProfileSubmissionErrors, CompanyProfileSubmissionInput, EMPTY_COMPANY_PROFILE_SUBMISSION, isValidEmail() (+13 more)
 
-### Community 416 - "6. Contact, careers, logistics"
-Cohesion: 0.33
-Nodes (6): 6. Contact, careers, logistics, `careers.list`, `contact` / `handoff`, `contact.socials`, `faq.<n>` — one intent per compiled FAQ, `location` / `office`
+### Community 416 - "contactActions.ts"
+Cohesion: 0.26
+Nodes (10): cleanText(), submitContactInquiry(), trackLabels, InquiryComposer(), TRACKS, ContactActionResult, ContactInquiryInput, contactInquirySchema (+2 more)
 
 ### Community 417 - "Master Implementation Plan: 3-Line Rounded Pill Hamburger Icon"
 Cohesion: 0.25
@@ -2184,7 +2173,7 @@ Nodes (4): 1. Executive Summary, 2. Verification & Delivery Gate Evidence, 3. St
 
 ### Community 422 - "MyDeskClient.tsx"
 Cohesion: 0.08
-Nodes (35): Client Hub Sprint 3: Agency Works Governance, Squad Roster & Staff My Desk, Summary, Verification Evidence, 1. Automated 4-Block CTO Delivery Gate (`scripts/verify-hub-sprint-3.ts`), 2. Adversarial Multi-Agent Review & Remediation Log, Client Hub Sprint 3 — Forensic CTO PR Audit Report, Round 1 — 3-Agent Adversarial Audit, Round 2 — Final Clean-Pass Verification (+27 more)
+Nodes (34): 1. Sprint-by-Sprint Delivery Summary, 2. Automated Master Release Gate (`scripts/verify-client-hub-release.ts`), 3. R-35 Click-Through Smoke Test Evidence, Marca Ubi Client Hub — CTO Release Audit Report (Sprints 0–7), Client Hub Sprint 3: Agency Works Governance, Squad Roster & Staff My Desk, Summary, Verification Evidence, 1. Automated 4-Block CTO Delivery Gate (`scripts/verify-hub-sprint-3.ts`) (+26 more)
 
 ### Community 423 - "Luxury Dashboard Greenfield Implementation Plan"
 Cohesion: 0.29
@@ -2195,8 +2184,8 @@ Cohesion: 0.25
 Nodes (7): 1. Forensic Audit Findings & Systematic Remediation Matrix, 2. 4-Block Delivery Gate Verification Report, Block 1: Static Analysis & TypeScript Integrity, Block 2: Server Action Boundary Gatekeeper, Block 3: Unit Test Pass Rate & Mathematical Geometry, Block 4: Knowledge Graph Synchronization, Independent CTO & Principal Design Audit Report (V2 Remediation)
 
 ### Community 425 - "Chat Pod — Delivery Gate and verification record"
-Cohesion: 0.20
-Nodes (10): Analytics decision (D6), Block 1 — Hard Gate (all answers must be no), Block 2 — Purpose-Gate (technique allowed, reason written), Block 3 — Liveliness (all answers must be yes), Block 4 — Craftsmanship and quality locks, Chat Pod — Delivery Gate and verification record, R-35 click-through evidence, Re-certification, 2 November 2026 (read before any line below) (+2 more)
+Cohesion: 0.15
+Nodes (13): Analytics decision (D6), Block 1 — Hard Gate (all answers must be no), Block 2 — Purpose-Gate (technique allowed, reason written), Block 3 — Liveliness (all answers must be yes), Block 4 — Craftsmanship and quality locks, Budgets (measured, not estimated), Chat Pod — Delivery Gate and verification record, R-35 click-through evidence (+5 more)
 
 ### Community 426 - "Master Architectural Plan: Ground-Up Brief Modal Overhaul & Scroll Isolation"
 Cohesion: 0.20
@@ -2210,9 +2199,9 @@ Nodes (13): 1. Build & Type Verification, 1. Step 1: Multi-Service Taxonomy & Cr
 Cohesion: 0.40
 Nodes (4): Official references checked, Research and verification record, Results, Verification environment
 
-### Community 429 - "8. Technical Architecture: SEO, Metadata, Structured Data & Web Performance"
-Cohesion: 0.33
-Nodes (6): 8.1 Canonical URL, OpenGraph & Social Graph Protocol, 8.2 Linked Structured Data Architecture (JSON-LD Schema.org), 8.3 Sitemap Entry (`src/app/sitemap.ts`), 8.4 Semantic HTML & Accessibility Architecture (WCAG 2.2 AA / AAA), 8.5 Core Web Vitals (CWV) Performance Architecture, 8. Technical Architecture: SEO, Metadata, Structured Data & Web Performance
+### Community 429 - "AddTeamMemberModal.tsx"
+Cohesion: 0.23
+Nodes (9): createDeliveryStaffUser(), AddTeamMemberModalInner(), AddTeamMemberModalInnerProps, AddTeamMemberModalProps, AddTeamMemberDrawer, AddTeamMemberDrawerProps, CredentialRevealModalProps, ProvisionedCredentialsPayload (+1 more)
 
 ### Community 430 - "3. Offboarding Protocol & Automated Lead Reassignment Wizard (Phase 4 Specification)"
 Cohesion: 0.25
@@ -2228,27 +2217,27 @@ Nodes (12): 1. Executive Summary & Visual Baseline Audit, 2. Side-by-Side Visual
 
 ### Community 433 - "StatementCurtain"
 Cohesion: 0.04
-Nodes (50): 1. Executive Summary & Visual Directives, 3. Invariant & Test Verification, A. The Client's Observation, Architectural Plan: Cadence Calibration — Compact Statement Curtain & Letterbox Reel Cutout, B. Core Architectural Goal, 1. Executive Summary & Problem Diagnosis, 2. Architectural Design & Kinetic Physics, 3. Implementation Phasing (+42 more)
+Nodes (53): 1. Executive Summary & Visual Directives, 2. Technical Audit & Dimensional Specifications, 3. Invariant & Test Verification, A. Reel Cutout Calibration ([`ReelCutout.module.scss`](file:///F:/Fenar/Marca%20Ubi/Web_Works/marca_ubi_web_hosting/src/app/components/Sections/ReelCutout.module.scss)), A. The Client's Observation, After (Balanced Editorial Band):, After (Cinematic Letterbox Window):, Architectural Plan: Cadence Calibration — Compact Statement Curtain & Letterbox Reel Cutout (+45 more)
 
 ### Community 434 - "Marca Ubi Enterprise — Claude Agent Guidelines"
 Cohesion: 0.50
 Nodes (3): 🎨 Design & Frontend Engineering Skills Suite, Marca Ubi Enterprise — Claude Agent Guidelines, 🔒 Strict Behavioral Invariants
 
-### Community 435 - "DealsKanbanBoard.tsx"
-Cohesion: 0.21
-Nodes (9): DealActionsMenuProps, DealCardProps, DealsKanbanBoardProps, DealsTableProps, DealsToolbarProps, FunnelStatusItem, HydratedDealItem, DealSortField (+1 more)
+### Community 435 - "DealsTable.tsx"
+Cohesion: 0.27
+Nodes (9): allowedMoveDestinations(), dateFormat, dealIdentity(), followUpPresentation(), ownerIdentity(), DealsTable(), rowContent(), deal (+1 more)
 
 ### Community 436 - "Sprint 2.2: Next.js 16 Edge Middleware Route Guard, Role Resolution & Luxury Admin Login Hardening"
 Cohesion: 0.33
 Nodes (6): 1. Objectives, 2. Detailed Technical Work Packages, 3. Concrete Deliverables, 4. Edge Cases & Security Safeguards, 5. Acceptance Criteria, Sprint 2.2: Next.js 16 Edge Middleware Route Guard, Role Resolution & Luxury Admin Login Hardening
 
-### Community 437 - "Transcript.tsx"
+### Community 437 - "ChatPod.tsx"
 Cohesion: 0.07
-Nodes (40): 3. Recorded R-35 Click-Through Smoke Test Evidence, 3. DEEP-DIVE TECHNICAL ANALYSIS OF DEFECTS, Finding F-01 (BLOCKER): Concurrent / Strict Mode Submission Hang, Finding F-02 (MAJOR): Navigation Trap on Internal Message Links & Route Chips, Finding F-03 (MAJOR): False Copy Promise — Broken Restoration Link to Full Form, Finding F-04 (MAJOR): Hardcoded 500-Character Ceiling in Composer, Finding F-06 (MINOR): Focus Stealing Bug on Menu Toggle, Finding F-07 (MINOR): Restored Draft Link Protocol Validation Gap (+32 more)
+Nodes (46): Detailed Forensic Locator Trace, Step 3: Fix `Composer.tsx` (Typing Selection & Auto-Grow Engine), 2.4 UI layer, 9. Post-ship defect, same day: the transcript stopped following, ChatPod(), isFilled(), lastTurnNumber(), matchOption() (+38 more)
 
 ### Community 438 - "2. Comprehensive Phase 8 Scope Breakdown"
-Cohesion: 0.22
-Nodes (8): 1. Executive Summary, 2. Comprehensive Phase 8 Scope Breakdown, 3. Automated Verification Matrix, Phase 8 Milestone: Client 360° Dossier, Omnichannel Touchpoint Studio & State Machine Record Locking, Sprint 8.1: Client 360 Sliding Drawer Shell & Organization Dossier, Sprint 8.2: Omnichannel Activity Timeline & Quick Action Interaction Composer, Sprint 8.3: Guarded Stage Transition Modals, Input Validation & State Machine Record Locking, unlockConvertedLeadAction()
+Cohesion: 0.25
+Nodes (7): 1. Executive Summary, 2. Comprehensive Phase 8 Scope Breakdown, 3. Automated Verification Matrix, Phase 8 Milestone: Client 360° Dossier, Omnichannel Touchpoint Studio & State Machine Record Locking, Sprint 8.1: Client 360 Sliding Drawer Shell & Organization Dossier, Sprint 8.2: Omnichannel Activity Timeline & Quick Action Interaction Composer, Sprint 8.3: Guarded Stage Transition Modals, Input Validation & State Machine Record Locking
 
 ### Community 439 - "1. Executive Summary & Defect Remediation"
 Cohesion: 0.29
@@ -2262,17 +2251,17 @@ Nodes (7): 1. Executive Summary & Audit Mandate, 5. Official 4-Block Delivery Ga
 Cohesion: 0.17
 Nodes (11): 1. Pure Selector Sass Architecture (`mixins.scss`), 2. Accordion Light Luxury Design System Alignment, 3. Dynamic Breadcrumb Resolution & Header De-duplication, Automated Verification Gates, Block 1: Architecture & Token Compliance, Block 2: Navigation & Breadcrumb De-duplication, Block 3: Static Analysis & Multi-Tier Test Verification, Executive Summary (+3 more)
 
-### Community 442 - "Services Accordion Section Architecture & Master Plan (B2B & B2C)"
-Cohesion: 0.20
-Nodes (9): 1. Executive Summary & Design Read, 2. Component Architecture & Structural Layout, 3. Complete Content Matrix, 4. Technical Implementation Steps, Services Accordion Section Architecture & Master Plan (B2B & B2C), Stream A: B2B Enterprise (8 Services), Stream B: B2C Consumer (8 Services), Visual Specifications (`Screenshot 150824` & `Screenshot 151028` Parity) (+1 more)
+### Community 442 - "FilterActionBar.tsx"
+Cohesion: 0.23
+Nodes (6): BucketCounts, BucketTabConfig, BucketTabId, FilterActionBarProps, FilterDropdownOption, PRIORITY_OPTIONS
 
 ### Community 443 - "2. Scoped Design Token Contract"
 Cohesion: 0.15
 Nodes (12): 1. `/admin/client-hub` (Portfolio Workspace), 1. Philosophy Shift: Why We Are Replacing the Old Look, 2. `/admin/client-hub/[workId]` (Dedicated ClickUp + Slack Project Console), 2. Scoped Design Token Contract, 3. Component & Layout Blueprints, 4. `/hub/[projectCode]` (External Client Portal), 4. Responsive & Zero-Overflow Guarantee (`320px`–`1920px`), A. Dark Space / Channel Rail (Slack + ClickUp Sidebar) (+4 more)
 
-### Community 444 - "DealsTable.tsx"
-Cohesion: 0.23
-Nodes (13): 9. Engineering and security boundaries, DealActionsMenu(), DealCard(), DealIcon(), DealIconName, allowedMoveDestinations(), dateFormat, dealIdentity() (+5 more)
+### Community 444 - "DealCard.tsx"
+Cohesion: 0.22
+Nodes (11): 9. Engineering and security boundaries, DealActionsMenu(), DealActionsMenuProps, DealCard(), DealCardProps, DealIcon(), DealIconName, DealsKanbanBoardProps (+3 more)
 
 ### Community 445 - "Client Hub Sprint 1 — Forensic CTO Audit Report"
 Cohesion: 0.25
@@ -2286,29 +2275,29 @@ Nodes (4): Dashboard redesign delivery, Engineering evidence, Four-block deliver
 Cohesion: 0.29
 Nodes (6): 1. Executive Summary & Problem Audit, 2. Proposed Architecture: Dedicated Full-Page Workspace, 3. Directory & Route Layout (Next.js 16 App Router), 5. Responsive Design & Touch Targets, Architectural Specification & Master Plan: Full-Page Client 360° Lead/Deal Dossier Workspace, Shortcomings of the 840px Slide-Over Drawer
 
-### Community 448 - "LoginForm.tsx"
-Cohesion: 0.22
-Nodes (10): Gap 4: Next.js 16 Server Action Boundary Violation in `src/app/actions/auth.ts`, Step 4: Refactor Auth Server Action Types Boundary, LoginField, LoginFieldErrors, LoginForm(), validateLoginFields(), AdminLoginPage(), metadata (+2 more)
+### Community 448 - "1. Motion spec"
+Cohesion: 0.17
+Nodes (12): 1.10 Lenis interaction, 1.11 GSAP or CSS?, 1.1 Easing and duration language, 1.2 Launcher → panel, 1.3 Messages, 1.4 Typing indicator, 1.5 Chips, 1.6 Launcher idle nudge (+4 more)
 
 ### Community 449 - "1. Key Architectural Deliverables: Swiss 300 Light Editorial Luxury Transformation"
 Cohesion: 0.29
 Nodes (6): 1. Key Architectural Deliverables: Swiss 300 Light Editorial Luxury Transformation, 2. Verification & Quality Gates, A. Follow-Up Queue Cockpit (`/admin/tasks`), B. Client 360° Lead Dossier (`/admin/leads/[id]`), C. Executive SLA Velocity Gauge (`src/app/admin/components/Dashboard/ExecutiveSlaVelocityGauge.*`), Session Context Register: 2026-11-20 19:10:00
 
 ### Community 450 - "clean-dev-cache.js"
-Cohesion: 0.13
-Nodes (21): checkActiveDevServer(), cleanDevCache(), { execFileSync }, findListeningPidsOnPort(), fs, hasActiveDevLock(), parseNetstatPids(), path (+13 more)
+Cohesion: 0.11
+Nodes (23): checkActiveDevServer(), cleanDevCache(), { execFileSync }, findListeningPidsOnPort(), fs, hasActiveDevLock(), parseNetstatPids(), path (+15 more)
 
 ### Community 451 - "Context Register: 2026-11-09 18:50:00 (Full-Display Viewport Adaptation & Social Auth Eradication)"
 Cohesion: 0.50
 Nodes (3): 1. Branch, PR & Active Target, 2. Completed Scope & User Feedback Resolution, Context Register: 2026-11-09 18:50:00 (Full-Display Viewport Adaptation & Social Auth Eradication)
 
 ### Community 452 - "Session register — Chat Pod (`feature/chat-pod`)"
-Cohesion: 0.33
-Nodes (6): 1. What this module is, 2. Decisions, already taken — do not re-open, 3. Rules this module learned the hard way, 4. Verification the owner permits (unchanged), 5. Open items, stated plainly, Session register — Chat Pod (`feature/chat-pod`)
+Cohesion: 0.18
+Nodes (11): 10. Engineering Standards, Zero-Slop Guardrails & CTO Code-Review Checklist, 1. What this module is, 2. Decisions, already taken — do not re-open, 3. Rules this module learned the hard way, 4. Verification the owner permits (unchanged), 5. Open items, stated plainly, Session register — Chat Pod (`feature/chat-pod`), 5. Rules this module learned before the audit (+3 more)
 
 ### Community 453 - "Marca Ubi Client Hub — Master Product Requirements & Production Engineering PRD"
-Cohesion: 0.15
-Nodes (13): 1.2 Mandatory Positive-Allowlist Refactoring & Test Preservation Rules, 1. Current State Codebase Baseline & Integration Handoff Map, 3.1 Four-Tier Authority & Confidentiality Matrix, 3.2 End-to-End Lifecycle Workflow & Channel Visibility Architecture, 3. Four-Tier Actor Model, Portal Partitioning & Daily Workflows, 5.1 Canonical Design Tokens & Layout Rules, 5.2 Screen Wireframes & Route Map, 5. Editorial Luxury UI/UX Blueprints, Wireframes & Route Specs (+5 more)
+Cohesion: 0.05
+Nodes (40): 11.1 Automated Unit & Server Action Logic Suites (`npm run test:unit` / `tsx --test`), 11.2 Serialized Real PostgreSQL RLS Matrix (`npm run test:rls` / `tsx --test --test-concurrency=1`), 11.3 Multi-Browser Playwright E2E, Accessibility & Continuity Load Suites (`npm run test:e2e`), 11. Full Verification, RLS Security, Multi-Browser E2E & Ops Runbook, 1.2 Mandatory Positive-Allowlist Refactoring & Test Preservation Rules, 1. Current State Codebase Baseline & Integration Handoff Map, 2.1 Non-Negotiable Repository & Pull Request Laws, 2.2 Git Branching & PR Integration Topology (+32 more)
 
 ### Community 454 - "1. Architectural Scope & Implementation Overview"
 Cohesion: 0.20
@@ -2319,56 +2308,56 @@ Cohesion: 0.12
 Nodes (16): scripts, build, dev, dev:clean, dev:turbo, dev:webpack, lint, start (+8 more)
 
 ### Community 457 - "ExecutiveSlaVelocityGauge"
-Cohesion: 0.21
-Nodes (12): 7. Phased Implementation Plan, Phase 1: Invariant Logic & State Machine Helper, Phase 2: Clockwise SVG Trigonometry Engine, Phase 3: JSX Restructuring, Phase 4: SCSS Module Refactor, Phase 5: Verification & Delivery Gates, describeClockwiseArc(), ExecutiveSlaVelocityGauge() (+4 more)
+Cohesion: 0.18
+Nodes (15): 7. Phased Implementation Plan, Phase 1: Invariant Logic & State Machine Helper, Phase 2: Clockwise SVG Trigonometry Engine, Phase 3: JSX Restructuring, Phase 4: SCSS Module Refactor, Phase 5: Verification & Delivery Gates, describeClockwiseArc(), ExecutiveSlaVelocityGauge() (+7 more)
 
-### Community 458 - "SENIOR CTO PR AUDIT: PULL REQUEST #105 (BRANCH: `feature/chat-pod`)"
-Cohesion: 0.14
-Nodes (13): 1.1 Static Type Safety (`tsc --noEmit`), 1.2 Specialized Unit & Parity Test Suite, 1.3 Client Regression Suite, 1. COMPILATION & VERIFICATION EVIDENCE, 2. ADVERSARIAL FINDINGS MATRIX, 4. CODE QUALITY & ANTI-SLOP AUDIT, 5. PRODUCTION READINESS CERTIFICATION & ACTION PLAN, 6. POST-REMEDIATION AUDIT VERIFICATION & FINAL SIGN-OFF (2026-11-02) (+5 more)
+### Community 458 - "(workspace)/layout.tsx"
+Cohesion: 0.20
+Nodes (10): 1. Exact Mistakes Found in Current UI/UX (Verified Against Screenshots & Flagship CRM Pages), 2. Full-Fledged Redesign Architecture, Marca Ubi Client Hub — Full-Fledged UI/UX V2 Redesign Plan (Dedicated Console & Theme Alignment), Part A — Full-Width, Theme-Aligned `/admin/client-hub` Index, Part C — Z-Index Contract & `HubProvisioningDrawer` / `Works` Integration, AdminWorkspaceShell(), AdminWorkspaceLayout(), dynamic (+2 more)
 
 ### Community 459 - "3. Deep Component Specifications"
 Cohesion: 0.20
 Nodes (9): 1. Executive Visual Philosophy & Color Palette, 2. Layout Grid Architecture, 3. Deep Component Specifications, Benchmark 1:1 Design Token & Component Specification: Fundora Archetype, Specification 2: Complete Eradication of AI-Slop from LuxuryVirtualCard, Specification 3: EarningOverviewSplineCard, Specification 4: SpendingOverviewBarCard, Specification 5: RecentTransactionsTable (+1 more)
 
 ### Community 460 - "ref_path"
-Cohesion: 0.04
-Nodes (46): dotenv, pg, fs, interval, path, AVATAR_ASSIGNMENTS, AvatarMapping, downloadFile() (+38 more)
+Cohesion: 0.05
+Nodes (37): { chromium }, fs, path, shots, { chromium }, fs, path, dotenv (+29 more)
 
 ### Community 461 - "Sprint 7.1: Multi-Filter Action Bar, Pipeline Bucket Tabs & Suspense Skeletons"
 Cohesion: 0.25
 Nodes (7): 1. Multi-Filter Action Bar (`src/app/admin/components/FilterActionBar/`), 2. Zero-CLS Suspense Streaming Skeleton (`src/app/admin/components/LeadsTable/`), 3. Streaming Server Page & Workspace Integration (`src/app/admin/(workspace)/leads/`), Architectural Scope & Business Context, Sprint 7.1: Multi-Filter Action Bar, Pipeline Bucket Tabs & Suspense Skeletons, Technical Deliverables, Verification & Quality Assurance Gate
 
 ### Community 462 - "Session Context Register: Authentic Brand Auth Gateway Full-Bleed Architectural Blueprint"
-Cohesion: 0.33
-Nodes (5): 1. Trigger & User Feedback Analysis, 2. Research & Subagent Deliverables, 3. Current Invariant State & Human Review Gate, Session Context Register: Authentic Brand Auth Gateway Full-Bleed Architectural Blueprint, RootLayout()
+Cohesion: 0.25
+Nodes (7): 1. Trigger & User Feedback Analysis, 2. Research & Subagent Deliverables, 3. Current Invariant State & Human Review Gate, Session Context Register: Authentic Brand Auth Gateway Full-Bleed Architectural Blueprint, SmoothScrollGate(), SmoothScrollMount, RootLayout()
 
 ### Community 463 - "zod"
 Cohesion: 0.40
 Nodes (3): IndexNowPayload, IndexNowRequestSchema, siteUrl
 
-### Community 464 - "lead-schemas.ts"
-Cohesion: 0.06
-Nodes (49): 3. Implemented Architecture & Solutions, 1. Critical Database & Conversion Blockers (Will Fail or Corrupt Data in Production), 4. Security, RBAC & RLS Gaps Across All Tabs, Deep Feature, Security & AI-Slop Audit Report: Main 4 CRM Tabs & Lead Conversion Engine, convertInboundLeadToDealAction(), createManualLead(), getActiveLeadSourcesAction(), getActiveTeamAssignees() (+41 more)
+### Community 464 - "EditLeadModal.tsx"
+Cohesion: 0.38
+Nodes (5): LeadDossierData, OrganizationDossierProps, EditLeadModalInner(), EditLeadModalInnerProps, EditLeadModalProps
 
 ### Community 465 - "CrmUserRole"
-Cohesion: 0.11
-Nodes (26): Phase 3: High-Density Editorial Roster Table & Card View Overhaul, AuthorizedCallerContext, AddMemberHeaderButtonProps, CommercialDirectoryTable(), CommercialDirectoryTableProps, getMemberTabCount(), getRoleLabel(), ModifyRoleModalProps (+18 more)
+Cohesion: 0.10
+Nodes (31): Core Pillars Implemented & Calibrated, 5. Step-by-Step Implementation Roadmap, authenticateCallerAndAuthorize(), AvatarActionResult, extractStoragePathFromUrl(), removeUserAvatarAction(), updateUserAvatarAction(), LeadsWorkspaceLoaderProps (+23 more)
 
-### Community 466 - "Session Context Register: 2026-11-12 00:45:00"
-Cohesion: 0.40
-Nodes (4): 1. Executive Summary, 2. Root Cause Analysis & Visual Remediation (Screenshot uploaded_media_1794421349182.jpg), 3. Verification & Compliance, Session Context Register: 2026-11-12 00:45:00
+### Community 466 - "Services Detail Pages — Implementation Plan (Phase 12)"
+Cohesion: 0.17
+Nodes (11): 10. Open Decisions (defaults applied if you don't override), 1. Objective, 2. Reference Structure (from attached screenshots), 3. URL & Routing Architecture, 4. Data Architecture, 5. Accordion Card Changes (homepage), 6. Visual Design Contract (Marca Ubi standard), 7. Content Production (subagent crew — the big lift) (+3 more)
 
 ### Community 467 - "Editorial Metallic Luxury Architecture & Cockpit Harmonization Specification"
 Cohesion: 0.22
 Nodes (8): 1.1 The User's Directive & Aesthetic Intent, 1.2 Decoding the Creative Paradox: "Multi-Hue Harmony Without Rainbow Slop", 1. Executive Summary & Creative Brief Alignment, 2. Forensic Audit of the Current Dashboard, 3. The 7-Tone "Editorial Metallic Luxury" Alloy Specification, 5. Architectural Implementation Phasing, 6. Strict Compliance Checklist, Editorial Metallic Luxury Architecture & Cockpit Harmonization Specification
 
 ### Community 468 - "chat-pod/types.ts"
-Cohesion: 0.08
-Nodes (36): Budgets (measured, not estimated), 2.1 Mount gate (`ChatPodShell.tsx`), 2.2 Knowledge layer (server → props → client), 2.7 Accessibility contract, 2. Architecture — the whole shape, collisions, DEFAULT_CASES, { index, duplicates } (+28 more)
+Cohesion: 0.06
+Nodes (52): 2.1 Mount gate (`ChatPodShell.tsx`), 2.2 Knowledge layer (server → props → client), 2.7 Accessibility contract, 2. Architecture — the whole shape, kb, sources, authoredReadingMinutes(), BlogListingClient() (+44 more)
 
-### Community 470 - "9. Granular 8-Sprint Engineering Execution Roadmap (Sprint 0 – Sprint 7)"
-Cohesion: 0.20
-Nodes (10): 9. Granular 8-Sprint Engineering Execution Roadmap (Sprint 0 – Sprint 7), Sprint 0: Security Baseline, Edge Partition Firewall & Positive Role Guards, Sprint 1: Core Relational Schema, Safe Projections, Channels & RLS Engine, Sprint 2: Client Identity Lifecycle, Custom SMTP Relay & Kill Switch, Sprint 3: Agency Works Governance (`/admin/works/[id]`, `/admin/team` & `/admin/my-desk`), Sprint 4: External Client Portal (`/hub/[projectCode]`) & Hybrid Real-Time Chat Core, Sprint 5: Cross-Browser Voice Messaging, 800 MiB Quota Lock & Google Drive Modal, Sprint 6: Anti-Bypass DLP Pipeline, Escalation SLA Desk & `/admin/hub-inbox` (+2 more)
+### Community 470 - "11. Comprehensive 10-Phase Production Engineering Delivery Blueprint"
+Cohesion: 0.18
+Nodes (11): 11. Comprehensive 10-Phase Production Engineering Delivery Blueprint, Phase 10: System Hardening, E2E Testing Suite & Production Runbook, Phase 1: Database Architecture, Security Schema & Stored Logic, Phase 2: Authentication Engine, Session Security & Route Protection, Phase 3: Multi-User Identity, Team Provisioning & Governance Engine (`/admin/team`), Phase 4: Offboarding Protocol & Automated Lead Reassignment Wizard, Phase 5: Public Webhook Ingestion Engine & Deduplication Pipeline, Phase 6: Executive Analytics, Dynamic KPI Ribbon & Aggregation Engine (+3 more)
 
 ### Community 471 - "🛡️ Senior CTO Architecture & PRD Compliance Review Report"
 Cohesion: 0.25
@@ -2376,19 +2365,19 @@ Nodes (7): 1. Executive Summary & Audit Verdict, 2. Official 4-Block Delivery Ga
 
 ### Community 472 - "AdminRootClientProvider"
 Cohesion: 0.16
-Nodes (11): Phase 1 — Database Triggers, Analytics RPC Hardening & Security Boundaries, 1. Unified Visual & Multi-Color Design Architecture, 3. Execution Verification Checklist (After Approval), Master Redesign & Production Remediation Plan: Core 4 CRM Tabs & Dedicated Lead Command Page, AdminRootClientProvider(), AdminRootClientProviderProps, CrmToastHost(), CrmToastTone (+3 more)
+Nodes (10): 1. Unified Visual & Multi-Color Design Architecture, 3. Execution Verification Checklist (After Approval), Master Redesign & Production Remediation Plan: Core 4 CRM Tabs & Dedicated Lead Command Page, AdminRootClientProvider(), AdminRootClientProviderProps, CrmToastHost(), CrmToastTone, RawToastDetail (+2 more)
 
 ### Community 473 - "Master Architecture & Redesign Plan: PrimeStay People Directory & Avatar Management System"
-Cohesion: 0.13
-Nodes (14): 1.1 The Problem: Current AI-Slop Implementation, 1.2 The Solution: PrimeStay People-Inspired Luxury Architecture, 1. Executive Summary & Design Transformation, 2.1 Database & Storage Bucket Infrastructure, 2.2 Client-Side Image Processor (`src/app/lib/avatarImageProcessor.ts`), 2.3 Server Actions (`src/app/actions/avatarActions.ts`), 2.4 Next.js CSP & Image Remote Patterns, 2. Full-Stack Profile Photo Storage Architecture (+6 more)
+Cohesion: 0.12
+Nodes (15): 1.1 The Problem: Current AI-Slop Implementation, 1.2 The Solution: PrimeStay People-Inspired Luxury Architecture, 1. Executive Summary & Design Transformation, 2.1 Database & Storage Bucket Infrastructure, 2.2 Client-Side Image Processor (`src/app/lib/avatarImageProcessor.ts`), 2.3 Server Actions (`src/app/actions/avatarActions.ts`), 2.4 Next.js CSP & Image Remote Patterns, 2. Full-Stack Profile Photo Storage Architecture (+7 more)
 
-### Community 474 - "2. Architecture & Remediation Delivered Across Phases 1–4"
-Cohesion: 0.40
-Nodes (4): 1. Branch & Pull Request State, 2. Architecture & Remediation Delivered Across Phases 1–4, Context Register — Core Tabs Redesign & Full Conversion Engine Remediation (2026-11-25 12:00 IST), Phase 4 — Inbound Leads (`/admin/leads`) & Pipeline Deals (`/admin/deals`)
+### Community 474 - "verify-sprint-8-2.ts"
+Cohesion: 0.18
+Nodes (9): actionContent, composerContent, drawerContent, filesToAudit, requiredFiles, ROOT_DIR, scssContent, testFiles (+1 more)
 
 ### Community 475 - "Master PRD & UI/UX Design Architecture: Contact Page (`/contact`)"
-Cohesion: 0.20
-Nodes (9): 10. Next Steps & Implementation Roadmap, 2. Design Reference Synthesis & Core Insights, 6.1 Viewport Breakpoint Matrix, 6.2 Mobile Tap Targets & Touch Accessibility, 6. Responsive Layout Breakpoints & Mobile Touch Physics, 7.1 Shared Assembly Point (`ingestPayload.ts`), 7. Backend Integration & Data Parity Contract, 9. Anti-AI-Slop Governance & Verification Gate (R-01 to R-38) (+1 more)
+Cohesion: 0.06
+Nodes (32): 10. Next Steps & Implementation Roadmap, 1.1 The Strategic Purpose of `/contact`, 1.2 Official Design Read Declaration (Rule R-37), 1. Executive Summary & Design Read Declaration, 2. Design Reference Synthesis & Core Insights, 3.1 Color System (WCAG AA Certified), 3.2 Typography Stack & Hierarchical Scale, 3. Visual Tokens & Style Architecture (+24 more)
 
 ### Community 476 - "4-Block Delivery Gate Report"
 Cohesion: 0.22
@@ -2407,8 +2396,8 @@ Cohesion: 0.20
 Nodes (9): 1. Problem Diagnosis & Visual Forensics (`Screenshot 2026-10-29 110204.png`), 2.1 Eradicate the Faux Gloss Cut-Off, 2.2 Dual-Theme Liquid Substrates, 2. Real Liquid Glass Optical Physics Engine, 3.1 Exponential Easing & Liquid Dynamics, 3.2 Asymmetric Condensation Stagger, 3.3 Scroll Hysteresis, 3. Fluid Liquid Morphing Scroll Animation (+1 more)
 
 ### Community 480 - "build"
-Cohesion: 0.22
-Nodes (8): 10. Engineering Standards, Zero-Slop Guardrails & CTO Code-Review Checklist, 1. Branch & Pull Request State, 2. Changes Delivered, Context Register — Dev Cache Isolation & Editorial Light 404 Hierarchy (2026-11-28 13:45 IST), Dev / Build / E2E Cache Isolation & Typecheck Safety, Editorial Light 404 Boundaries & Centering Resilience, build(), resolveDistDir()
+Cohesion: 0.29
+Nodes (6): 1. Branch & Pull Request State, 2. Changes Delivered, Context Register — Dev Cache Isolation & Editorial Light 404 Hierarchy (2026-11-28 13:45 IST), Dev / Build / E2E Cache Isolation & Typecheck Safety, Editorial Light 404 Boundaries & Centering Resilience, resolveDistDir()
 
 ### Community 481 - "Marca Ubi CRM handoff - 2026-11-24 15:31:26 IST"
 Cohesion: 0.12
@@ -2419,24 +2408,24 @@ Cohesion: 0.33
 Nodes (6): 1. Objectives, 2. Detailed Technical Work Packages, 3. Concrete Deliverables, 4. Edge Cases & Security Safeguards, 5. Acceptance Criteria, Sprint 2.2: Next.js 16 Edge Middleware Route Guard, Role Resolution & Luxury Admin Login Hardening
 
 ### Community 483 - "Marca Ubi Commercial Desk — Technical, Data Flow & Component Architecture Audit"
-Cohesion: 0.10
-Nodes (20): 2.1 Currency & Budget Bracket Systemic Conflict, 2.3 Omnichannel Activity Stream Slop Investigation, 2.4 Touchpoint Composer & Ingestion Brief Architecture, 2. Deep Forensic Audit — 4 Core Areas, 3. Server Action Boundary Invariants (Vercel Agent Skills Compliance), 4.1 Follow-Up Queue (`/admin/tasks`) Component Hierarchy, 4.2 Lead 360° Dossier (`/admin/leads/[id]`) Component Hierarchy, 4. Component Architecture Blueprint & Data Flow (+12 more)
+Cohesion: 0.09
+Nodes (22): 1. Executive Summary & Forensic Engineering Read, 2.1 Currency & Budget Bracket Systemic Conflict, 2.3 Omnichannel Activity Stream Slop Investigation, 2.4 Touchpoint Composer & Ingestion Brief Architecture, 2. Deep Forensic Audit — 4 Core Areas, 3. Server Action Boundary Invariants (Vercel Agent Skills Compliance), 4.1 Follow-Up Queue (`/admin/tasks`) Component Hierarchy, 4.2 Lead 360° Dossier (`/admin/leads/[id]`) Component Hierarchy (+14 more)
 
 ### Community 484 - "career-queries.ts"
-Cohesion: 0.10
-Nodes (22): CareersListingClient(), CareersListingClientProps, metadata, revalidate, SITE_URL, JobDetailClientProps, generateMetadata(), generateStaticParams() (+14 more)
+Cohesion: 0.16
+Nodes (13): CareersListingClient(), CareersListingClientProps, JobDetailClientProps, revalidate, siteUrl, STATIC_RELEASE_DATE, sitemapPostsQuery, activeCareersQuery (+5 more)
 
 ### Community 485 - "Client Hub Sprint 7: Continuity Cron, Multi-Browser E2E Matrix & CTO Release Gate"
 Cohesion: 0.50
 Nodes (3): Client Hub Sprint 7: Continuity Cron, Multi-Browser E2E Matrix & CTO Release Gate, Summary, Verification Evidence
 
-### Community 486 - "ref_node_crypto"
-Cohesion: 0.29
-Nodes (4): assertCondition(), main(), runCommand(), verifyMigration1InPostgres()
+### Community 486 - "pg"
+Cohesion: 0.08
+Nodes (15): pg, assertCondition(), main(), runCommand(), verifyMigration1InPostgres(), assertCondition(), deployAndVerifyMigrations2To5(), main() (+7 more)
 
 ### Community 487 - "HubLoginForm.tsx"
-Cohesion: 0.27
-Nodes (7): HubLoginField, HubLoginFieldErrors, HubLoginForm(), URL_ERROR_MAP, validateHubLoginFields(), HubLoginPage(), metadata
+Cohesion: 0.15
+Nodes (13): Client Hub Sprint 2: Client Identity Provisioning, SMTP Relay & Kill Switch, Deliverables, External Hub Shell & Auth Surfaces (`/hub/*`), Summary, Verification & Forensic Audit Status, purgeHubClientCaches(), HubLoginField, HubLoginFieldErrors (+5 more)
 
 ### Community 488 - "Client Hub & Client Portal — Full Visual & Color Redesign Plan (`v6.0` — Xorba + Conceptzilla Standard)"
 Cohesion: 0.25
@@ -2502,9 +2491,9 @@ Nodes (9): 1. Objective & Motivation, 2. Delivered Work Packages, 3. Automated V
 Cohesion: 0.29
 Nodes (6): 1. Dual-Currency Harmonization Engine (`src/app/admin/lib/currency.ts`), 2. Living Delta Decoder Engine & Activity Timeline Deduplication (`dossierUtils.ts`, `LeadDossierWorkspaceClient.tsx`), 3. Executive Follow-Up Cockpit (`/admin/tasks`, `tasks.module.scss`, `TaskCard.tsx`), Executive Summary & Architectural Overview, Follow-Up Queue & Client 360° Dossier Luxury Redesign Pillars, Official 4-Block Delivery Gate Report
 
-### Community 504 - "5.2 Right Column: Seamless Friction-Free Inquiry Composer"
+### Community 504 - "verify-sprint-8-1.ts"
 Cohesion: 0.20
-Nodes (10): 5.1 Left Column: Direct Desks & Studio Corridors, 5.2 Right Column: Seamless Friction-Free Inquiry Composer, 5. Detailed Component Specifications, A. Direct Desks Ribbon, A. Tri-Track Intent Selector Tabs, B. Form Input Matrix & Progressive Adaptation, B. Studio Corridors (Physical Hubs with Live Timezone Engine), C. Input Field Craft & Micro-Interactions (+2 more)
+Nodes (8): dossierUtilsContent, drawerContent, filesToAudit, orgDossierContent, requiredFiles, ROOT_DIR, scssContent, testFiles
 
 ### Community 505 - "Client Hub Sprint 1: Core Relational Schema, Safe Projections & RLS Engine"
 Cohesion: 0.33
@@ -2522,41 +2511,41 @@ Nodes (5): conceptWords, InitialLoader(), decodeImageElement(), preloadCriticalA
 Cohesion: 0.10
 Nodes (20): 10 — Chat Pod Digital Concierge User Profile Icon & Header Aesthetics Specification, 1.1 Direct Forensic Analysis of `uploaded_media_1793608169466.png`, 1.2 Breakdown of Identified Visual & Interaction Deficiencies, 1. Executive Summary & Defect Forensic Analysis, 2.1 The Persona Character: Swiss Architectural Digital Concierge, 2.2 Geometry & Surface Physics, 2. Design Identity & Ergonomics: The Marca Ubi Digital Concierge, 3.1 Blueprint A: Bespoke Concierge Silhouette Avatar (`ConciergeAvatarSvg`) (+12 more)
 
-### Community 509 - "Master Architectural Plan: Cadence Calibration & Project Brief Modal"
+### Community 509 - "Marca Ubi Client Hub — V4 Flagship UI/UX Redesign Plan"
 Cohesion: 0.22
-Nodes (8): 2. Section Cadence & Viewport Height Calibration, 3. Multi-Page Project Submission Brief Modal Architecture, 4. Verification & Quality Gates, A. New Component: `ProjectBriefModal`, B. Trigger Points:, C. State Orchestration in `ClientHomeExperience.tsx`:, Detailed Height & Padding Calibration Matrix:, Master Architectural Plan: Cadence Calibration & Project Brief Modal
+Nodes (8): 1. Exact Root-Cause Diagnosis (From Screenshots & Flagship Comparison), 2. Clean 3-Route Separation of Concerns, 3. `/admin/client-hub` Redesign (Portfolio Index — No Redundant Inspector), 4. `/admin/client-hub/[workId]` Redesign (Persistent Project Rail + Rich Multi-Module Stage), 5. Backend Data Extensions Needed, A. `280px` Persistent Left Project Rail (Sticky on `>=1024px`, Drawer/Top Bar on Mobile), B. Rich Multi-Module `Command Overview` Stage (Zero Empty Void), Marca Ubi Client Hub — V4 Flagship UI/UX Redesign Plan
 
 ### Community 510 - "1.4 Branded Dark Luxury `/admin/login` Security Hardening & UX"
 Cohesion: 0.40
 Nodes (5): 1.4.1 Visual Design Tokens & Aesthetic Architecture, 1.4.2 Defense-in-Depth Security Headers, 1.4.3 Progressive Brute-Force Lockout Engine, 1.4.4 WCAG 2.1 AA Accessibility & Keyboard Interaction Standards, 1.4 Branded Dark Luxury `/admin/login` Security Hardening & UX
 
-### Community 511 - "Architectural Plan: Multi-Service Selection Engine for Project Brief Questionnaire"
-Cohesion: 0.29
-Nodes (6): 1. Problem Statement & User Directive, 2. Architectural Solution, 3. Verification & Safety Strategy, A. State Management & Data Schema, Architectural Plan: Multi-Service Selection Engine for Project Brief Questionnaire, B. UI/UX & Visual Elevation
+### Community 511 - "Key Deliverables & Systems Implemented"
+Cohesion: 0.22
+Nodes (8): 1. Tiered Overdue Escalation Engine (`badgeUtils.ts` & `OverdueBadge.tsx`), 2. Commercial Representative Workload Oversight (`ManagerWorkloadCard.tsx`), 3. Guarded Batch Lead Reassignment Dialog (`BatchReassignModal.tsx`), 4-Block Delivery Gate Report, 5. Seamless Workspace Integration, Key Deliverables & Systems Implemented, Overview & Architectural Context, Test Verification Summary
 
 ### Community 512 - "ref_node_child_process"
-Cohesion: 0.05
-Nodes (38): main(), run(), assertCondition(), main(), runCommand(), main(), run(), SPRINT_3_FILES (+30 more)
+Cohesion: 0.06
+Nodes (31): main(), run(), assertCondition(), main(), runCommand(), main(), run(), SPRINT_3_FILES (+23 more)
 
 ### Community 513 - "Context Register: Design & Frontend Engineering Skills Suite Integration"
 Cohesion: 0.33
 Nodes (5): 1. Executive Summary, 2. Multi-Agent Cross-Discovery Architecture, 3. Brand & Rule Harmonization, 4. Verification & Health Gate, Context Register: Design & Frontend Engineering Skills Suite Integration
 
 ### Community 514 - "admin/layout.tsx"
-Cohesion: 0.19
-Nodes (12): adminButtonFont, adminMono, adminNumeric, adminSans, dynamic, metadata, revalidate, circularXX (+4 more)
+Cohesion: 0.29
+Nodes (7): adminButtonFont, adminMono, adminNumeric, adminSans, dynamic, metadata, revalidate
 
 ### Community 515 - "Phase 7 Milestone: Interactive Leads Workspace, Multi-Filter Engine & Virtualized Data Grid"
-Cohesion: 0.20
-Nodes (9): Source-grounded diagnosis, 1. Executive Summary, 2. Comprehensive Phase 7 Scope Breakdown, 3. Automated Verification Matrix, Phase 7 Milestone: Interactive Leads Workspace, Multi-Filter Engine & Virtualized Data Grid, Sprint 7.1: Multi-Filter Action Bar, Pipeline Bucket Tabs & Suspense Skeletons, Sprint 7.2: Virtualized Data Grid, Inline Dropdowns with React 19 `useOptimistic` & Responsive Breakpoints, updateLeadStatusInlineAction() (+1 more)
+Cohesion: 0.29
+Nodes (6): 1. Executive Summary, 2. Comprehensive Phase 7 Scope Breakdown, 3. Automated Verification Matrix, Phase 7 Milestone: Interactive Leads Workspace, Multi-Filter Engine & Virtualized Data Grid, Sprint 7.1: Multi-Filter Action Bar, Pipeline Bucket Tabs & Suspense Skeletons, Sprint 7.2: Virtualized Data Grid, Inline Dropdowns with React 19 `useOptimistic` & Responsive Breakpoints
 
 ### Community 516 - "Architectural Specification: ConnectCutout Kinetic Left-to-Right Red Text Fill Wave"
 Cohesion: 0.33
 Nodes (5): 1. Executive Summary, 2. Mathematical Geometry & Bounded Color Zones, 3. Timeline Stagger Matrix (8.0s Cycle), 4. Interaction & Accessibility Invariants, Architectural Specification: ConnectCutout Kinetic Left-to-Right Red Text Fill Wave
 
-### Community 517 - "2. Complete Architectural Remediation Blueprint"
-Cohesion: 0.22
-Nodes (8): 1.1 Root Cause Analysis, 1. Executive Incident Summary, 2.3 Updated Client Components, 2.4 Automated Prevention Gatekeeper, 2. Complete Architectural Remediation Blueprint, 3. Verification Scorecard & Delivery Gate Proof, 4. Final Verdict, Architectural Audit & Remediation Report: Server Action RPC Boundaries
+### Community 517 - "app/layout.tsx"
+Cohesion: 0.39
+Nodes (5): circularXX, graphik, helveticaNeue, metadata, siteUrl
 
 ### Community 518 - "2026-11-24_00-45-00.md"
 Cohesion: 0.15
@@ -2571,8 +2560,8 @@ Cohesion: 0.25
 Nodes (7): Copy (approved), Design contract (all auth pages), Form contract, Login & Auth Surface Redesign — Subplan (branch `redesign/client-hub-operations-workspace`, PR #145), Shell API, Verification, Work split
 
 ### Community 521 - "OverviewWorkspace"
-Cohesion: 0.06
-Nodes (41): A. Shell & Global Overflow Containment (`admin-shell.module.scss`, `AdminHeader.module.scss`, `AdminBreadcrumbs.module.scss`), 1. What was Completed in this Phase, Session Context Register: 2026-11-11 23:15:00, 1. Executive Summary & Root Cause Resolution, 1. Executive Summary & Problem Resolution, 1. Executive Summary & Remediation Overview, 2.2 Surface 2: Pipeline Stage Distribution Donut (`ConyestStatisticCard`), 2.3 Surface 3: Executive Workspace Header & Canvas Rhythm (`OverviewWorkspace`) (+33 more)
+Cohesion: 0.04
+Nodes (54): 1. What was Completed in this Phase, Session Context Register: 2026-11-11 23:15:00, 1. Executive Summary, 2. Root Cause Analysis & Visual Remediation (Screenshot uploaded_media_1794421349182.jpg), 3. Verification & Compliance, Session Context Register: 2026-11-12 00:45:00, 1. Executive Summary & Root Cause Resolution, 2. Quality & Delivery Gate Verifications (+46 more)
 
 ### Community 522 - "4-Block Delivery Gate Report"
 Cohesion: 0.22
@@ -2581,10 +2570,6 @@ Nodes (8): 4-Block Delivery Gate Report, Block 1: Type Safety & Compilation, Blo
 ### Community 523 - "2026-11-23_19-54-00.md"
 Cohesion: 0.11
 Nodes (15): Deals workspace rebuild hand-off, Deals workspace delivery, Four-block delivery gate, Implementation, R-35 click-through, Repository verification, Authorization and scope, Baseline (+7 more)
-
-### Community 524 - "Services Accordion Header Contrast & 16-Asset High-Res Imagery Plan"
-Cohesion: 0.25
-Nodes (7): 1. Forensic Diagnosis: Why Is the Title Invisible?, 2. 16-Service High-Resolution Curation Matrix (2400px Ultra-HD), 3. Implementation Steps, B2B Enterprise Capabilities (01 – 08), B2C Consumer Capabilities (09 – 16), Services Accordion Header Contrast & 16-Asset High-Res Imagery Plan, The Fix:
 
 ### Community 525 - "3. Step-by-Step Architectural Redesign"
 Cohesion: 0.18
@@ -2598,57 +2583,53 @@ Nodes (7): 1. Root Cause Analysis of Previous Clips, 2. Vetted Visual Concept & 
 Cohesion: 0.40
 Nodes (4): 1. Automated 4-Block CTO Delivery Gate (`scripts/verify-hub-sprint-4.ts`), 2. Independent CTO PR Auditor Findings & Remediations, Client Hub Sprint 4 — Forensic CTO PR Audit Report, Round 2 — Final Clean-Pass Verification
 
-### Community 528 - "Session Context Register: 2026-11-17 20:30"
-Cohesion: 0.33
-Nodes (5): 1. Executive Summary & Objective, 2. Root Cause of Previous Screen Stagnation, 3. Implemented Architecture & Solutions, 4. Current State & Standing Rules, Session Context Register: 2026-11-17 20:30
-
-### Community 529 - "2. Changes Delivered"
-Cohesion: 0.33
-Nodes (5): 1. Branch & Pull Request State, 2. Changes Delivered, Build & Dev Environment Fix (`8cf7cc9`), Context Register — SaaS Light UI & Plain-Copy Overhaul + Turbopack Fix (2026-11-27 15:30 IST), Follow-ups Queue (`/admin/tasks`) SaaS Light UI Overhaul
-
-### Community 530 - "Engineering Handoff Register: Deals & Opportunities Editorial Luxury Color & Tactile Depth"
-Cohesion: 0.40
-Nodes (4): 1. Summary of Changes, 2. Quality Gates Status, 3. Standing Invariants, Engineering Handoff Register: Deals & Opportunities Editorial Luxury Color & Tactile Depth
-
-### Community 531 - "2. Technical Audit & Dimensional Specifications"
+### Community 528 - "chatpod-composer-and-avatar.test.ts"
 Cohesion: 0.29
-Nodes (7): 2. Technical Audit & Dimensional Specifications, A. Reel Cutout Calibration ([`ReelCutout.module.scss`](file:///F:/Fenar/Marca%20Ubi/Web_Works/marca_ubi_web_hosting/src/app/components/Sections/ReelCutout.module.scss)), After (Balanced Editorial Band):, After (Cinematic Letterbox Window):, B. Statement Curtain Calibration ([`StatementCurtain.module.scss`](file:///F:/Fenar/Marca%20Ubi/Web_Works/marca_ubi_web_hosting/src/app/components/Sections/StatementCurtain.module.scss)), Before:, Before:
+Nodes (6): CHAT_POD_PATH, CHAT_POD_SCSS_PATH, CLIENT_HEADER_PATH, COMPOSER_PATH, NAVIGATION_OVERLAY_PATH, PERSONA_HEADER_PATH
 
-### Community 532 - "2. Independent CTO PR Auditor Findings & Remediations"
+### Community 529 - "Phase 4: Dedicated Funnel Workspaces, Interactive Deals Kanban & Client Works Tracker"
 Cohesion: 0.33
-Nodes (5): 1. Automated 4-Block CTO Delivery Gate (`scripts/verify-hub-sprint-5.ts`), 2. Independent CTO PR Auditor Findings & Remediations, Client Hub Sprint 5 — Forensic CTO PR Audit Report, Round 1 — 3-Agent Adversarial Audit, Round 2 — Final Clean-Pass Verification
+Nodes (5): 1. Architectural Summary & Strategic Intent, 2. CTO PR Auditor Unanimous Verdicts, 3. Delivery Gatekeeper Verification Report, 4. Anti-Slop & Design Standard Checklist, Phase 4: Dedicated Funnel Workspaces, Interactive Deals Kanban & Client Works Tracker
+
+### Community 530 - "Phase 13: Start a Project — Dedicated Light Intake Page"
+Cohesion: 0.40
+Nodes (4): Evidence, Integrity, Phase 13: Start a Project — Dedicated Light Intake Page, Scope
+
+### Community 531 - "ShortcutHint.tsx"
+Cohesion: 0.70
+Nodes (4): browserHint(), serverHint(), ShortcutHint(), subscribe()
+
+### Community 532 - "HubMilestonesView.tsx"
+Cohesion: 0.07
+Nodes (24): Client Hub Sprint 5: Voice Notes, Storage Quota Lock & Google Drive Modal, Summary, Verification Evidence, 1. Automated 4-Block CTO Delivery Gate (`scripts/verify-hub-sprint-5.ts`), 2. Independent CTO PR Auditor Findings & Remediations, Client Hub Sprint 5 — Forensic CTO PR Audit Report, Round 1 — 3-Agent Adversarial Audit, Round 2 — Final Clean-Pass Verification (+16 more)
 
 ### Community 533 - "2. Independent CTO PR Auditor Findings & Remediations"
 Cohesion: 0.33
 Nodes (5): 1. Automated 4-Block CTO Delivery Gate (`scripts/verify-hub-sprint-6.ts`), 2. Independent CTO PR Auditor Findings & Remediations, Client Hub Sprint 6 — Forensic CTO PR Audit Report, Round 1 — 3-Agent Adversarial Audit, Round 2 — Final Verification
 
-### Community 534 - "4. Complete Feature Specifications & Business Invariants"
-Cohesion: 0.29
-Nodes (7): 4.1 Opt-In Client Hub Toggle, Provisioning & Kill Switch, 4.2 Relational Tasks, Private Staff Notes & Deterministic Progress Sync, 4.3 Slack/Discord Hybrid Channels, Threads, Reactions & Revisions, 4.4 Cross-Browser WhatsApp-Style Voice Messaging & `800 MB` Quota Lock, 4.5 Google Drive Canonical Link Parser & Embedded Modal Viewer, 4.6 Three-Layer Anti-Bypass DLP & Confidential Escalation SLA Desk, 4. Complete Feature Specifications & Business Invariants
+### Community 534 - "QuickMetricsRibbon.tsx"
+Cohesion: 0.40
+Nodes (3): LeadSummaryCardFilter, QuickMetricsRibbonProps, SummaryCardDescriptor
 
 ### Community 535 - "DIRECTORY_AND_DOSSIER_DIAGNOSIS.md"
 Cohesion: 0.40
 Nodes (3): Verification, Where the dossier time went, Why the directory error repeats
 
-### Community 536 - "6. Complete PostgreSQL & Supabase Security DDL Specifications (Migrations 1–5)"
-Cohesion: 0.29
-Nodes (7): 6.0 Relational Entity-Relationship & Free-Tier Budget Topology, 6.1 Migration 1 (`20261202000001_client_hub_identity_and_crm_isolation.sql`), 6.2 Migration 2 (`20261202000002_client_hub_projects_safe_members_tasks.sql`), 6.3 Migration 3 (`20261202000003_client_hub_channels_messages_threads.sql`), 6.4 Migration 4 (`20261202000004_client_hub_dlp_escalations_quota_audit.sql`), 6.5 Migration 5 (`20261202000005_client_hub_rls_realtime_storage_rpcs.sql`), 6. Complete PostgreSQL & Supabase Security DDL Specifications (Migrations 1–5)
+### Community 538 - "Changes Implemented"
+Cohesion: 0.50
+Nodes (3): Active State, Changes Implemented, Session Context Register — 2026-11-30 13:30 IST
 
-### Community 538 - "verify-server-action-boundaries.ts"
-Cohesion: 0.33
-Nodes (5): APP_DIR, BoundaryViolation, ACTIONS_DIR, ROOT_DIR, violations
-
-### Community 539 - "verify-server-action-boundaries.js"
-Cohesion: 0.33
-Nodes (5): fs, ACTIONS_DIR, ROOT_DIR, violations, path
+### Community 539 - "Header Disciplines Ticker & Logo Spacing Architecture"
+Cohesion: 0.50
+Nodes (3): 1. Architectural Strategy, 2. Universal Viewport Visibility & Instant-On Rendering, Header Disciplines Ticker & Logo Spacing Architecture
 
 ### Community 540 - "canMoveDeal"
 Cohesion: 0.47
 Nodes (5): canMoveDeal(), DealsKanbanBoard(), adjacent(), dropCandidate(), jump()
 
 ### Community 541 - "Sprint 9.2 Architecture Specification: Overdue Escalation Engine, Visual Alert Badges & Rep Workload Oversight"
-Cohesion: 0.22
-Nodes (8): 1. Executive Summary & Architectural Scope, 2. Directory Structure & Deliverable Matrix, 3. Tiered Overdue Escalation Logic & Mathematical Invariants, 4. RBAC & Security Invariants, 5. Verification & Delivery Gate Criteria, Boundary Rules:, Core Business Invariants:, Sprint 9.2 Architecture Specification: Overdue Escalation Engine, Visual Alert Badges & Rep Workload Oversight
+Cohesion: 0.25
+Nodes (7): 1. Executive Summary & Architectural Scope, 2. Directory Structure & Deliverable Matrix, 3. Tiered Overdue Escalation Logic & Mathematical Invariants, 5. Verification & Delivery Gate Criteria, Boundary Rules:, Core Business Invariants:, Sprint 9.2 Architecture Specification: Overdue Escalation Engine, Visual Alert Badges & Rep Workload Oversight
 
 ### Community 542 - "Sprint 8.3: Senior CTO Architecture & PRD Compliance Audit Report"
 Cohesion: 0.20
@@ -2658,41 +2639,21 @@ Nodes (9): 1. Executive Summary & Audit Mandate, 3.3 Activity Ledger & Audit Tra
 Cohesion: 0.47
 Nodes (5): ALLOWED_EXTENSIONS, checkRateLimit(), getClientIp(), POST(), rateLimitMap
 
-### Community 544 - "7. TypeScript Domain Contracts, Zod Validation & Server Action / API Contracts"
-Cohesion: 0.40
-Nodes (5): 7.1 `src/types/client-hub.ts` (Strict Domain Contracts — Zero `any`), 7.2 Canonical Validators, DLP & Drive Parser (`src/app/lib/client-hub-schemas.ts`), 7.3 Server Actions (`src/app/actions/*.ts` — Strict Next.js 16 `'use server'` Boundaries), 7.4 API Routes & Browser Realtime Engine, 7. TypeScript Domain Contracts, Zod Validation & Server Action / API Contracts
-
-### Community 545 - "3. Critical Security & Forensic Findings"
-Cohesion: 0.40
-Nodes (5): 3. Critical Security & Forensic Findings, 🚨 P0 Vulnerability 1: Public Cache-Control on Confidential Financial Metrics (`SEC-API-01`), 🚨 P0 Vulnerability 2: Missing Caller Identity Assertion in Batch Reassignment RPC (`SEC-DB-01`), ⚠️ P1 Finding 3: Unguarded Public Submission Endpoint (`SEC-API-02`), ⚠️ P1 Finding 4: Security Definer Search Path Anomaly (`SEC-DB-03`)
+### Community 544 - "withMockedAuthAndProfile"
+Cohesion: 0.67
+Nodes (4): buildFakeSessionCookieValue(), buildSupabaseAuthCookieName(), runProxyWithMockedUser(), withMockedAuthAndProfile()
 
 ### Community 546 - "Independent Deals rebuild review"
-Cohesion: 0.40
-Nodes (4): Independent Deals rebuild review, Limits and verdict, Rendered review, Source review
-
-### Community 547 - "3. User Roles, RBAC & Multi-User Governance Engine"
-Cohesion: 0.40
-Nodes (5): 3.1 Persona Profiles & Hierarchy, 3.2 Granular Permissions Matrix, 3.3 Multi-User Provisioning & Lifecycle Workflow, 3.4 Team Member Offboarding & Lead Reassignment Protocol, 3. User Roles, RBAC & Multi-User Governance Engine
-
-### Community 548 - "verify-hub-sprint-1.ts"
-Cohesion: 0.80
-Nodes (4): assertCondition(), deployAndVerifyMigrations2To5(), main(), runCommand()
+Cohesion: 0.18
+Nodes (5): Independent Deals rebuild review, Limits and verdict, Rendered review, Source review, FilterableDealQuery
 
 ### Community 549 - "Client Hub Execution Handoff — 2026-12-10"
 Cohesion: 0.33
 Nodes (5): Branch and delivery state, Client Hub Execution Handoff — 2026-12-10, Implemented in this pass, Local verification, Release blockers and limits
 
-### Community 551 - "11. Full Verification, RLS Security, Multi-Browser E2E & Ops Runbook"
-Cohesion: 0.50
-Nodes (4): 11.1 Automated Unit & Server Action Logic Suites (`npm run test:unit` / `tsx --test`), 11.2 Serialized Real PostgreSQL RLS Matrix (`npm run test:rls` / `tsx --test --test-concurrency=1`), 11.3 Multi-Browser Playwright E2E, Accessibility & Continuity Load Suites (`npm run test:e2e`), 11. Full Verification, RLS Security, Multi-Browser E2E & Ops Runbook
-
 ### Community 552 - "LiveChatMirrorTab.tsx"
-Cohesion: 0.05
-Nodes (58): 3. Slack Message Stream & Multi-Line Composer *(Shared by Admin Live Chat & `/hub/[projectCode]`)*, Client Hub Sprint 5: Voice Notes, Storage Quota Lock & Google Drive Modal, Summary, Verification Evidence, 1. Executive Summary — Why Features Are Invisible Today, 2. Backend & Database Extensions Required (Turnkey Foundation), 3. Turnkey Admin Facilities & Navigation Architecture, 4. `/admin/works`, `/admin/works/[id]`, `/admin/my-desk` & `/hub/*` Upgrades (+50 more)
-
-### Community 553 - "2. Master Git Branching Strategy & Sprint Release Governance"
-Cohesion: 0.50
-Nodes (4): 2.1 Non-Negotiable Repository & Pull Request Laws, 2.2 Git Branching & PR Integration Topology, 2.3 Canonical Engineering CLI Playbook, 2. Master Git Branching Strategy & Sprint Release Governance
+Cohesion: 0.11
+Nodes (29): canManageHubChannelsAction(), createHubChannelAction(), createSchema, directorySchema, Failure, loadHubChannelMembersAction(), membersSchema, migrationPending() (+21 more)
 
 ### Community 554 - "2026-11-23_15-45-00.md"
 Cohesion: 0.40
@@ -2702,14 +2663,6 @@ Nodes (3): Deals board hand-off, Deals board redesign, Delivery checks
 Cohesion: 0.50
 Nodes (3): 1. Scope & Execution Overview, 2. Verification Gates, Session Context Register: Authentic Marca Ubi Full-Bleed Split Portal Implementation
 
-### Community 556 - "Context Register: Master Luxury Commercial Desk, Brand Assets & Visual Intelligence Cockpit"
-Cohesion: 0.50
-Nodes (3): 2. Quality & Delivery Gate Verifications, 3. Strict Operating Rules, Context Register: Master Luxury Commercial Desk, Brand Assets & Visual Intelligence Cockpit
-
-### Community 557 - "Session Context Register: 2026-11-14 14:10:00"
-Cohesion: 0.50
-Nodes (3): 2. Implemented & Modified Files, 3. Strict PR Policy, Session Context Register: 2026-11-14 14:10:00
-
 ### Community 558 - "lib/client.ts"
 Cohesion: 0.21
 Nodes (7): next-sanity, checkRateLimit(), POST(), rateLimitMap, apiVersion, dataset, projectId
@@ -2718,61 +2671,41 @@ Nodes (7): next-sanity, checkRateLimit(), POST(), rateLimitMap, apiVersion, data
 Cohesion: 0.50
 Nodes (3): 1. Key Architectural Deliverables, 2. Verification & Quality Gates, Session Context Register: 2026-11-19 21:15:00
 
-### Community 560 - "Marca Ubi CRM Handoff - 2026-11-24 16:10:00 IST"
-Cohesion: 0.50
-Nodes (3): Current state, Marca Ubi CRM Handoff - 2026-11-24 16:10:00 IST, Quality & Delivery Gates
-
-### Community 561 - "Tasks & Workspace SaaS Light UI Redesign Specification"
-Cohesion: 0.50
-Nodes (3): Affected Modules, Design Principles Enforced, Tasks & Workspace SaaS Light UI Redesign Specification
-
-### Community 563 - "Phase 9 Milestone: Task Management, Follow-up Scheduler & Overdue Escalations"
-Cohesion: 0.50
-Nodes (3): 1. Executive Summary, 3. Automated Verification Matrix, Phase 9 Milestone: Task Management, Follow-up Scheduler & Overdue Escalations
-
 ### Community 565 - "Supabase Free-Tier Continuity & Weekly Encrypted Backup Runbook"
 Cohesion: 0.50
 Nodes (3): 1. 48-Hour Keepalive & Stale Media Sweep, 2. Weekly Encrypted `pg_dump` Backup & Restore, Supabase Free-Tier Continuity & Weekly Encrypted Backup Runbook
-
-### Community 567 - "1. Executive Summary & Design Read Declaration"
-Cohesion: 0.67
-Nodes (3): 1.1 The Strategic Purpose of `/contact`, 1.2 Official Design Read Declaration (Rule R-37), 1. Executive Summary & Design Read Declaration
 
 ### Community 568 - "hub/layout.tsx"
 Cohesion: 0.50
 Nodes (3): HubRootClientProvider(), HubRootLayout(), metadata
 
-### Community 570 - "Session Context Register: 2026-11-17 14:00"
-Cohesion: 0.40
-Nodes (4): 1. Executive Summary & Objective, 2. Root Cause Analysis, 4. Current State & Standing Rules, Session Context Register: 2026-11-17 14:00
+### Community 575 - "isCrmReadRole"
+Cohesion: 0.04
+Nodes (85): RFC-4180, Client Hub Sprint 0 — Forensic Adversarial Audit Report, Round 1 Forensic Audit Findings & Remediations, Verification Evidence (Post-Remediation Round 2), 3. Implemented Architecture & Solutions, Changes Implemented, 3. Server Actions & Batch Contracts, 5.1 Supabase PostgreSQL Stored Telemetry Procedures (+77 more)
 
-### Community 575 - "(workspace)/page.tsx"
-Cohesion: 0.06
-Nodes (57): RFC-4180, Round 1 Forensic Audit Findings & Remediations, 3. Server Actions & Batch Contracts, 5.1 Supabase PostgreSQL Stored Telemetry Procedures, 5.2 Atomic Batch Mutation Server Actions, 5.3 Zod Input Schemas & Boundary Security, 5. Backend Data Engine, Stored Procedures & Server Actions, Server Action Boundaries & Security (+49 more)
-
-### Community 582 - "getCachedCallerProfile"
-Cohesion: 0.07
-Nodes (36): Changes Implemented, @supabase/supabase-js@^2.117.3, @supabase/supabase-js, ResultPagination(), ResultPaginationProps, CrmDirectoryListResult, CrmDirectoryMapResult, CrmDirectoryMember (+28 more)
+### Community 582 - "WorkDetailWorkspaceClient.tsx"
+Cohesion: 0.12
+Nodes (29): SingleProjectHubProject, getWorkActivitiesAction(), MyDeskClientProps, formatWorkDateTime(), toDateInputValue(), HubProvisioningDrawerProps, DISCIPLINES, SquadRosterPanel() (+21 more)
 
 ## Knowledge Gaps
-- **18 isolated node(s):** `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp`, `RFC-3966`, `RFC-5545` (+13 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5281 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **18 isolated node(s):** `RFC-3966`, `RFC-3966`, `RFC-3986`, `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx` (+13 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5302 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `stageTransitionActions.ts`, `admin/layout.tsx`, `worksModels.ts`, `analytics/page.tsx`, `crm.ts`, `OverviewWorkspace`, `RevenueDynamicsCard`, `ClientHubShell.tsx`, `ChatPod.tsx`, `ClientDossierDrawer`, `LeadPriority`, `content.ts`, `StageTransitionModal`, `ClientHomeExperience.tsx`, `tasks/page.tsx`, `createClient`, `LeadDossierWorkspaceClient.tsx`, `getPersonnelProfile`, `Dashboard/index.ts`, `core-tabs-conversion-engine.test.ts`, `ClientHubDetailClient.tsx`, `CountryPhoneInput`, `DossierDrawer/index.ts`, `workloadActions.ts`, `ActivityTimeline.tsx`, `currency.ts`, `LiveChatMirrorTab.tsx`, `HubWorkspaceClient.tsx`, `Profile`, `WorksGalleryClient.tsx`, `hub/layout.tsx`, `team.ts`, `useIntakeFlow.ts`, `(workspace)/page.tsx`, `hub/page.tsx`, `inquiryView.ts`, `AdminAuthShell`, `getCachedCallerProfile`, `DetailManagement.tsx`, `auth.ts`, `ClientHeader`, `next`, `TaskCard.tsx`, `overlayScrollLock.ts`, `server.ts`, `team/page.tsx`, `CompanyProfileModal`, `AttentionQueue.tsx`, `CommercialDealsLedger.tsx`, `LeadActivityWithActor`, `TeamWorkspaceClient.tsx`, `schedulerActions.ts`, `settings.ts`, `FilterActionBar`, `avatarActions.ts`, `InquiryActions.tsx`, `DealsWorkspaceClient.tsx`, `ClientHubShell.tsx`, `chatpod-knowledge-coverage.test.ts`, `getAdminClient`, `Dashboard/index.ts`, `team-permissions-config.ts`, `blog/[slug]/page.tsx`, `chatpod-ingest-payload-parity.test.ts`, `HubStatusSignOutButton.tsx`, `dependencies`, `package.json`, `kpi/KpiRibbon.tsx`, `react`, `AddTeamMemberModal.tsx`, `client-hub.ts`, `Dashboard/types.ts`, `contactActions.ts`, `MyDeskClient.tsx`, `StatementCurtain`, `DealsKanbanBoard.tsx`, `Transcript.tsx`, `DealsTable.tsx`, `LoginForm.tsx`, `lead-schemas.ts`, `CrmUserRole`, `chat-pod/types.ts`, `AdminRootClientProvider`, `career-queries.ts`, `HubLoginForm.tsx`, `InitialLoader.tsx`?**
-  _High betweenness centrality (0.174) - this node is a cross-community bridge._
-- **What connects `FIGMA_PERSONAL_ACCESS_TOKEN`, `npx`, `@smithery/figma-mcp` to the rest of the system?**
+- **Why does `react` connect `react` to `stageTransitionActions.ts`, `admin/layout.tsx`, `worksModels.ts`, `app/layout.tsx`, `Current Engineering Context`, `lead-schemas.ts`, `OverviewWorkspace`, `RevenueDynamicsCard`, `ClientHubShell.tsx`, `ClientDossierDrawer`, `LeadPriority`, `content.ts`, `StageTransitionModal`, `ClientHomeExperience.tsx`, `ShortcutHint.tsx`, `tasks/page.tsx`, `LeadDossierWorkspaceClient.tsx`, `team-permissions-config.ts`, `Dashboard/index.ts`, `QuickMetricsRibbon.tsx`, `works/error.tsx`, `HubMilestonesView.tsx`, `ClientHubDetailClient.tsx`, `createClient`, `core-tabs-conversion-engine.test.ts`, `CountryPhoneInput`, `DossierDrawer/index.ts`, `workloadActions.ts`, `ActivityTimeline.tsx`, `currency.ts`, `PersonnelProfileWorkspaceClient.tsx`, `LiveChatMirrorTab.tsx`, `HubWorkspaceClient.tsx`, `CrmTabKey`, `OverviewWorkspace.tsx`, `WorksGalleryClient.tsx`, `hub/layout.tsx`, `src_app_admin_workspace_ingestion_ingestion_module`, `chatpod-ingest-payload-parity.test.ts`, `isCrmReadRole`, `inquiryView.ts`, `AdminAuthShell`, `ExecutiveTelemetryMasthead.tsx`, `WorkDetailWorkspaceClient.tsx`, `my-desk/layout.tsx`, `ClientHeader`, `navigationConfig.tsx`, `overlayScrollLock.ts`, `team/page.tsx`, `AttentionQueue.tsx`, `CommercialDealsLedger.tsx`, `analytics/page.tsx`, `TeamWorkspaceClient.tsx`, `schedulerActions.ts`, `createClient`, `AdminWorkspaceShell.tsx`, `ClientWorkDeliveryStage`, `DealsWorkspaceClient.tsx`, `services/[slug]/page.tsx`, `ProjectHubsTab.tsx`, `chatpod-knowledge-coverage.test.ts`, `getAdminClient`, `Dashboard/index.ts`, `next`, `FilterControlToolbar.tsx`, `blog/[slug]/page.tsx`, `ProjectForm.tsx`, `HubStatusSignOutButton.tsx`, `dependencies`, `NavigationOverlay.tsx`, `package.json`, `kpi/KpiRibbon.tsx`, `AdminHeader`, `react`, `crm.ts`, `client-hub.ts`, `Summary of Changes`, `Dashboard/types.ts`, `CompanyProfileModal.tsx`, `contactActions.ts`, `MyDeskClient.tsx`, `AddTeamMemberModal.tsx`, `StatementCurtain`, `DealsTable.tsx`, `ChatPod.tsx`, `FilterActionBar.tsx`, `DealCard.tsx`, `ExecutiveSlaVelocityGauge`, `(workspace)/layout.tsx`, `EditLeadModal.tsx`, `CrmUserRole`, `chat-pod/types.ts`, `AdminRootClientProvider`, `career-queries.ts`, `HubLoginForm.tsx`, `InitialLoader.tsx`?**
+  _High betweenness centrality (0.192) - this node is a cross-community bridge._
+- **What connects `RFC-3966`, `RFC-3966`, `RFC-3986` to the rest of the system?**
   _18 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `⚡ UI UX Pro Max — Design Intelligence & Reference Engine` be split into smaller, more focused modules?**
   _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
-- **Why does `next` connect `react` to `stageTransitionActions.ts`, `admin/layout.tsx`, `worksModels.ts`, `analytics/page.tsx`, `crm.ts`, `RevenueDynamicsCard`, `ClientHubShell.tsx`, `ChatPod.tsx`, `LeadPriority`, `content.ts`, `ClientHomeExperience.tsx`, `tasks/page.tsx`, `createClient`, `LeadDossierWorkspaceClient.tsx`, `getPersonnelProfile`, `Dashboard/index.ts`, `proxy.ts`, `ClientHubDetailClient.tsx`, `submit-application/route.ts`, `CountryPhoneInput`, `workloadActions.ts`, `LiveChatMirrorTab.tsx`, `HubWorkspaceClient.tsx`, `Profile`, `inquiries.ts`, `lib/client.ts`, `WorksGalleryClient.tsx`, `hub/layout.tsx`, `team.ts`, `useIntakeFlow.ts`, `(workspace)/page.tsx`, `ingest/route.ts`, `hub/page.tsx`, `inquiryView.ts`, `AdminAuthShell`, `getCachedCallerProfile`, `DetailManagement.tsx`, `auth.ts`, `ClientHeader`, `next`, `TaskCard.tsx`, `overlayScrollLock.ts`, `client-hub-schemas.ts`, `works.ts`, `server.ts`, `team/page.tsx`, `AttentionQueue.tsx`, `CommercialDealsLedger.tsx`, `TeamWorkspaceClient.tsx`, `schedulerActions.ts`, `settings.ts`, `avatarActions.ts`, `InquiryActions.tsx`, `DealsWorkspaceClient.tsx`, `ClientHubShell.tsx`, `getAdminClient`, `Dashboard/index.ts`, `team-permissions-config.ts`, `blog/[slug]/page.tsx`, `chatpod-ingest-payload-parity.test.ts`, `HubStatusSignOutButton.tsx`, `dependencies`, `package.json`, `kpi/KpiRibbon.tsx`, `react`, `AddTeamMemberModal.tsx`, `client-hub.ts`, `Dashboard/types.ts`, `contactActions.ts`, `MyDeskClient.tsx`, `Transcript.tsx`, `DealsTable.tsx`, `LoginForm.tsx`, `zod`, `lead-schemas.ts`, `CrmUserRole`, `chat-pod/types.ts`, `career-queries.ts`, `HubLoginForm.tsx`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `stageTransitionActions.ts`, `scheduleFollowUpAction`, `admin/layout.tsx`, `worksModels.ts`, `app/layout.tsx`, `Current Engineering Context`, `ClientHubShell.tsx`, `LeadPriority`, `content.ts`, `StageTransitionModal`, `ClientHomeExperience.tsx`, `tasks/page.tsx`, `createClient`, `LeadDossierWorkspaceClient.tsx`, `team-permissions-config.ts`, `Dashboard/index.ts`, `works/error.tsx`, `HubMilestonesView.tsx`, `proxy.ts`, `ClientHubDetailClient.tsx`, `submit-application/route.ts`, `DossierDrawer/index.ts`, `CountryPhoneInput`, `withMockedAuthAndProfile`, `workloadActions.ts`, `PersonnelProfileWorkspaceClient.tsx`, `LiveChatMirrorTab.tsx`, `HubWorkspaceClient.tsx`, `CrmTabKey`, `OverviewWorkspace.tsx`, `inquiries.ts`, `react`, `lib/client.ts`, `WorksGalleryClient.tsx`, `hub/layout.tsx`, `src_app_admin_workspace_ingestion_ingestion_module`, `team.ts`, `getAdminClient`, `isCrmReadRole`, `ingest/route.ts`, `inquiryView.ts`, `AdminAuthShell`, `ExecutiveTelemetryMasthead.tsx`, `WorkDetailWorkspaceClient.tsx`, `my-desk/layout.tsx`, `ClientHeader`, `navigationConfig.tsx`, `overlayScrollLock.ts`, `client-hub-schemas.ts`, `works.ts`, `server.ts`, `team/page.tsx`, `AttentionQueue.tsx`, `CommercialDealsLedger.tsx`, `analytics/page.tsx`, `TeamWorkspaceClient.tsx`, `createClient`, `AdminWorkspaceShell.tsx`, `DealsWorkspaceClient.tsx`, `services/[slug]/page.tsx`, `ProjectHubsTab.tsx`, `getAdminClient`, `Dashboard/index.ts`, `blog/[slug]/page.tsx`, `ProjectForm.tsx`, `HubStatusSignOutButton.tsx`, `dependencies`, `NavigationOverlay.tsx`, `package.json`, `kpi/KpiRibbon.tsx`, `AdminHeader`, `react`, `crm.ts`, `client-hub.ts`, `Summary of Changes`, `Dashboard/types.ts`, `CompanyProfileModal.tsx`, `contactActions.ts`, `MyDeskClient.tsx`, `DealsTable.tsx`, `ChatPod.tsx`, `DealCard.tsx`, `ExecutiveSlaVelocityGauge`, `(workspace)/layout.tsx`, `Session Context Register: Authentic Brand Auth Gateway Full-Bleed Architectural Blueprint`, `zod`, `CrmUserRole`, `chat-pod/types.ts`, `career-queries.ts`, `HubLoginForm.tsx`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
 - **Should `stageTransitionActions.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08953900709219859 - nodes in this community are weakly interconnected._
-- **Why does `CompanyProfileModal()` connect `CompanyProfileModal` to `react`, `Marca Ubi — Enterprise Agency CRM & Sales Intelligence Platform`, `Marca Ubi — Enterprise Agency CRM & Sales Intelligence Platform`, `overlayScrollLock.ts`, `CountryPhoneInput`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+  _Cohesion score 0.09574468085106383 - nodes in this community are weakly interconnected._
+- **Why does `createTeamUser()` connect `createTeamUser` to `2.4 Team Management Dashboard (`/admin/team`) Specification`, `CrmTabKey`, `team/page.tsx`, `2.4 Team Management Dashboard (`/admin/team`) Specification`, `AddTeamMemberModal.tsx`, `TeamWorkspaceClient.tsx`, `11. Comprehensive 10-Phase Production Engineering Delivery Blueprint`, `team.ts`, `getAdminClient`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Should `scheduleFollowUpAction` be split into smaller, more focused modules?**
-  _Cohesion score 0.13405797101449277 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06859903381642513 - nodes in this community are weakly interconnected._

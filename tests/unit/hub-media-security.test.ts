@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { verifyAudioMagicBytes } from '@/app/lib/client-hub-schemas';
+import { verifyAudioMagicBytes } from '../../src/app/lib/client-hub-schemas.ts';
 
 test('verifyAudioMagicBytes validates MP4, WebM, and OGG signatures and rejects spoofed SVG/HTML', () => {
   const mp4Header = new Uint8Array([

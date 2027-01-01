@@ -35,8 +35,9 @@ describe('Commercial Desk brand and authentication invariants', () => {
   });
 
   it('keeps sign-in language direct and does not imply unsupported security guarantees', () => {
-    assert.match(loginPage, /title="Sign in to the Commercial Desk"/);
-    assert.match(loginPage, /description="Use your Marca Ubi agency account\."/);
+    assert.match(loginPage, /title="Sign in to Marca Ubi"/);
+    assert.match(loginPage, /description="Use your Marca Ubi account\."/);
+    assert.doesNotMatch(loginPage, /Commercial Desk/);
     assert.doesNotMatch(login, /Protected by enterprise MFA|TLS 1\.3 encryption|Authenticate Session/);
     assert.match(login, /role="alert"/);
   });

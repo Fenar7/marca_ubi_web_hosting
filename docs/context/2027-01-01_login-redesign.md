@@ -18,9 +18,10 @@ staff signup, staff password reset, Client Hub login and Client Hub password res
 | Display heading | 36px / 40px desktop, 28px / 34px phone |
 | Controls | 48px tall, 8px radius, 16px input text |
 
-- Layout: max-width 1440px frame, centred on the `#f5f5f3` canvas. Desktop (>= 1024px):
-  two columns, 45% white form panel / 55% full-bleed untinted photo. Left-aligned, form
-  column 400px wide, vertically centred panel. Wordmark top-left at 40px inset (linking to `/`).
+- Layout: full-bleed 45/55 split across the whole viewport (no max-width frame, so no canvas
+  strips on wide monitors). Desktop (>= 1024px): 45% white form panel / 55% untinted photo.
+  The 400px form column and the top wordmark share the same left edge, centred horizontally in
+  the panel with equal gutters; the form column is vertically centred. Wordmark links to `/`.
 - Mobile (< 1024px): single column, 160px photo strip on top (140px under 640px), white panel
   below, 24px side padding, 48px controls.
 - Photo (owned assets in `public/images/`, no tint, `object-fit: cover`):
@@ -38,8 +39,8 @@ AdminAuthShell({ title, description?, variant?: 'staff' | 'hub', children })
 
 | Page | `title` (h1) | `description` |
 | --- | --- | --- |
-| Staff login | Sign in to the Commercial Desk | Use your Marca Ubi agency account. |
-| Staff signup | Create a staff account | Register for your Marca Ubi agency workspace. |
+| Staff login | Sign in to Marca Ubi | Use your Marca Ubi account. |
+| Staff signup | Create a staff account | Use your work email to register. |
 | Staff reset | Set a new password | Choose a permanent password before opening your workspace. |
 | Hub login | Sign in to your project | Track milestones, review deliverables and stay aligned with your Marca Ubi team. |
 | Hub reset | Set a permanent password | Your 72-hour temporary password must be replaced before entering your project workspace. |
