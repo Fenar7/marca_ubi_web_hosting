@@ -254,12 +254,12 @@ export const RevenueDynamicsCard: React.FC<RevenueDynamicsCardProps> = ({
                 <svg viewBox="0 0 400 50" preserveAspectRatio="none" className={styles.zeroWaveSvg}>
                   <defs>
                     <linearGradient id="zero-pacing-grad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#ea002a" stopOpacity="0.08" />
-                      <stop offset="100%" stopColor="#ea002a" stopOpacity="0" />
+                      <stop offset="0%" stopOpacity="0.08" className={styles.zeroWaveStopTop} />
+                      <stop offset="100%" stopOpacity="0" className={styles.zeroWaveStopFade} />
                     </linearGradient>
                   </defs>
                   <path d="M 0 45 Q 100 15 200 35 T 400 25 L 400 50 L 0 50 Z" fill="url(#zero-pacing-grad)" />
-                  <path d="M 0 45 Q 100 15 200 35 T 400 25" fill="none" stroke="#ea002a" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.35" />
+                  <path d="M 0 45 Q 100 15 200 35 T 400 25" fill="none" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.35" className={styles.zeroWaveLine} />
                 </svg>
               </div>
               <span className={styles.zeroAxisLabel}>₹0</span>
@@ -314,8 +314,8 @@ export const RevenueDynamicsCard: React.FC<RevenueDynamicsCardProps> = ({
                   x2="0"
                   y2="1"
                 >
-                  <stop offset="0%" stopColor="#ea002a" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#ea002a" stopOpacity="0" />
+                  <stop offset="0%" stopOpacity="0.12" className={styles.areaStopTop} />
+                  <stop offset="100%" stopOpacity="0" className={styles.areaStopFade} />
                 </linearGradient>
               </defs>
               {gridLines.map((line, index) => (
@@ -346,7 +346,6 @@ export const RevenueDynamicsCard: React.FC<RevenueDynamicsCardProps> = ({
               <path
                 d={curvePath}
                 fill="none"
-                stroke="#ea002a"
                 strokeWidth={2.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -377,8 +376,8 @@ export const RevenueDynamicsCard: React.FC<RevenueDynamicsCardProps> = ({
                     cy={activePoint.y}
                     r={5.5}
                     fill="#ffffff"
-                    stroke="#ea002a"
                     strokeWidth={2.5}
+                    className={styles.scrubberDot}
                   />
                 </g>
               )}

@@ -21,6 +21,7 @@ import { isCrmReadRole, isCrmWriteRole } from '@/app/lib/team-permissions-config
 import { getCrmDirectoryList, getCrmDirectoryMap } from '@/app/admin/lib/crmDirectory';
 import { formatCrmCurrency } from '@/app/admin/lib/currency';
 import { TaskCard, type TaskLeadItem } from './components/TaskCard';
+import { FollowUpQueueTabs } from './components/FollowUpQueueTabs';
 import styles from './tasks.module.scss';
 
 export const metadata: Metadata = {
@@ -35,75 +36,24 @@ const SYNTHETIC_EXCLUSION = 'brief_payload->synthetic_benchmark.is.null,brief_pa
 type QueueKey = FollowUpQueue;
 type SearchParams = Promise<{ page?: string; queue?: string }>;
 
-const QUEUES: Record<QueueKey, { label: string; hint: string; description: string }> = {
+const QUEUES: Record<QueueKey, { label: string; description: string }> = {
   overdue: {
     label: 'Overdue',
-    hint: 'Needs immediate follow-up',
     description: 'Scheduled before today',
   },
   today: {
     label: 'Due Today',
-    hint: 'Scheduled for today',
     description: 'Scheduled for today',
   },
   upcoming: {
     label: 'Upcoming',
-    hint: 'Scheduled ahead',
     description: 'Scheduled after today',
   },
   unassigned: {
     label: 'Unassigned',
-    hint: 'Needs an owner',
     description: 'Active leads without an owner',
   },
 };
-
-/** Renders a domain-specific 18px inline SVG badge icon for each queue card without icon-library bloat. */
-function QueueCardIcon({ queue }: { queue: QueueKey }): React.ReactElement {
-  if (queue === 'overdue') {
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="13" r="8" />
-        <path d="M12 9v4l2.5 1.5" />
-        <path d="M5 3 2 6" />
-        <path d="m22 6-3-3" />
-      </svg>
-    );
-  }
-  if (queue === 'today') {
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2" />
-        <path d="M12 20v2" />
-        <path d="m4.93 4.93 1.41 1.41" />
-        <path d="m17.66 17.66 1.41 1.41" />
-        <path d="M2 12h2" />
-        <path d="M20 12h2" />
-        <path d="m6.34 17.66-1.41 1.41" />
-        <path d="m19.07 4.93-1.41 1.41" />
-      </svg>
-    );
-  }
-  if (queue === 'upcoming') {
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect width="18" height="18" x="3" y="4" rx="2" />
-        <path d="M16 2v4" />
-        <path d="M8 2v4" />
-        <path d="M3 10h18" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <line x1="19" x2="19" y1="8" y2="14" />
-      <line x1="22" x2="16" y1="11" y2="11" />
-    </svg>
-  );
-}
 
 interface QueueCount {
   count: number | null;
@@ -416,36 +366,14 @@ export default async function AdminTasksPage({
       </header>
 
       <section className={styles.queueOverview} aria-label="Follow-up queues">
-        <nav className={styles.queueTabs} aria-label="Follow-up timing">
-          {visibleQueues.map((key) => {
-            const count = groupCounts[key];
-            const isSelected = queue === key;
-            return (
-              <Link
-                key={key}
-                href={pageHref(key, 1)}
-                data-queue={key}
-                data-active={isSelected ? 'true' : 'false'}
-                className={`${styles.queueTab} ${isSelected ? styles.queueTabActive : ''}`}
-                aria-current={isSelected ? 'page' : undefined}
-              >
-                <div className={styles.queueTabBody}>
-                  <div className={styles.queueTabLabelRow}>
-                    <span className={styles.queueTabTitle}>{QUEUES[key].label}</span>
-                    {isSelected && <span className={styles.queueViewingChip}>Viewing</span>}
-                  </div>
-                  <strong className={styles.queueTabCount}>
-                    {count === null ? '--' : count.toLocaleString('en-IN')}
-                  </strong>
-                  <span className={styles.queueTabHint}>{QUEUES[key].hint}</span>
-                </div>
-                <span className={styles.queueTabIcon} data-queue-icon={key} aria-hidden="true">
-                  <QueueCardIcon queue={key} />
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
+        <FollowUpQueueTabs
+          queues={visibleQueues.map((key) => ({
+            key,
+            label: QUEUES[key].label,
+            count: groupCounts[key],
+          }))}
+          value={queue}
+        />
 
         {countError && (
           <p className={styles.countNotice} role="status">

@@ -121,11 +121,11 @@
 }
 
 .perspectiveDotIntake {
-  background: var(--admin-viz-tone-2, #454542);
+  background: var(--admin-data-hue-primary, #6366f1);
 }
 
 .perspectiveDotRealized {
-  background: var(--admin-viz-tone-3, #8c8c86);
+  background: var(--admin-data-hue-teal, #14b8a6);
 }
 
 .perspectiveBtnActive {
@@ -421,40 +421,35 @@
   transition: background 0.15s ease, height 0.2s ease;
 }
 
+/* Idle/empty bars sit at ~12% alpha of their series hue; active bars ride the
+   hue flat. Intake = primary indigo, realized/converted = teal (role tokens,
+   never a black ramp and never the banned generic blues). */
 .barFillIntakeIdle {
-  background: var(--admin-viz-tone-4, #c4c4c0);
-  border: 1px solid var(--admin-viz-tone-3, #8c8c86);
+  background: color-mix(in srgb, var(--admin-data-hue-primary, #6366f1) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-data-hue-primary, #6366f1) 30%, transparent);
   border-bottom: none;
 }
 
 .barColumnBtn:hover .barFillIntakeIdle {
-  background: var(--admin-viz-tone-3, #8c8c86);
+  background: color-mix(in srgb, var(--admin-data-hue-primary, #6366f1) 22%, transparent);
 }
 
 .barFillIntakeActive {
-  background: linear-gradient(
-    180deg,
-    var(--admin-viz-tone-2, #454542) 0%,
-    var(--admin-viz-tone-1, #111111) 100%
-  );
+  background: var(--admin-data-hue-primary, #6366f1);
 }
 
 .barFillRealizedIdle {
-  background: var(--admin-viz-tone-5, #e7e7e4);
-  border: 1px solid var(--admin-viz-tone-4, #c4c4c0);
+  background: color-mix(in srgb, var(--admin-data-hue-teal, #14b8a6) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-data-hue-teal, #14b8a6) 30%, transparent);
   border-bottom: none;
 }
 
 .barColumnBtn:hover .barFillRealizedIdle {
-  background: var(--admin-viz-tone-4, #c4c4c0);
+  background: color-mix(in srgb, var(--admin-data-hue-teal, #14b8a6) 22%, transparent);
 }
 
 .barFillRealizedActive {
-  background: linear-gradient(
-    180deg,
-    var(--admin-viz-tone-4, #c4c4c0) 0%,
-    var(--admin-viz-tone-3, #8c8c86) 100%
-  );
+  background: var(--admin-data-hue-teal, #14b8a6);
 }
 
 .barZeroTick {
@@ -497,35 +492,37 @@
 }
 
 .selectedIntervalStripIntake {
-  background: var(--admin-surface-hover, #f7f7f5);
-  border: 1px solid var(--admin-viz-tone-4, #c4c4c0);
+  background: color-mix(in srgb, var(--admin-data-hue-primary, #6366f1) 5%, var(--admin-surface-card, #ffffff));
+  border: 1px solid color-mix(in srgb, var(--admin-data-hue-primary, #6366f1) 26%, transparent);
 
   .selectedPeriodLabel {
-    color: #9a3412;
+    color: var(--admin-data-hue-primary-deep, #4338ca);
   }
 
   .stripActionLink {
-    color: #9a3412;
+    color: var(--admin-data-hue-primary-deep, #4338ca);
 
     &:hover {
-      color: #7c2d12;
+      color: var(--admin-data-hue-primary-deep, #4338ca);
+      text-decoration: underline;
     }
   }
 }
 
 .selectedIntervalStripRealized {
-  background: var(--admin-surface-hover, #f7f7f5);
-  border: 1px solid var(--admin-viz-tone-4, #c4c4c0);
+  background: color-mix(in srgb, var(--admin-data-hue-teal, #14b8a6) 5%, var(--admin-surface-card, #ffffff));
+  border: 1px solid color-mix(in srgb, var(--admin-data-hue-teal, #14b8a6) 26%, transparent);
 
   .selectedPeriodLabel {
-    color: #065f46;
+    color: var(--admin-data-hue-teal-deep, #0f766e);
   }
 
   .stripActionLink {
-    color: #065f46;
+    color: var(--admin-data-hue-teal-deep, #0f766e);
 
     &:hover {
-      color: #064e3b;
+      color: var(--admin-data-hue-teal-deep, #0f766e);
+      text-decoration: underline;
     }
   }
 }
@@ -545,11 +542,11 @@
 }
 
 .selectedDotIntake {
-  background: var(--admin-viz-tone-2, #454542);
+  background: var(--admin-data-hue-primary, #6366f1);
 }
 
 .selectedDotRealized {
-  background: var(--admin-viz-tone-3, #8c8c86);
+  background: var(--admin-data-hue-teal, #14b8a6);
 }
 
 .selectedPeriodLabel {

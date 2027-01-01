@@ -10,8 +10,8 @@
  *    keeping ⌘K and the permission-scoped results surface in the header.
  *  - Collapsible navigation groups with micro-chevrons ('Work', 'Workspace') — canonical
  *    10-tab NAVIGATION_GROUPS taxonomy, every `isTabAuthorized` key untouched.
- *  - Active state: ink text with a 2px red left hairline marker (ledger rule) — no pill
- *    backgrounds, no colored fills.
+ *  - Active state: ink text on a white-glass pill with a 2px red left marker; inactive
+ *    rows stay bare glass so only selection lights up a pill.
  *  - Follow-up badge: neutral ink capsule or crimson for urgent counts; bottom identity
  *    via UserProfileDropdown with avatar squircle and presence dot.
  *  - Breakpoint: hidden at <= 1024px in favor of AdminMobileDrawer; prefers-reduced-motion honored.

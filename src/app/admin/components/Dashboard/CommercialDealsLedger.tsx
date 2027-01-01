@@ -609,7 +609,10 @@ export const CommercialDealsLedger: React.FC<CommercialDealsLedgerProps> = ({
                   }
                 >
                   <div className={styles.stageCardTop}>
-                    <span className={styles.stageCardName}>{stage.name}</span>
+                    <span className={styles.stageCardName}>
+                      <span className={styles.stageCardDot} aria-hidden="true" />
+                      {stage.name}
+                    </span>
                     <span className={styles.stageCardCount}>{stage.count}</span>
                   </div>
 

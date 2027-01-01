@@ -245,6 +245,9 @@
   height: 100%;
   min-width: 4px;
   background: var(--stage-accent, #64748b);
+  /* Inset ring in the deepest ramp tone keeps the light ramp steps (stage 1-2)
+     defined against the #efefed track without inventing a new hue. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--admin-ramp-stage-5, #4338ca) 16%, transparent);
   transition: width 160ms ease;
 }
 
@@ -303,6 +306,9 @@
 }
 
 .stageCardName {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -311,6 +317,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 1 1 auto;
+}
+
+/* Dot glyph double-encodes the stage hue beside the text label — the ramp
+   depth is never the only carrier of stage identity. */
+.stageCardDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: var(--stage-accent, #8c8c86);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--admin-ramp-stage-5, #4338ca) 24%, transparent);
 }
 
 .stageCardCount {
@@ -342,44 +359,45 @@
   color: #595955;
 }
 
-/* Stage Semantic Tone Tokens: tonal ink ladder on paper. Differentiation
-   comes from the background step and the accent dot depth; text stays ink
-   in every cell so WCAG AA holds without per-hue text colours. */
+/* Stage Sequential Ramp: indigo depth encodes stage order (light → dark as a
+   deal advances). Hold is an off-ramp state, so it stays neutral grey instead
+   of the ramp. Text stays ink in every cell so WCAG AA holds; the ramp hues
+   never carry text on their own. */
 
 .stageToneNew {
-  --stage-accent: var(--admin-text-primary, #111111);
+  --stage-accent: var(--admin-ramp-stage-1, #e0e7ff);
   --stage-text: var(--admin-text-primary, #111111);
-  --stage-bg: var(--admin-surface-active, #ececea);
+  --stage-bg: color-mix(in srgb, var(--admin-ramp-stage-1, #e0e7ff) 26%, #ffffff);
 }
 
 .stageToneContacted {
-  --stage-accent: var(--admin-text-secondary, #454542);
-  --stage-text: var(--admin-text-secondary, #454542);
-  --stage-bg: var(--admin-surface-hover, #f7f7f5);
+  --stage-accent: var(--admin-ramp-stage-2, #c7d2fe);
+  --stage-text: var(--admin-text-primary, #111111);
+  --stage-bg: color-mix(in srgb, var(--admin-ramp-stage-2, #c7d2fe) 24%, #ffffff);
 }
 
 .stageToneHold {
-  --stage-accent: var(--admin-viz-tone-3, #8c8c86);
+  --stage-accent: var(--admin-data-hue-neutral, #8c8c86);
   --stage-text: var(--admin-text-secondary, #454542);
   --stage-bg: var(--admin-surface-muted, #f5f5f3);
 }
 
 .stageToneQualified {
-  --stage-accent: var(--admin-text-secondary, #454542);
-  --stage-text: var(--admin-text-secondary, #454542);
-  --stage-bg: var(--admin-surface-muted, #f5f5f3);
+  --stage-accent: var(--admin-ramp-stage-3, #a5b4fc);
+  --stage-text: var(--admin-text-primary, #111111);
+  --stage-bg: color-mix(in srgb, var(--admin-ramp-stage-3, #a5b4fc) 22%, #ffffff);
 }
 
 .stageToneProposal {
-  --stage-accent: var(--admin-text-primary, #111111);
+  --stage-accent: var(--admin-ramp-stage-4, #818cf8);
   --stage-text: var(--admin-text-primary, #111111);
-  --stage-bg: var(--admin-surface-hover, #f7f7f5);
+  --stage-bg: color-mix(in srgb, var(--admin-ramp-stage-4, #818cf8) 20%, #ffffff);
 }
 
 .stageToneNegotiation {
-  --stage-accent: var(--admin-text-primary, #111111);
+  --stage-accent: var(--admin-ramp-stage-5, #4338ca);
   --stage-text: var(--admin-text-primary, #111111);
-  --stage-bg: var(--admin-surface-active, #ececea);
+  --stage-bg: color-mix(in srgb, var(--admin-ramp-stage-5, #4338ca) 18%, #ffffff);
 }
 
 /* Tier C: Quick Filter Toolbar */
@@ -664,29 +682,35 @@
   white-space: nowrap;
 }
 
+/* Practice pills ride the same role hues as the Practice Allocation card so a
+   practice reads identically everywhere: Branding = amber, Web & Digital =
+   primary indigo, UI/UX Design = violet, Full-Suite Advisory = teal. Text
+   uses the -deep variants only (WCAG AA 4.5:1 on the tinted washes); Mobile
+   shares the Web & Digital family. */
+
 .practiceBranding {
-  background: #fff0f2;
-  color: #9c001e;
+  background: color-mix(in srgb, var(--admin-data-hue-amber, #f59e0b) 10%, #ffffff);
+  color: var(--admin-data-hue-amber-deep, #b45309);
 }
 
 .practiceWeb {
-  background: #eef2ff;
-  color: #4338ca;
+  background: color-mix(in srgb, var(--admin-data-hue-primary, #6366f1) 8%, #ffffff);
+  color: var(--admin-data-hue-primary-deep, #4338ca);
 }
 
 .practiceMobile {
-  background: #ecfdf5;
-  color: #047857;
+  background: color-mix(in srgb, var(--admin-data-hue-primary, #6366f1) 6%, #ffffff);
+  color: var(--admin-data-hue-primary-deep, #4338ca);
 }
 
 .practiceDesign {
-  background: #ffedd5;
-  color: #9a3412;
+  background: color-mix(in srgb, var(--admin-data-hue-violet, #8b5cf6) 8%, #ffffff);
+  color: var(--admin-data-hue-violet-deep, #6d28d9);
 }
 
 .practiceAdvisory {
-  background: #f1f5f9;
-  color: #334155;
+  background: color-mix(in srgb, var(--admin-data-hue-teal, #14b8a6) 8%, #ffffff);
+  color: var(--admin-data-hue-teal-deep, #0f766e);
 }
 
 /* Stage Pills */
@@ -705,40 +729,43 @@
   color: var(--pill-text, #334155);
 }
 
+/* Stage pills share the strip's indigo ramp identity (dot glyph + ink text;
+   hue never carries the label alone). */
+
 .stagePillNew {
-  --pill-dot: var(--admin-text-primary, #111111);
+  --pill-dot: var(--admin-ramp-stage-1, #e0e7ff);
   --pill-text: var(--admin-text-primary, #111111);
-  --pill-bg: var(--admin-surface-active, #ececea);
+  --pill-bg: color-mix(in srgb, var(--admin-ramp-stage-1, #e0e7ff) 26%, #ffffff);
 }
 
 .stagePillContacted {
-  --pill-dot: var(--admin-text-secondary, #454542);
-  --pill-text: var(--admin-text-secondary, #454542);
-  --pill-bg: var(--admin-surface-hover, #f7f7f5);
+  --pill-dot: var(--admin-ramp-stage-2, #c7d2fe);
+  --pill-text: var(--admin-text-primary, #111111);
+  --pill-bg: color-mix(in srgb, var(--admin-ramp-stage-2, #c7d2fe) 24%, #ffffff);
 }
 
 .stagePillHold {
-  --pill-dot: var(--admin-viz-tone-3, #8c8c86);
+  --pill-dot: var(--admin-data-hue-neutral, #8c8c86);
   --pill-text: var(--admin-text-secondary, #454542);
   --pill-bg: var(--admin-surface-muted, #f5f5f3);
 }
 
 .stagePillQualified {
-  --pill-dot: var(--admin-text-secondary, #454542);
-  --pill-text: var(--admin-text-secondary, #454542);
-  --pill-bg: var(--admin-surface-muted, #f5f5f3);
+  --pill-dot: var(--admin-ramp-stage-3, #a5b4fc);
+  --pill-text: var(--admin-text-primary, #111111);
+  --pill-bg: color-mix(in srgb, var(--admin-ramp-stage-3, #a5b4fc) 22%, #ffffff);
 }
 
 .stagePillProposal {
-  --pill-dot: var(--admin-text-primary, #111111);
+  --pill-dot: var(--admin-ramp-stage-4, #818cf8);
   --pill-text: var(--admin-text-primary, #111111);
-  --pill-bg: var(--admin-surface-hover, #f7f7f5);
+  --pill-bg: color-mix(in srgb, var(--admin-ramp-stage-4, #818cf8) 20%, #ffffff);
 }
 
 .stagePillNegotiation {
-  --pill-dot: var(--admin-text-primary, #111111);
+  --pill-dot: var(--admin-ramp-stage-5, #4338ca);
   --pill-text: var(--admin-text-primary, #111111);
-  --pill-bg: var(--admin-surface-active, #ececea);
+  --pill-bg: color-mix(in srgb, var(--admin-ramp-stage-5, #4338ca) 18%, #ffffff);
 }
 
 /* Follow-up / SLA Urgency Badges */

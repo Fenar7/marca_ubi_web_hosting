@@ -117,8 +117,10 @@ describe('Leads KPI card filters & sibling workspace filter/clear parity', () =>
       'FilterActionBar must render Clear filter / Clear all button text based on active filter count',
     );
     assert.ok(
-      filterBar.includes("tab.id === 'all' ? 'all' : isSelected ? 'all' : tab.id"),
-      'FilterActionBar bucket tabs must toggle active non-all bucket back to all',
+      filterBar.includes(
+        "value === selectedBucket && value !== 'all' ? 'all' : (value as BucketTabId)",
+      ),
+      'FilterActionBar segmented radiogroup must toggle active non-all bucket back to all',
     );
     assert.ok(
       filterBarCss.includes('.clearAllBtn') &&

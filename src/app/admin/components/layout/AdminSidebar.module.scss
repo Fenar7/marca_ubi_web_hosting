@@ -1,11 +1,12 @@
 /**
  * @file AdminSidebar.module.scss
- * @description Editorial Operations Desk rail: ink on paper. Canvas tint, hairline
- *              rules, ink typography. Active state is ink text with a 2px brand-red
- *              left hairline marker — never a pill background or colored fill.
- *              Consumes only the [data-admin-root="true"] token vocabulary in
- *              tokens.scss; geometry literals (--sidebar-width, 240px/72px) are
- *              pinned by the shared rail regression contract.
+ * @description Editorial Operations Desk rail: liquid glass. Translucent white
+ *              paper over the ambient canvas (backdrop blur + saturation lift),
+ *              hairline glass edges, ink typography. Active state is ink text on
+ *              a white-glass pill with a 2px brand-red left marker. Consumes only
+ *              the [data-admin-root="true"] token vocabulary in tokens.scss;
+ *              geometry literals (--sidebar-width, 240px/72px) are pinned by the
+ *              shared rail regression contract.
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
@@ -14,17 +15,26 @@
   inset: 0 auto 0 0;
   bottom: 0;
   height: auto;
-  z-index: var(--admin-z-sidebar);
+  // Pinned literal (phase-8 regression contract greps the raw value); tracks
+  // --admin-z-sidebar: 120 — the rail must stay above all workspace content.
+  z-index: 120;
   width: var(--sidebar-width, 240px);
   display: flex;
   flex-direction: column;
-  background: var(--admin-canvas-bg);
-  border-right: 1px solid var(--admin-border-subtle);
+  background: var(--admin-glass-sidebar);
+  -webkit-backdrop-filter: blur(var(--admin-glass-blur))
+    saturate(var(--admin-glass-saturate));
+  backdrop-filter: blur(var(--admin-glass-blur))
+    saturate(var(--admin-glass-saturate));
+  border-right: 1px solid var(--admin-glass-border);
+  // Inset specular rim: light catches the top edge of the glass pane.
+  box-shadow: inset 0 1px 0 var(--admin-glass-specular);
   transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
 }
 
-// 1. Brand lockup — shrunken wordmark on the ledger rail
+// 1. Brand lockup — shrunken wordmark on the glass rail. The row stays
+//    transparent so the blurred canvas reads through the full pane height.
 .brandRow {
   display: flex;
   align-items: center;
@@ -32,8 +42,7 @@
   min-height: 48px;
   height: 48px;
   padding: 0 12px 0 14px;
-  border-bottom: 1px solid var(--admin-border-hairline);
-  background: var(--admin-canvas-bg);
+  border-bottom: 1px solid var(--admin-glass-border);
 }
 
 .brandLockup {
@@ -71,8 +80,8 @@
   }
 
   &:hover {
-    background: var(--admin-surface-hover);
-    border-color: var(--admin-border-hairline);
+    background: var(--admin-glass-specular);
+    border-color: var(--admin-glass-border);
     color: var(--admin-text-primary);
 
     .shortcutTag {
@@ -92,15 +101,16 @@
   font-size: 10px;
   font-weight: 600;
   color: var(--admin-text-muted);
-  background: var(--admin-surface-muted);
-  border: 1px solid var(--admin-border-subtle);
+  background: var(--admin-glass-specular);
+  border: 1px solid var(--admin-glass-border);
   border-radius: 4px;
   padding: 0 4px;
   line-height: 1.4;
   transition: color 140ms ease, border-color 140ms ease;
 }
 
-// 2. Search capsule — hands off to the topbar launcher combobox (⌘K)
+// 2. Search capsule — inset glass field: translucent white fill sunk into the
+//    rail via an inner ink shadow, hands off to the topbar launcher (⌘K).
 .searchSection {
   padding: 10px 10px 6px;
 }
@@ -112,17 +122,17 @@
   width: 100%;
   min-height: 44px;
   padding: 0 10px;
-  background: var(--admin-card-bg);
-  border: 1px solid var(--admin-border-subtle);
+  background: var(--admin-glass-specular);
+  box-shadow: inset 0 1px 2px var(--admin-glass-border);
+  border: 1px solid var(--admin-glass-border);
   border-radius: var(--admin-radius-control);
   color: var(--admin-text-muted);
   cursor: pointer;
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 
   &:hover {
-    background: var(--admin-surface-hover);
-    border-color: var(--admin-border-default);
     color: var(--admin-text-primary);
+    border-color: var(--admin-border-default);
 
     .searchKbd {
       border-color: var(--admin-border-default);
@@ -151,7 +161,7 @@
   font-weight: 600;
   color: var(--admin-text-muted);
   background: var(--admin-card-bg);
-  border: 1px solid var(--admin-border-subtle);
+  border: 1px solid var(--admin-glass-border);
   border-radius: 4px;
   padding: 1px 4px;
   line-height: 1.2;
@@ -164,17 +174,17 @@
   width: 44px;
   height: 44px;
   margin: 0 auto;
-  background: var(--admin-card-bg);
-  border: 1px solid var(--admin-border-subtle);
+  background: var(--admin-glass-specular);
+  box-shadow: inset 0 1px 2px var(--admin-glass-border);
+  border: 1px solid var(--admin-glass-border);
   border-radius: var(--admin-radius-control);
   color: var(--admin-text-muted);
   cursor: pointer;
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 
   &:hover {
-    background: var(--admin-surface-hover);
-    border-color: var(--admin-border-default);
     color: var(--admin-text-primary);
+    border-color: var(--admin-border-default);
   }
 }
 
@@ -255,7 +265,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: var(--admin-row-height);
+  // 36px glass pills per the workspace chrome contract; pointer-coarse input
+  // keeps the 44px touch target from the shared control row height.
+  min-height: var(--admin-row-height-compact);
   padding: 0 10px;
   border-radius: var(--admin-radius-control);
   color: var(--admin-text-secondary);
@@ -265,8 +277,12 @@
   font-weight: 450;
   transition: color 140ms ease, background 140ms ease;
 
+  @media (pointer: coarse) {
+    min-height: var(--admin-row-height);
+  }
+
   &:hover {
-    background: var(--admin-surface-hover);
+    background: var(--admin-glass-specular);
     color: var(--admin-text-primary);
   }
 }
@@ -288,12 +304,15 @@
   text-overflow: ellipsis;
 }
 
-// Active state: ink text + 2px brand-red left hairline marker (ledger rule).
-// No pill background, no colored fill — the marker alone carries selection, and
-// the red-on-canvas pair clears the 3:1 non-text component threshold.
+// Active state: ink text on a white-glass pill + 2px brand-red left marker.
+// The 0.65-white fill stays light enough over the 0.72 sidebar glass that
+// #111-class ink clears WCAG AA 4.5:1; the marker alone would not survive
+// the glass field, so the pill carries selection together with the rule.
 .active {
   color: var(--admin-text-primary);
   font-weight: 600;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 0 var(--admin-glass-specular);
 
   &::before {
     content: "";
@@ -332,14 +351,20 @@
   border: 1px solid var(--admin-status-rose-border);
 }
 
-// 4. Identity card enclosure
+// 4. Identity enclosure — footer user chip floats as its own glass card
+//    (white-glass fill, hairline glass border, specular top rim) instead of
+//    being welded to the rail with an opaque canvas back.
 .accountCardWrapper {
-  padding: 6px 8px 8px;
-  border-top: 1px solid var(--admin-border-hairline);
-  background: var(--admin-canvas-bg);
+  margin: 0 8px 8px;
+  padding: 4px;
+  border: 1px solid var(--admin-glass-border);
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-glass-specular);
+  box-shadow: inset 0 1px 0 var(--admin-glass-specular);
+  box-sizing: border-box;
 }
 
-// Collapsed rail state (72px)
+// Collapsed rail state (72px) — same glass treatment, tighter gutters
 .collapsed {
   width: var(--sidebar-width, 72px);
 
@@ -371,7 +396,8 @@
   }
 
   .accountCardWrapper {
-    padding: 4px;
+    margin: 0 4px 6px;
+    padding: 2px;
   }
 }
 
@@ -380,6 +406,33 @@
 .sidebar a:focus-visible {
   outline: 2px solid var(--admin-border-strong);
   outline-offset: 2px;
+}
+
+// Graceful degradation: without backdrop-filter the translucent pane would sit
+// directly over scrolling content and destroy ink contrast, so the rail falls
+// back to opaque ledger paper. The or-clause covers engines that only ship the
+// -webkit- prefixed property (legacy Safari) so they keep the glass.
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sidebar {
+    background: var(--admin-canvas-bg);
+    box-shadow: none;
+  }
+}
+
+// Users who opt out of transparency get solid paper with no blur pass.
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar {
+    background: var(--admin-canvas-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .searchLauncher,
+  .searchLauncherCollapsed,
+  .accountCardWrapper {
+    background: var(--admin-card-bg);
+  }
 }
 
 // Mobile breakpoint & motion guardrails

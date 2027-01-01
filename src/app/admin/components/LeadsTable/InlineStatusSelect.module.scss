@@ -21,8 +21,11 @@
   font-weight: 600;
   padding: 0.35rem 0.6rem;
   border-radius: 7px;
-  border: 1px solid var(--admin-border-default, #e2e5ea);
-  background: #ffffff;
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  // Tonal ink chip: the stage's own color_code is confined to the status dot;
+  // pill chrome never borrows the data color (brand red stays reserved for
+  // High priority and negative states).
+  background: var(--admin-card-quiet, #efefed);
   color: var(--admin-text-primary, #1f242f);
   cursor: pointer;
   white-space: nowrap;

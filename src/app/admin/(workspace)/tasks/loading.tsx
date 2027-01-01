@@ -1,7 +1,7 @@
 /**
  * @file loading.tsx
  * @description Zero Cumulative Layout Shift (CLS < 0.01) Suspense fallback for Follow-ups.
- *              Mirrors the 4-card queue switcher and follow-up table skeleton.
+ *              Mirrors the segmented queue switch and follow-up table skeleton.
  * @module admin/tasks/loading
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -24,16 +24,11 @@ export default function TasksLoading(): React.ReactElement {
 
       <section className={styles.queueOverview} aria-label="Loading follow-up queues">
         <div className={styles.queueTabs} aria-hidden="true">
-          {[1, 2, 3, 4].map((item) => (
-            <div key={item} className={styles.loadingTab}>
-              <div className={styles.loadingTabBody}>
-                <span className={styles.loadingLineShort} />
-                <span className={styles.loadingLineNum} />
-                <span className={styles.loadingLineHint} />
-              </div>
-              <span className={styles.loadingIconBox} />
-            </div>
-          ))}
+          <div className={styles.loadingSegmented}>
+            {[1, 2, 3, 4].map((item) => (
+              <div key={item} className={styles.loadingSegment} />
+            ))}
+          </div>
         </div>
       </section>
 

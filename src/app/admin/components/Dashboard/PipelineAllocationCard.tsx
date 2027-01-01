@@ -87,7 +87,7 @@ export function PipelineAllocationCard({
                   className={styles.segmentedBarSlice}
                   style={{
                     flexGrow: stage.amount,
-                    backgroundColor: stage.color || '#ea002a',
+                    backgroundColor: stage.color || 'var(--admin-data-hue-primary)',
                   }}
                   title={`${stage.name}: ${formatCrmCurrency(stage.amount)} (${stage.percentage.toFixed(1)}%)`}
                 />
@@ -109,7 +109,7 @@ export function PipelineAllocationCard({
                   </span>
                   <span
                     className={styles.stageMark}
-                    style={{ backgroundColor: stage.color || '#ea002a' }}
+                    style={{ backgroundColor: stage.color || 'var(--admin-data-hue-primary, #6366f1)' }}
                     aria-hidden="true"
                   />
                   <span className={styles.stageName}>{stage.name}</span>
@@ -123,7 +123,7 @@ export function PipelineAllocationCard({
                         className={styles.microProgressFill}
                         style={{
                           width: `${Math.min(100, Math.max(0, stage.percentage))}%`,
-                          backgroundColor: stage.color || '#ea002a',
+                          backgroundColor: stage.color || 'var(--admin-data-hue-primary)',
                         }}
                       />
                     </div>

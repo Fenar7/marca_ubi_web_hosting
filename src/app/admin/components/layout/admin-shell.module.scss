@@ -17,8 +17,37 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+// Ambient canvas wash: fixed decorative layer carrying the workspace's light.
+// Indigo whisper (top-left) and brand-red whisper (top-right) — channels match
+// --admin-data-hue-primary / --admin-accent-brand at 4%/3% alpha, sub-perceptual
+// luminance shifts over the #fbfbfa canvas so ink contrast is unaffected. Pinned
+// at z-index 0, below every chrome tier; pointer-events none so it can never
+// intercept a click.
+.ambientCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      42rem 42rem at 8% -6%,
+      rgba(99, 102, 241, 0.04),
+      transparent 60%
+    ),
+    radial-gradient(
+      40rem 40rem at 96% -6%,
+      rgba(234, 0, 42, 0.03),
+      transparent 62%
+    ),
+    var(--admin-canvas-bg, #fbfbfa);
+}
+
 .mainViewport {
   display: flex;
+  // Page content paints above the ambient wash; chrome tiers inside keep their
+  // own z-index ladder (topbar 100, rail 120) relative to this context.
+  position: relative;
+  z-index: 1;
   width: calc(100% - var(--sidebar-width, 240px));
   max-width: calc(100% - var(--sidebar-width, 240px));
   min-width: 0;
@@ -61,6 +90,14 @@
 @media (prefers-reduced-motion: reduce) {
   .mainViewport {
     transition: none;
+  }
+}
+
+// Transparency opt-out: the wash is decorative alpha over the canvas, so users
+// who request reduced transparency get the flat ledger paper instead.
+@media (prefers-reduced-transparency: reduce) {
+  .ambientCanvas {
+    background: var(--admin-canvas-bg, #fbfbfa);
   }
 }
 

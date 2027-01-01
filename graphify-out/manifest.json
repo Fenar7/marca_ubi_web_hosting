@@ -30,9 +30,9 @@
     "semantic_hash": "6c4307ffa009658f5c97f5629094c0c2"
   },
   "next.config.ts": {
-    "mtime": 1796217235.776628,
-    "seen": 1796220947.7838066,
-    "ast_hash": "420ce911aeb912c140323ee3a5ae734a",
+    "mtime": 1798816497.5267026,
+    "seen": 1798817464.0711606,
+    "ast_hash": "64915e570b5b2b2c3fa670f28c837bd0",
     "semantic_hash": ""
   },
   "package.json": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/ingestion/components/IngestionWorkspaceClient.tsx": {
-    "mtime": 1796121257.225937,
-    "seen": 1796121476.2295408,
-    "ast_hash": "189a948f4e011dad40dc9f97f10813f2",
+    "mtime": 1798820364.5650923,
+    "seen": 1798823956.8274274,
+    "ast_hash": "546541bfdcba36a7d80ffdb517b7f271",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/ingestion/page.tsx": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/leads/LeadsWorkspaceClient.tsx": {
-    "mtime": 1796217235.913452,
-    "seen": 1796220947.8067503,
-    "ast_hash": "09affd278284c9e3c50184923c327096",
+    "mtime": 1798819178.0505106,
+    "seen": 1798820171.5833166,
+    "ast_hash": "ba3a8c22dce085ece276ee665ed5e73f",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/leads/NewLeadHeaderButton.tsx": {
@@ -660,9 +660,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/tasks/page.tsx": {
-    "mtime": 1796217236.0652869,
-    "seen": 1796220947.808256,
-    "ast_hash": "b03dd968cae1f027f0ec016268084628",
+    "mtime": 1798820443.223413,
+    "seen": 1798823956.8274274,
+    "ast_hash": "e0e3581b11983c538dc00adc5e50c2de",
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/team/[id]/components/CommercialVelocityScorecards.tsx": {
@@ -876,15 +876,15 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/PipelineAllocationCard.tsx": {
-    "mtime": 1794203590.8175187,
-    "seen": 1794205709.790258,
-    "ast_hash": "cf2fd828696cc435f77d56d50a60f4ac",
+    "mtime": 1798823297.3091075,
+    "seen": 1798823956.8274274,
+    "ast_hash": "ddabbb56f61ab252034a2bc662271690",
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/RevenueDynamicsCard.tsx": {
-    "mtime": 1794910246.7379434,
-    "seen": 1794927174.086485,
-    "ast_hash": "d4db20e4cc74c5c3c855f7a609c4929d",
+    "mtime": 1798820377.5668979,
+    "seen": 1798823956.8274274,
+    "ast_hash": "cabdc24b5cae04df06a2920287d86425",
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/index.ts": {
@@ -978,9 +978,9 @@
     "semantic_hash": "7ca3934f2d408d9881dd87692897cbb9"
   },
   "src/app/admin/components/FilterActionBar/FilterActionBar.tsx": {
-    "mtime": 1798813660.455683,
-    "seen": 1798815334.0281298,
-    "ast_hash": "367cff9effbbc64090f43d3650bc61ba",
+    "mtime": 1798819984.9832773,
+    "seen": 1798820171.5833166,
+    "ast_hash": "89c1a4c11e7a1c44fb477ee659877eca",
     "semantic_hash": ""
   },
   "src/app/admin/components/FilterActionBar/index.ts": {
@@ -1008,15 +1008,15 @@
     "semantic_hash": "75f45ef6671c143f8f9d8ea0237c7854"
   },
   "src/app/admin/components/LeadsTable/InlinePrioritySelect.tsx": {
-    "mtime": 1795553285.3344464,
-    "seen": 1795553292.6254606,
-    "ast_hash": "32a125fb35bdc02c4d3dde8cbb9cb6bf",
+    "mtime": 1798820285.3940773,
+    "seen": 1798823956.8274274,
+    "ast_hash": "36e9f1eac97b18ac68b4d388cf861b51",
     "semantic_hash": ""
   },
   "src/app/admin/components/LeadsTable/InlineStatusSelect.tsx": {
-    "mtime": 1795593395.3311627,
-    "seen": 1795594373.4792762,
-    "ast_hash": "f212c05e3046fcb8c27ce0ba426534a9",
+    "mtime": 1798820266.737554,
+    "seen": 1798823956.8274274,
+    "ast_hash": "5551c245b3c7a954b425b87436e80ea5",
     "semantic_hash": ""
   },
   "src/app/admin/components/LeadsTable/LeadMobileCard.tsx": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/LeadsTable/LeadsDataGrid.tsx": {
-    "mtime": 1798813931.9049478,
-    "seen": 1798815334.0281298,
-    "ast_hash": "8c2d44b7257f2afdab19e3a15fdc5558",
+    "mtime": 1798820187.0329626,
+    "seen": 1798823956.8274274,
+    "ast_hash": "b3532a8266b19e32932fbbe185f4650f",
     "semantic_hash": ""
   },
   "src/app/admin/components/LeadsTable/LeadsTableSkeleton.tsx": {
@@ -1134,15 +1134,15 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/layout/AdminSidebar.tsx": {
-    "mtime": 1798813886.4899845,
-    "seen": 1798815334.0281298,
-    "ast_hash": "cfbb4e3ee1278b5399c89d6f8cdcc572",
+    "mtime": 1798819693.4232154,
+    "seen": 1798820171.5833166,
+    "ast_hash": "85fa0b18e647967a9e9baf8051d48c2e",
     "semantic_hash": ""
   },
   "src/app/admin/components/layout/AdminWorkspaceShell.tsx": {
-    "mtime": 1798813837.751054,
-    "seen": 1798815334.0281298,
-    "ast_hash": "275e21a01761a4498d61be285614c058",
+    "mtime": 1798819713.4190483,
+    "seen": 1798820171.5833166,
+    "ast_hash": "d6d9a2a4ca5b907b726acdd490892e68",
     "semantic_hash": ""
   },
   "src/app/admin/components/layout/NewLeadDrawer.tsx": {
@@ -2946,9 +2946,9 @@
     "semantic_hash": "f2c1f4df9be03fe358f34d37a7bb4769"
   },
   "tests/unit/phase-1-redesign-tokens-and-shell.test.ts": {
-    "mtime": 1798813620.9231877,
-    "seen": 1798815334.0296352,
-    "ast_hash": "8b016f4bfb922ce8dff540ca6c501446",
+    "mtime": 1798819947.862851,
+    "seen": 1798820171.5848324,
+    "ast_hash": "e5f0aab7129f9f49a1caff9bf031a172",
     "semantic_hash": ""
   },
   "tests/unit/phase-2-brand-upgrade-layout-and-fixed-rail.test.ts": {
@@ -3648,9 +3648,9 @@
     "semantic_hash": ""
   },
   "docs/context/context.md": {
-    "mtime": 1798815268.45943,
-    "seen": 1798815334.0296352,
-    "ast_hash": "ccb1cf6b20b8213e1e2db846139f7b01",
+    "mtime": 1798823918.3259223,
+    "seen": 1798823956.8294475,
+    "ast_hash": "a7d1003ef84084ad5e695a9155459faf",
     "semantic_hash": ""
   },
   "docs/dedicated_works_scroll_experience/PRD.md": {
@@ -5418,9 +5418,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/(workspace)/tasks/loading.tsx": {
-    "mtime": 1795773158.4739168,
-    "seen": 1795775188.7574794,
-    "ast_hash": "88dacdf4ca4f2442ad09bb6fdd06ec21",
+    "mtime": 1798823394.109951,
+    "seen": 1798823956.8274274,
+    "ast_hash": "6a6590f4dabeab2a558cdc5cf660821f",
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/AttentionQueue.tsx": {
@@ -6024,9 +6024,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/CommercialDealsLedger.tsx": {
-    "mtime": 1795773192.4855227,
-    "seen": 1795775188.7710798,
-    "ast_hash": "24913a52f4f9102451b0135cbe369559",
+    "mtime": 1798820354.4358902,
+    "seen": 1798823956.8274274,
+    "ast_hash": "53a50a10e2749abf5ace75feb8c9d4bb",
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/CommercialVelocityBarChart.tsx": {
@@ -6228,9 +6228,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/EarningOverviewSplineCard.tsx": {
-    "mtime": 1798816134.6214256,
-    "seen": 1798816394.0211554,
-    "ast_hash": "d0c9f0bdf52f163159d5da752c9db248",
+    "mtime": 1798820117.5850306,
+    "seen": 1798820171.5833166,
+    "ast_hash": "2db3599290c0897758db51dd0ad3918b",
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/RecentTransactionsTable.tsx": {
@@ -6240,9 +6240,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/SpendingOverviewBarCard.tsx": {
-    "mtime": 1798814736.7292664,
-    "seen": 1798815334.0281298,
-    "ast_hash": "adf36e68b922e676e67d9231b782e665",
+    "mtime": 1798820178.5919437,
+    "seen": 1798823956.8274274,
+    "ast_hash": "3c8ff9a91f5a295664ebec3aecec933b",
     "semantic_hash": ""
   },
   "src/app/admin/components/Dashboard/UpcomingSlaCard.tsx": {
@@ -6978,9 +6978,9 @@
     "semantic_hash": ""
   },
   "tests/unit/overview-charts-telemetry-redesign.test.ts": {
-    "mtime": 1798814916.7194073,
-    "seen": 1798815334.0296352,
-    "ast_hash": "cbacc7ab353150f085e476b3b3db227b",
+    "mtime": 1798823303.8362744,
+    "seen": 1798823956.8289485,
+    "ast_hash": "dd663a61b81d53b56bdf630ff225c4a3",
     "semantic_hash": ""
   },
   "docs/context/2026-11-24_15-31-26.md": {
@@ -7236,9 +7236,9 @@
     "semantic_hash": ""
   },
   "tests/unit/core-tabs-conversion-engine.test.ts": {
-    "mtime": 1798814921.85891,
-    "seen": 1798815334.0296352,
-    "ast_hash": "792bb27cb371c79ee06a841bd7f647d9",
+    "mtime": 1798823463.0407853,
+    "seen": 1798823956.8289485,
+    "ast_hash": "828178d79e98c28545dd2dfc560f66ae",
     "semantic_hash": ""
   },
   "docs/sales_funnel/core_tabs_redesign/AUDIT_REPORT_FEATURES_AND_SECURITY.md": {
@@ -7338,9 +7338,9 @@
     "semantic_hash": ""
   },
   "tests/unit/leads-kpi-card-filters.test.ts": {
-    "mtime": 1796117117.4026828,
-    "seen": 1796117439.2463586,
-    "ast_hash": "3ade1d56cd7f302938a695fac5f8d971",
+    "mtime": 1798819999.7378304,
+    "seen": 1798820171.5848324,
+    "ast_hash": "ea5f22083585959e0a145afe5c1533d5",
     "semantic_hash": ""
   },
   "docs/context/2026-11-30_13-30-00.md": {
@@ -8511,6 +8511,18 @@
     "mtime": 1798816362.4850652,
     "seen": 1798816394.0226552,
     "ast_hash": "f70fc2ee65731e4a3f80cd89aa361a7f",
+    "semantic_hash": ""
+  },
+  "src/app/admin/(workspace)/tasks/components/FollowUpQueueTabs.tsx": {
+    "mtime": 1798820396.3368545,
+    "seen": 1798823956.8274274,
+    "ast_hash": "b4318b789f6d933de4d7842b789c258b",
+    "semantic_hash": ""
+  },
+  "docs/context/2027-01-01_glass-shell-living-colour.md": {
+    "mtime": 1798823906.9012525,
+    "seen": 1798823956.8294475,
+    "ast_hash": "3fbff5e086b2adc70e460aa24a03e3ad",
     "semantic_hash": ""
   },
   "package-lock.json": {

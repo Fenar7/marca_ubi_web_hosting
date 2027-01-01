@@ -94,7 +94,6 @@
 .leadsLink:focus-visible,
 .errorState > a:focus-visible,
 .emptyState > a:focus-visible,
-.queueTab:focus-visible,
 .paginationControls a:focus-visible,
 .leadOpenButton:focus-visible,
 .completeButton:focus-visible,
@@ -114,173 +113,13 @@
   gap: 12px;
 }
 
-/* 4-Queue Switcher Cards */
+/* Queue switcher: wrapper hosting the shared SegmentedControl control row */
 .queueTabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin: 0;
   padding: 0;
-  list-style: none;
-}
-
-.queueTab {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 108px;
-  padding: 18px;
-  border: 1px solid #e5e5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  color: var(--queue-muted);
-  text-decoration: none;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.queueTab:hover {
-  transform: translateY(-1px);
-  border-color: #c7c7c0;
-  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.05);
-}
-
-.queueTabBody {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.queueTabLabelRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.queueTabTitle {
-  font-family: var(--font-graphik), -apple-system, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--queue-muted);
-}
-
-.queueViewingChip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 20px;
-  padding: 0 7px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.queueTabCount {
-  margin-top: 2px;
-  color: var(--queue-ink);
-  font-family: var(--font-circular), var(--font-helvetica-neue), "Helvetica Neue", -apple-system, sans-serif;
-  font-size: 30px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: "tnum" 1, "lnum" 1;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.queueTabHint {
-  margin-top: 2px;
-  color: var(--queue-subtle);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.queueTabIcon {
-  display: inline-flex;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-}
-
-.queueTabIcon[data-queue-icon="overdue"] {
-  background: #fff1f2;
-  color: #be123c;
-}
-
-.queueTabIcon[data-queue-icon="today"] {
-  background: #fffbeb;
-  color: #b45309;
-}
-
-.queueTabIcon[data-queue-icon="upcoming"] {
-  background: #eef2ff;
-  color: #3730a3;
-}
-
-.queueTabIcon[data-queue-icon="unassigned"] {
-  background: #ecfdf5;
-  color: #047857;
-}
-
-.queueTabActive[data-queue="overdue"] {
-  background: #fff8f9;
-  border: 1.5px solid #be123c;
-}
-
-.queueTabActive[data-queue="overdue"] .queueTabTitle {
-  color: #9f1239;
-}
-
-.queueTabActive[data-queue="overdue"] .queueViewingChip {
-  background: #ffe4e6;
-  color: #9f1239;
-}
-
-.queueTabActive[data-queue="today"] {
-  background: #fffdf5;
-  border: 1.5px solid #b45309;
-}
-
-.queueTabActive[data-queue="today"] .queueTabTitle {
-  color: #92400e;
-}
-
-.queueTabActive[data-queue="today"] .queueViewingChip {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.queueTabActive[data-queue="upcoming"] {
-  background: #f8faff;
-  border: 1.5px solid #3730a3;
-}
-
-.queueTabActive[data-queue="upcoming"] .queueTabTitle {
-  color: #3730a3;
-}
-
-.queueTabActive[data-queue="upcoming"] .queueViewingChip {
-  background: #e0e7ff;
-  color: #3730a3;
-}
-
-.queueTabActive[data-queue="unassigned"] {
-  background: #f5fcf8;
-  border: 1.5px solid #047857;
-}
-
-.queueTabActive[data-queue="unassigned"] .queueTabTitle {
-  color: #065f46;
-}
-
-.queueTabActive[data-queue="unassigned"] .queueViewingChip {
-  background: #d1fae5;
-  color: #065f46;
 }
 
 .countNotice {
@@ -956,13 +795,11 @@
   font-weight: 500;
 }
 
-/* Loading Skeletons matching 4 Icon Cards + Table */
+/* Loading Skeletons matching the segmented queue switch + table */
 .loadingHeaderAction,
 .loadingLineShort,
-.loadingLineNum,
-.loadingLineHint,
 .loadingLineMedium,
-.loadingIconBox,
+.loadingSegment,
 .loadingTableHead,
 .loadingRow {
   background: linear-gradient(90deg, #f0f0ee 25%, #f7f7f6 50%, #f0f0ee 75%);
@@ -976,22 +813,19 @@
   border-radius: 8px;
 }
 
-.loadingTab {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  min-height: 108px;
-  padding: 18px;
+.loadingSegmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
   border: 1px solid var(--queue-border);
-  border-radius: 12px;
+  border-radius: var(--admin-radius-control);
   background: #ffffff;
 }
 
-.loadingTabBody {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 70%;
+.loadingSegment {
+  width: 104px;
+  height: var(--admin-row-height);
+  border-radius: var(--admin-radius-control);
 }
 
 .loadingLineShort {
@@ -1000,28 +834,10 @@
   border-radius: 4px;
 }
 
-.loadingLineNum {
-  width: 56px;
-  height: 28px;
-  border-radius: 6px;
-}
-
-.loadingLineHint {
-  width: 128px;
-  height: 12px;
-  border-radius: 4px;
-}
-
 .loadingLineMedium {
   width: 160px;
   height: 18px;
   border-radius: 6px;
-}
-
-.loadingIconBox {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
 }
 
 .loadingWorkHeader {
@@ -1080,12 +896,6 @@
   }
   .actionsCell {
     flex-wrap: wrap;
-  }
-}
-
-@media (max-width: 900px) {
-  .queueTabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1156,9 +966,6 @@
   .loadingHeaderAction {
     width: 100%;
   }
-  .queueTabs {
-    grid-template-columns: 1fr;
-  }
   .actionsCell > a,
   .actionsCell > button {
     flex: 1 1 auto;
@@ -1167,7 +974,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .queueTab,
   .telephonyAction,
   .completeButton,
   .rescheduleButton,
@@ -1176,15 +982,10 @@
   .paginationControls a {
     transition: none;
   }
-  .queueTab:hover {
-    transform: none;
-  }
   .loadingHeaderAction,
   .loadingLineShort,
-  .loadingLineNum,
-  .loadingLineHint,
   .loadingLineMedium,
-  .loadingIconBox,
+  .loadingSegment,
   .loadingTableHead,
   .loadingRow {
     animation: none;

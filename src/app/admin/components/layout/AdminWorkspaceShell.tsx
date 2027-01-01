@@ -295,6 +295,9 @@ function AdminWorkspaceShellState({
         } as React.CSSProperties
       }
     >
+      {/* Ambient canvas wash — decorative fixed layer pinned below the chrome
+          tiers; aria-hidden keeps it out of the accessibility tree. */}
+      <div className={styles.ambientCanvas} aria-hidden="true" />
       <a href="#main-content" className={styles.skipLink}>
         Skip to workspace content
       </a>

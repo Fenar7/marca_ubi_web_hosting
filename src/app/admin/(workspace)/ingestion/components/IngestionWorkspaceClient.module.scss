@@ -447,39 +447,19 @@ a.metricClearLink {
   min-width: 0;
 }
 
+// Wrappers seat the shared SegmentedControl primitive on the toolbar row;
+// the primitive owns the hairline container, 44px segments and ink emphasis.
 .segmentedTabs,
 .scopeToggle {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--wash);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: 6px;
-    color: var(--secondary);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-
-    &:hover {
-      color: #111111;
-      background: rgba(255, 255, 255, 0.65);
-    }
-
-    &[aria-current='page'] {
-      background: #111111;
-      color: #ffffff;
-      font-weight: 600;
-    }
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

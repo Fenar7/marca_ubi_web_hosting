@@ -206,12 +206,14 @@ export function InlinePrioritySelect({
                   <span
                     className={styles.priorityDot}
                     style={{
+                      // Brand red is reserved for the High (negative-risk)
+                      // chip; Medium/Low stay on the ink/amber ladder.
                       background:
                         priority === 'High'
-                          ? '#ea002a'
+                          ? 'var(--admin-accent-brand, #ea002a)'
                           : priority === 'Medium'
-                          ? '#92400e'
-                          : '#666663',
+                          ? 'var(--admin-status-amber-text, #92400e)'
+                          : 'var(--admin-text-secondary, #666663)',
                     }}
                     aria-hidden="true"
                   />

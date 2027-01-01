@@ -2,10 +2,11 @@
 
 /**
  * @file EarningOverviewSplineCard.tsx
- * @description Earning Overview card on the Editorial Operations Desk: an ink
- *              spline over a faint ink area wash with a dashed guide stem,
- *              a teaching empty state when the cadence window has no closed
- *              conversions, and an accessible timeframe dropdown.
+ * @description Earning Overview card on the Editorial Operations Desk: a
+ *              --admin-data-hue-primary spline over a matching soft area wash
+ *              with a dashed grey guide stem, a teaching empty state when the
+ *              cadence window has no closed conversions, and an accessible
+ *              timeframe dropdown.
  * @module admin/components/Dashboard/EarningOverviewSplineCard
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -299,7 +300,7 @@ export const EarningOverviewSplineCard: React.FC<EarningOverviewSplineCardProps>
         <span className={styles.heroValuation}>{displayTotal}</span>
         {growthPercentage !== null && (
           <span
-            className={styles.trendBadge}
+            className={`${styles.trendBadge} ${growthPercentage < 0 ? styles.trendBadgeNegative : ""}`}
             aria-label={`${growthPercentage >= 0 ? "+" : ""}${growthPercentage}% change this period`}
           >
             {growthPercentage > 0 ? (
@@ -357,9 +358,10 @@ export const EarningOverviewSplineCard: React.FC<EarningOverviewSplineCardProps>
             aria-hidden="true"
           >
             <defs>
-              {/* Area wash fades from ledger ink so the curve reads as drawn
-                  ink on paper; stop colours ride tokens via classes because
-                  SVG presentation attributes cannot resolve custom props. */}
+              {/* Area wash fades from the series hue so the curve reads as a
+                  coloured ribbon on paper; stop colours ride tokens via
+                  classes because SVG presentation attributes cannot resolve
+                  custom props. */}
               <linearGradient id={`earning-gradient-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" className={styles.areaStopHigh} stopOpacity="0.12" />
                 <stop offset="60%" className={styles.areaStopMid} stopOpacity="0.04" />
@@ -370,7 +372,7 @@ export const EarningOverviewSplineCard: React.FC<EarningOverviewSplineCardProps>
             {/* Area Fill */}
             {areaPath && <path d={areaPath} fill={`url(#earning-gradient-${gradientId})`} />}
 
-            {/* Spline curve stroke: single ink language, grey context. */}
+            {/* Spline curve stroke: one data hue, grey context. */}
             {linePath && (
               <path
                 d={linePath}

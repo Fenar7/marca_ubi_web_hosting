@@ -10,6 +10,7 @@
  */
 
 import React, { useState, useEffect, useRef, useTransition } from 'react';
+import SegmentedControl from '@/app/admin/components/primitives/SegmentedControl';
 import styles from './FilterActionBar.module.scss';
 
 export type BucketTabId = 'all' | 'active' | 'open' | 'potential' | 'converted' | 'lost' | 'overdue';
@@ -72,7 +73,6 @@ export interface FilterActionBarProps {
 interface BucketTabConfig {
   id: BucketTabId;
   label: string;
-  isUrgent?: boolean;
 }
 
 const PRIORITY_OPTIONS: readonly FilterDropdownOption[] = [
@@ -114,13 +114,26 @@ export function FilterActionBar({
    * noun when a new scope is added without an explicit branch.
    */
   const itemTypeLabel = scope === 'leads' ? 'leads' : 'deals';
+  /**
+   * Re-click invariant (pinned contract): activating the already-selected
+   * non-'all' bucket toggles back to the unfiltered 'all' view; every other
+   * option routes its own id. The shared radiogroup only reports selections,
+   * so this consumer owns the toggle-off. Option values are statically the
+   * BucketTabId vocabulary, narrowing the string param without widening types.
+   */
+  const handleBucketSelect = (value: string): void => {
+    onBucketChange(
+      value === selectedBucket && value !== 'all' ? 'all' : (value as BucketTabId),
+    );
+  };
+
   const bucketTabs: readonly BucketTabConfig[] = [
     { id: 'all', label: scope === 'leads' ? 'All Leads' : 'All Deals' },
     { id: 'open', label: 'Open' },
     { id: 'potential', label: 'Potential' },
     { id: 'converted', label: 'Won' },
     { id: 'lost', label: 'Lost' },
-    { id: 'overdue', label: 'Overdue', isUrgent: true },
+    { id: 'overdue', label: 'Overdue' },
   ];
   const [localSearch, setLocalSearch] = useState<string>(searchQuery);
   const [prevSearchQuery, setPrevSearchQuery] = useState<string>(searchQuery);
@@ -248,34 +261,22 @@ export function FilterActionBar({
     >
       {/* 1. Main Controls Bar */}
       <div className={styles.controlsRow}>
-        {/* Pipeline Bucket Segmented Navigation Tabs */}
-        <div className={styles.bucketTabs} role="group" aria-label="Pipeline views">
-          {bucketTabs.map((tab) => {
-            const count = counts[tab.id] ?? 0;
-            const isSelected = selectedBucket === tab.id;
-
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() =>
-                  onBucketChange(tab.id === 'all' ? 'all' : isSelected ? 'all' : tab.id)
-                }
-                className={`
-                  ${styles.tabBtn}
-                  ${isSelected ? styles.activeTab : ''}
-                  ${tab.isUrgent ? styles.urgentTab : ''}
-                `}
-              >
-
-                <span>{tab.label}</span>
-                <span className={styles.tabCount} aria-label={`${count} ${itemTypeLabel}`}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+        {/* Pipeline bucket scope on the shared segmented primitive: one ARIA
+            radiogroup with roving tabindex replaces the per-button toggle row,
+            and per-tab counts ride inside each option's accessible name. */}
+        <div className={styles.bucketSegmented}>
+          <SegmentedControl
+            label="Pipeline views"
+            value={selectedBucket}
+            options={bucketTabs.map((tab) => {
+              const count = counts[tab.id] ?? 0;
+              return {
+                value: tab.id,
+                label: `${tab.label} (${count > 999 ? '999+' : count})`,
+              };
+            })}
+            onChange={handleBucketSelect}
+          />
         </div>
 
         {/* Search Engine & Filter Dropdowns */}
