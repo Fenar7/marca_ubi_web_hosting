@@ -1,9 +1,10 @@
 ﻿/**
  * @file AdminAuthShell.module.scss
- * @description "The Front Door" authentication layout: a left-aligned white form panel
- *              (wordmark, single display heading, subline, form slot) beside an untinted
- *              owned photograph on a 45/55 split inside a 1440px frame. Below 1024px the
- *              photograph collapses to a top strip above the panel.
+ * @description "The Front Door" authentication layout: a white form panel (wordmark,
+ *              single display heading, subline, form slot) beside an untinted owned
+ *              photograph on a full-bleed 45/55 split. The 400px form column and the
+ *              wordmark share the same left edge, centred in the panel with equal
+ *              gutters. Below 1024px the photograph collapses to a top strip.
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
@@ -43,9 +44,7 @@
   display: grid;
   grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   width: 100%;
-  max-width: 1440px;
   min-height: 100dvh;
-  margin: 0 auto;
   background: var(--auth-panel);
 }
 
@@ -53,7 +52,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: clamp(28px, 3.4vw, 48px) clamp(24px, 4vw, 64px);
+  padding: clamp(28px, 3.4vw, 48px) clamp(20px, 2.5vw, 36px);
   background: var(--auth-panel);
 }
 
@@ -61,6 +60,9 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
 }
 
 .wordmark {
@@ -91,6 +93,7 @@
   justify-content: center;
   width: 100%;
   max-width: 400px;
+  margin: 0 auto;
   padding: 32px 0;
 }
 
