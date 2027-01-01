@@ -6,7 +6,7 @@
  *              Architectural Rationale:
  *              - Defaults to evicting `.next/dev` only, preserving production `.next` artifacts unless
  *                `--all` is explicitly passed.
- *              - Enforces a pre-flight active-server guard (TCP port 3003 listener or `.next/dev/lock`)
+ *              - Enforces a pre-flight active-server guard (TCP port 3004 listener or `.next/dev/lock`)
  *                so cache eviction never yanks `.next/dev` out from under a running `next dev` process.
  *              - Uses an atomic NTFS MFT rename (`fs.renameSync`) to an ephemeral `.next_dev_trash_*`
  *                or `.next_trash_*` folder in `ROOT_DIR` before recursive removal with backoff retries.
@@ -19,7 +19,7 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
-const DEFAULT_DEV_PORT = 3003;
+const DEFAULT_DEV_PORT = 3004;
 
 /**
  * Parses supported CLI flags for cache eviction.

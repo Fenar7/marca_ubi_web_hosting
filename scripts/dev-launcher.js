@@ -147,7 +147,7 @@ function resolveDevPort(argv = [], envPort = process.env.PORT) {
     }
   }
 
-  const rawPort = cliPortRaw !== null ? cliPortRaw : envPort ?? "3003";
+  const rawPort = cliPortRaw !== null ? cliPortRaw : envPort ?? "3004";
   if (!/^\d+$/.test(String(rawPort).trim())) {
     throw new Error(`Invalid dev server port "${rawPort}": must be an integer between 1 and 65535.`);
   }

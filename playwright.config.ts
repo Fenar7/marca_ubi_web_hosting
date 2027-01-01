@@ -25,7 +25,7 @@ if (
 export default defineConfig({
   testDir: './tests/e2e',
   // The Chat Pod gates own a runner (`tests/playwright.chatpod.config.ts`): they attach to the dev
-  // server already on 3003, sit through a 20s idle timer, and assert a coarse-pointer media rule that
+  // server already on 3004, sit through a 20s idle timer, and assert a coarse-pointer media rule that
   // this five-project matrix cannot express.
   testIgnore: /chatpod/,
   timeout: 30 * 1000,
@@ -70,7 +70,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run dev -- --hostname 127.0.0.1 --port ${testPort}`,
-    // Isolate E2E builds from the active localhost:3003 `.next/dev` directory.
+    // Isolate E2E builds from the active localhost:3004 `.next/dev` directory.
     env: {
       ...Object.fromEntries(
         Object.entries(process.env).filter(

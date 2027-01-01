@@ -11,7 +11,7 @@
  *              two renders of the live panel; a unit test can call `followUp` but cannot show that the
  *              panel fed it the chips a visitor was actually looking at.
  *
- *              Run against the dev server already on the port (`npm run dev` binds 3003), never a
+ *              Run against the dev server already on the port (`npm run dev` binds 3004), never a
  *              second one: the pod mounts behind the intro-loader event, and a fresh server would be a
  *              different race.
  *
