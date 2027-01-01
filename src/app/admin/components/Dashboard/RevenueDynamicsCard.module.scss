@@ -75,7 +75,9 @@
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #ea002a;
+  /* Converted contract value rides the teal data role; brand red is reserved
+     for negative deltas and SLA breaches, never a series hue. */
+  background: var(--admin-data-hue-teal, #14b8a6);
 }
 
 .headlineRow {
@@ -153,8 +155,35 @@
 }
 
 .areaWashPath,
+/* Series hue + matching soft area wash live here (not in presentation
+   attributes) so the SVG can consume tokens and CSS beats attribute fallbacks. */
 .cashSpline {
   pointer-events: none;
+  stroke: var(--admin-data-hue-teal, #14b8a6);
+}
+
+.areaStopTop {
+  stop-color: var(--admin-data-hue-teal, #14b8a6);
+}
+
+.areaStopFade {
+  stop-color: var(--admin-data-hue-teal, #14b8a6);
+}
+
+.scrubberDot {
+  stroke: var(--admin-data-hue-teal, #14b8a6);
+}
+
+.zeroWaveStopTop {
+  stop-color: var(--admin-data-hue-teal, #14b8a6);
+}
+
+.zeroWaveStopFade {
+  stop-color: var(--admin-data-hue-teal, #14b8a6);
+}
+
+.zeroWaveLine {
+  stroke: var(--admin-data-hue-teal, #14b8a6);
 }
 
 .crosshairGuide {

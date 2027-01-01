@@ -160,6 +160,9 @@ describe('Dev Cache Safety, Admin 404 Boundaries & Zero-Warning Sass', () => {
       assert.throws(() => launcherMod.resolveValidatedDistDir(ROOT_DIR, '.'));
       assert.throws(() => launcherMod.resolveValidatedDistDir(ROOT_DIR, 'C:\\evil'));
 
+      assert.deepEqual(launcherMod.resolveDevPort([]), { port: 3004, hasPortFlag: false });
+      assert.deepEqual(launcherMod.resolveDevPort([], '5050'), { port: 5050, hasPortFlag: false });
+
       const pwPort = launcherMod.resolveDevPort(['--hostname', '127.0.0.1', '--port', '3011']);
       assert.deepEqual(pwPort, { port: 3011, hasPortFlag: true });
       assert.deepEqual(

@@ -1,9 +1,14 @@
+// Editorial numbers strip: one hairline-ruled band, columns separated by
+// internal hairlines instead of card boxes. Ink carries the hierarchy; the
+// brand red appears only where a figure is negative or in SLA breach.
+
 .ribbonContainer {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
   width: 100%;
   margin-bottom: 4px;
+  background: var(--admin-card-bg, #ffffff);
+  border-block: 1px solid var(--admin-border-subtle, #e7e7e4);
 
   @media (max-width: 1080px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -11,7 +16,6 @@
 
   @media (max-width: 600px) {
     grid-template-columns: 1fr;
-    gap: 10px;
   }
 }
 
@@ -19,22 +23,45 @@
   position: relative;
   width: 100%;
   display: flex;
+  min-width: 0;
+
+  // Internal column hairlines; the outer rules come from the container.
+  &:not(:first-child) {
+    border-left: 1px solid var(--admin-border-subtle, #e7e7e4);
+  }
+
+  @media (max-width: 1080px) and (min-width: 601px) {
+    &:nth-child(odd) {
+      border-left: 0;
+    }
+
+    &:nth-child(n + 3) {
+      border-top: 1px solid var(--admin-border-subtle, #e7e7e4);
+    }
+  }
+
+  @media (max-width: 600px) {
+    &:not(:first-child) {
+      border-left: 0;
+      border-top: 1px solid var(--admin-border-subtle, #e7e7e4);
+    }
+  }
 }
 
 .kpiPod {
   box-sizing: border-box;
   width: 100%;
-  min-height: 108px;
-  background-color: var(--admin-card-bg, #ffffff);
-  border: 1px solid var(--admin-border-subtle, #e7e7e4);
-  border-radius: var(--admin-radius-card, 12px);
+  min-height: 96px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 8px;
   text-align: left;
-  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: background-color 0.14s ease, color 0.14s ease;
 
   @media (max-width: 600px) {
     min-height: 76px;
@@ -47,52 +74,44 @@
   appearance: none;
   font: inherit;
   color: inherit;
-  border-color: #8c8c86;
   cursor: pointer;
 
   &:hover {
-    border-color: #111111;
-    box-shadow: 0 4px 14px rgba(17, 17, 17, 0.05);
+    background: var(--admin-surface-hover, #f4f6f9);
   }
 
   &:focus-visible {
     outline: 2px solid var(--admin-focus-ring, #9c001e);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 }
 
 .kpiPodRestricted {
   cursor: default;
-  border-color: var(--admin-border-subtle, #e7e7e4);
-  background-color: var(--admin-card-bg, #ffffff);
 
   &:hover {
-    border-color: var(--admin-border-subtle, #e7e7e4);
-    box-shadow: none;
+    background: transparent;
   }
 }
 
 .kpiPodActive {
-  border: 1.5px solid #111111;
-  background-color: #f5f5f3;
+  background: var(--admin-surface-active, #f5f5f3);
 
   &:hover {
-    border-color: #111111;
+    background: var(--admin-surface-active, #f5f5f3);
   }
 }
 
 .kpiPodActiveOverdue {
-  border: 1.5px solid #9c001e;
-  background-color: #fff8f9;
+  background: var(--admin-surface-active, #f5f5f3);
 
   &:hover {
-    border-color: #9c001e;
+    background: var(--admin-surface-active, #f5f5f3);
   }
 }
 
 .overdueActivePod {
-  background-color: #fff8f9;
-  border-color: #9c001e;
+  background: var(--admin-surface-active, #f5f5f3);
 }
 
 .kpiHeader {
@@ -120,7 +139,7 @@
 }
 
 .overdueActiveLabel {
-  color: #9c001e;
+  color: var(--admin-accent-brand, #9c001e);
 }
 
 .activeChip {
@@ -128,9 +147,9 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: 6px;
-  background-color: #ffffff;
-  border: 1px solid #8c8c86;
-  color: #111111;
+  background-color: var(--admin-canvas-bg, #f5f5f3);
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  color: var(--admin-text-primary, #111111);
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.6875rem;
   font-weight: 600;
@@ -139,9 +158,9 @@
 }
 
 .activeChipRose {
-  background-color: #ffe4e6;
-  border-color: #9c001e;
-  color: #9c001e;
+  background-color: transparent;
+  border-color: var(--admin-accent-brand, #9c001e);
+  color: var(--admin-accent-brand, #9c001e);
 }
 
 .iconBadge {
@@ -177,9 +196,9 @@
   height: 28px;
   padding: 0 10px;
   border-radius: 6px;
-  background-color: #ffffff;
-  border: 1px solid #8c8c86;
-  color: #111111;
+  background-color: var(--admin-card-bg, #ffffff);
+  border: 1px solid var(--admin-border-subtle, #e7e7e4);
+  color: var(--admin-text-primary, #111111);
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
@@ -188,6 +207,8 @@
   cursor: pointer;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 
+  // Expands the hit area past the visual pill so the 28px control still
+  // clears the 44px touch-target floor on touch surfaces.
   &::after {
     content: '';
     position: absolute;
@@ -195,9 +216,9 @@
   }
 
   &:hover {
-    background-color: #111111;
-    border-color: #111111;
-    color: #ffffff;
+    background-color: var(--admin-text-primary, #111111);
+    border-color: var(--admin-text-primary, #111111);
+    color: var(--admin-text-inverse, #ffffff);
   }
 
   &:focus-visible {
@@ -212,13 +233,13 @@
 }
 
 .clearBtnRose {
-  border-color: #9c001e;
-  color: #9c001e;
+  border-color: var(--admin-accent-brand, #9c001e);
+  color: var(--admin-accent-brand, #9c001e);
 
   &:hover {
-    background-color: #ffe4e6;
-    border-color: #9c001e;
-    color: #9c001e;
+    background-color: transparent;
+    border-color: var(--admin-accent-brand, #9c001e);
+    color: var(--admin-accent-brand, #9c001e);
   }
 }
 
@@ -257,13 +278,13 @@
 }
 
 .overdueText {
-  color: #9c001e;
+  color: var(--admin-accent-brand, #9c001e);
 }
 
 .kpiSub {
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.75rem;
-  color: #575753;
+  color: var(--admin-text-secondary, #575753);
 }
 
 @media (prefers-reduced-motion: reduce) {

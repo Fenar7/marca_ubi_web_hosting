@@ -7,6 +7,7 @@ import {
   bulkTriageInquiriesAction,
   updateInquiryAction,
 } from '@/app/actions/inquiries';
+import SegmentedControl from '@/app/admin/components/primitives/SegmentedControl';
 import {
   CHANNEL_LABELS,
   INQUIRY_PATH,
@@ -830,51 +831,32 @@ export function IngestionWorkspaceClient({
             <h2 id="inquiry-queue" className={styles.srOnly}>
               Inbox queue
             </h2>
-            <nav className={styles.segmentedTabs} aria-label="Inquiry channels">
-              {CHANNELS.map(([value, label]) => (
-                <Link
-                  key={value}
-                  href={inboxHref(filters, {
-                    channel: value === 'all' ? null : value,
-                    origin: null,
-                    inquiry: null,
-                    before: null,
-                    after: null,
-                  })}
-                  aria-current={filters.channel === value ? 'page' : undefined}
-                  onClick={cancelPendingSearch}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
+            <div className={styles.segmentedTabs}>
+              <SegmentedControl
+                label="Inquiry channels"
+                value={filters.channel ?? 'all'}
+                options={CHANNELS.map(([value, label]) => ({ value, label }))}
+                onChange={(next) => {
+                  cancelPendingSearch();
+                  navigateWithFilters({ channel: next === 'all' ? null : next, origin: null });
+                }}
+              />
+            </div>
 
-            <nav className={styles.scopeToggle} aria-label="Record scope">
-              <Link
-                href={inboxHref(filters, {
-                  scope: null,
-                  live: null,
-                  before: null,
-                  after: null,
-                })}
-                aria-current={filters.scope !== 'all' ? 'page' : undefined}
-                onClick={cancelPendingSearch}
-              >
-                Live only
-              </Link>
-              <Link
-                href={inboxHref(filters, {
-                  scope: 'all',
-                  live: null,
-                  before: null,
-                  after: null,
-                })}
-                aria-current={filters.scope === 'all' ? 'page' : undefined}
-                onClick={cancelPendingSearch}
-              >
-                Include Test
-              </Link>
-            </nav>
+            <div className={styles.scopeToggle}>
+              <SegmentedControl
+                label="Record scope"
+                value={filters.scope === 'all' ? 'test' : 'live'}
+                options={[
+                  { value: 'live', label: 'Live only' },
+                  { value: 'test', label: 'Include Test' },
+                ]}
+                onChange={(next) => {
+                  cancelPendingSearch();
+                  navigateWithFilters({ scope: next === 'test' ? 'all' : null, live: null });
+                }}
+              />
+            </div>
           </div>
 
           <div className={styles.toolbarRight}>

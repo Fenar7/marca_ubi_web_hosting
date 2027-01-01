@@ -1,6 +1,6 @@
 ﻿/**
  * @file page.tsx
- * @description Mandatory password rotation inside the shared Commercial Desk auth shell.
+ * @description Mandatory password rotation inside the shared auth shell.
  */
 
 import React from 'react';
@@ -12,7 +12,7 @@ import { ResetPasswordForm } from './ResetPasswordForm';
 import styles from './reset-password.module.scss';
 
 export const metadata: Metadata = {
-  title: 'Set New Password | Marca Ubi Commercial Desk',
+  title: 'Set a new password | Marca Ubi',
   robots: { index: false, follow: false },
 };
 
@@ -27,15 +27,10 @@ export default async function ResetPasswordPage(): Promise<React.ReactElement> {
 
   return (
     <AdminAuthShell
-      eyebrow="Account setup"
-      headline="Set a password you can keep."
-      description="Choose a permanent password before opening your Marca Ubi workspace."
+      title="Set a new password"
+      description="Choose a permanent password before opening your workspace."
     >
       <div className={styles.cardContainer}>
-        <header className={styles.brandHeader}>
-          <h2 className={styles.title}>Create your password</h2>
-          <p className={styles.subtitle}>Use a unique password for this agency account.</p>
-        </header>
         <ResetPasswordForm />
       </div>
     </AdminAuthShell>

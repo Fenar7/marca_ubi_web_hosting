@@ -109,6 +109,9 @@ export function WorkspaceLauncher({
     );
   });
 
+  // Opened from the account menu entry ("open-command-palette"); ⌘K itself
+  // belongs to the topbar launcher input in AdminHeader, so the modal never
+  // competes for the shortcut.
   useEffect(() => {
     const open = () => {
       if (dialog.current?.open) return;
@@ -121,22 +124,8 @@ export function WorkspaceLauncher({
       dialog.current?.showModal();
       input.current?.focus();
     };
-    const shortcut = (event: KeyboardEvent) => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        !event.altKey &&
-        event.key.toLowerCase() === "k"
-      ) {
-        event.preventDefault();
-        open();
-      }
-    };
     window.addEventListener("open-command-palette", open);
-    window.addEventListener("keydown", shortcut);
-    return () => {
-      window.removeEventListener("open-command-palette", open);
-      window.removeEventListener("keydown", shortcut);
-    };
+    return () => window.removeEventListener("open-command-palette", open);
   }, []);
 
   function close(): void {

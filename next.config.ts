@@ -146,6 +146,10 @@ const isProductionBuild =
   process.argv.includes("build") || process.env.npm_lifecycle_event === "build";
 
 const nextConfig: NextConfig = {
+  // The managed preview browses the dev server through a *.vercel.run proxy
+  // host; without this allowance Next blocks cross-origin dev asset requests
+  // from that host and React never hydrates, so sign-in appears dead.
+  allowedDevOrigins: ["*.vercel.run"],
   ...(distDir ? { distDir } : {}),
   ...(isProductionBuild || Boolean(distDir)
     ? {

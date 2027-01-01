@@ -18,12 +18,11 @@
   border-radius: var(--admin-radius-card, 12px);
   background: var(--admin-card-bg, #fff);
 }
-.tabBtn,
+.bucketSegmented,
 .dropdownTrigger,
 .clearSearchBtn,
 .chipRemoveBtn,
 .clearAllBtn { min-height: 44px; }
-.tabBtn.activeTab,
 .dropdownTrigger[aria-expanded='true'] {
   background: var(--admin-surface-inverse, #111);
   color: var(--admin-text-inverse, #fff);
@@ -38,10 +37,10 @@
 @media (max-width: 640px) {
   .filterActionBar { padding: 0.65rem; }
   .controlsRow { align-items: stretch; }
-  .bucketTabs { overflow-x: auto; flex-wrap: nowrap; }
+  .bucketSegmented { overflow-x: auto; }
 }
 
-// 1. Top Controls Row: Bucket Tabs & Action Controls
+// 1. Top Controls Row: Bucket Scope & Action Controls
 .controlsRow {
   display: flex;
   align-items: center;
@@ -55,91 +54,27 @@
   }
 }
 
-// 2. Bucket Segmented Tabs
-.bucketTabs {
-  display: inline-flex;
+// 2. Bucket scope — the shared SegmentedControl radiogroup. The primitive owns
+// the 44px segment anatomy and ink emphasis; this wrapper only seats it on the
+// toolbar row and lets a crowded scope scroll instead of wrapping.
+.bucketSegmented {
+  display: flex;
   align-items: center;
-  gap: 0.3rem;
-  background: var(--admin-surface-muted, #f0f2f5);
-  border: 1px solid var(--admin-border-default, #e2e5ea);
-  border-radius: var(--admin-radius-pill, 9999px);
-  padding: 0.25rem;
-  overflow-x: auto;
+  min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.tabBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--admin-radius-pill, 9999px);
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--admin-text-secondary, #525965);
-  font-family: var(--font-admin-btn, sans-serif);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-
-  &:hover {
-    color: var(--admin-text-primary, #1f242f);
-    background: var(--admin-surface-hover, #f4f6f9);
-  }
-
-  &:active {
-    transform: scale(0.98);
-  }
-
-  &:focus-visible {
+  // Focus contract restated for the embedded primitive's radios so the
+  // toolbar keeps one focus ring vocabulary across its controls.
+  button:focus-visible {
     outline: 2px solid var(--admin-focus-ring, #9c001e);
     outline-offset: 2px;
   }
 
-  &.activeTab {
-    background: var(--admin-text-primary, #1f242f);
-    color: #ffffff;
-    border-color: var(--admin-border-strong, #1f242f);
-    font-weight: 700;
-
-    .tabCount {
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-    }
+  &::-webkit-scrollbar {
+    display: none;
   }
-
-  &.urgentTab {
-    border-color: var(--admin-status-rose-text, #991b1b);
-
-
-
-    &.activeTab {
-      border-color: var(--admin-border-strong, #1f242f);
-      background: var(--admin-text-primary, #1f242f);
-    }
-  }
-}
-
-.tabCount {
-  font-family: var(--font-admin-code);
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 0.12rem 0.4rem;
-  border-radius: 4px;
-  background: var(--admin-border-default, #e2e5ea);
-  color: var(--admin-text-primary, #1f242f);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
 }
 
 // 3. Search Bar & Dropdown Group
@@ -511,49 +446,16 @@
     justify-content: flex-end;
   }
 
-  .bucketTabs {
-    gap: .2rem;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    flex-wrap: wrap;
-    overflow: visible;
+  .bucketSegmented {
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
-  .tabBtn,
   .dropdownTrigger,
   .searchInput {
     border-radius: 8px;
     font-family: var(--font-graphik), sans-serif;
     font-weight: 500;
-  }
-
-  .tabBtn {
-    padding-inline: .65rem;
-  }
-
-  .tabCount {
-    padding-inline: .28rem;
-    background: #eff1f4;
-    color: #465268;
-    font-family: var(--font-graphik), sans-serif;
-    font-weight: 500;
-  }
-
-  .urgentTab:not(.activeTab) {
-    border-color: transparent;
-    color: #970022;
-
-    .tabCount {
-      background: #fff1f3;
-      color: #970022;
-    }
-  }
-
-  .activeTab .tabCount {
-    background: #333d50;
-    color: #fff;
   }
 
   .searchBox {
@@ -599,7 +501,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tabBtn, .dropdownTrigger, .dropdownChevron, .searchBox {
+    .bucketSegmented button, .dropdownTrigger, .dropdownChevron, .searchBox {
       transition: none;
     }
   }

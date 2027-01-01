@@ -37,10 +37,6 @@ export interface LeadMobileCardProps {
   className?: string;
 }
 
-function formatCurrency(amount: number): string {
-  return formatCrmCurrency(amount);
-}
-
 export function LeadMobileCard({
   lead,
   availableStatuses,
@@ -142,7 +138,7 @@ export function LeadMobileCard({
         </div>
 
         <span className={styles.dealValue}>
-          {canViewFinancials ? formatCurrency(lead.expected_value) : 'Restricted'}
+          {canViewFinancials ? formatCrmCurrency(lead.expected_value) : 'Restricted'}
         </span>
       </div>
 

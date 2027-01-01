@@ -9,22 +9,22 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #d8d8d4;
-  background-color: #ffffff;
-  color: #111111;
+  border: 1px solid var(--ch-border-strong);
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background-color: #efefed;
+    background-color: var(--ch-border);
   }
 }
 
 .recordingActive {
-  border-color: #ea002a;
-  background-color: #fef2f2;
-  color: #991b1b;
+  border-color: var(--ch-accent);
+  background-color: var(--ch-crimson-soft);
+  color: var(--ch-crimson);
   font-weight: 600;
 }
 
@@ -46,10 +46,10 @@
   font-family: var(--font-hub-mono), ui-monospace, monospace;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
-  color: #111111;
+  color: var(--ch-ink);
 }
 
 .errorNote {
   font-size: 12px;
-  color: #991b1b;
+  color: var(--ch-crimson);
 }

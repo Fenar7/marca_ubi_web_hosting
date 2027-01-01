@@ -5,7 +5,7 @@
  * @invariants
  *   - Public read access enables low-latency caching on edge CDN without signed cookie overhead.
  *   - Write and mutate permissions are strictly isolated: users may only mutate objects in their own
- *     subfolder (`avatars/{user_id}/*`), whereas active users with role='admin' have fleet-wide management rights.
+ *     subfolder under `avatars/{user_id}/`, whereas active admins have fleet-wide management rights.
  *   - File sizes are capped at 2MB at the storage boundary; client-side processing caps uploads at <100KB WebP.
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */

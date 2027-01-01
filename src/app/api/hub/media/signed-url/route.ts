@@ -1,14 +1,3 @@
-/**
- * @file route.ts
- * @description `GET /api/hub/media/signed-url`
- *              Verifies caller authentication, channel read access, storage path scoping,
- *              and first-16-byte magic-byte signature (`verifyAudioMagicBytes`, removing
- *              spoofed SVGs/HTMLs). Serves authenticated HTTP 206 Range audio streaming
- *              with `X-Content-Type-Options: nosniff` (or `mode=json` 300s signed URL).
- * @module api/hub/media/signed-url
- * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
- */
-
 import { NextResponse } from 'next/server';
 import { createClient } from '@/app/lib/supabase/server';
 import { getAdminClient } from '@/app/lib/supabase/admin';
@@ -16,16 +5,16 @@ import {
   HUB_VOICE_MIME_TYPES,
   verifyAudioMagicBytes,
 } from '@/app/lib/client-hub-schemas';
-import type { HubVoiceMimeType } from '@/types/client-hub';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** The persisted voice note binds a readable, undeleted message to its storage object. */
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const workId = url.searchParams.get('workId') ?? '';
   const channelId = url.searchParams.get('channelId') ?? '';
   const storagePath = url.searchParams.get('path') ?? '';
-  const mimeParam = url.searchParams.get('mimeType') ?? 'audio/webm';
+  const mimeParam = url.searchParams.get('mimeType');
   const mode = url.searchParams.get('mode') ?? 'stream';
 
   if (!UUID_REGEX.test(workId) || !UUID_REGEX.test(channelId)) {
@@ -35,13 +24,6 @@ export async function GET(request: Request): Promise<Response> {
   const expectedPrefix = `${workId.toLowerCase()}/${channelId.toLowerCase()}/`;
   if (!storagePath.startsWith(expectedPrefix) || storagePath.includes('..')) {
     return NextResponse.json({ error: 'Invalid storage path.' }, { status: 400 });
-  }
-
-  const matchedMime = HUB_VOICE_MIME_TYPES.find((m) => m === mimeParam) as
-    | HubVoiceMimeType
-    | undefined;
-  if (!matchedMime) {
-    return NextResponse.json({ error: 'Unsupported audio MIME type.' }, { status: 400 });
   }
 
   const supabase = await createClient();
@@ -61,6 +43,20 @@ export async function GET(request: Request): Promise<Response> {
     return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
   }
 
+  const { data: note, error: metadataError } = await supabase.from('hub_voice_notes')
+    .select('mime_type,byte_size,hub_messages!fk_hub_voice_notes_msg!inner(deleted_at)')
+    .eq('work_id', workId).eq('channel_id', channelId).eq('storage_path', storagePath)
+    .is('hub_messages.deleted_at', null).maybeSingle();
+  if (metadataError) {
+    console.error('[hub-media] Voice metadata lookup failed', { code: metadataError.code });
+    return NextResponse.json({ error: 'Playback unavailable.' }, { status: 503 });
+  }
+  if (!note) return NextResponse.json({ error: 'Voice note not found.' }, { status: 404 });
+  const matchedMime = HUB_VOICE_MIME_TYPES.find((mime) => mime === note.mime_type);
+  if (!matchedMime || (mimeParam !== null && mimeParam !== matchedMime)) {
+    return NextResponse.json({ error: 'MIME type does not match this voice note.' }, { status: 415 });
+  }
+
   const adminClient = getAdminClient();
   const { data: fileBlob, error: dlErr } = await adminClient.storage
     .from('hub-media')
@@ -72,9 +68,7 @@ export async function GET(request: Request): Promise<Response> {
 
   const arrayBuffer = await fileBlob.arrayBuffer();
   const bytes = new Uint8Array(arrayBuffer);
-  if (!verifyAudioMagicBytes(bytes.subarray(0, Math.min(bytes.byteLength, 256)), matchedMime)) {
-    // Purge spoofed or corrupted payloads (e.g. SVG/HTML masquerading as audio).
-    await adminClient.storage.from('hub-media').remove([storagePath]);
+  if (bytes.byteLength !== note.byte_size || !verifyAudioMagicBytes(bytes.subarray(0, Math.min(bytes.byteLength, 256)), matchedMime)) {
     return NextResponse.json(
       { error: 'Invalid audio binary signature.' },
       { status: 415 }
@@ -84,13 +78,13 @@ export async function GET(request: Request): Promise<Response> {
   if (mode === 'json') {
     const { data: signedData, error: signedErr } = await adminClient.storage
       .from('hub-media')
-      .createSignedUrl(storagePath, 300);
+      .createSignedUrl(storagePath, 30);
     if (signedErr || !signedData) {
       return NextResponse.json({ error: 'Failed to create signed playback URL.' }, { status: 500 });
     }
     return NextResponse.json(
-      { signedUrl: signedData.signedUrl, expiresInSeconds: 300 },
-      { headers: { 'X-Content-Type-Options': 'nosniff' } }
+      { signedUrl: signedData.signedUrl, expiresInSeconds: 30 },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff' } }
     );
   }
 
@@ -98,7 +92,7 @@ export async function GET(request: Request): Promise<Response> {
   const rangeHeader = request.headers.get('range');
 
   if (rangeHeader) {
-    const match = rangeHeader.match(/bytes=(\d+)-(\d*)/);
+    const match = rangeHeader.match(/^bytes=(\d+)-(\d*)$/);
     if (match) {
       const start = Number(match[1]);
       const end = match[2] ? Math.min(Number(match[2]), totalSize - 1) : totalSize - 1;
@@ -111,7 +105,7 @@ export async function GET(request: Request): Promise<Response> {
             'Content-Length': String(chunk.byteLength),
             'Content-Range': `bytes ${start}-${end}/${totalSize}`,
             'Accept-Ranges': 'bytes',
-            'Cache-Control': 'private, max-age=300',
+            'Cache-Control': 'private, no-store, max-age=0',
             'X-Content-Type-Options': 'nosniff',
           },
         });
@@ -125,7 +119,7 @@ export async function GET(request: Request): Promise<Response> {
       'Content-Type': matchedMime,
       'Content-Length': String(totalSize),
       'Accept-Ranges': 'bytes',
-      'Cache-Control': 'private, max-age=300',
+      'Cache-Control': 'private, no-store, max-age=0',
       'X-Content-Type-Options': 'nosniff',
     },
   });

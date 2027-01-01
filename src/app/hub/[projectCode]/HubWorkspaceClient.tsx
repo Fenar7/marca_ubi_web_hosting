@@ -10,7 +10,7 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
-import React, { useCallback, useEffect, useState, useTransition } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { markHubChannelReadAction } from '@/app/actions/client-hub-control-center';
 import {
@@ -75,6 +75,8 @@ export function HubWorkspaceClient({
   const [escalations, setEscalations] = useState<HubEscalationItem[]>(initialEscalations);
   const [escalationModalOpen, setEscalationModalOpen] = useState(false);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(initialActiveChannelId);
+  const selectedChannelRef = useRef<string | null>(initialActiveChannelId);
+  const channelSelectionVersion = useRef(0);
   const [activeView, setActiveView] = useState<'chat' | 'milestones' | 'escalations'>('chat');
   const [messages, setMessages] = useState<HubMessageItem[]>(initialMessages);
   const [threadParent, setThreadParent] = useState<HubMessageItem | null>(null);
@@ -117,11 +119,24 @@ export function HubWorkspaceClient({
   const refreshActiveFeed = useCallback(
     async (targetChannelId: string | null) => {
       if (!targetChannelId) return;
+      const selectionVersion = channelSelectionVersion.current;
       const res = await loadHubChannelFeedAction({
         workId: project.work_id,
         channelId: targetChannelId,
         limit: 50,
       });
+      if (selectedChannelRef.current !== targetChannelId || channelSelectionVersion.current !== selectionVersion) return;
+      if (!res.success && (res.code === 'FORBIDDEN' || res.code === 'NOT_FOUND')) {
+        setMessages([]);
+        setThreadParent(null);
+        setThreadReplies([]);
+        setChannels((previous) => previous.filter((channel) => channel.id !== targetChannelId));
+        channelSelectionVersion.current += 1;
+        selectedChannelRef.current = null;
+        setActiveChannelId(null);
+        setStatusNotice('You no longer have access to this channel.');
+        return;
+      }
       if (res.success && res.data) {
         setMessages(res.data);
       }
@@ -131,6 +146,7 @@ export function HubWorkspaceClient({
           channelId: targetChannelId,
           parentMessageId: threadParent.id,
         });
+        if (selectedChannelRef.current !== targetChannelId || channelSelectionVersion.current !== selectionVersion) return;
         if (repRes.success && repRes.data) {
           setThreadReplies(repRes.data);
         }
@@ -146,6 +162,9 @@ export function HubWorkspaceClient({
 
   const handleSelectChannel = useCallback(
     (channelId: string) => {
+      channelSelectionVersion.current += 1;
+      selectedChannelRef.current = channelId;
+      setMessages([]);
       setActiveChannelId(channelId);
       setActiveView('chat');
       setThreadParent(null);
@@ -168,12 +187,15 @@ export function HubWorkspaceClient({
     (reclassifiedId: string) => {
       setStatusNotice('Channel visibility updated by administrator.');
       const general = channels.find((c) => c.slug === 'general') ?? channels[0] ?? null;
-      if (activeChannelId === reclassifiedId && general && general.id !== reclassifiedId) {
+      if (activeChannelId === reclassifiedId) {
         setMessages([]);
         setThreadParent(null);
         setThreadReplies([]);
-        setActiveChannelId(general.id);
-        void refreshActiveFeed(general.id);
+        const fallback = general?.id !== reclassifiedId ? general?.id ?? null : null;
+        channelSelectionVersion.current += 1;
+        selectedChannelRef.current = fallback;
+        setActiveChannelId(fallback);
+        if (fallback) void refreshActiveFeed(fallback);
       }
       router.refresh();
     },
@@ -192,6 +214,18 @@ export function HubWorkspaceClient({
     },
     onAccessRevoked: () => {
       router.push('/hub/revoked');
+    },
+    onChannelAccessRevoked: (channelId) => {
+      setChannels((previous) => previous.filter((channel) => channel.id !== channelId));
+      if (selectedChannelRef.current === channelId) {
+        channelSelectionVersion.current += 1;
+        selectedChannelRef.current = null;
+        setActiveChannelId(null);
+        setMessages([]);
+        setThreadParent(null);
+        setThreadReplies([]);
+        setStatusNotice('You no longer have access to this channel.');
+      }
     },
     onChannelReclassified: handleChannelReclassified,
   });

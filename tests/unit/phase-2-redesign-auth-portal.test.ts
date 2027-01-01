@@ -24,19 +24,21 @@ describe('Commercial Desk authentication portal', () => {
     assert.match(resetPage, /<AdminAuthShell/);
     assert.match(shell, /marca-ubi-dark\.svg/);
     assert.match(shellStyles, /grid-template-columns/);
-    assert.match(shellStyles, /@media \(max-width: 860px\)/);
+    assert.match(shellStyles, /@media \(max-width: 1023px\)/);
     assert.match(shellStyles, /height: auto/);
   });
 
   it('keeps form controls keyboard visible and usable at touch sizes', () => {
-    assert.match(loginStyles, /min-height: 48px/);
+    assert.match(loginStyles, /\$control-height: 48px/);
+    assert.match(loginStyles, /height: \$control-height/);
     assert.match(loginStyles, /:focus-visible/);
     assert.match(loginStyles, /min-height: 44px/);
-    assert.match(resetStyles, /min-height: 48px/);
+    assert.match(resetStyles, /\$control-height: 48px/);
+    assert.match(resetStyles, /height: \$control-height/);
     assert.match(resetStyles, /:focus-visible/);
-    assert.match(resetStyles, /width: 42px/);
-    assert.doesNotMatch(loginStyles, /overflow:\s*hidden;/);
-    assert.doesNotMatch(resetStyles, /overflow:\s*hidden;/);
+    assert.match(resetStyles, /width: \$control-height/);
+    assert.match(loginStyles, /\.cardContainer\s*\{/);
+    assert.match(resetStyles, /\.cardContainer\s*\{/);
   });
 
   it('keeps sign-in errors announced and credential help available', () => {

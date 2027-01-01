@@ -25,10 +25,14 @@ describe('Overview Charts & Telemetry Redesign Delivery Gate Tests', () => {
   const velocitySource = fs.readFileSync(velocityChartPath, 'utf8');
   const velocityStyles = fs.readFileSync(velocityChartStylesPath, 'utf8');
 
-  it('Gate 1: EarningOverviewSplineCard - Marca Ubi Vibrant Orange palette and exact coordinate alignment', () => {
+  it('Gate 1: EarningOverviewSplineCard - living-colour data-viz language and exact coordinate alignment', () => {
     assert.ok(!splineSource.includes('#2563eb'), 'Source must forbid generic blue #2563eb');
-    assert.ok(splineSource.includes('#f97316'), 'Source must use Marca Ubi Vibrant Orange #f97316');
-    assert.ok(splineStyles.includes('rgba(249, 115, 22'), 'Styles must use rgba(249, 115, 22) tooltip border');
+    assert.ok(!splineSource.includes('#f97316'), 'Source must forbid slop orange #f97316 in the data-viz language');
+    assert.ok(
+      splineSource.includes('styles.splineLine') && splineStyles.includes('var(--admin-data-hue-primary'),
+      'Spline stroke must ride the admin data-hue role token'
+    );
+    assert.ok(splineStyles.includes('var(--admin-viz-tone-4'), 'Dashed guide stem must stay on the neutral ink-grey token');
 
     // Exact coordinate stem alignment (35/500 = 7.0%)
     assert.ok(
@@ -62,10 +66,11 @@ describe('Overview Charts & Telemetry Redesign Delivery Gate Tests', () => {
     assert.ok(splineStyles.includes('width: 12px'), 'Chevron icon must be 12px width');
   });
 
-  it('Gate 3: SpendingOverviewBarCard - Marca Ubi multi-color luxury palette and dynamic gradient bar', () => {
+  it('Gate 3: SpendingOverviewBarCard - data-hue role allocation ladder and dynamic gradient bar', () => {
     assert.ok(!spendingSource.includes('#2563eb'), 'Source must forbid generic blue #2563eb');
-    assert.ok(spendingSource.includes('#f97316') && spendingSource.includes('#ea002a'), 'Source must use multi-color orange & crimson palette');
-    assert.ok(spendingSource.includes('#cbd5e1'), 'Source must include neutral remainder segment #cbd5e1');
+    assert.ok(spendingSource.includes('var(--admin-data-hue-'), 'Allocation must ride the living-colour data-hue role ladder');
+    assert.ok(!spendingSource.includes('#f97316') && !spendingSource.includes('#4f46e5'), 'Allocation must forbid slop orange and indigo series');
+    assert.ok(spendingSource.includes('var(--admin-data-hue-neutral'), 'Source must include the neutral remainder segment');
 
     // Accessible dropdown listbox
     assert.ok(spendingSource.includes('role="listbox"'));

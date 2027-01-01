@@ -1,0 +1,65 @@
+/**
+ * Editorial Operations Desk: EmptyState styling.
+ * Quiet centered block on transparent canvas; the optional next-step action
+ * is a hairline-bordered quiet button, never the red CTA.
+ */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.description {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--admin-text-muted);
+}
+
+.action {
+  margin-top: 12px;
+}
+
+.action a,
+.action button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--admin-row-height);
+  min-width: 44px;
+  padding-inline: 20px;
+  border: 1px solid var(--admin-border-default);
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-card-bg);
+  font-family: var(--font-admin-btn);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.action a:hover,
+.action button:hover {
+  background: var(--admin-surface-hover);
+}
+
+.action a:focus-visible,
+.action button:focus-visible {
+  outline: 2px solid var(--admin-focus-ring);
+  outline-offset: 2px;
+}

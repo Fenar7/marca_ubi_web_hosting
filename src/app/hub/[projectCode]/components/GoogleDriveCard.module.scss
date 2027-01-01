@@ -6,8 +6,8 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 8px;
-  background-color: #fafaf9;
-  border: 1px solid #e4e4e0;
+  background-color: var(--ch-surface-subtle);
+  border: 1px solid var(--ch-border);
 }
 
 .infoGroup {
@@ -21,18 +21,18 @@
   font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
-  color: #ea002a;
+  color: var(--ch-accent);
 }
 
 .title {
   font-size: 13px;
   font-weight: 600;
-  color: #111111;
+  color: var(--ch-ink);
 }
 
 .warnBadge {
   font-size: 11px;
-  color: #991b1b;
+  color: var(--ch-crimson);
 }
 
 .actions {
@@ -46,21 +46,21 @@
   padding: 0 12px;
   border-radius: 6px;
   border: none;
-  background-color: #111111;
-  color: #ffffff;
+  background-color: var(--ch-ink);
+  color: var(--ch-surface);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover {
-    background-color: #ea002a;
+    background-color: var(--ch-accent);
   }
 }
 
 .externalLink {
   font-size: 12px;
   font-weight: 500;
-  color: #111111;
+  color: var(--ch-ink);
   text-decoration: none;
 
   &:hover {

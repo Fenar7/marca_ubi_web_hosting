@@ -8,10 +8,10 @@ describe('Overview server boundary and work hierarchy', () => {
   const page = read('src/app/admin/(workspace)/page.tsx');
   const view = read('src/app/admin/components/Dashboard/OverviewWorkspace.tsx');
   it('checks session and tab before reading pipeline records', () => {
-    assert.ok(page.includes('supabase.auth.getUser()'));
+    assert.ok(page.includes('getCachedCallerProfile()'));
     const guard = page.indexOf("'command_center'");
     assert.ok(guard > 0 && guard < page.indexOf(".from('funnel_statuses')"));
-    assert.ok(page.includes('notFound()'));
+    assert.ok(!page.includes('notFound()'));
   });
   it('uses bounded aggregates and permission-specific selects', () => {
     assert.ok(page.includes('foldDashboardPages'));

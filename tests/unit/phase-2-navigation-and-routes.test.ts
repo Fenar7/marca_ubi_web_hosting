@@ -15,6 +15,9 @@ import { CRM_TAB_REGISTRY, type CurrentUserSession } from "../../src/types/crm";
 
 describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", () => {
   it("limits launcher results and record search routes to permitted tabs", () => {
+    // Granular allowed_tabs narrow the desk to Deals, but the Client Hub rides
+    // on a hard role grant (admin/sales_manager) mirroring its route guard, so
+    // it must surface here while every other destination stays filtered out.
     const restricted: CurrentUserSession = {
       id: "restricted",
       email: "restricted@example.test",
@@ -24,18 +27,45 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     };
     assert.deepStrictEqual(
       getNavigationSearchResults("", restricted).map((item) => item.href),
-      ["/admin/deals"],
+      ["/admin/deals", "/admin/client-hub"],
     );
     const matches = getNavigationSearchResults("Acme & Sons / +", restricted);
-    assert.strictEqual(matches.length, 1);
+    assert.strictEqual(matches.length, 2);
     const target = new URL(matches[0].href, "https://example.test");
     assert.strictEqual(target.pathname, "/admin/deals");
     assert.strictEqual(target.searchParams.get("search"), "Acme & Sons / +");
+    const hubTarget = new URL(matches[1].href, "https://example.test");
+    assert.strictEqual(hubTarget.pathname, "/admin/client-hub");
+    assert.strictEqual(hubTarget.searchParams.get("q"), "Acme & Sons / +");
     assert.strictEqual(
       getNavigationSearchResults("x".repeat(500), restricted)[0].label.includes(
         "x".repeat(201),
       ),
       false,
+    );
+
+    // Roles outside the Client Hub grant must never see the tab, its record
+    // search entry, or its destination, even with other tabs permitted.
+    const hubless: CurrentUserSession = {
+      id: "hubless",
+      email: "hubless@example.test",
+      name: "Hubless Executive",
+      role: "sales_executive",
+    };
+    const executiveHrefs = getNavigationSearchResults("", hubless).map(
+      (item) => item.href,
+    );
+    assert.deepStrictEqual(executiveHrefs, [
+      "/admin",
+      "/admin/tasks",
+      "/admin/leads",
+      "/admin/deals",
+      "/admin/works",
+    ]);
+    const hubMatches = getNavigationSearchResults("Client Hub", hubless);
+    assert.ok(
+      hubMatches.every((item) => !item.href.startsWith("/admin/client-hub")),
+      "unauthorized roles must never receive client-hub routes",
     );
   });
 
@@ -47,14 +77,14 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     assert.strictEqual(tasks?.getBadge?.({ dueTasksCount: 0 }), null);
     assert.strictEqual(tasks?.getBadge?.({ dueTasksCount: 12 })?.text, "12");
   });
-  it("verifies NAVIGATION_GROUPS organizes all 9 canonical tabs by task", () => {
+  it("verifies NAVIGATION_GROUPS organizes all 10 canonical tabs by task", () => {
     assert.strictEqual(NAVIGATION_GROUPS.length, 2);
 
     const groupTitles = NAVIGATION_GROUPS.map((g) => g.groupTitle);
     assert.deepStrictEqual(groupTitles, ["Work", "Workspace"]);
 
     const allKeys = NAVIGATION_GROUPS.flatMap((g) => g.items.map((i) => i.key));
-    assert.strictEqual(allKeys.length, 9);
+    assert.strictEqual(allKeys.length, 10);
     assert.deepStrictEqual(allKeys, [
       "command_center",
       "tasks",
@@ -62,6 +92,7 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
       "leads",
       "deals",
       "works",
+      "client_hub",
       "analytics",
       "users",
       "settings",
@@ -85,6 +116,7 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     assert.strictEqual(pathMap.deals, "/admin/deals");
     assert.strictEqual(pathMap.tasks, "/admin/tasks");
     assert.strictEqual(pathMap.works, "/admin/works");
+    assert.strictEqual(pathMap.client_hub, "/admin/client-hub");
     assert.strictEqual(pathMap.analytics, "/admin/analytics");
     assert.strictEqual(pathMap.ingestion, "/admin/ingestion");
     assert.strictEqual(pathMap.users, "/admin/team");
@@ -100,7 +132,7 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
       role: "admin",
     };
 
-    // Admin without explicit override should have access to all 9 tabs via ROLE_DEFAULT_TABS
+    // Admin without explicit override should have access to all 10 tabs via ROLE_DEFAULT_TABS
     CRM_TAB_REGISTRY.forEach((tab) => {
       assert.strictEqual(
         isTabAuthorized(tab.key, adminUser),
@@ -147,7 +179,8 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     assert.strictEqual(isTabAuthorized("works", execUser), true);
     assert.strictEqual(isTabAuthorized("tasks", execUser), true);
 
-    // Forbidden for sales executive by default
+    // Forbidden for sales executive by default, including the Client Hub
+    assert.strictEqual(isTabAuthorized("client_hub", execUser), false);
     assert.strictEqual(isTabAuthorized("users", execUser), false);
     assert.strictEqual(isTabAuthorized("analytics", execUser), false);
     assert.strictEqual(isTabAuthorized("ingestion", execUser), false);
@@ -169,7 +202,8 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     assert.strictEqual(isTabAuthorized("works", viewerUser), true);
     assert.strictEqual(isTabAuthorized("analytics", viewerUser), true);
 
-    // Forbidden for viewer by default
+    // Forbidden for viewer by default, including the Client Hub
+    assert.strictEqual(isTabAuthorized("client_hub", viewerUser), false);
     assert.strictEqual(isTabAuthorized("tasks", viewerUser), false);
     assert.strictEqual(isTabAuthorized("users", viewerUser), false);
     assert.strictEqual(isTabAuthorized("ingestion", viewerUser), false);
@@ -189,6 +223,7 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     assert.strictEqual(isTabAuthorized("leads", managerUser), true);
     assert.strictEqual(isTabAuthorized("deals", managerUser), true);
     assert.strictEqual(isTabAuthorized("works", managerUser), true);
+    assert.strictEqual(isTabAuthorized("client_hub", managerUser), true);
     assert.strictEqual(isTabAuthorized("tasks", managerUser), true);
     assert.strictEqual(isTabAuthorized("users", managerUser), true);
     assert.strictEqual(isTabAuthorized("analytics", managerUser), true);
@@ -198,7 +233,7 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
     assert.strictEqual(isTabAuthorized("settings", managerUser), false);
   });
 
-  it("falls back to role default baseline when allowed_tabs is an empty array []", () => {
+  it("denies explicitly empty tab overrides instead of falling back to role defaults", () => {
     const managerUser: CurrentUserSession = {
       id: "m0000000-0000-0000-0000-000000000099",
       email: "manager@marcaubi.com",
@@ -210,8 +245,8 @@ describe("Phase 2: Navigation Taxonomy, RBAC Evaluation & Route Architecture", (
 
     assert.strictEqual(
       isTabAuthorized("users", managerUser),
-      true,
-      "Sales manager baseline grants access when allowed_tabs is empty",
+      false,
+      "An explicit empty override denies access",
     );
   });
 

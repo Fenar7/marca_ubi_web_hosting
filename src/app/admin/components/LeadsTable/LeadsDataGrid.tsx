@@ -3,7 +3,7 @@
 /**
  * @file LeadsDataGrid.tsx
  * @description Virtualized, high-performance commercial data grid powered by `@tanstack/react-virtual`.
- *              Delivers 60fps scrolling across 10,000+ commercial inquiries with fixed 72px row rhythm,
+ *              Delivers 60fps scrolling across 10,000+ commercial inquiries with fixed 44px editorial row rhythm,
  *              dynamic overscan buffers, multi-select batch check state, client monogram avatars,
  *              in-context Client 360 Drawer dispatch, and mobile card reflow (< 768px).
  * @module app/admin/components/LeadsTable/LeadsDataGrid
@@ -67,10 +67,6 @@ type SortField =
   | 'assigned_to_name'
   | 'priority'
   | 'next_follow_up';
-
-function formatCurrency(amount: number): string {
-  return formatCrmCurrency(amount);
-}
 
 function getMonogramInitials(company: string | null, name: string): string {
   const base = company && company.trim().length > 0 ? company : name;
@@ -197,7 +193,9 @@ export function LeadsDataGrid({
   const rowVirtualizer = useVirtualizer({
     count: sortedLeads.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 72,
+    // Must equal the CSS row height (--admin-row-height on .virtualRow);
+    // the virtualizer and the stylesheet drift together or not at all.
+    estimateSize: () => 44,
     overscan: 6,
   });
 
@@ -346,7 +344,7 @@ export function LeadsDataGrid({
             type="button"
             role="columnheader"
             aria-sort={sortField === 'expected_value' ? (sortAscending ? 'ascending' : 'descending') : 'none'}
-            className={styles.sortableHeaderCol}
+            className={`${styles.sortableHeaderCol} ${styles.valueHeaderCol}`}
             onClick={() => handleToggleSort('expected_value')}
           >
             <span>Expected Value</span>
@@ -543,9 +541,9 @@ export function LeadsDataGrid({
                 </div>
 
                 {/* Col 5: Expected Value Numerals */}
-                <div role="cell">
+                <div role="cell" className={styles.valueCol}>
                   <span className={styles.dealValue}>
-                    {canViewFinancials ? formatCurrency(lead.expected_value) : 'Restricted'}
+                    {canViewFinancials ? formatCrmCurrency(lead.expected_value) : 'Restricted'}
                   </span>
                 </div>
 

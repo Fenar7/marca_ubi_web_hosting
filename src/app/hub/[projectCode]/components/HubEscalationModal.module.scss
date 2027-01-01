@@ -7,7 +7,7 @@
 .label {
   font-size: 12.5px;
   font-weight: 600;
-  color: #111111;
+  color: var(--ch-ink);
 }
 
 .input,
@@ -16,14 +16,14 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #d8d8d4;
-  background-color: #ffffff;
-  color: #111111;
+  border: 1px solid var(--ch-border-strong);
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 13.5px;
 
   &:focus {
     outline: none;
-    border-color: #ea002a;
+    border-color: var(--ch-accent);
     box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.12);
   }
 }
@@ -31,9 +31,9 @@
 .confidentialCallout {
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #a7f3d0;
-  background-color: #ecfdf5;
-  color: #065f46;
+  border: 1px solid var(--ch-emerald-border);
+  background-color: var(--ch-emerald-soft);
+  color: var(--ch-emerald);
   font-size: 12.5px;
   line-height: 1.45;
 }
@@ -41,8 +41,8 @@
 .errorBox {
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #fecaca;
-  background-color: #fef2f2;
-  color: #991b1b;
+  border: 1px solid var(--ch-crimson-border);
+  background-color: var(--ch-crimson-soft);
+  color: var(--ch-crimson);
   font-size: 12.5px;
 }

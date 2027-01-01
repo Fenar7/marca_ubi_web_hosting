@@ -28,10 +28,6 @@ export interface ConvertedCelebrationModalProps {
   onSuccess?: (payload: GuardedTransitionResultPayload) => void;
 }
 
-function formatCurrency(amount: number): string {
-  return formatCrmCurrency(amount);
-}
-
 interface Particle {
   x: number;
   y: number;
@@ -285,8 +281,8 @@ function ConvertedCelebrationModalInner({
                 detail: {
                   type: 'success',
                   message: result.data.projectCode
-                    ? `Deal Won for ${formatCurrency(numRevenue)}! Project ${result.data.projectCode} created.`
-                    : `Deal Won for ${formatCurrency(numRevenue)}!`,
+                    ? `Deal Won for ${formatCrmCurrency(numRevenue)}! Project ${result.data.projectCode} created.`
+                    : `Deal Won for ${formatCrmCurrency(numRevenue)}!`,
                 },
               })
             );
@@ -399,7 +395,7 @@ function ConvertedCelebrationModalInner({
                 </label>
                 {numericRev > 0 && (
                   <span className={styles.livePreviewPill}>
-                    {formatCurrency(numericRev)}
+                    {formatCrmCurrency(numericRev)}
                   </span>
                 )}
               </div>

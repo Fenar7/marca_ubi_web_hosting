@@ -2,10 +2,11 @@
 
 /**
  * @file EarningOverviewSplineCard.tsx
- * @description Master Earning Overview Card modeled 1:1 after the Fundora benchmark archetype.
- *              Features Swiss Helvetica Neue 300 Light numerals, emerald trend badge,
- *              interactive cubic bezier SVG spline curve, luxury brand crimson area wash,
- *              apex beacon target ring, vertical guide stem, and accessible timeframe dropdown.
+ * @description Earning Overview card on the Editorial Operations Desk: a
+ *              --admin-data-hue-primary spline over a matching soft area wash
+ *              with a dashed grey guide stem, a teaching empty state when the
+ *              cadence window has no closed conversions, and an accessible
+ *              timeframe dropdown.
  * @module admin/components/Dashboard/EarningOverviewSplineCard
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -299,7 +300,7 @@ export const EarningOverviewSplineCard: React.FC<EarningOverviewSplineCardProps>
         <span className={styles.heroValuation}>{displayTotal}</span>
         {growthPercentage !== null && (
           <span
-            className={styles.trendBadge}
+            className={`${styles.trendBadge} ${growthPercentage < 0 ? styles.trendBadgeNegative : ""}`}
             aria-label={`${growthPercentage >= 0 ? "+" : ""}${growthPercentage}% change this period`}
           >
             {growthPercentage > 0 ? (
@@ -325,10 +326,13 @@ export const EarningOverviewSplineCard: React.FC<EarningOverviewSplineCardProps>
         )}
       </div>
 
-      {/* Interactive Spline Chart or Honest Empty State */}
-      {points.length === 0 ? (
+      {/* Interactive Spline Chart or Honest Empty State. A zero period total
+          renders the teaching empty state, never a flat zero line with a
+          pinned tooltip — a tooltip on no data is fabricated telemetry. */}
+      {points.length === 0 || activeTotal === 0 ? (
         <div className={styles.emptyChartState} role="status">
-          No closed conversions recorded in this cadence window.
+          No closed revenue in this period. Closed deals will chart here as
+          they land.
         </div>
       ) : (
       <div className={styles.chartContainer}>
@@ -354,63 +358,61 @@ export const EarningOverviewSplineCard: React.FC<EarningOverviewSplineCardProps>
             aria-hidden="true"
           >
             <defs>
-              {/* Restored Electric Blue Gradient Area Fill */}
+              {/* Area wash fades from the series hue so the curve reads as a
+                  coloured ribbon on paper; stop colours ride tokens via
+                  classes because SVG presentation attributes cannot resolve
+                  custom props. */}
               <linearGradient id={`earning-gradient-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f97316" stopOpacity="0.20" />
-                <stop offset="60%" stopColor="#fb923c" stopOpacity="0.06" />
-                <stop offset="100%" stopColor="#fb923c" stopOpacity="0.00" />
+                <stop offset="0%" className={styles.areaStopHigh} stopOpacity="0.12" />
+                <stop offset="60%" className={styles.areaStopMid} stopOpacity="0.04" />
+                <stop offset="100%" className={styles.areaStopMid} stopOpacity="0" />
               </linearGradient>
-              <filter id={`beacon-glow-${gradientId}`} x="-50%" y="-50%" width="200%" height="200%">
-                <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#f97316" floodOpacity="0.4" />
-              </filter>
             </defs>
 
             {/* Area Fill */}
             {areaPath && <path d={areaPath} fill={`url(#earning-gradient-${gradientId})`} />}
 
-            {/* Spline Curve Stroke - Restored Electric Blue */}
+            {/* Spline curve stroke: one data hue, grey context. */}
             {linePath && (
               <path
                 d={linePath}
                 fill="none"
-                stroke="#f97316"
-                strokeWidth="2.5"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                className={styles.splineLine}
               />
             )}
 
-            {/* Vertical Dashed Stem connecting apex to baseline in Sky Blue */}
+            {/* Vertical dashed guide stem connecting apex to baseline. */}
             {activeCoord && (
               <line
                 x1={activeCoord.x}
                 y1={activeCoord.y}
                 x2={activeCoord.x}
                 y2={baselineY}
-                stroke="#fdba74"
                 strokeWidth="1.5"
                 strokeDasharray="3 3"
+                className={styles.splineStem}
               />
             )}
 
-            {/* Active Apex Beacon Halo & Dot */}
+            {/* Active point halo & dot: ink focus marker, no glow. */}
             {activeCoord && (
               <>
                 <circle
                   cx={activeCoord.x}
                   cy={activeCoord.y}
                   r="8"
-                  fill="#f97316"
                   fillOpacity="0.18"
+                  className={styles.beaconHalo}
                 />
                 <circle
                   cx={activeCoord.x}
                   cy={activeCoord.y}
                   r="4.5"
-                  fill="#ffffff"
-                  stroke="#f97316"
                   strokeWidth="2.5"
-                  filter={`url(#beacon-glow-${gradientId})`}
+                  className={styles.beaconDot}
                 />
               </>
             )}

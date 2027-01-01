@@ -267,14 +267,23 @@
   height: 22px;
   padding: 0 8px;
   border-radius: 9999px;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #047857;
+  background: color-mix(in srgb, var(--admin-data-positive, #047857) 8%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--admin-data-positive, #047857) 28%, #ffffff);
+  color: var(--admin-data-positive, #047857);
   font-family: var(--font-graphik), sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
+}
+
+/* Negative delta is the only place brand red may appear on this card
+   (var(--admin-viz-negative) aliases the brand accent); positive rides the
+   data-positive token. Zero growth keeps the neutral base badge. */
+.trendBadgeNegative {
+  background: color-mix(in srgb, var(--admin-viz-negative, #ea002a) 7%, #ffffff);
+  border-color: color-mix(in srgb, var(--admin-viz-negative, #ea002a) 26%, #ffffff);
+  color: var(--admin-viz-negative, #ea002a);
 }
 
 .emptyChartState {
@@ -324,7 +333,7 @@
   top: 6px;
   transform: translateX(-50%);
   background: #16181d;
-  border: 1px solid rgba(249, 115, 22, 0.35);
+  border: 1px solid var(--admin-viz-tone-4, #c4c4c0);
   border-radius: 8px;
   padding: 5px 12px;
   box-shadow: 0 6px 20px -2px rgba(17, 24, 39, 0.25), 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -387,4 +396,35 @@
     outline: 2px solid var(--admin-accent-brand, #ea002a);
     outline-offset: 1px;
   }
+}
+
+/* Editorial data-viz language: the curve is ledger ink, context is grey.
+   Colours ride tokens via classes because SVG presentation attributes cannot
+   resolve custom properties inline. */
+/* Series hue rides --admin-data-hue-primary; the dashed guide stem stays on the
+   ink tonal ladder so context lines never compete with the data hue. Line +
+   beacon dot + area wash share one hue (double-encoded, never hue alone). */
+.splineLine {
+  stroke: var(--admin-data-hue-primary, #6366f1);
+}
+
+.splineStem {
+  stroke: var(--admin-viz-tone-4, #c4c4c0);
+}
+
+.areaStopHigh {
+  stop-color: var(--admin-data-hue-primary, #6366f1);
+}
+
+.areaStopMid {
+  stop-color: var(--admin-data-hue-primary, #6366f1);
+}
+
+.beaconHalo {
+  fill: var(--admin-data-hue-primary, #6366f1);
+}
+
+.beaconDot {
+  fill: var(--admin-surface-card, #ffffff);
+  stroke: var(--admin-data-hue-primary, #6366f1);
 }

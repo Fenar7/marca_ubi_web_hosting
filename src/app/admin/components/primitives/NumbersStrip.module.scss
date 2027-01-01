@@ -1,0 +1,84 @@
+/**
+ * Editorial Operations Desk: NumbersStrip styling.
+ * A ledger band: hairline rules above, below and between cells, no card
+ * boxes; values on the metric font with tabular numerals so columns of
+ * figures align optically across the strip.
+ */
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  border-block: 1px solid var(--admin-border-subtle);
+}
+
+.cell {
+  flex: 1 1 10rem;
+  min-width: 0;
+  padding: 14px 20px 16px;
+  border-inline-start: 1px solid var(--admin-border-subtle);
+}
+
+.cell:first-child {
+  border-inline-start: 0;
+}
+
+.label {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--admin-text-muted);
+}
+
+.value {
+  margin: 0;
+  font-family: var(--font-admin-metric);
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--admin-text-primary);
+}
+
+.delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.deltaGlyph {
+  font-size: 0.75rem;
+}
+
+.deltaImprovement {
+  color: var(--admin-text-secondary);
+}
+
+.deltaDecline {
+  color: var(--admin-viz-negative);
+}
+
+.deltaFlat {
+  color: var(--admin-text-muted);
+}
+
+.caption {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}

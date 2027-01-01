@@ -40,10 +40,6 @@ export interface BatchReassignModalProps {
   ) => void;
 }
 
-function formatCurrency(amount: number): string {
-  return formatCrmCurrency(amount);
-}
-
 export function BatchReassignModal({
   isOpen,
   overdueLeads,
@@ -352,7 +348,7 @@ function BatchReassignModalInner({
                         </div>
                       </div>
                       <div className={styles.leadTrailing}>
-                        <span className={styles.dealValue}>{formatCurrency(lead.expectedValue)}</span>
+                        <span className={styles.dealValue}>{formatCrmCurrency(lead.expectedValue)}</span>
                         <OverdueBadge
                           nextFollowUp={lead.nextFollowUp}
                           variant="short"

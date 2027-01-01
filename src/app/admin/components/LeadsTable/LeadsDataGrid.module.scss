@@ -147,7 +147,9 @@ $grid-min-width: 1240px;
   top: 0;
   left: 0;
   width: 100%;
-  height: 72px;
+  // Single 44px editorial rhythm; estimateSize in LeadsDataGrid.tsx must
+  // mirror this token or the virtualizer scroll math drifts.
+  height: var(--admin-row-height);
   display: grid;
   grid-template-columns: $grid-columns;
   align-items: center;
@@ -267,6 +269,19 @@ $grid-min-width: 1240px;
   white-space: nowrap;
 }
 
+// Money column: right-aligned numerals on both the header and the row cell so
+// tabular figures read as a ledger column.
+.valueHeaderCol {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.valueCol {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
 .dealValue {
   font-family: var(--font-helvetica-neue), sans-serif;
   font-size: 0.875rem;
@@ -307,9 +322,10 @@ $grid-min-width: 1240px;
 
 .slaCol {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-start;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
 }
 
 .touchpointDate {

@@ -67,7 +67,7 @@ describe('Commercial Personnel Directory (/admin/team) Navigation & RBAC Remedia
       );
     });
 
-    it('falls back to role default baseline for Sales Manager when allowed_tabs is empty array', () => {
+    it('denies an explicitly empty Sales Manager tab override', () => {
       const managerUser: CurrentUserSession = {
         id: 'mgr-uuid-1',
         name: 'Sales Director',
@@ -79,8 +79,8 @@ describe('Commercial Personnel Directory (/admin/team) Navigation & RBAC Remedia
 
       assert.equal(
         isTabAuthorized('users', managerUser),
-        true,
-        'Sales Manager baseline grants users access when allowed_tabs is empty'
+        false,
+        'An explicit empty override denies access'
       );
     });
 

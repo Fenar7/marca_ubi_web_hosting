@@ -37,25 +37,6 @@ export interface InlineStatusSelectProps {
   disabled?: boolean;
 }
 
-/**
- * Safely converts hex colors (including 3-digit shorthand) to rgba with explicit opacity
- * to prevent invalid hex concatenation like #fff18.
- */
-function hexToRgba(hex: string, alpha: number): string {
-  let c = hex.replace('#', '').trim();
-  if (c.length === 3) {
-    c = c.split('').map((char) => char + char).join('');
-  }
-  if (c.length === 6) {
-    const num = parseInt(c, 16);
-    const r = (num >> 16) & 255;
-    const g = (num >> 8) & 255;
-    const b = num & 255;
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  }
-  return hex;
-}
-
 export function InlineStatusSelect({
   leadId,
   currentStatus,
@@ -209,10 +190,6 @@ export function InlineStatusSelect({
         onClick={handleToggle}
         disabled={disabled}
         className={`${styles.statusPillBtn} ${isPending ? styles.isPendingShimmer : ''}`}
-        style={{
-          background: hexToRgba(statusColor, 0.1),
-          borderColor: hexToRgba(statusColor, 0.3),
-        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={`Current stage: ${optimisticStatus.name}. Click to change pipeline status.`}

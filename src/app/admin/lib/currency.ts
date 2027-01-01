@@ -161,14 +161,36 @@ export function reconcileBudgetBracket(bracket: string | null | undefined): Reco
 export const reconcileBudgetTier = reconcileBudgetBracket;
 
 /**
+ * Presentation options for {@link formatCrmCurrency}.
+ */
+export interface CrmCurrencyFormatOptions {
+  /**
+   * Spacing between the currency symbol and the amount. Defaults to 'spaced'
+   * ("₹ 5,00,000"), the admin CRM-wide contract pinned by unit tests. The client
+   * dossier surface renders 'tight' ("₹5,00,000") — a display contract pinned by the
+   * phase-8 dossier remediation suite — so the dossier helper can delegate here without
+   * forking a second grouping implementation that could drift from this engine.
+   */
+  symbolSpacing?: 'spaced' | 'tight';
+}
+
+/**
  * Formats CRM monetary values without compact suffixes so users can compare exact amounts.
  * Values are stored in INR; the optional USD presentation uses the institutional peg.
+ * Enforces en-IN lakh/crore digit grouping for INR and en-US grouping for USD, so every
+ * surface that calls this engine renders identical digits for the same amount.
  */
-export function formatCrmCurrency(amount: number, currency: 'INR' | 'USD' = 'INR'): string {
+export function formatCrmCurrency(
+  amount: number,
+  currency: 'INR' | 'USD' = 'INR',
+  options: CrmCurrencyFormatOptions = {}
+): string {
   const finiteAmount = Number.isFinite(amount) ? amount : 0;
   const displayAmount = currency === 'USD' ? finiteAmount / INSTITUTIONAL_USD_TO_INR_PEG : finiteAmount;
   const formattedAmount = Math.round(displayAmount).toLocaleString(currency === 'USD' ? 'en-US' : 'en-IN');
-  return currency === 'USD' ? `$ ${formattedAmount}` : `\u20b9 ${formattedAmount}`;
+  const symbol = currency === 'USD' ? '$' : '\u20b9';
+  const gap = options.symbolSpacing === 'tight' ? '' : ' ';
+  return `${symbol}${gap}${formattedAmount}`;
 }
 
 /**

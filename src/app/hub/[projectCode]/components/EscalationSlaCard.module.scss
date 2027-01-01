@@ -1,6 +1,6 @@
 .card {
-  background-color: #ffffff;
-  border: 1px solid #e4e4e0;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
   border-radius: 10px;
   padding: 14px 16px;
   display: flex;
@@ -20,7 +20,7 @@
   font-family: var(--font-hub-mono), ui-monospace, monospace;
   font-size: 11.5px;
   font-weight: 600;
-  color: #ea002a;
+  color: var(--ch-accent);
 }
 
 .badge {
@@ -29,26 +29,26 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 6px;
-  background-color: #efefed;
-  color: #111111;
+  background-color: var(--ch-border);
+  color: var(--ch-ink);
 }
 
 .subject {
   margin: 0;
   font-size: 14.5px;
   font-weight: 600;
-  color: #111111;
+  color: var(--ch-ink);
 }
 
 .meta {
   font-size: 12px;
-  color: #454542;
+  color: var(--ch-ink-secondary);
   font-variant-numeric: tabular-nums;
 }
 
 .desc {
   margin: 0;
   font-size: 13px;
-  color: #111111;
+  color: var(--ch-ink);
   line-height: 1.45;
 }

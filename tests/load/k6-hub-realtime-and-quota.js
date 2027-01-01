@@ -2,7 +2,7 @@
  * @file k6-hub-realtime-and-quota.js
  * @description k6 load & quota stress benchmark for Client Hub portal endpoints and
  *              `keepalive-and-sweep` continuity route.
- *              Run: `k6 run -e BASE_URL=http://localhost:3003 tests/load/k6-hub-realtime-and-quota.js`
+ *              Run: `k6 run -e BASE_URL=http://localhost:3004 tests/load/k6-hub-realtime-and-quota.js`
  */
 
 import http from 'k6/http';
@@ -17,7 +17,7 @@ export const options = {
   },
 };
 
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:3003';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:3004';
 
 export default function () {
   const loginRes = http.get(`${BASE_URL}/hub/login`);

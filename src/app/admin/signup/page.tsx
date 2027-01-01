@@ -1,6 +1,6 @@
 /**
  * @file page.tsx
- * @description Staff account registration entry for the Marca Ubi Commercial Desk.
+ * @description Staff account registration entry for the Marca Ubi workspace.
  * @module admin/signup/page
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -12,17 +12,16 @@ import { AdminAuthShell } from '@/app/admin/components/auth/AdminAuthShell';
 import styles from './signup.module.scss';
 
 export const metadata: Metadata = {
-  title: 'Create Account | Marca Ubi Commercial Desk',
-  description: 'Register for your Marca Ubi agency commercial workspace.',
+  title: 'Create account | Marca Ubi',
+  description: 'Register for your Marca Ubi staff account.',
   robots: { index: false, follow: false },
 };
 
 export default function AdminSignupPage(): React.ReactElement {
   return (
     <AdminAuthShell
-      eyebrow="COMMERCIAL GOVERNANCE"
-      headline="Precision in Commercial Execution"
-      description="Register for your commercial workspace account to access active pipelines and client delivery."
+      title="Create a staff account"
+      description="Use your work email to register."
     >
       <Suspense
         fallback={

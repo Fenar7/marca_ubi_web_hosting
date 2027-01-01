@@ -2,11 +2,12 @@
 
 /**
  * @file SpendingOverviewBarCard.tsx
- * @description Master Spending Overview Card modeled 1:1 after the Fundora benchmark archetype.
- *              Features Swiss Helvetica Neue 300 Light numerals, dynamic active deals badge,
- *              horizontal category legend, 38px continuous rounded gradient capsule bar
- *              with the Marca Ubi Editorial Luxury palette (zero generic blue),
- *              accessible timeframe dropdown, and zero vertical table lists.
+ * @description Master Spending Overview Card: Swiss Helvetica Neue 300 Light
+ *              numerals, dynamic active deals badge, ranked practice ledger
+ *              beside a 38px segmented categorical capsule bar where each
+ *              practice line rides its --admin-data-hue-* role token (zero
+ *              generic blue, zero ink gradients), accessible timeframe
+ *              dropdown, and zero vertical table lists.
  * @module admin/components/Dashboard/SpendingOverviewBarCard
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -98,38 +99,37 @@ export const SpendingOverviewBarCard: React.FC<SpendingOverviewBarCardProps> = (
     }
   };
 
-  // Dynamically compute real pipeline category allocations using the multi-color Marca Ubi palette
+  // Categorical role map: each practice line owns one data hue token, and the
+  // ranked list repeats the same hue as a dot beside the name, so hue never
+  // works alone. React style objects resolve custom properties, unlike SVG
+  // attributes.
   const { activeTotal, activeDeals, resolvedList } = useMemo(() => {
     const rawTotal = typeof totalValue === "number" ? totalValue : 0;
     const rawDeals = typeof dealCount === "number" ? dealCount : 0;
 
     if (categories && categories.length > 0) {
-      const MULTI_PALETTE = [
-        {
-          color: "#f97316",
-          gradient: "linear-gradient(90deg, #ea580c 0%, #fb923c 100%)",
-        },
-        {
-          color: "#ea002a",
-          gradient: "linear-gradient(90deg, #c40023 0%, #ff4d6d 100%)",
-        },
-        {
-          color: "#4f46e5",
-          gradient: "linear-gradient(90deg, #4338ca 0%, #818cf8 100%)",
-        },
-        {
-          color: "#10b981",
-          gradient: "linear-gradient(90deg, #059669 0%, #34d399 100%)",
-        },
+      const HUE_ROLES: Record<string, string> = {
+        "Web & Digital": "var(--admin-data-hue-primary, #6366f1)",
+        "Full-Suite Advisory": "var(--admin-data-hue-teal, #14b8a6)",
+        "UI/UX Design": "var(--admin-data-hue-violet, #8b5cf6)",
+        Branding: "var(--admin-data-hue-amber, #f59e0b)",
+      };
+      const HUE_CYCLE = [
+        "var(--admin-data-hue-primary, #6366f1)",
+        "var(--admin-data-hue-teal, #14b8a6)",
+        "var(--admin-data-hue-violet, #8b5cf6)",
+        "var(--admin-data-hue-amber, #f59e0b)",
       ];
-      const topItems: SpendingCategoryData[] = categories.slice(0, 4).map((cat, idx) => ({
-        name: cat.name,
-        value: financials ? cat.value : cat.count,
-        color: MULTI_PALETTE[idx]?.color ?? "#4f46e5",
-        gradient:
-          MULTI_PALETTE[idx]?.gradient ??
-          "linear-gradient(90deg, #4338ca 0%, #818cf8 100%)",
-      }));
+      const neutral = "var(--admin-data-hue-neutral, #8c8c86)";
+      const topItems: SpendingCategoryData[] = categories.slice(0, 4).map((cat, idx) => {
+        const hue = HUE_ROLES[cat.name] ?? HUE_CYCLE[idx % HUE_CYCLE.length];
+        return {
+          name: cat.name,
+          value: financials ? cat.value : cat.count,
+          color: hue,
+          gradient: hue,
+        };
+      });
       const remainderSum = categories
         .slice(4)
         .reduce((sum, c) => sum + (financials ? c.value : c.count), 0);
@@ -140,8 +140,8 @@ export const SpendingOverviewBarCard: React.FC<SpendingOverviewBarCardProps> = (
               {
                 name: "Others",
                 value: remainderSum,
-                color: "#cbd5e1",
-                gradient: "linear-gradient(90deg, #cbd5e1 0%, #e2e8f0 100%)",
+                color: neutral,
+                gradient: neutral,
               },
             ]
           : topItems;
@@ -171,7 +171,7 @@ export const SpendingOverviewBarCard: React.FC<SpendingOverviewBarCardProps> = (
   return (
     <article
       className={styles.cardContainer}
-      aria-label="Spending Overview Continuous Gradient Breakdown Card"
+      aria-label="Spending Overview Segmented Categorical Breakdown Card"
     >
       {/* Header: Title and Timeframe dropdown */}
       <header className={styles.cardHeader}>
@@ -275,7 +275,7 @@ export const SpendingOverviewBarCard: React.FC<SpendingOverviewBarCardProps> = (
         )}
       </div>
 
-      {/* Breakdown Section: Horizontal Legend + Continuous Capsule Bar */}
+      {/* Breakdown Section: Ranked Practice List + Segmented Categorical Bar */}
       <div className={styles.breakdownSection}>
         <h3 className={styles.breakdownTitle}>Practice Breakdown</h3>
 
@@ -283,92 +283,102 @@ export const SpendingOverviewBarCard: React.FC<SpendingOverviewBarCardProps> = (
           <p className={styles.emptyNotice}>No active deals allocated across practices.</p>
         ) : (
         <>
-        {/* Horizontal Legend */}
-        <div className={styles.legendRow}>
-          {resolvedList.map((item) => {
-            const targetHref =
-              recordRoute === null
-                ? null
-                : item.name === "Others"
-                  ? recordRoute
-                  : `${recordRoute}?service_category=${encodeURIComponent(item.name)}`;
-            const legendBody = (
-              <>
-                <div className={styles.legendHeader}>
-                  <span
-                    className={styles.legendDot}
-                    style={{ backgroundColor: item.color }}
-                    aria-hidden="true"
-                  />
-                  <span className={styles.legendLabel}>{item.name}</span>
-                </div>
-                <span className={styles.legendAmount}>
-                  {financials ? formatCrmCurrency(item.value) : "Confidential"}
-                </span>
-              </>
-            );
-            return targetHref ? (
-              <button
-                key={item.name}
-                type="button"
-                className={styles.legendItem}
-                onClick={() => router.push(targetHref)}
-                aria-label={`View deals for ${item.name}`}
-              >
-                {legendBody}
-              </button>
-            ) : (
-              <div key={item.name} className={styles.legendItem}>
-                {legendBody}
-              </div>
-            );
-          })}
-        </div>
+        {/* Ranked list beside the capsule: dot + name, ₹ amount tabular
+            right-aligned, share %. Sorted by value descending so rank order
+            reads top-down; segment colours repeat the dot hue (double-encoded). */}
+        <div className={styles.allocationRow}>
+          <ul className={styles.rankedLedger} aria-label="Practice allocation ranking">
+            {[...resolvedList]
+              .sort((a, b) => b.value - a.value)
+              .map((item) => {
+                const targetHref =
+                  recordRoute === null
+                    ? null
+                    : item.name === "Others"
+                      ? recordRoute
+                      : `${recordRoute}?service_category=${encodeURIComponent(item.name)}`;
+                const sharePct = Math.round((item.value / totalSum) * 100);
+                const rowBody = (
+                  <>
+                    <span
+                      className={styles.rankDot}
+                      style={{ backgroundColor: item.color }}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.rankName}>{item.name}</span>
+                    <span className={styles.rankAmount}>
+                      {financials ? formatCrmCurrency(item.value) : "Confidential"}
+                    </span>
+                    <span className={styles.rankShare}>{sharePct}%</span>
+                  </>
+                );
+                return (
+                  <li key={item.name}>
+                    {targetHref ? (
+                      <button
+                        type="button"
+                        className={styles.rankRow}
+                        onClick={() => router.push(targetHref)}
+                        aria-label={`View deals for ${item.name}`}
+                      >
+                        {rowBody}
+                      </button>
+                    ) : (
+                      <div className={styles.rankRow}>{rowBody}</div>
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
 
-        {/* 44px Continuous Rounded Gradient Pill Bar (Marca Ubi Editorial Palette) */}
-        <div
-          className={styles.gradientPillTrack}
-          role="group"
-          aria-label="Spending breakdown proportions"
-        >
-          {resolvedList.map((item) => {
-            const pct = Math.max(8, (item.value / totalSum) * 100);
-            const targetHref =
-              recordRoute === null
-                ? null
-                : item.name === "Others"
-                  ? recordRoute
-                  : `${recordRoute}?service_category=${encodeURIComponent(item.name)}`;
-            return (
-              <div
-                key={item.name}
-                className={styles.gradientSegment}
-                role={targetHref ? "button" : undefined}
-                tabIndex={targetHref ? 0 : undefined}
-                onClick={targetHref ? () => router.push(targetHref) : undefined}
-                onKeyDown={
-                  targetHref
-                    ? (e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          router.push(targetHref);
+          {/* 44px Segmented Categorical Capsule Bar (material tones, editorial discipline) */}
+          <div
+            className={styles.gradientPillTrack}
+            role="group"
+            aria-label="Spending breakdown proportions"
+          >
+            {resolvedList.map((item) => {
+              const pct = Math.max(8, (item.value / totalSum) * 100);
+              const targetHref =
+                recordRoute === null
+                  ? null
+                  : item.name === "Others"
+                    ? recordRoute
+                    : `${recordRoute}?service_category=${encodeURIComponent(item.name)}`;
+              return (
+                <div
+                  key={item.name}
+                  className={styles.gradientSegment}
+                  role={targetHref ? "button" : undefined}
+                  tabIndex={targetHref ? 0 : undefined}
+                  onClick={targetHref ? () => router.push(targetHref) : undefined}
+                  onKeyDown={
+                    targetHref
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            router.push(targetHref);
+                          }
                         }
-                      }
-                    : undefined
-                }
-                aria-label={targetHref ? `Filter deals by ${item.name}` : `${item.name} allocation`}
-                style={{
-                  width: `${pct}%`,
-                  background: item.gradient,
-                  cursor: targetHref ? "pointer" : "default",
-                }}
-              >
-                <div className={styles.segmentTooltip}>
-                  {item.name}: {financials ? formatCrmCurrency(item.value) : "Confidential"} ({Math.round((item.value / totalSum) * 100)}%)
+                      : undefined
+                  }
+                  aria-label={targetHref ? `Filter deals by ${item.name}` : `${item.name} allocation`}
+                  style={{
+                    width: `${pct}%`,
+                    background: item.color,
+                    cursor: targetHref ? "pointer" : "default",
+                  }}
+                >
+                  {/* Dot glyph double-encodes every segment; the ranked list
+                      beside repeats hue as dot + name. */}
+                  <span className={styles.segmentGlyph} aria-hidden="true" />
+                  <div className={styles.segmentTooltip}>
+                    {item.name}: {financials ? formatCrmCurrency(item.value) : "Confidential"} ({Math.round((item.value / totalSum) * 100)}%)
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
         </>
         )}

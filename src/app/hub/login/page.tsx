@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 export default function HubLoginPage(): React.ReactElement {
   return (
     <AdminAuthShell
-      eyebrow="Client Workspace"
-      headline="Your project room, structured and direct."
-      description="Sign in to track milestone progress, review deliverables, and stay aligned with your Marca Ubi team."
+      title="Sign in to your project"
+      description="Track milestones, review deliverables and stay aligned with your Marca Ubi team."
+      variant="hub"
     >
       <Suspense fallback={null}>
         <HubLoginForm />

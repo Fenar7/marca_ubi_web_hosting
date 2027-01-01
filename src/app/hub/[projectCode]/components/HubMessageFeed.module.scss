@@ -5,7 +5,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background-color: #f6f6f4;
+  background-color: var(--ch-canvas);
 }
 
 .messagesArea {
@@ -14,8 +14,8 @@
   overflow-y: auto;
   margin: 14px 20px;
   padding: 16px 8px;
-  background-color: #ffffff;
-  border: 1px solid #e6e6e1;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -33,15 +33,15 @@
   padding: 0 16px;
   margin-bottom: 10px;
   border-radius: 8px;
-  border: 1px solid #d5d5cf;
-  background-color: #ffffff;
-  color: #111111;
+  border: 1px solid var(--ch-border-strong);
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background-color: #fafaf8;
+    background-color: var(--ch-surface-subtle);
   }
 }
 
@@ -50,13 +50,13 @@
   padding: 24px 16px;
   text-align: center;
   font-size: 14px;
-  color: #454542;
+  color: var(--ch-ink-secondary);
 }
 
 .composerDock {
   min-width: 0;
-  background-color: #ffffff;
-  border-top: 1px solid #e6e6e1;
+  background-color: var(--ch-surface);
+  border-top: 1px solid var(--ch-border);
   padding: 12px 20px 16px;
   display: flex;
   flex-direction: column;
@@ -75,9 +75,9 @@
 }
 
 .composerBox {
-  border: 1px solid #d5d5cf;
+  border: 1px solid var(--ch-border-strong);
   border-radius: 10px;
-  background-color: #ffffff;
+  background-color: var(--ch-surface);
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -86,7 +86,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &:focus-within {
-    border-color: #ea002a;
+    border-color: var(--ch-accent);
     box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.14);
   }
 }
@@ -105,11 +105,11 @@
 
 .quoteBanner {
   padding: 6px 10px;
-  background-color: #fafaf8;
-  border-left: 3px solid #ea002a;
+  background-color: var(--ch-surface-subtle);
+  border-left: 3px solid var(--ch-accent);
   border-radius: 0 6px 6px 0;
   font-size: 12px;
-  color: #454542;
+  color: var(--ch-ink-secondary);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -126,17 +126,17 @@
   min-height: 44px;
   min-width: 44px;
   padding: 0 10px;
-  border: 1px solid #e6e6e1;
+  border: 1px solid var(--ch-border);
   border-radius: 6px;
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   flex-shrink: 0;
 
   &:hover {
-    background-color: #f6f6f4;
+    background-color: var(--ch-canvas);
   }
 }
 
@@ -155,15 +155,15 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #d5d5cf;
-  background-color: #fafaf8;
-  color: #111111;
+  border: 1px solid var(--ch-border-strong);
+  background-color: var(--ch-surface-subtle);
+  color: var(--ch-ink);
   font-size: 13px;
 
   &:focus {
     outline: none;
-    border-color: #ea002a;
-    background-color: #ffffff;
+    border-color: var(--ch-accent);
+    background-color: var(--ch-surface);
   }
 }
 
@@ -182,7 +182,7 @@
   padding: 6px 0;
   border: none;
   background: transparent;
-  color: #111111;
+  color: var(--ch-ink);
   font-family: inherit;
   font-size: 14px;
   line-height: 1.5;
@@ -190,7 +190,7 @@
   overflow-y: auto;
 
   &::placeholder {
-    color: #6b6b66;
+    color: var(--ch-ink-muted);
   }
 
   &:focus {
@@ -205,7 +205,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 10px 8px;
-  border-top: 1px solid #e6e6e1;
+  border-top: 1px solid var(--ch-border);
   min-width: 0;
 }
 
@@ -221,21 +221,21 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #d5d5cf;
-  background-color: #ffffff;
-  color: #111111;
+  border: 1px solid var(--ch-border-strong);
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover {
-    background-color: #fafaf8;
+    background-color: var(--ch-surface-subtle);
   }
 
   &[aria-expanded='true'] {
-    border-color: #fecdd3;
-    background-color: #fff1f2;
-    color: #ea002a;
+    border-color: var(--ch-accent-border);
+    background-color: var(--ch-accent-soft);
+    color: var(--ch-accent);
   }
 }
 
@@ -245,9 +245,9 @@
   min-height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid #e6e6e1;
-  background-color: #fafaf8;
-  color: #454542;
+  border: 1px solid var(--ch-border);
+  background-color: var(--ch-surface-subtle);
+  color: var(--ch-ink-secondary);
   font-family: var(--font-hub-mono), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 600;
@@ -270,19 +270,19 @@
   padding: 0 18px;
   border-radius: 8px;
   border: none;
-  background-color: #ea002a;
-  color: #ffffff;
+  background-color: var(--ch-accent);
+  color: var(--ch-surface);
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.14s ease;
 
   &:hover:not(:disabled) {
-    background-color: #c80023;
+    background-color: var(--ch-accent-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid #ea002a;
+    outline: 2px solid var(--ch-accent);
     outline-offset: 2px;
   }
 
@@ -296,15 +296,15 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #fecaca;
-  background-color: #fef2f2;
-  color: #b91c1c;
+  border: 1px solid var(--ch-crimson-border);
+  background-color: var(--ch-crimson-soft);
+  color: var(--ch-crimson);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background-color: #fee2e2;
+    background-color: var(--ch-crimson-border);
   }
 
   &:disabled {
@@ -315,6 +315,6 @@
 
 .errorText {
   font-size: 12.5px;
-  color: #b91c1c;
+  color: var(--ch-crimson);
   overflow-wrap: anywhere;
 }

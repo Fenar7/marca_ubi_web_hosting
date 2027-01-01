@@ -20,7 +20,7 @@ import {
   type ClientHubDetailSection,
 } from './ClientHubDetailClient';
 import ClientHubDetailLoading from './loading';
-import styles from './ClientHubDetail.module.scss';
+import { HubRecovery } from '../components/HubRecovery';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,13 +83,7 @@ async function ClientHubDetailLoader({
     if (detailRes.code === 'FORBIDDEN') {
       redirect('/admin/client-hub');
     }
-    return (
-      <div className={styles.pageShell}>
-        <div className={`${styles.feedbackBanner} ${styles.feedbackError}`} role="alert">
-          <span>{detailRes.error ?? 'Failed to load project Client Hub detail.'}</span>
-        </div>
-      </div>
-    );
+    return <HubRecovery project />;
   }
 
   const initialAuditEntries: HubAuditLogEntry[] =
@@ -107,6 +101,7 @@ async function ClientHubDetailLoader({
       renderedAtMs={renderedAtMs}
       detail={detailRes.data}
       initialAuditEntries={initialAuditEntries}
+      initialAuditError={!auditRes.success ? 'Unable to load the audit trail.' : null}
     />
   );
 }

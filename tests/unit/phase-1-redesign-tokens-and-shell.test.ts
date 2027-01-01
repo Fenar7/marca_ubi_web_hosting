@@ -173,7 +173,7 @@ describe("Phase 1 Redesign: Typography, Master Tokens & Workspace Shell Suite", 
       assert.strictEqual(overviewItem?.label.includes("Command Center"), false);
     });
 
-    it("groups the nine existing navigation tabs by task without changing authorization keys", () => {
+    it("groups the ten canonical navigation tabs by task without changing authorization keys", () => {
       assert.deepStrictEqual(
         NAVIGATION_GROUPS.map((group) => group.groupTitle),
         ["Work", "Workspace"],
@@ -188,6 +188,7 @@ describe("Phase 1 Redesign: Typography, Master Tokens & Workspace Shell Suite", 
         "leads",
         "deals",
         "works",
+        "client_hub",
         "analytics",
         "users",
         "settings",
@@ -263,6 +264,158 @@ describe("Phase 1 Redesign: Typography, Master Tokens & Workspace Shell Suite", 
       assert.strictEqual(content.includes(".statusDot"), false);
       assert.strictEqual(content.includes(".newLeadBtn"), false);
       assert.ok(content.includes("visibility: hidden;"));
+    });
+  });
+
+  describe("7. Liquid Glass Workspace Chrome (Ambient Canvas, Glass Rail, Topbar & Launcher)", () => {
+    const readLayoutFile = (name: string): string =>
+      fs.readFileSync(
+        path.resolve(process.cwd(), "src/app/admin/components/layout", name),
+        "utf8",
+      );
+
+    it("renders a fixed ambient canvas layer behind the chrome tiers in the shell", () => {
+      const shellScss = readLayoutFile("admin-shell.module.scss");
+      assert.ok(shellScss.includes(".ambientCanvas"));
+      assert.ok(shellScss.includes("position: fixed;"));
+      assert.ok(shellScss.includes("z-index: 0;"));
+      assert.ok(
+        shellScss.includes("pointer-events: none;"),
+        "decorative wash must never intercept pointer input",
+      );
+      assert.ok(
+        shellScss.includes("rgba(99, 102, 241, 0.04)"),
+        "indigo whisper tint must stay at 4% alpha top-left",
+      );
+      assert.ok(
+        shellScss.includes("rgba(234, 0, 42, 0.03)"),
+        "brand-red whisper tint must stay at 3% alpha top-right",
+      );
+      const shellTsx = readLayoutFile("AdminWorkspaceShell.tsx");
+      assert.ok(
+        shellTsx.includes('aria-hidden="true"'),
+        "ambient layer must be hidden from the accessibility tree",
+      );
+      assert.ok(
+        shellScss.includes("@media (prefers-reduced-transparency: reduce)"),
+        "ambient wash must flatten under reduced-transparency preference",
+      );
+    });
+
+    it("renders the desktop rail as liquid glass with pinned geometry and opaque fallbacks", () => {
+      const sidebarScss = readLayoutFile("AdminSidebar.module.scss");
+      assert.ok(
+        sidebarScss.includes("background: var(--admin-glass-sidebar);"),
+      );
+      assert.ok(
+        sidebarScss.includes("backdrop-filter: blur(var(--admin-glass-blur))") &&
+          sidebarScss.includes("saturate(var(--admin-glass-saturate))"),
+      );
+      assert.ok(
+        sidebarScss.includes(
+          "border-right: 1px solid var(--admin-glass-border);",
+        ),
+      );
+      assert.ok(
+        sidebarScss.includes("inset 0 1px 0 var(--admin-glass-specular)"),
+        "glass rail must carry an inset specular top rim",
+      );
+      assert.ok(
+        sidebarScss.includes("z-index: 120;"),
+        "rail z-index literal stays pinned by the phase-8 regression contract",
+      );
+      assert.ok(
+        sidebarScss.includes("rgba(255, 255, 255, 0.65)"),
+        "active nav pill must be white-glass at 0.65 alpha",
+      );
+      assert.ok(
+        sidebarScss.includes("min-height: var(--admin-row-height-compact);"),
+        "nav items must render as 36px glass pills",
+      );
+      assert.ok(
+        sidebarScss.includes("width: var(--sidebar-width, 240px)"),
+        "rail geometry stays pinned at 240px/72px via the sidebar-width variable",
+      );
+      assert.ok(
+        sidebarScss.includes(
+          "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))",
+        ),
+        "rail must fall back to opaque canvas when backdrop-filter is unsupported",
+      );
+      assert.ok(
+        sidebarScss.includes("@media (prefers-reduced-transparency: reduce)"),
+      );
+      assert.ok(
+        sidebarScss.includes("@media (prefers-reduced-motion: reduce)"),
+      );
+      assert.ok(
+        sidebarScss.includes("--admin-glass-sidebar:") === false &&
+          sidebarScss.includes("--admin-glass-blur:") === false,
+        "glass tokens are consumed from tokens.scss, never redefined",
+      );
+    });
+
+    it("renders the topbar as sticky liquid glass pinned at z-index 100 with fallbacks", () => {
+      const headerScss = readLayoutFile("AdminHeader.module.scss");
+      assert.ok(headerScss.includes("position: sticky;"));
+      assert.ok(headerScss.includes("top: 0;"));
+      assert.ok(
+        headerScss.includes("z-index: 100;"),
+        "topbar z-index literal stays pinned by the phase-8 regression contract",
+      );
+      assert.ok(headerScss.includes("background: var(--admin-glass-topbar);"));
+      assert.ok(
+        headerScss.includes(
+          "backdrop-filter: blur(var(--admin-glass-blur-topbar))",
+        ) &&
+          headerScss.includes("saturate(var(--admin-glass-saturate-topbar))"),
+      );
+      assert.ok(
+        headerScss.includes(
+          "border-bottom: 1px solid var(--admin-glass-border);",
+        ),
+        "topbar edge must remain a translucent hairline",
+      );
+      assert.ok(
+        headerScss.includes("@supports not ((backdrop-filter: blur(1px))"),
+        "topbar must fall back to opaque canvas when backdrop-filter is unsupported",
+      );
+      assert.ok(
+        headerScss.includes("@media (prefers-reduced-transparency: reduce)"),
+      );
+      assert.ok(headerScss.includes("min-height: 44px;"));
+    });
+
+    it("renders the ⌘K launcher dialog as light glass over a darker veil with fallbacks", () => {
+      const launcherScss = readLayoutFile("WorkspaceLauncher.module.scss");
+      assert.ok(
+        launcherScss.includes("background: var(--admin-glass-sidebar);"),
+        "dialog pane must be the lighter 0.72-white glass",
+      );
+      assert.ok(
+        launcherScss.includes(
+          "backdrop-filter: blur(var(--admin-glass-blur-topbar))",
+        ),
+      );
+      assert.ok(
+        launcherScss.includes("rgb(17 17 17 / 40%)"),
+        "dialog backdrop veil must darken to 40% ink",
+      );
+      assert.ok(
+        launcherScss.includes("border: 1px solid var(--admin-glass-border);"),
+      );
+      assert.ok(
+        launcherScss.includes(
+          "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))",
+        ),
+        "dialog must fall back to opaque canvas when backdrop-filter is unsupported",
+      );
+      assert.ok(
+        launcherScss.includes("@media (prefers-reduced-transparency: reduce)"),
+      );
+      assert.ok(launcherScss.includes("min-height: 44px;"));
+      assert.ok(launcherScss.includes("min-height: 46px;"));
+      assert.ok(launcherScss.includes("var(--admin-focus-ring)"));
     });
   });
 });

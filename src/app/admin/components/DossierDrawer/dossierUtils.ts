@@ -6,13 +6,17 @@
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
+import { formatCrmCurrency } from '@/app/admin/lib/currency';
+
 /**
- * Formats numeric INR values with full Indian digit grouping.
- * @param value Valuation amount
+ * Formats numeric INR values with full Indian digit grouping in the dossier's tight
+ * symbol style ("₹2,06,000"). Delegates to the canonical CRM currency engine so en-IN
+ * grouping rules cannot drift from the rest of the admin CRM; the pinned tight spacing
+ * is preserved through the symbolSpacing option rather than a private implementation.
+ * @param value Valuation amount (non-finite values collapse to ₹0)
  */
 export function formatDossierCurrency(value: number): string {
-  const amount = Number.isFinite(value) ? value : 0;
-  return `₹${Math.round(amount).toLocaleString('en-IN')}`;
+  return formatCrmCurrency(value, 'INR', { symbolSpacing: 'tight' });
 }
 
 /**

@@ -98,7 +98,7 @@
   --admin-sidebar-width-expanded: 240px;
   --admin-sidebar-width-collapsed: 72px;
   --admin-page-max-width: 1720px;
-  --admin-content-gutter: clamp(20px, 2.1vw, 36px);
+  --admin-content-gutter: clamp(16px, 1.5vw, 28px);
 
   /* Canonical Z-Index Tiers */
   --admin-z-header: 100;
@@ -108,6 +108,67 @@
   --admin-z-modal: 1000;
   --admin-z-modal-nested: 1100;
   --admin-z-toast: 99999;
+
+  /* Editorial Operations Desk: data-viz palette + row rhythm.
+     Categorical series separate by hue with assigned roles — indigo is the
+     primary data hue (splines, intake bars, stage ramp), teal marks converted
+     value, violet and amber map to named practice lines, grey is the
+     no-data/context step. The ink tonal ladder stays for axis hairlines,
+     ghost context and greyscale fallbacks. Label-safe -deep variants are the
+     only tones text may use. --admin-viz-negative aliases the brand accent so
+     declines, SLA breaches and destructive deltas share one token with the
+     primary CTA; --admin-viz-grid is the chart axis hairline at the standard
+     7% ink. Row rhythm pins table and list rows to the 44px touch-target
+     grid; the compact step exists for dense secondary surfaces (dossier side
+     panels) whose own controls still pad their hit areas out to 44px. */
+  --admin-viz-tone-1: #111111;
+  --admin-viz-tone-2: #454542;
+  --admin-viz-tone-3: #8c8c86;
+  --admin-viz-tone-4: #c4c4c0;
+  --admin-viz-tone-5: #e7e7e4;
+  --admin-viz-negative: var(--admin-accent-brand);
+  --admin-viz-grid: rgba(0, 0, 0, 0.07);
+
+  /* Categorical data hues (v2): every chart series is double-encoded with a
+     glyph or direct label, so the hue never carries meaning alone. */
+  --admin-data-hue-primary: #6366f1;
+  --admin-data-hue-primary-deep: #4338ca;
+  --admin-data-hue-teal: #14b8a6;
+  --admin-data-hue-teal-deep: #0f766e;
+  --admin-data-hue-violet: #8b5cf6;
+  --admin-data-hue-violet-deep: #6d28d9;
+  --admin-data-hue-amber: #f59e0b;
+  --admin-data-hue-amber-deep: #b45309;
+  --admin-data-hue-neutral: #8c8c86;
+  --admin-data-positive: #047857;
+
+  /* Sequential stage ramp: one hue (indigo) light-to-dark for pipeline
+     progress — depth encodes stage order, never a second hue. */
+  --admin-ramp-stage-1: #e0e7ff;
+  --admin-ramp-stage-2: #c7d2fe;
+  --admin-ramp-stage-3: #a5b4fc;
+  --admin-ramp-stage-4: #818cf8;
+  --admin-ramp-stage-5: #4338ca;
+
+  /* Liquid-glass shell surfaces: translucent chrome the fixed sidebar,
+     topbar, command dialog and backdrop blur over the ambient canvas. The
+     fallback layer (@supports not (backdrop-filter)) paints these opaque;
+     --admin-glass-specular is the inset top rim highlight. */
+  --admin-glass-sidebar: rgba(251, 251, 250, 0.72);
+  --admin-glass-topbar: rgba(251, 251, 250, 0.66);
+  --admin-glass-border: rgba(17, 17, 17, 0.08);
+  --admin-glass-blur: 16px;
+  --admin-glass-blur-topbar: 20px;
+  --admin-glass-saturate: 140%;
+  --admin-glass-saturate-topbar: 160%;
+  --admin-glass-specular: rgba(255, 255, 255, 0.55);
+
+  --admin-row-height: 44px;
+  --admin-row-height-compact: 36px;
+
+  /* Focus ring tone: darkened brand red used for :focus-visible outlines
+     across admin surfaces — contrast-safe on paper at full-token drift. */
+  --admin-accent-focus: #9c001e;
 }
 
 /* Zero-specificity form control inheritance so monospace chips (.tokenChip, .projectCode) are preserved */

@@ -2,17 +2,19 @@
 
 /**
  * @file AdminSidebar.tsx
- * @description Master navigation rail for Marca Ubi Commercial Desk (/admin).
+ * @description Master navigation rail for Marca Ubi Editorial Operations Desk (/admin).
  * @architecture
- *  - Brand lockup: Monogram 'M.' in Circular XX with signature red dot, 'MARCA UBI' typography,
- *    integrated ghost collapse trigger (⌘B).
- *  - In-sidebar search launcher capsule: '🔍 Search or navigate... ⌘K' triggering Command Palette.
- *  - Collapsible navigation groups with smooth micro-chevrons ('Work', 'Workspace').
- *  - Active state: Velvety Warm Alabaster (#f5f5f3) rounded pill, dark typography (#111111, weight 600),
- *    zero harsh left red border strip.
- *  - Refined follow-up badge: Soft neutral capsule (#ebebea, text #454542) or subtle brand crimson (zero neon pink).
- *  - Bottom identity: Integrated user profile card via UserProfileDropdown with avatar squircle and presence dot.
- *  - Breakpoint: Hidden at <= 1024px in favor of AdminMobileDrawer; adheres to prefers-reduced-motion.
+ *  - Brand lockup: shrunken Monogram/full 'M.' lockup in Circular XX inheriting ink
+ *    via `currentColor`, signature brand-red dot, ghost collapse trigger (⌘B).
+ *  - In-sidebar search capsule focuses the topbar launcher combobox (`focus-workspace-launcher`),
+ *    keeping ⌘K and the permission-scoped results surface in the header.
+ *  - Collapsible navigation groups with micro-chevrons ('Work', 'Workspace') — canonical
+ *    10-tab NAVIGATION_GROUPS taxonomy, every `isTabAuthorized` key untouched.
+ *  - Active state: ink text on a white-glass pill with a 2px red left marker; inactive
+ *    rows stay bare glass so only selection lights up a pill.
+ *  - Follow-up badge: neutral ink capsule or crimson for urgent counts; bottom identity
+ *    via UserProfileDropdown with avatar squircle and presence dot.
+ *  - Breakpoint: hidden at <= 1024px in favor of AdminMobileDrawer; prefers-reduced-motion honored.
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
@@ -24,7 +26,7 @@ import {
   UserProfileDropdown,
   type CurrentUserSession,
 } from "./UserProfileDropdown";
-import { NAVIGATION_GROUPS, isTabAuthorized } from "./navigationConfig";
+import { NAVIGATION_GROUPS, isTabAuthorized, WORKSPACE_LAUNCHER_FOCUS_EVENT } from "./navigationConfig";
 import styles from "./AdminSidebar.module.scss";
 
 export interface AdminSidebarProps {
@@ -52,9 +54,11 @@ export function AdminSidebar({
     }));
   };
 
+  // The rail capsule hands off to the topbar combobox so search stays on one
+  // permission-scoped surface; the quick-action modal remains account-menu only.
   const handleLaunchSearch = () => {
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("open-command-palette"));
+      window.dispatchEvent(new CustomEvent(WORKSPACE_LAUNCHER_FOCUS_EVENT));
     }
   };
 
@@ -71,21 +75,9 @@ export function AdminSidebar({
           aria-label="Marca Ubi Commercial Desk"
         >
           {isCollapsed ? (
-            <MarcaUbiLogo
-              variant="monogram"
-              width={26}
-              height={22}
-              color="#111111"
-              accentColor="#ea002a"
-            />
+            <MarcaUbiLogo variant="monogram" width={24} height={20} />
           ) : (
-            <MarcaUbiLogo
-              variant="full"
-              width={128}
-              height={26}
-              color="#111111"
-              accentColor="#ea002a"
-            />
+            <MarcaUbiLogo variant="full" width={112} height={24} />
           )}
         </Link>
 
@@ -118,7 +110,7 @@ export function AdminSidebar({
         </button>
       </div>
 
-      {/* 2. In-Sidebar Search Capsule (AI Manager & Linear Standard) */}
+      {/* 2. In-Sidebar Search Capsule → topbar launcher (⌘K) */}
       <div className={styles.searchSection}>
         {isCollapsed ? (
           <button

@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background-color: #f6f6f4;
+  background-color: var(--ch-canvas);
   min-width: 0;
 
   @media (max-width: 768px) {
@@ -13,8 +13,8 @@
 }
 
 .summaryCard {
-  background-color: #ffffff;
-  border: 1px solid #e6e6e1;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
   border-radius: 12px;
   padding: 18px 20px;
   display: flex;
@@ -35,7 +35,7 @@
   font-family: var(--font-hub-display), sans-serif;
   font-size: 17px;
   font-weight: 600;
-  color: #111111;
+  color: var(--ch-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -45,35 +45,35 @@
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
-  background-color: #fafaf8;
-  border: 1px solid #e6e6e1;
-  color: #454542;
+  background-color: var(--ch-surface-subtle);
+  border: 1px solid var(--ch-border);
+  color: var(--ch-ink-secondary);
 }
 
 .progressTrack {
   height: 8px;
   border-radius: 999px;
-  background-color: #e6e6e1;
+  background-color: var(--ch-border);
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
-  background-color: #059669;
+  background-color: var(--ch-emerald);
   border-radius: 999px;
   transition: width 0.2s ease;
 }
 
 .milestoneCard {
-  background-color: #ffffff;
-  border: 1px solid #e6e6e1;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
   border-radius: 12px;
   overflow: hidden;
 }
 
 .milestoneEmptyRow {
-  background-color: #ffffff;
-  border: 1px solid #e6e6e1;
+  background-color: var(--ch-surface);
+  border: 1px solid var(--ch-border);
   border-radius: 12px;
   padding: 14px 18px;
   display: flex;
@@ -85,8 +85,8 @@
 
 .milestoneHeader {
   padding: 14px 18px;
-  background-color: #fafaf8;
-  border-bottom: 1px solid #e6e6e1;
+  background-color: var(--ch-surface-subtle);
+  border-bottom: 1px solid var(--ch-border);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -106,20 +106,20 @@
   margin: 0;
   font-size: 14.5px;
   font-weight: 600;
-  color: #111111;
+  color: var(--ch-ink);
 }
 
 .deliverableCountTag {
   font-family: var(--font-hub-mono), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 500;
-  color: #6b6b66;
+  color: var(--ch-ink-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .taskRow {
   padding: 14px 18px;
-  border-top: 1px solid #e6e6e1;
+  border-top: 1px solid var(--ch-border);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -141,7 +141,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  color: #111111;
+  color: var(--ch-ink);
 }
 
 .statusPill {
@@ -154,9 +154,9 @@
   text-transform: capitalize;
   padding: 4px 10px;
   border-radius: 999px;
-  background-color: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #b45309;
+  background-color: var(--ch-amber-soft);
+  border: 1px solid var(--ch-amber-border);
+  color: var(--ch-amber);
   flex-shrink: 0;
 
   &::before {
@@ -170,27 +170,27 @@
 }
 
 .statusEmerald {
-  background-color: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #047857;
+  background-color: var(--ch-emerald-soft);
+  border-color: var(--ch-emerald-border);
+  color: var(--ch-emerald);
 }
 
 .statusSky {
-  background-color: #f0f9ff;
-  border-color: #bae6fd;
-  color: #0369a1;
+  background-color: var(--ch-sky-soft);
+  border-color: var(--ch-sky-border);
+  color: var(--ch-sky);
 }
 
 .statusAmber {
-  background-color: #fffbeb;
-  border-color: #fde68a;
-  color: #b45309;
+  background-color: var(--ch-amber-soft);
+  border-color: var(--ch-amber-border);
+  color: var(--ch-amber);
 }
 
 .statusCrimson {
-  background-color: #fff1f2;
-  border-color: #fecdd3;
-  color: #b91c1c;
+  background-color: var(--ch-accent-soft);
+  border-color: var(--ch-accent-border);
+  color: var(--ch-crimson);
 }
 
 .actionRow {
@@ -205,19 +205,19 @@
   padding: 0 16px;
   border-radius: 8px;
   border: none;
-  background-color: #ea002a;
-  color: #ffffff;
+  background-color: var(--ch-accent);
+  color: var(--ch-surface);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.14s ease;
 
   &:hover:not(:disabled) {
-    background-color: #c80023;
+    background-color: var(--ch-accent-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid #ea002a;
+    outline: 2px solid var(--ch-accent);
     outline-offset: 2px;
   }
 }
@@ -226,17 +226,17 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #d5d5cf;
-  background-color: #ffffff;
-  color: #111111;
+  border: 1px solid var(--ch-border-strong);
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background-color: #fff1f2;
-    border-color: #fecdd3;
-    color: #b91c1c;
+    background-color: var(--ch-accent-soft);
+    border-color: var(--ch-accent-border);
+    color: var(--ch-crimson);
   }
 }
 
@@ -246,14 +246,14 @@
   min-width: 220px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #d5d5cf;
-  background-color: #ffffff;
-  color: #111111;
+  border: 1px solid var(--ch-border-strong);
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 13px;
 
   &:focus {
     outline: none;
-    border-color: #ea002a;
+    border-color: var(--ch-accent);
     box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.14);
   }
 }
@@ -261,25 +261,25 @@
 .alertError {
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid #fecdd3;
-  background-color: #fff1f2;
-  color: #b91c1c;
+  border: 1px solid var(--ch-accent-border);
+  background-color: var(--ch-accent-soft);
+  color: var(--ch-crimson);
   font-size: 13px;
 }
 
 .alertSuccess {
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid #a7f3d0;
-  background-color: #ecfdf5;
-  color: #047857;
+  border: 1px solid var(--ch-emerald-border);
+  background-color: var(--ch-emerald-soft);
+  color: var(--ch-emerald);
   font-size: 13px;
 }
 
 .clientSummary {
   margin: 0;
   font-size: 13.5px;
-  color: #454542;
+  color: var(--ch-ink-secondary);
 }
 
 .driveActions {
@@ -293,19 +293,19 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #d5d5cf;
-  background-color: #ffffff;
-  color: #111111;
+  border: 1px solid var(--ch-border-strong);
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover {
-    background-color: #fafaf8;
+    background-color: var(--ch-surface-subtle);
   }
 
   &:focus-visible {
-    outline: 2px solid #ea002a;
+    outline: 2px solid var(--ch-accent);
     outline-offset: 2px;
   }
 }
@@ -317,7 +317,7 @@
   padding: 0 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #ea002a;
+  color: var(--ch-accent);
   text-decoration: none;
 
   &:hover {

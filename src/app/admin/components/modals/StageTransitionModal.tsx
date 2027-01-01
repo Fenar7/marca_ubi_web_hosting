@@ -40,10 +40,6 @@ export interface StageTransitionModalProps {
   onSuccess?: (payload: GuardedTransitionResultPayload) => void;
 }
 
-function formatCurrency(amount: number): string {
-  return formatCrmCurrency(amount);
-}
-
 export function StageTransitionModal({
   isOpen,
   onClose,
@@ -252,7 +248,7 @@ function NegotiationModalInner({
               new CustomEvent('crm-toast', {
                 detail: {
                   type: 'success',
-                  message: `Deal advanced to Negotiation (${formatCurrency(numVal)}).`,
+                  message: `Deal advanced to Negotiation (${formatCrmCurrency(numVal)}).`,
                 },
               })
             );
@@ -356,7 +352,7 @@ function NegotiationModalInner({
                 </label>
                 {numVal > 0 && (
                   <span className={styles.livePreviewPill}>
-                    {formatCurrency(numVal)}
+                    {formatCrmCurrency(numVal)}
                   </span>
                 )}
               </div>

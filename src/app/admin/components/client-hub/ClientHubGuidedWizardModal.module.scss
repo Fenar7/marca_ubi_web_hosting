@@ -7,7 +7,7 @@
   gap: 8px;
   margin-bottom: 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #e4e4e0;
+  border-bottom: 1px solid var(--ch-border);
 }
 
 .stepPill {
@@ -19,21 +19,21 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #454542;
+  color: var(--ch-ink-secondary);
   padding: 4px 10px;
   border-radius: 6px;
-  background-color: #f5f5f3;
+  background-color: var(--ch-canvas);
 }
 
 .stepPillActive {
-  background-color: #111111;
-  color: #ffffff;
+  background-color: var(--ch-ink);
+  color: var(--ch-surface);
 }
 
 .stepPillDone {
-  background-color: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #047857;
+  background-color: var(--ch-emerald-soft);
+  border: 1px solid var(--ch-emerald-border);
+  color: var(--ch-emerald);
 }
 
 .formGrid {
@@ -51,21 +51,21 @@
 .label {
   font-size: 12.5px;
   font-weight: 600;
-  color: #111111;
+  color: var(--ch-ink);
 }
 
 .input,
 .select {
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid #d4d4cf;
+  border: 1px solid var(--ch-border-strong);
   border-radius: 8px;
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 14px;
 
   &:focus-visible {
-    outline: 2px solid #111111;
+    outline: 2px solid var(--ch-ink);
     outline-offset: 2px;
   }
 }
@@ -85,21 +85,21 @@
 .secondaryBtn {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #d4d4cf;
+  border: 1px solid var(--ch-border-strong);
   border-radius: 8px;
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--ch-surface);
+  color: var(--ch-ink);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 
   &:hover:not(:disabled) {
-    background-color: #f5f5f3;
+    background-color: var(--ch-canvas);
   }
 
   &:focus-visible {
-    outline: 2px solid #111111;
+    outline: 2px solid var(--ch-ink);
     outline-offset: 2px;
   }
 }
@@ -111,25 +111,25 @@
   min-height: 44px;
   padding: 10px 14px;
   border-radius: 8px;
-  background-color: #f7f7f5;
-  border: 1px solid #e6e6e1;
+  background-color: var(--ch-surface-subtle);
+  border: 1px solid var(--ch-border);
   font-size: 13.5px;
-  color: #111111;
+  color: var(--ch-ink);
   cursor: pointer;
 
   input[type='checkbox'] {
     width: 18px;
     height: 18px;
-    accent-color: #ea002a;
+    accent-color: var(--ch-accent);
   }
 }
 
 .alertError {
   padding: 10px 12px;
   border-radius: 8px;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
+  background-color: var(--ch-crimson-soft);
+  border: 1px solid var(--ch-crimson-border);
+  color: var(--ch-crimson);
   font-size: 13px;
   margin-bottom: 12px;
 }
@@ -148,8 +148,8 @@
   padding: 0 18px;
   border: none;
   border-radius: 8px;
-  background-color: #ea002a;
-  color: #ffffff;
+  background-color: var(--ch-accent);
+  color: var(--ch-surface);
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
@@ -159,7 +159,7 @@
   justify-content: center;
 
   &:hover:not(:disabled) {
-    background-color: #c40023;
+    background-color: var(--ch-accent-hover);
   }
 
   &:disabled {
@@ -168,7 +168,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #111111;
+    outline: 2px solid var(--ch-ink);
     outline-offset: 2px;
   }
 }

@@ -59,11 +59,11 @@
 
   &.priorityHigh {
     background: var(--admin-status-rose-bg, #fef2f2);
-    border-color: var(--admin-status-rose-border, #fecaca);
-    color: var(--admin-status-rose-text, #991b1b);
+    border-color: var(--admin-border-subtle, #e7e7e4);
+    color: var(--admin-accent-brand, #9c001e);
 
     .priorityDot {
-      background: var(--admin-status-rose-text, #991b1b);
+      background: var(--admin-accent-brand, #9c001e);
     }
   }
 

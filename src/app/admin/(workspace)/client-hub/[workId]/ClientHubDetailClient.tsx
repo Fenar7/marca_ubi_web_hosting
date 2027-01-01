@@ -2,10 +2,7 @@
 
 /**
  * @file ClientHubDetailClient.tsx
- * @description V7 Cohesive Detail Console (`/admin/client-hub/[workId]`).
- *              Pairs a flush 232px `#FFFFFF` workspace rail (`1px solid #E6E6E1`)
- *              with a unified top detail header bar, `#EA002A` underline view tabs,
- *              connected 4-column `#FFFFFF` KPI strip, and grouped card containers.
+ * @description Project console with contextual channel navigation and compact operational sections.
  * @module admin/client-hub/[workId]/ClientHubDetailClient
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
@@ -38,9 +35,10 @@ import type {
   WorkMemberStatus,
   WorkTaskStatus,
 } from '@/types/client-hub';
-import type { ClientWorkDeliveryStage, ClientWorkMilestone } from '@/types/crm';
+import type { ClientWorkDeliveryStage, ClientWorkHealthStatus, ClientWorkMilestone } from '@/types/crm';
 import '@/app/hub/styles/hub-tokens.scss';
 import styles from './ClientHubDetail.module.scss';
+import brief from './ProjectBrief.module.scss';
 
 export type ClientHubDetailSection =
   | 'overview'
@@ -86,6 +84,8 @@ export interface SingleProjectHubDetailPayload {
     client_name: string;
     company: string | null;
     delivery_stage: ClientWorkDeliveryStage;
+    health_status: ClientWorkHealthStatus;
+    updated_at: string;
     milestones: ClientWorkMilestone[];
     hub_enabled: boolean;
     hub_enabled_at: string | null;
@@ -111,6 +111,7 @@ export interface ClientHubDetailClientProps {
   renderedAtMs: number;
   detail: SingleProjectHubDetailPayload;
   initialAuditEntries: HubAuditLogEntry[];
+  initialAuditError: string | null;
 }
 
 interface SeatDraft {
@@ -141,80 +142,6 @@ function getBadgeToneClass(tone: IconBadgeTone): string {
     case 'violet':
       return styles.badgeViolet;
   }
-}
-
-function renderWorkspaceIconBadge(sectionId: ClientHubDetailSection): React.ReactElement {
-  const tone: IconBadgeTone =
-    sectionId === 'overview'
-      ? 'indigo'
-      : sectionId === 'milestones'
-        ? 'emerald'
-        : sectionId === 'governance'
-          ? 'amber'
-          : sectionId === 'chat'
-            ? 'sky'
-            : 'violet';
-
-  return (
-    <span className={`${styles.railIconBadge} ${getBadgeToneClass(tone)}`} aria-hidden="true">
-      {sectionId === 'overview' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      ) : sectionId === 'users' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <circle cx="8" cy="5.5" r="2.5" stroke="currentColor" strokeWidth="1.5" />
-          <path
-            d="M3 13.5C3.7 11.1 5.6 10 8 10C10.4 10 12.3 11.1 13 13.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      ) : sectionId === 'milestones' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M3 8.5L6.5 12L13 4.5"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : sectionId === 'governance' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M8 2.2L13 4.3V8C13 11 10.9 13.2 8 14C5.1 13.2 3 11 3 8V4.3L8 2.2Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : sectionId === 'chat' ? (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M2.5 3.5H13.5V10.5H6.5L3 13V10.5H2.5V3.5Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M4 2.5H10.5L13 5V13.5H4V2.5Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <path d="M6 7.5H10.5M6 10.2H9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-      )}
-    </span>
-  );
 }
 
 function getChannelBadgeTone(ch: ProjectChannelPreviewItem): IconBadgeTone {
@@ -264,45 +191,6 @@ function renderChannelIconBadge(ch: ProjectChannelPreviewItem): React.ReactEleme
         </svg>
       )}
     </span>
-  );
-}
-
-function DiscreteProgressMeter({
-  percent,
-  label,
-}: {
-  percent: number;
-  label?: string;
-}): React.ReactElement {
-  const filledCount = Math.round(percent / 10);
-  const barToneClass = percent >= 40 ? styles.meterBarEmerald : styles.meterBarAmber;
-
-  return (
-    <div className={styles.meterBlock}>
-      {label ? (
-        <div className={styles.meterHeader}>
-          <span className={styles.meterLabel}>{label}</span>
-          <span className={styles.meterPct}>{percent}%</span>
-        </div>
-      ) : null}
-      <div
-        className={styles.meterBars}
-        role="progressbar"
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={label ?? 'Delivery progress'}
-      >
-        {Array.from({ length: 10 }, (_, idx) => (
-          <span
-            key={idx}
-            className={`${styles.meterBar} ${
-              idx < filledCount ? barToneClass : styles.meterBarEmpty
-            }`}
-          />
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -358,6 +246,17 @@ function formatStageLabel(stage: ClientWorkDeliveryStage): string {
     .split('_')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
+}
+
+function formatMilestoneStatus(status: ClientWorkMilestone['status']): string {
+  switch (status) {
+    case 'in_progress':
+      return 'In progress';
+    case 'completed':
+      return 'Completed';
+    case 'pending':
+      return 'Pending';
+  }
 }
 
 function formatTaskStatusLabel(status: WorkTaskStatus): string {
@@ -440,12 +339,10 @@ function buildSeatDrafts(members: SingleProjectHubMemberRow[]): Record<string, S
 function computeMilestoneProgress(
   milestone: ClientWorkMilestone,
   tasks: SingleProjectHubTaskItem[]
-): number {
+): number | null {
   const linked = tasks.filter((t) => t.milestone_id === milestone.id);
   if (linked.length === 0) {
-    if (milestone.status === 'completed') return 100;
-    if (milestone.status === 'in_progress') return 50;
-    return 0;
+    return milestone.status === 'completed' ? 100 : null;
   }
   const doneCount = linked.filter(
     (t) => t.status === 'completed' || t.status === 'client_approved'
@@ -462,6 +359,7 @@ export function ClientHubDetailClient({
   renderedAtMs,
   detail,
   initialAuditEntries,
+  initialAuditError,
 }: ClientHubDetailClientProps): React.ReactElement {
   const router = useRouter();
   const isSuperAdmin = currentUserRole === 'admin';
@@ -547,26 +445,41 @@ export function ClientHubDetailClient({
   }, [showKillSwitchModal, passwordTarget, isPending]);
 
   const syncSectionUrl = useCallback(
-    (section: ClientHubDetailSection, channelId?: string | null) => {
+    (section: ClientHubDetailSection, channelId?: string | null, addHistory = false) => {
       if (typeof window === 'undefined') return;
       const url = new URL(window.location.href);
       url.searchParams.set('section', section);
       if (channelId) {
         url.searchParams.set('channelId', channelId);
-      } else if (section !== 'chat') {
+      } else {
         url.searchParams.delete('channelId');
       }
-      window.history.replaceState(null, '', url.toString());
+      if (url.toString() !== window.location.href) {
+        window.history[addHistory ? 'pushState' : 'replaceState'](null, '', url.toString());
+      }
     },
     []
   );
+
+  useEffect(() => {
+    const restoreLocation = (): void => {
+      const params = new URLSearchParams(window.location.search);
+      const section = params.get('section');
+      const sections: ClientHubDetailSection[] = ['overview', 'users', 'chat', 'milestones', 'governance', 'audit'];
+      setActiveSection(sections.find((item) => item === section) ?? 'overview');
+      const channelId = params.get('channelId');
+      setSelectedChannelId(channelId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(channelId) ? channelId : null);
+    };
+    window.addEventListener('popstate', restoreLocation);
+    return () => window.removeEventListener('popstate', restoreLocation);
+  }, []);
 
   function handleSelectSection(section: ClientHubDetailSection, channelId?: string | null): void {
     if (channelId !== undefined) {
       setSelectedChannelId(channelId);
     }
     setActiveSection(section);
-    syncSectionUrl(section, section === 'chat' ? (channelId ?? selectedChannelId) : null);
+    syncSectionUrl(section, section === 'chat' ? (channelId ?? selectedChannelId) : null, true);
   }
 
   const clientSeats = useMemo(
@@ -578,8 +491,8 @@ export function ClientHubDetailClient({
   );
 
   const activeClientCount = useMemo(
-    () => clientSeats.filter((m) => m.status === 'active').length,
-    [clientSeats]
+    () => clientSeats.filter((m) => m.status === 'active' && (!m.expires_at || Date.parse(m.expires_at) > renderedAtMs)).length,
+    [clientSeats, renderedAtMs]
   );
 
   const agencyMembers = useMemo(
@@ -591,8 +504,8 @@ export function ClientHubDetailClient({
   );
 
   const activeStaffCount = useMemo(
-    () => agencyMembers.filter((m) => m.status === 'active').length,
-    [agencyMembers]
+    () => agencyMembers.filter((m) => m.status === 'active' && (!m.expires_at || Date.parse(m.expires_at) > renderedAtMs)).length,
+    [agencyMembers, renderedAtMs]
   );
 
   const openEscalationsCount = useMemo(
@@ -623,20 +536,10 @@ export function ClientHubDetailClient({
     [clientVisibleTasks]
   );
 
-  const approvedSignOffsCount = useMemo(
-    () =>
-      clientVisibleTasks.filter(
-        (t) => t.status === 'client_approved' || t.status === 'completed'
-      ).length,
-    [clientVisibleTasks]
-  );
-
   const completedMilestonesCount = useMemo(
     () =>
-      detail.project.milestones.filter(
-        (ms) => ms.status === 'completed' || computeMilestoneProgress(ms, detail.tasks) === 100
-      ).length,
-    [detail.project.milestones, detail.tasks]
+      detail.project.milestones.filter((ms) => ms.status === 'completed').length,
+    [detail.project.milestones]
   );
 
   const navItems: WorkspaceNavItem[] = useMemo(
@@ -706,7 +609,7 @@ export function ClientHubDetailClient({
       company: detail.project.company,
       service_scope: '',
       delivery_stage: detail.project.delivery_stage,
-      health_status: 'on_track',
+      health_status: detail.project.health_status,
       client_progress_percent: detail.project.client_progress_percent,
       hub_enabled: hubEnabled,
       dlp_client_mode: dlpMode,
@@ -717,7 +620,7 @@ export function ClientHubDetailClient({
       open_escalations_count: openEscalationsCount,
       unreviewed_dlp_count: unreviewedDlpCount,
       unread_client_messages_count: totalUnreadMessages,
-      updated_at: detail.project.hub_enabled_at ?? new Date(renderedAtMs).toISOString(),
+      updated_at: detail.project.updated_at,
     }),
     [
       detail.project,
@@ -729,7 +632,6 @@ export function ClientHubDetailClient({
       openEscalationsCount,
       unreviewedDlpCount,
       totalUnreadMessages,
-      renderedAtMs,
     ]
   );
 
@@ -744,6 +646,10 @@ export function ClientHubDetailClient({
   }, [detail.project.milestones]);
 
   const clampedProgress = Math.min(100, Math.max(0, detail.project.client_progress_percent));
+  const nextMilestone = useMemo(
+    () => detail.project.milestones.find((milestone) => milestone.status !== 'completed') ?? null,
+    [detail.project.milestones]
+  );
   const recentAuditSlice = useMemo(() => initialAuditEntries.slice(0, 5), [initialAuditEntries]);
   const queueTotal = openEscalationsCount + unreviewedDlpCount;
 
@@ -897,121 +803,15 @@ export function ClientHubDetailClient({
   return (
     <div className={styles.pageShell} data-client-hub-workspace="true">
       <div className={styles.consoleShell}>
-        <aside className={styles.leftRail} aria-label="Project identity and workspace navigation">
-          <Link href="/admin/client-hub" className={styles.backLink}>
-            &larr; All Portals
-          </Link>
-
-          <section className={styles.identityCard} aria-label="Project identity">
-            <div className={styles.identityTopRow}>
-              <span className={styles.projectCodeChip}>{detail.project.project_code}</span>
-              <span
-                className={`${styles.identityStatusPill} ${
-                  hubEnabled ? styles.identityStatusLive : styles.identityStatusLocked
-                }`}
-              >
-                <span className={styles.identityStatusDot} aria-hidden="true" />
-                {hubEnabled ? 'LIVE' : 'OFF'}
-              </span>
-            </div>
-
-            <div className={styles.identityTitles}>
-              <h1 className={styles.identityCompany}>
-                {detail.project.company || detail.project.client_name}
-              </h1>
-              <p className={styles.identityContact}>
-                Primary: {detail.project.client_name} &middot;{' '}
-                {formatStageLabel(detail.project.delivery_stage)}
-              </p>
-            </div>
-
-            <DiscreteProgressMeter percent={clampedProgress} label="Delivery" />
-          </section>
-
-          <div className={styles.railGroup}>
-            <span className={styles.railGroupLabel}>Channels</span>
-            <nav className={styles.railChannelTree} aria-label="Project Slack channels">
-              {detail.channelPreviews.length === 0 ? (
-                <button
-                  type="button"
-                  className={`${styles.railNavItem} ${
-                    activeSection === 'chat' ? styles.railNavItemActive : ''
-                  }`}
-                  onClick={() => handleSelectSection('chat')}
-                >
-                  <span className={styles.railNavLeft}>
-                    {renderWorkspaceIconBadge('chat')}
-                    <span className={styles.railNavLabel}>Live Chat &amp; Channels</span>
-                  </span>
-                </button>
-              ) : (
-                detail.channelPreviews.map((ch, idx) => {
-                  const isActiveChannel =
-                    activeSection === 'chat' &&
-                    (selectedChannelId === ch.channel_id || (!selectedChannelId && idx === 0));
-                  const isDm = ch.channel_type === 'direct_monitored';
-                  const isInternal = ch.channel_type === 'team_internal';
-                  const isExec = ch.channel_type === 'super_admin_client_only';
-                  const cleanChannelLabel = isDm
-                    ? (ch.name || ch.slug).replace(/^[@#]\s*/, '')
-                    : ch.slug.replace(/^#+\s*/, '');
-
-                  return (
-                    <button
-                      key={ch.channel_id}
-                      type="button"
-                      className={`${styles.railNavItem} ${
-                        isActiveChannel ? styles.railNavItemActive : ''
-                      }`}
-                      onClick={() => handleSelectSection('chat', ch.channel_id)}
-                      title={`${isDm ? '@' : '#'}${cleanChannelLabel} (${formatChannelEnclaveLabel(ch.channel_type)})`}
-                    >
-                      <span className={styles.railChannelNameWrap}>
-                        {renderChannelIconBadge(ch)}
-                        <span className={styles.railNavLabel}>{cleanChannelLabel}</span>
-                        {isInternal ? (
-                          <span className={styles.railEnclaveTag}>INT</span>
-                        ) : isExec ? (
-                          <span className={styles.railEnclaveTag}>EXEC</span>
-                        ) : null}
-                      </span>
-                      {ch.unread_count > 0 ? (
-                        <span className={`${styles.railNavBadge} ${styles.railNavBadgeAlert}`}>
-                          {ch.unread_count}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })
-              )}
-            </nav>
-          </div>
-
-          <div className={styles.railFooterLinks}>
-            <Link
-              href={`/hub/${detail.project.project_code}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.railFooterLink}
-            >
-              <span>Open Client Portal</span>
-              <span aria-hidden="true">&#8599;</span>
-            </Link>
-            <Link href={`/admin/works/${workId}`} className={styles.railFooterLink}>
-              <span>View in Works</span>
-              <span aria-hidden="true">&rarr;</span>
-            </Link>
-          </div>
-        </aside>
-
         <main className={styles.mainStage}>
-          <header className={styles.topDetailBar}>
+          <header className={`${styles.topDetailBar} ${styles.dossierHeader}`}>
             <div className={styles.topDetailMain}>
               <div className={styles.topDetailIdentity}>
+                <Link href="/admin/client-hub" className={styles.backLink}>&larr; Client portfolio</Link>
                 <div className={styles.topDetailTitleRow}>
-                  <h2 className={styles.topDetailTitle}>
+                  <h1 className={styles.topDetailTitle}>
                     {detail.project.company || detail.project.client_name}
-                  </h2>
+                  </h1>
                   <span className={styles.projectCodeChip}>{detail.project.project_code}</span>
                   <span
                     className={`${styles.statusPill} ${
@@ -1019,13 +819,15 @@ export function ClientHubDetailClient({
                     }`}
                   >
                     <span className={styles.statusDot} aria-hidden="true" />
-                    {hubEnabled ? 'Live' : 'Off'}
+                    {hubEnabled ? 'Portal live' : 'Portal locked'}
                   </span>
                 </div>
                 <p className={styles.topDetailSub}>
-                  <span>Primary: {detail.project.client_name}</span>
+                  <span className={styles.dossierOwnerLabel}>Client lead</span>
+                  <span>{detail.project.client_name}</span>
                   <span aria-hidden="true">&middot;</span>
-                  <span>Stage: {formatStageLabel(detail.project.delivery_stage)}</span>
+                  <span className={styles.dossierOwnerLabel}>Stage</span>
+                  <span>{formatStageLabel(detail.project.delivery_stage)}</span>
                   <span aria-hidden="true">&middot;</span>
                   <span className={styles.topDetailCodeInline}>
                     /hub/{detail.project.project_code}
@@ -1034,10 +836,25 @@ export function ClientHubDetailClient({
               </div>
 
               <div className={styles.topDetailActions}>
+                <details
+                  className={styles.actionMenu}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape' && event.currentTarget.open) {
+                      event.preventDefault();
+                      event.currentTarget.open = false;
+                      event.currentTarget.querySelector('summary')?.focus();
+                    }
+                  }}
+                >
+                  <summary className={styles.actionMenuTrigger}>Project actions</summary>
+                  <div className={styles.actionMenuContent}>
                 <button
                   type="button"
                   className={styles.utilityPillBtn}
-                  onClick={() => void handleCopyPortalUrl()}
+                  onClick={(event) => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    void handleCopyPortalUrl();
+                  }}
                 >
                   {portalUrlCopied ? 'Copied URL' : 'Copy URL'}
                 </button>
@@ -1058,7 +875,10 @@ export function ClientHubDetailClient({
                       type="button"
                       className={styles.killSwitchBtn}
                       disabled={isPending}
-                      onClick={() => setShowKillSwitchModal(true)}
+                      onClick={(event) => {
+                        event.currentTarget.closest('details')?.removeAttribute('open');
+                        setShowKillSwitchModal(true);
+                      }}
                     >
                       Kill Switch
                     </button>
@@ -1067,21 +887,24 @@ export function ClientHubDetailClient({
                       type="button"
                       className={styles.primaryBtn}
                       disabled={isPending}
-                      onClick={() =>
-                        handleSaveGovernance(true, dlpMode, canSeeFullTeamNames)
-                      }
+                      onClick={(event) => {
+                        event.currentTarget.closest('details')?.removeAttribute('open');
+                        void handleSaveGovernance(true, dlpMode, canSeeFullTeamNames);
+                      }}
                     >
                       Activate Hub
                     </button>
                   )
                 ) : null}
+                  </div>
+                </details>
                 {isSuperAdmin ? (
                   <button
                     type="button"
                     className={styles.primaryBtn}
                     onClick={() => setShowAddUserModal(true)}
                   >
-                    + Invite Seat
+                    Add client user
                   </button>
                 ) : (
                   <button
@@ -1124,6 +947,7 @@ export function ClientHubDetailClient({
                     <span>{tab.label}</span>
                     {typeof tab.badge === 'number' ? (
                       <span
+                        aria-label={tab.id === 'milestones' ? `${tab.badge} pending sign-offs` : undefined}
                         className={`${styles.underlineTabCount} ${
                           showAlertCount ? styles.underlineTabCountAlert : ''
                         }`}
@@ -1170,124 +994,45 @@ export function ClientHubDetailClient({
             className={styles.tabpanel}
           >
             {activeSection === 'overview' ? (
-              <div className={styles.columnStack}>
-                <section className={styles.telemetryStrip} aria-label="Project Hub telemetry">
-                  <div className={`${styles.telemetryCell} ${styles.telemetryEmerald}`}>
-                    <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>Client Progress</span>
-                      <span
-                        className={`${styles.telemetryIconChip} ${styles.chipEmerald}`}
-                        aria-hidden="true"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                          <path
-                            d="M2.5 8.5L6 12L13.5 4.5"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                    <span className={styles.telemetryValue}>{clampedProgress}%</span>
-                    <DiscreteProgressMeter percent={clampedProgress} />
-                    <span className={styles.telemetrySub}>
-                      {completedMilestonesCount}/{detail.project.milestones.length} milestones
-                      complete
-                    </span>
+              <div className={brief.projectBrief}>
+                <section className={brief.deliveryFocus} aria-labelledby="delivery-focus-title">
+                  <div className={brief.focusMeasure}>
+                    <span>Client progress</span>
+                    <strong>{clampedProgress}<small>%</small></strong>
+                    <span>{completedMilestonesCount} of {detail.project.milestones.length} milestones complete</span>
                   </div>
-
-                  <div className={`${styles.telemetryCell} ${styles.telemetryIndigo}`}>
-                    <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>Client Seats</span>
-                      <span
-                        className={`${styles.telemetryIconChip} ${styles.chipIndigo}`}
-                        aria-hidden="true"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                          <circle cx="8" cy="5.5" r="2.75" stroke="currentColor" strokeWidth="1.6" />
-                          <path
-                            d="M3 13.5C3.6 10.9 5.5 9.75 8 9.75C10.5 9.75 12.4 10.9 13 13.5"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                    <span className={styles.telemetryValue}>{activeClientCount}</span>
-                    <span className={styles.telemetrySub}>
-                      {clientSeats.length} provisioned &middot; {activeStaffCount} staff
-                    </span>
-                  </div>
-
-                  <div className={`${styles.telemetryCell} ${styles.telemetrySky}`}>
-                    <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>Channel Activity</span>
-                      <span
-                        className={`${styles.telemetryIconChip} ${styles.chipSky}`}
-                        aria-hidden="true"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                          <path
-                            d="M2.5 3.5H13.5V10.5H6.5L3 13V10.5H2.5V3.5Z"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                    <span className={styles.telemetryValue}>{detail.channelPreviews.length}</span>
-                    <span className={styles.telemetrySub}>
-                      {totalUnreadMessages} unread message{totalUnreadMessages === 1 ? '' : 's'}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`${styles.telemetryCell} ${
-                      queueTotal > 0 ? styles.telemetryCrimson : styles.telemetryAmber
-                    }`}
-                  >
-                    <div className={styles.telemetryHeader}>
-                      <span className={styles.telemetryLabel}>SLA &amp; DLP Queue</span>
-                      <span
-                        className={`${styles.telemetryIconChip} ${
-                          queueTotal > 0 ? styles.chipCrimson : styles.chipAmber
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                          <path
-                            d="M8 2.5L14 13H2L8 2.5Z"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinejoin="round"
-                          />
-                          <path
-                            d="M8 6.5V9.5"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                    <span className={styles.telemetryValue}>{queueTotal}</span>
-                    <span className={styles.telemetrySub}>
-                      {openEscalationsCount} escalation{openEscalationsCount === 1 ? '' : 's'}{' '}
-                      &middot; {unreviewedDlpCount} DLP
-                    </span>
+                  <div className={brief.focusNext}>
+                    <span>Next milestone</span>
+                    <h2 id="delivery-focus-title">{nextMilestone?.title ?? (detail.project.milestones.length ? 'Delivery complete' : 'No milestones scheduled')}</h2>
+                    {nextMilestone && <p>{nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'Due date pending'}</p>}
+                    <button type="button" className={styles.overviewLink} onClick={() => handleSelectSection('milestones')}>Review milestones &amp; sign-offs →</button>
                   </div>
                 </section>
-
-                <div className={styles.commandGrid}>
-                  <div className={styles.columnStack}>
-                    <section className={styles.groupedCard}>
+                {detail.project.milestones.length > 0 && (
+                  <ol className={brief.milestoneTrack} aria-label="Delivery sequence">
+                    {detail.project.milestones.map((milestone, index) => {
+                      const progress = computeMilestoneProgress(milestone, detail.tasks);
+                      return (
+                        <li key={milestone.id} data-complete={milestone.status === 'completed'} aria-current={nextMilestone?.id === milestone.id ? 'step' : undefined}>
+                          <span className={brief.trackOrder}>{String(index + 1).padStart(2, '0')}</span>
+                          <strong>{milestone.title}</strong>
+                          <span>{formatMilestoneStatus(milestone.status)}{progress !== null && milestone.status !== 'completed' ? ` · ${progress}% of linked tasks` : ''}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+                <div className={brief.workspacePulse} aria-label="Project activity">
+                  <button type="button" onClick={() => handleSelectSection('users')}><strong>{activeClientCount}</strong><span>Active clients<small>{activeStaffCount} active staff</small></span></button>
+                  <button type="button" onClick={() => handleSelectSection('chat')}><strong>{detail.channelPreviews.length}</strong><span>Channels<small>{totalUnreadMessages} unread messages</small></span></button>
+                  <button type="button" onClick={() => handleSelectSection('governance')}><strong>{queueTotal}</strong><span>Open reviews<small>{openEscalationsCount} SLA · {unreviewedDlpCount} DLP</small></span></button>
+                </div>
+                <div className={brief.projectRecords}>
+                  <div className={brief.conversationLog}>
+                    <section className={`${styles.groupedCard} ${styles.conversationSection}`}>
                       <div className={styles.groupedCardHeader}>
                         <div className={styles.groupedCardHeaderLeft}>
-                          <h3 className={styles.cardTitle}>Active Channels &amp; Latest Messages</h3>
+                          <h2 className={styles.cardTitle}>Conversations</h2>
                           <span className={styles.countPill}>{detail.channelPreviews.length}</span>
                         </div>
                         <button
@@ -1354,113 +1099,11 @@ export function ClientHubDetailClient({
                         )}
                       </div>
                     </section>
-
-                    <section className={styles.groupedCard}>
-                      <div className={styles.groupedCardHeader}>
-                        <div className={styles.groupedCardHeaderLeft}>
-                          <h3 className={styles.cardTitle}>
-                            Milestones &amp; Deliverables Breakdown
-                          </h3>
-                          <span className={styles.countPill}>{detail.project.milestones.length}</span>
-                        </div>
-                        <button
-                          type="button"
-                          className={styles.inlineActionBtn}
-                          onClick={() => handleSelectSection('milestones')}
-                        >
-                          Manage Sign-Offs &rarr;
-                        </button>
-                      </div>
-
-                      <div className={styles.groupedCardBody}>
-                        <div className={styles.signoffSummaryStrip}>
-                          <span
-                            className={`${styles.statusPill} ${
-                              completedMilestonesCount > 0
-                                ? styles.statusPillActive
-                                : styles.statusPillNeutral
-                            }`}
-                          >
-                            <span className={styles.statusDot} aria-hidden="true" />
-                            {completedMilestonesCount}/{detail.project.milestones.length} Milestones
-                            Complete
-                          </span>
-                          <span
-                            className={`${styles.statusPill} ${
-                              approvedSignOffsCount > 0
-                                ? styles.statusPillActive
-                                : styles.statusPillNeutral
-                            }`}
-                          >
-                            <span className={styles.statusDot} aria-hidden="true" />
-                            {approvedSignOffsCount} Approved
-                          </span>
-                          <span className={`${styles.statusPill} ${styles.statusPillWarn}`}>
-                            <span className={styles.statusDot} aria-hidden="true" />
-                            {pendingSignOffsCount} Pending Sign-Off
-                          </span>
-                          <span className={`${styles.statusPill} ${styles.statusPillNeutral}`}>
-                            <span className={styles.statusDot} aria-hidden="true" />
-                            {clientVisibleTasks.length} Client-Visible Tasks
-                          </span>
-                        </div>
-
-                        {detail.project.milestones.length === 0 ? (
-                          <div className={styles.emptyState}>
-                            No milestones configured for this project yet.
-                          </div>
-                        ) : (
-                          <div className={styles.flatList}>
-                            {detail.project.milestones.map((ms) => {
-                              const msPct = computeMilestoneProgress(ms, detail.tasks);
-                              return (
-                                <div key={ms.id} className={styles.milestoneOverviewRow}>
-                                  <div className={styles.milestoneOverviewTop}>
-                                    <span className={styles.controlLabel}>{ms.title}</span>
-                                    <span className={styles.channelTimestamp}>{msPct}%</span>
-                                  </div>
-                                  <div
-                                    className={styles.progressTrack}
-                                    role="progressbar"
-                                    aria-valuenow={msPct}
-                                    aria-valuemin={0}
-                                    aria-valuemax={100}
-                                    aria-label={`${ms.title} progress`}
-                                  >
-                                    <div
-                                      className={`${styles.progressFill} ${
-                                        msPct === 100 ? styles.progressFillEmerald : ''
-                                      }`}
-                                      style={{ width: `${msPct}%` }}
-                                    />
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </section>
                   </div>
-
-                  <div className={styles.columnStack}>
-                    <section className={styles.groupedCard}>
-                      <div className={styles.groupedCardHeader}>
-                        <div className={styles.groupedCardHeaderLeft}>
-                          <h3 className={styles.cardTitle}>Client Seats</h3>
-                          <span className={styles.countPill}>{clientSeats.length}</span>
-                        </div>
-                        {isSuperAdmin ? (
-                          <button
-                            type="button"
-                            className={styles.primaryBtn}
-                            onClick={() => setShowAddUserModal(true)}
-                          >
-                            + Add Client User
-                          </button>
-                        ) : null}
-                      </div>
-
+                  <section className={brief.accessRecord} aria-label="Access and governance">
+                    <h2>Access &amp; governance</h2>
+                  <details className={brief.recordFold}>
+                    <summary><span>Client seats</span><small>{activeClientCount} active · {clientSeats.length} provisioned</small></summary>
                       <div className={styles.groupedCardBody}>
                         {clientSeats.length === 0 ? (
                           <div className={styles.emptyState}>
@@ -1518,13 +1161,9 @@ export function ClientHubDetailClient({
                           Manage Users &rarr;
                         </button>
                       </div>
-                    </section>
-
-                    <section className={styles.groupedCard}>
-                      <div className={styles.groupedCardHeader}>
-                        <h3 className={styles.cardTitle}>DLP &amp; Identity Governance</h3>
-                      </div>
-
+                  </details>
+                  <details className={brief.recordFold}>
+                    <summary><span>Privacy settings</span><small>{dlpMode === 'hard_redact' ? 'Hard redact' : 'Flag and alert'}</small></summary>
                       <div className={styles.groupedCardBody}>
                         <div className={styles.controlRow}>
                           <div className={styles.controlMeta}>
@@ -1580,25 +1219,13 @@ export function ClientHubDetailClient({
                           </label>
                         </div>
                       </div>
-                    </section>
-
-                    <section className={styles.groupedCard}>
-                      <div className={styles.groupedCardHeader}>
-                        <div className={styles.groupedCardHeaderLeft}>
-                          <h3 className={styles.cardTitle}>Recent Project Audit Trail</h3>
-                          <span className={styles.countPill}>{initialAuditEntries.length}</span>
-                        </div>
-                        <button
-                          type="button"
-                          className={styles.inlineActionBtn}
-                          onClick={() => handleSelectSection('audit')}
-                        >
-                          View Full Log &rarr;
-                        </button>
-                      </div>
-
+                  </details>
+                  <details className={brief.recordFold}>
+                    <summary><span>Recent audit events</span><small>{initialAuditError ? 'Unavailable' : initialAuditEntries.length}</small></summary>
                       <div className={styles.groupedCardBody}>
-                        {recentAuditSlice.length === 0 ? (
+                        {initialAuditError ? (
+                          <div className={styles.emptyState} role="alert">{initialAuditError}</div>
+                        ) : recentAuditSlice.length === 0 ? (
                           <div className={styles.emptyState}>
                             No audit events recorded for this project yet.
                           </div>
@@ -1618,14 +1245,26 @@ export function ClientHubDetailClient({
                           </div>
                         )}
                       </div>
-                    </section>
-                  </div>
+                    <button type="button" className={styles.inlineActionBtn} onClick={() => handleSelectSection('audit')}>View full audit trail →</button>
+                  </details>
+                  </section>
                 </div>
               </div>
             ) : null}
 
             {activeSection === 'users' ? (
               <div className={styles.columnStack}>
+                <div className={styles.sectionIntro}>
+                  <div>
+                    <span className={styles.sectionEyebrow}>ACCESS MANAGEMENT</span>
+                    <h2>People &amp; access</h2>
+                    <p>Manage project participants and client portal permissions.</p>
+                  </div>
+                  <div className={styles.sectionSummary} aria-label="Active project participants">
+                    <div><strong>{activeClientCount}</strong><span>active clients</span></div>
+                    <div><strong>{activeStaffCount}</strong><span>active staff</span></div>
+                  </div>
+                </div>
                 {latestCredentials ? (
                   <HubInviteCard
                     credentials={latestCredentials}
@@ -1660,7 +1299,9 @@ export function ClientHubDetailClient({
                   <div className={styles.groupedCardBody}>
                     {clientSeats.length === 0 ? (
                       <div className={styles.emptyState}>
-                        No external client seats have been provisioned for this project yet.
+                        <strong>No client users yet</strong>
+                        <p>Client users can access the project portal after a seat is provisioned.</p>
+                        {isSuperAdmin ? <button type="button" className={styles.secondaryBtn} onClick={() => setShowAddUserModal(true)}>Add client user</button> : null}
                       </div>
                     ) : (
                       <div className={styles.tableWrap}>
@@ -1688,7 +1329,7 @@ export function ClientHubDetailClient({
 
                               return (
                                 <tr key={seat.id}>
-                                  <td>
+                                  <td data-label="Client user">
                                     <div className={styles.seatIdentity}>
                                       <span className={styles.seatName}>
                                         {seat.full_name || seat.public_display_alias}
@@ -1700,7 +1341,7 @@ export function ClientHubDetailClient({
                                     </div>
                                   </td>
 
-                                  <td>
+                                  <td data-label="Seat role">
                                     <select
                                       aria-label={`Seat role for ${seat.full_name || seat.public_display_alias}`}
                                       className={styles.selectInput}
@@ -1732,7 +1373,7 @@ export function ClientHubDetailClient({
                                     </select>
                                   </td>
 
-                                  <td>
+                                  <td data-label="Permissions">
                                     <div className={styles.permStack}>
                                       <label className={styles.permCheck}>
                                         <input
@@ -1771,7 +1412,7 @@ export function ClientHubDetailClient({
                                     </div>
                                   </td>
 
-                                  <td>
+                                  <td data-label="Status">
                                     <span
                                       className={`${styles.statusPill} ${
                                         seat.status === 'active'
@@ -1786,7 +1427,7 @@ export function ClientHubDetailClient({
                                     </span>
                                   </td>
 
-                                  <td>
+                                  <td data-label="Actions">
                                     {isSuperAdmin ? (
                                       <div className={styles.actionCluster}>
                                         <button
@@ -1924,7 +1565,6 @@ export function ClientHubDetailClient({
                 currentUserRole={currentUserRole}
                 renderedAtMs={renderedAtMs}
                 lockedWorkId={workId}
-                hideChannelRail
                 controlledChannelId={selectedChannelId}
                 onSelectProject={() => {}}
                 onSelectChannel={(channelId) => {
@@ -1935,22 +1575,29 @@ export function ClientHubDetailClient({
             ) : null}
 
             {activeSection === 'milestones' ? (
-              <div className={styles.columnStack}>
-                <section className={styles.groupedCard}>
-                  <div className={styles.groupedCardHeader}>
-                    <h3 className={styles.cardTitle}>Client Delivery Progress</h3>
-                    <span className={styles.heroStatValue}>{clampedProgress}%</span>
-                  </div>
-                  <div className={styles.groupedCardBody}>
-                    <DiscreteProgressMeter percent={clampedProgress} />
+              <div className={`${styles.columnStack} ${styles.deliveryDossier}`}>
+                <section className={`${styles.groupedCard} ${styles.deliveryOpening}`}>
+                  <div className={`${styles.deliverySummary} ${styles.deliveryOpeningInner}`}>
+                    <div>
+
+                      <h3 className={styles.deliveryHeading}>{nextMilestone ? 'Next delivery milestone' : detail.project.milestones.length ? 'Delivery milestones complete' : 'Delivery plan pending'}</h3>
+                      <p>{nextMilestone ? `${nextMilestone.title} · ${nextMilestone.due_date ? `Due ${nextMilestone.due_date}` : 'No due date recorded'}` : detail.project.milestones.length ? 'Every configured milestone is complete.' : 'No milestones have been configured for this project.'}</p>
+                    </div>
+                    <dl className={`${styles.deliveryReading} ${styles.deliveryFacts}`}>
+                      <div><dt>Milestones complete</dt><dd className={styles.dossierMetric}>{completedMilestonesCount}<span> / {detail.project.milestones.length}</span></dd></div>
+                      <div><dt>Client progress</dt><dd className={styles.dossierMetric}>{clampedProgress}<span>%</span></dd></div>
+                      <div><dt>Client-visible tasks</dt><dd className={styles.dossierMetric}>{clientVisibleTasks.length}</dd></div>
+                    </dl>
                   </div>
                 </section>
 
-                <section className={styles.groupedCard}>
+                <section className={`${styles.groupedCard} ${styles.deliverySequenceSection}`}>
                   <div className={styles.groupedCardHeader}>
                     <div className={styles.groupedCardHeaderLeft}>
-                      <h3 className={styles.cardTitle}>Project Milestones</h3>
-                      <span className={styles.countPill}>{detail.project.milestones.length}</span>
+                      <div>
+                        <span className={styles.sectionEyebrow}>SEQUENCE / {detail.project.milestones.length} ITEMS</span>
+                        <h3 className={styles.cardTitle}>Project milestones</h3>
+                      </div>
                     </div>
                   </div>
                   <div className={styles.groupedCardBody}>
@@ -1960,9 +1607,10 @@ export function ClientHubDetailClient({
                       </div>
                     ) : (
                       <div className={styles.milestoneList}>
-                        {detail.project.milestones.map((ms) => (
+                        {detail.project.milestones.map((ms, index) => (
                           <div key={ms.id} className={styles.milestoneRow}>
-                            <div className={styles.controlMeta}>
+                            <span className={styles.milestoneIndex} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                            <div className={styles.milestoneIdentity}>
                               <span className={styles.controlLabel}>{ms.title}</span>
                               <span className={styles.controlHint}>
                                 {ms.due_date ? `Due ${ms.due_date}` : 'No due date'}
@@ -2059,6 +1707,17 @@ export function ClientHubDetailClient({
 
             {activeSection === 'governance' ? (
               <div className={styles.governanceStack}>
+                <div className={styles.sectionIntro}>
+                  <div>
+                    <span className={styles.sectionEyebrow}>PROJECT GOVERNANCE</span>
+                    <h2>Escalations &amp; data protection</h2>
+                    <p>Review project issues and data protection decisions.</p>
+                  </div>
+                  <div className={styles.sectionSummary} aria-label="Open items summary">
+                    <div><strong>{openEscalationsCount}</strong><span>open escalations</span></div>
+                    <div><strong>{unreviewedDlpCount}</strong><span>DLP reviews</span></div>
+                  </div>
+                </div>
                 <section className={styles.groupedCard}>
                   <div className={styles.groupedCardHeader}>
                     <div className={styles.groupedCardHeaderLeft}>
@@ -2104,11 +1763,19 @@ export function ClientHubDetailClient({
             ) : null}
 
             {activeSection === 'audit' ? (
+              <div className={styles.columnStack}>
+              <div className={styles.sectionIntro}>
+                <div>
+                  <span className={styles.sectionEyebrow}>PROJECT HISTORY</span>
+                  <h2>Audit trail</h2>
+                  <p>Review recorded changes and activity for this project.</p>
+                </div>
+              </div>
               <section className={styles.groupedCard}>
                 <div className={styles.groupedCardHeader}>
                   <div className={styles.groupedCardHeaderLeft}>
                     <h3 className={styles.cardTitle}>Project Audit Trail</h3>
-                    <span className={styles.countPill}>{initialAuditEntries.length}</span>
+                    {!initialAuditError && <span className={styles.countPill}>{initialAuditEntries.length}</span>}
                   </div>
                 </div>
                 <div className={styles.groupedCardBody}>
@@ -2116,9 +1783,11 @@ export function ClientHubDetailClient({
                     projects={projectArray}
                     initialWorkId={workId}
                     initialEntries={initialAuditEntries}
+                    initialError={initialAuditError}
                   />
                 </div>
               </section>
+              </div>
             ) : null}
           </div>
         </main>

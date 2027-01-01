@@ -1,0 +1,92 @@
+$line: #dcdcd5;
+$muted: #565650;
+$number: var(--font-helvetica-neue), "Helvetica Neue", sans-serif;
+
+.projectBrief {
+  min-width: 0;
+  padding: 0 clamp(14px, 2.4vw, 38px) 32px;
+  background: #fff;
+  color: #111;
+  overflow-wrap: anywhere;
+  :is(a, button, summary, select, input):focus-visible { outline: 2px solid #ad0025; outline-offset: 2px; }
+}
+.deliveryFocus {
+  display: grid;
+  grid-template-columns: minmax(180px, .65fr) minmax(0, 1.35fr);
+  border-block: 1px solid $line;
+  background: #f5f5f3;
+}
+.focusMeasure, .focusNext {
+  padding: clamp(16px, 2.3vw, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  > span:first-child { font-weight: 600; font-size: 14px; }
+}
+.focusMeasure {
+  border-inline-end: 1px solid $line;
+  strong { color: #111; font: 300 clamp(56px, 7vw, 92px)/1 $number; letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
+  strong small { font-size: .45em; margin-left: 3px; }
+  > span:last-child { font-size: 13px; color: $muted; }
+}
+.focusNext {
+  background: #fff;
+  h2 { font: 500 clamp(24px, 2.8vw, 40px)/1.12 var(--font-circular), sans-serif; letter-spacing: -.035em; margin: 0; max-width: 32ch; }
+  p { font-size: 14px; color: $muted; margin: 0; }
+  button { min-height: 44px; }
+}
+.milestoneTrack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 18px 4px;
+  padding: 22px 0;
+  list-style: none;
+  margin: 0;
+  li { display: grid; align-content: start; gap: 7px; padding-right: 10px; border-top: 2px solid $line; }
+  li[data-complete=true] { border-color: #00725a; }
+  li[aria-current] { border-color: #bd0029; }
+  li > strong { font-size: 14px; line-height: 1.4; }
+  li > span:last-child { color: $muted; font-size: 12px; }
+}
+.trackOrder { padding-top: 8px; color: $muted; font: 300 20px/1 $number; font-variant-numeric: tabular-nums; }
+.workspacePulse {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  border-block: 1px solid $line;
+  button { display: flex; align-items: center; justify-content: start; flex-wrap: wrap; gap: 14px; padding: 16px; border: 0; background: white; color: #111; text-align: start; font: inherit; cursor: pointer; min-height: 44px; }
+  button + button { border-inline-start: 1px solid $line; }
+  button:hover { background: #f5f5f3; }
+  strong { font: 300 clamp(30px, 3.2vw, 48px)/1 $number; font-variant-numeric: tabular-nums; }
+  span { font-weight: 600; font-size: 14px; }
+  small { display: block; font-size: 12px; color: $muted; font-weight: 400; margin-top: 4px; }
+}
+.projectRecords { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 44px); margin-top: 28px; align-items: start; }
+.conversationLog, .accessRecord { min-width: 0; }
+.accessRecord {
+  border-top: 1px solid $line;
+  h2 { margin: 0; padding-block: 17px; font-size: 18px; }
+}
+.recordFold {
+  border-block-start: 1px solid $line;
+  &:last-child { border-block-end: 1px solid $line; }
+  summary { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 20px; font-weight: 400; }
+  &[open] summary::after { content: "−"; }
+  small { color: $muted; font-weight: 400; }
+}
+@container project (max-width: 810px) {
+  .projectRecords { grid-template-columns: minmax(0,1fr); }
+}
+@container project (max-width: 540px) {
+  .deliveryFocus { grid-template-columns: minmax(0,1fr); }
+  .focusMeasure { border-inline: 0; border-bottom: 1px solid $line; }
+  .milestoneTrack { grid-template-columns: 1fr; gap: 0; }
+  .milestoneTrack li { grid-template-columns: 36px 1fr; gap: 3px 10px; border-top: 0; border-inline-start: 2px solid $line; padding: 8px 12px; }
+  .milestoneTrack .trackOrder { grid-row: span 2; padding: 0; }
+  .workspacePulse { grid-template-columns: 1fr; }
+  .workspacePulse button { padding: 10px 2px; }
+  .workspacePulse button + button { border-inline: 0; border-top: 1px solid $line; }
+}

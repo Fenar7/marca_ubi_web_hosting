@@ -3,7 +3,7 @@
  * @description Runner for the Chat Pod gates. It exists separately from the root `playwright.config.ts`
  *              for three reasons that cannot be expressed in one shared config:
  *
- *              1. Port. `npm run dev` binds 3003 and the root config's `webServer` health-checks 3000,
+ *              1. Port. `npm run dev` binds 3004 and the root config's `webServer` health-checks 3011,
  *                 so the root config cannot bring this site up. Here the server is an input, never a
  *                 child: bring `npm run dev` up first, and this config attaches to it.
  *              2. Time. The idle-nudge gates have to sit through a 20s idle timer, which is longer than
@@ -31,7 +31,7 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     // An isolated worktree can test its own server without rebinding the owner's development port.
-    baseURL: process.env.CHAT_POD_BASE_URL ?? 'http://127.0.0.1:3003',
+    baseURL: process.env.CHAT_POD_BASE_URL ?? 'http://127.0.0.1:3004',
     trace: 'off',
     screenshot: 'only-on-failure',
     video: 'off',

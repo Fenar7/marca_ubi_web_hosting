@@ -5,10 +5,10 @@
 .frameWrap {
   width: 100%;
   height: min(65vh, 620px);
-  border: 1px solid #e4e4e0;
+  border: 1px solid var(--ch-border);
   border-radius: 10px;
   overflow: hidden;
-  background-color: #fafaf9;
+  background-color: var(--ch-surface-subtle);
 }
 
 .iframe {
@@ -21,11 +21,11 @@
   margin-top: 12px;
   padding: 12px 14px;
   border-radius: 8px;
-  border: 1px solid #e4e4e0;
-  background-color: #fafaf9;
+  border: 1px solid var(--ch-border);
+  background-color: var(--ch-surface-subtle);
   font-size: 12.5px;
   line-height: 1.45;
-  color: #454542;
+  color: var(--ch-ink-secondary);
 }
 
 .footerLinks {
