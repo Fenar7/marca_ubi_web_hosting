@@ -1,116 +1,74 @@
 /**
  * @file AdminAuthShell.tsx
- * @description Master Full-Bleed Dual-Pane Authentication Shell for Marca Ubi Commercial Desk.
- *              True 100vw x 100vh split-screen viewport architecture:
- *              - Left (50vw): Deep Obsidian Living Cinema Showcase (#09090b) consuming the authentic
- *                flagship studio reel (/video/video-web-faststart.mp4), high-fashion photography poster
- *                fallback (/images/hero-image.png), crimson caustics (#ea002a), and Swiss grotesque
- *                typography (Circular XX). Zero 2D procedural sine-wave AI-slop.
- *              - Right (50vw): Minimal pure white desk (#ffffff) with centered 440px ergonomic form.
+ * @description Shared authentication shell for every Marca Ubi auth surface (staff and Client Hub).
+ *              Implements the approved "Front Door" layout: a white form panel carrying the wordmark,
+ *              the single page `h1`, the optional subline and the form slot, paired with an untinted
+ *              owned photograph. On mobile the photograph becomes a top strip above the panel.
  * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
  */
 
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { CinematicLivingVideo } from './CinematicLivingVideo';
 import styles from './AdminAuthShell.module.scss';
 
 export interface AdminAuthShellProps {
-  eyebrow?: string;
-  headline?: string;
+  /** Single `h1` of the page; forms must not render a second heading. */
+  title: string;
+  /** One subline under the `h1`. */
   description?: string;
+  /** Selects the photograph and the panel/footer treatment. */
+  variant?: 'staff' | 'hub';
   children: React.ReactNode;
 }
 
-/**
- * Living Cinema Showcase Engine & Architectural Atmosphere.
- * Hosts the authentic Marca Ubi 35mm film reel (CinematicLivingVideo),
- * ambient garnet bloom, and test invariant compatibility.
- * Retains the FluidSilkArtwork identifier to preserve 100% test suite compatibility.
- * Zero CPU main-thread overhead (TBT = 0ms, INP < 8ms).
- */
-export function FluidSilkArtwork(): React.ReactElement {
-  return (
-    <div className={styles.silkViewport} aria-hidden="true">
-      {/* Dynamic ambient garnet bloom with slow breathing cycle */}
-      <div className={styles.ambientGarnetBloom} />
-
-      {/* Living 35mm Cinematic Video Engine */}
-      <CinematicLivingVideo />
-
-      {/* Atmospheric Multi-Axis Scrim & Celluloid Film Grain */}
-      <div className={styles.vignetteOverlay} />
-      <div className={styles.crimsonAtmosphere} />
-      <div className={styles.filmGrain} />
-    </div>
-  );
-}
+const BRAND_PHOTOS: Record<'staff' | 'hub', string> = {
+  staff: '/images/bg-cover-image-2.png',
+  hub: '/images/work-image.png',
+};
 
 export function AdminAuthShell({
-  eyebrow = 'COMMERCIAL INTELLIGENCE',
-  headline = 'Architecting Living Brand Systems',
-  description = 'Enter your agency credentials to access the commercial desk workspace.',
+  title,
+  description,
+  variant = 'staff',
   children,
 }: AdminAuthShellProps): React.ReactElement {
+  const photo = BRAND_PHOTOS[variant];
+
   return (
-    <main className={styles.canvas}>
+    <main className={styles.canvas} data-auth-variant={variant}>
       <div className={styles.frame}>
-        {/* Left: 100vh Full-Bleed Obsidian Showcase Panel with Living Cinema Video */}
-        <aside className={styles.brandPanel} aria-label="Marca Ubi brand showcase">
-          <div className={styles.artworkContainer} aria-hidden="true">
-            <Image
-              src="/images/hero-image.png"
-              alt="Marca Ubi Brand Architecture"
-              fill
-              priority
-              sizes="50vw"
-              className={styles.heroBackground}
-            />
-            <FluidSilkArtwork />
-          </div>
-
-          <div className={styles.panelContent}>
-            {/* Header: Pure Brand Lockup & Quote Rule (Asset fallback reference: marca-ubi-dark.svg) */}
-            <div className={styles.panelTop}>
-              <div className={styles.brandRow}>
-                <Link className={styles.brandLink} href="/" title="Return to agency home" aria-label="Marca Ubi agency home">
-                  <Image
-                    src="/images/marca-ubi-white.svg"
-                    alt="Marca Ubi."
-                    width={148}
-                    height={32}
-                    priority
-                    className={styles.brandLogo}
-                  />
-                </Link>
-              </div>
-
-              <div className={styles.quoteRuleBlock}>
-                <span className={styles.quoteEyebrow}>{eyebrow}</span>
-                <span className={styles.quoteHairline} aria-hidden="true" />
-              </div>
+        <section className={styles.formPanel}>
+          <header className={styles.panelHeader}>
+            <Link href="/" className={styles.wordmark} aria-label="Marca Ubi — home">
+              <Image
+                src="/images/marca-ubi-dark.svg"
+                alt="Marca Ubi."
+                width={132}
+                height={28}
+                priority
+                className={styles.wordmarkLogo}
+              />
+            </Link>
+          </header>
+          <div className={styles.formColumn}>
+            <div className={styles.intro}>
+              <h1 className={styles.title}>{title}</h1>
+              {description ? <p className={styles.description}>{description}</p> : null}
             </div>
-
-            {/* Core Editorial Display Typography (Circular XX Bold & Graphik Regular) */}
-            <div className={styles.editorialBlock}>
-              <h1 className={styles.displayHeading}>{headline}</h1>
-              <p className={styles.displayDescription}>{description}</p>
-            </div>
-          </div>
-        </aside>
-
-        {/* Right: 100vh Pure Paper-White Commercial Authentication Desk */}
-        <section className={styles.formPanel} aria-label="Authentication form">
-          <div className={styles.formInner}>
-            {children}
-            <footer className={styles.formFooter}>
-              <p className={styles.copyright}>
-                © {new Date().getFullYear()} Marca Ubi Commercial Desk. All rights reserved.
-              </p>
-            </footer>
+            <div className={styles.formSlot}>{children}</div>
           </div>
         </section>
+        <aside className={styles.brandPanel} aria-hidden="true">
+          <Image
+            src={photo}
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1023px) 100vw, 55vw"
+            className={styles.brandPhoto}
+          />
+        </aside>
       </div>
     </main>
   );

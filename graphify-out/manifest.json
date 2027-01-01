@@ -1254,27 +1254,27 @@
     "semantic_hash": ""
   },
   "src/app/admin/login/LoginForm.tsx": {
-    "mtime": 1794230495.8465867,
-    "seen": 1794231148.5257118,
-    "ast_hash": "76eddf7039493456bca8cbfb213d9f68",
+    "mtime": 1798800478.1182585,
+    "seen": 1798802530.8979251,
+    "ast_hash": "0e5547b5688ca4aeacaa21e57a65b037",
     "semantic_hash": ""
   },
   "src/app/admin/login/page.tsx": {
-    "mtime": 1794286543.4231663,
-    "seen": 1794286769.4291806,
-    "ast_hash": "e7495ea2c01b7deb3eee629edd52c1a5",
+    "mtime": 1798799919.9740438,
+    "seen": 1798802530.8979251,
+    "ast_hash": "7b19a3d1b10433e1255ee44887d44697",
     "semantic_hash": ""
   },
   "src/app/admin/reset-password/ResetPasswordForm.tsx": {
-    "mtime": 1796236241.6732988,
-    "seen": 1796237573.2608511,
-    "ast_hash": "166925f3ad2317c0dd84c394875b5428",
+    "mtime": 1798801168.4109583,
+    "seen": 1798802530.8979251,
+    "ast_hash": "f22a4e3a0e17fb6c867c28caf95b8ee9",
     "semantic_hash": ""
   },
   "src/app/admin/reset-password/page.tsx": {
-    "mtime": 1793950169.1183665,
-    "seen": 1793950560.1516914,
-    "ast_hash": "d7d7b8514f3a611d6893f82f6fc16792",
+    "mtime": 1798799936.70954,
+    "seen": 1798802530.8979251,
+    "ast_hash": "4e25c883dd0133f7ac1f7eefcf4db7ab",
     "semantic_hash": ""
   },
   "src/app/api/auth/callback/route.ts": {
@@ -2934,9 +2934,9 @@
     "semantic_hash": "0866ee8ae5dd81d361c45d426343ea97"
   },
   "tests/unit/phase-1-brand-upgrade-auth-and-typography.test.ts": {
-    "mtime": 1793950449.771899,
-    "seen": 1793950560.1521914,
-    "ast_hash": "7c61c8db2eff3673b801e64a0f8da6bc",
+    "mtime": 1798802257.2857778,
+    "seen": 1798802530.8984313,
+    "ast_hash": "0d02c30c94ea0effed8038bb2d8cf35a",
     "semantic_hash": ""
   },
   "tests/unit/phase-1-database-and-permissions.test.ts": {
@@ -2964,9 +2964,9 @@
     "semantic_hash": ""
   },
   "tests/unit/phase-2-redesign-auth-portal.test.ts": {
-    "mtime": 1793950385.7172663,
-    "seen": 1793950560.1521914,
-    "ast_hash": "67f2c064ec252232728aa18ecbdfa786",
+    "mtime": 1798802257.299865,
+    "seen": 1798802530.8984313,
+    "ast_hash": "8c779670e08326bb59e1b000aa6b3780",
     "semantic_hash": ""
   },
   "tests/unit/phase-3-brand-upgrade-kpi-scorecards.test.ts": {
@@ -3648,9 +3648,9 @@
     "semantic_hash": ""
   },
   "docs/context/context.md": {
-    "mtime": 1798796925.37778,
-    "seen": 1798797076.4553373,
-    "ast_hash": "6ba325ad066cd12959e39b7a8632b5ef",
+    "mtime": 1798802483.7629082,
+    "seen": 1798802530.8994348,
+    "ast_hash": "4d4e6e95e7d31258d851656ab4fd2a81",
     "semantic_hash": ""
   },
   "docs/dedicated_works_scroll_experience/PRD.md": {
@@ -5430,9 +5430,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/components/auth/AdminAuthShell.tsx": {
-    "mtime": 1794310779.8175085,
-    "seen": 1794311186.8269794,
-    "ast_hash": "776ac356a128957457fc66be7e46199d",
+    "mtime": 1798799905.521875,
+    "seen": 1798802530.8979251,
+    "ast_hash": "2115ae96cbe3823dde5ad863cd61ff56",
     "semantic_hash": ""
   },
   "src/app/admin/lib/followUpQueue.ts": {
@@ -5514,21 +5514,21 @@
     "semantic_hash": ""
   },
   "src/app/admin/signup/SignupForm.tsx": {
-    "mtime": 1794230538.050645,
-    "seen": 1794231148.5257118,
-    "ast_hash": "f57b5df0757ca4ea7f6b7c30dc403974",
+    "mtime": 1798801087.5960014,
+    "seen": 1798802530.8979251,
+    "ast_hash": "df42ad44139f7cf47d2b0573f2003d4d",
     "semantic_hash": ""
   },
   "src/app/admin/signup/page.tsx": {
-    "mtime": 1794286550.8293002,
-    "seen": 1794286769.4291806,
-    "ast_hash": "8c6c3d4339df3c9fadc9b4f619d7d190",
+    "mtime": 1798799916.3126352,
+    "seen": 1798802530.8979251,
+    "ast_hash": "6b68c1fa82bbfb036c461134b0eb69e6",
     "semantic_hash": ""
   },
   "tests/unit/phase-auth-luxury-redesign-and-signup.test.ts": {
-    "mtime": 1794286574.2327857,
-    "seen": 1794286769.4296813,
-    "ast_hash": "0bbf475b47063bdc6b0d530f3f611696",
+    "mtime": 1798802270.6441772,
+    "seen": 1798802530.8984313,
+    "ast_hash": "66d25034e4c7ed7e4a0b8deb9e1f985f",
     "semantic_hash": ""
   },
   "docs/auth_redesign/AUTH_PORTAL_LUXURY_REDESIGN_PRD.md": {
@@ -7626,21 +7626,21 @@
     "semantic_hash": ""
   },
   "src/app/hub/login/HubLoginForm.tsx": {
-    "mtime": 1796313064.369218,
-    "seen": 1796313460.0511713,
-    "ast_hash": "5bcdf404fe6a86066cd28af7eb96c04d",
+    "mtime": 1798801214.1197984,
+    "seen": 1798802530.8984313,
+    "ast_hash": "09d8d08ae269488139b601aba2092fc5",
     "semantic_hash": ""
   },
   "src/app/hub/login/page.tsx": {
-    "mtime": 1796236241.688308,
-    "seen": 1796237573.287446,
-    "ast_hash": "f2a752a25d2bb4ba6784c7529e31ba42",
+    "mtime": 1798799916.314651,
+    "seen": 1798802530.8984313,
+    "ast_hash": "f2cf64d0e5fe8a1d8f6b1562934e1d49",
     "semantic_hash": ""
   },
   "src/app/hub/reset-password/page.tsx": {
-    "mtime": 1796236241.7754061,
-    "seen": 1796237573.287446,
-    "ast_hash": "fdc8d3343d62740181b7545a0bb5731e",
+    "mtime": 1798801258.3479776,
+    "seen": 1798802530.8984313,
+    "ast_hash": "02bf9df11e420320efff38d4c4df9486",
     "semantic_hash": ""
   },
   "src/app/hub/revoked/page.tsx": {
@@ -8457,6 +8457,18 @@
     "mtime": 1798796914.0015824,
     "seen": 1798797076.4553373,
     "ast_hash": "1e5f516d1d9e2542443a96c5c8ac9968",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261209000001_hub_channel_integrity.sql": {
+    "mtime": 1796839928.4891863,
+    "seen": 1798797129.4410827,
+    "ast_hash": "1d0351d3bb330934147853ade9e586ad",
+    "semantic_hash": ""
+  },
+  "docs/context/2027-01-01_login-redesign.md": {
+    "mtime": 1798802484.0380971,
+    "seen": 1798802530.8994348,
+    "ast_hash": "9b9817b400da63845272c26ec51c573b",
     "semantic_hash": ""
   },
   "package-lock.json": {

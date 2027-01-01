@@ -19,22 +19,24 @@ describe('Commercial Desk brand and authentication invariants', () => {
     assert.match(tokens, /--admin-accent-brand: #ea002a/);
     assert.match(tokens, /--admin-btn-primary-bg: #ea002a/);
     assert.match(shell, /marca-ubi-dark\.svg/);
+    assert.match(shellStyles, /--auth-accent: #ea002a/);
     assert.match(loginPage, /<AdminAuthShell/);
     assert.match(resetPage, /<AdminAuthShell/);
   });
 
   it('preserves the horizontal logo ratio and reflows the auth composition on mobile', () => {
     const logo = read('public/images/marca-ubi-dark.svg');
-    const viewBox = logo.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    const viewBox = logo.match(/viewBox="0 0 ([.\d]+) ([.\d]+)"/);
     assert.ok(viewBox);
     const ratio = Number(viewBox[1]) / Number(viewBox[2]);
     assert.ok(ratio > 4 && ratio < 5, `Unexpected logo aspect ratio ${ratio}`);
     assert.match(shellStyles, /height: auto/);
-    assert.match(shellStyles, /@media \(max-width: 860px\)/);
+    assert.match(shellStyles, /@media \(max-width: 1023px\)/);
   });
 
   it('keeps sign-in language direct and does not imply unsupported security guarantees', () => {
-    assert.match(login, /Use your agency account to continue/);
+    assert.match(loginPage, /title="Sign in to the Commercial Desk"/);
+    assert.match(loginPage, /description="Use your Marca Ubi agency account\."/);
     assert.doesNotMatch(login, /Protected by enterprise MFA|TLS 1\.3 encryption|Authenticate Session/);
     assert.match(login, /role="alert"/);
   });

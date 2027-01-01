@@ -9,7 +9,6 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase/server';
 import { AdminAuthShell } from '@/app/admin/components/auth/AdminAuthShell';
 import { ResetPasswordForm } from '@/app/admin/reset-password/ResetPasswordForm';
-import styles from '@/app/admin/reset-password/reset-password.module.scss';
 
 export const metadata: Metadata = {
   title: 'Set Your Password | Marca Ubi Client Hub',
@@ -36,17 +35,11 @@ export default async function HubResetPasswordPage(): Promise<React.ReactElement
 
   return (
     <AdminAuthShell
-      eyebrow="Client Hub Setup"
-      headline="Set a permanent password."
+      title="Set a permanent password"
       description="Your 72-hour temporary password must be replaced before entering your project workspace."
+      variant="hub"
     >
-      <div className={styles.cardContainer}>
-        <header className={styles.brandHeader}>
-          <h2 className={styles.title}>Create your password</h2>
-          <p className={styles.subtitle}>Use a unique, strong password for your Client Hub account.</p>
-        </header>
-        <ResetPasswordForm />
-      </div>
+      <ResetPasswordForm />
     </AdminAuthShell>
   );
 }

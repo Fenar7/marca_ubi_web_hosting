@@ -20,9 +20,8 @@ export const metadata: Metadata = {
 export default function AdminLoginPage(): React.ReactElement {
   return (
     <AdminAuthShell
-      eyebrow="COMMERCIAL INTELLIGENCE"
-      headline="Architecting Living Brand Systems"
-      description="Enter your agency credentials to access the commercial desk workspace."
+      title="Sign in to the Commercial Desk"
+      description="Use your Marca Ubi agency account."
     >
       <Suspense
         fallback={

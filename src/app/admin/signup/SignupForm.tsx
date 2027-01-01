@@ -1,35 +1,71 @@
-/**
- * @file SignupForm.tsx
- * @description Interactive client-side component for the Marca Ubi CRM Account Registration Desk.
- *              Emulates the Cogie & Pixelcot archetypes: features top icon badge, soft-filled inputs
- *              with leading icons, password eye toggle, terms agreement checkbox, Google OAuth trigger,
- *              and direct link to login.
- *              Integrates React 19 useActionState, brute-force lockout countdowns, and WCAG AA compliance.
- * @module admin/signup/SignupForm
- * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
- */
-
 'use client';
 
-import React, { useActionState, useEffect, useState } from 'react';
+/**
+ * @file SignupForm.tsx
+ * @description Administrative account registration form for the Marca Ubi Commercial Desk.
+ *              Renders only the form body inside the shared auth shell, which owns the wordmark,
+ *              page heading and subline. Client-side validation gates dispatch to `signupAction`;
+ *              server-returned per-field validation errors are mapped onto the same inline slots,
+ *              and global failures or lockout state surface in the form-level alert box.
+ */
+
+import React, { useActionState, useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { signupAction } from '@/app/actions/auth';
 import { sanitizeRedirectUrl } from '@/app/lib/auth-redirect';
 import type { SignupActionResult } from '@/types/crm';
 import styles from './signup.module.scss';
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD_LENGTH = 8;
+
+type SignupField = 'fullName' | 'email' | 'password';
+type SignupFieldErrors = Partial<Record<SignupField, string>>;
+
+/**
+ * Client-side preconditions mirroring the server signup schema (name >= 2 chars after trim,
+ * email shape, password >= 8 chars). The server stays authoritative; these checks only spare
+ * a round trip and replace native browser validation bubbles (`noValidate` on the form).
+ */
+function validateSignupFields(fullName: string, email: string, password: string): SignupFieldErrors {
+  const errors: SignupFieldErrors = {};
+  const trimmedName = fullName.trim();
+  const trimmedEmail = email.trim();
+
+  if (!trimmedName) {
+    errors.fullName = 'Enter your full name.';
+  } else if (trimmedName.length < 2) {
+    errors.fullName = 'Full name must contain at least 2 characters.';
+  }
+
+  if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
+    errors.email = 'Enter a valid email address.';
+  }
+
+  if (!password) {
+    errors.password = 'Enter your password.';
+  } else if (password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+  }
+
+  return errors;
+}
+
 export function SignupForm(): React.ReactElement {
   const searchParams = useSearchParams();
   const rawNext = searchParams.get('next') || searchParams.get('callbackUrl');
   const nextParam = sanitizeRedirectUrl(rawNext, '/admin');
 
-  const [state, formAction, isPending] = useActionState<SignupActionResult | null, FormData>(
+  const [state, formAction, actionPending] = useActionState<SignupActionResult | null, FormData>(
     signupAction,
     null
   );
+  const [transitionPending, startTransition] = useTransition();
+  const isPending = actionPending || transitionPending;
 
+  const [fieldErrors, setFieldErrors] = useState<SignupFieldErrors>({});
+  const [clearedServerFields, setClearedServerFields] = useState<Partial<Record<SignupField, boolean>>>({});
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [agreedToTerms, setAgreedToTerms] = useState<boolean>(true);
   const [lockoutSeconds, setLockoutSeconds] = useState<number>(0);
@@ -64,31 +100,59 @@ export function SignupForm(): React.ReactElement {
 
   const isLocked = lockoutSeconds > 0 || state?.isLocked;
 
+  /**
+   * Resolves the inline error for a field: client-side errors take precedence, and server-side
+   * `validationErrors[key]` stays visible until the user edits that field.
+   */
+  const getFieldError = (field: SignupField): string | undefined => {
+    if (fieldErrors[field]) return fieldErrors[field];
+    if (clearedServerFields[field]) return undefined;
+    return state?.validationErrors?.[field];
+  };
+
+  /** Clears both the client error and any server error for the edited field. */
+  const handleFieldEdit = (field: SignupField): void => {
+    setFieldErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    setClearedServerFields((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
+  };
+
+  /**
+   * Validates before dispatching. Building FormData from the live form preserves hidden inputs
+   * (`next`), the honeypot `website` field and the optionally checked `terms` checkbox exactly
+   * as native submission would.
+   */
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const nextErrors = validateSignupFields(
+      String(formData.get('fullName') ?? ''),
+      String(formData.get('email') ?? ''),
+      String(formData.get('password') ?? '')
+    );
+    setFieldErrors(nextErrors);
+
+    if (nextErrors.fullName || nextErrors.email || nextErrors.password) {
+      return;
+    }
+
+    // Fresh submission: allow the server's validation errors for every field to show again.
+    setClearedServerFields({});
+    startTransition(() => {
+      formAction(formData);
+    });
+  };
+
+  const fullNameError = getFieldError('fullName');
+  const emailError = getFieldError('email');
+  const passwordError = getFieldError('password');
+
   return (
     <div className={styles.cardContainer}>
-      {/* Clean Brand Lockup matching Cogie reference */}
-      <div className={styles.brandLockup}>
-        <Link href="/" className={styles.brandLogoLink} aria-label="Marca Ubi agency home">
-          <Image
-            src="/images/marca-ubi-dark.svg"
-            alt="Marca Ubi."
-            width={132}
-            height={30}
-            priority
-            className={styles.brandLogo}
-          />
-        </Link>
-      </div>
-
-      {/* Cogie Archetype: Header */}
-      <header className={styles.brandHeader}>
-        <h2 className={styles.brandTitle}>Create Account</h2>
-        <p className={styles.brandSubtitle}>
-          Enter your details to create your commercial account
-        </p>
-      </header>
-
-      {/* Email verification notice */}
       {state?.requiresEmailConfirmation && (
         <div className={styles.successBox} role="status">
           <svg
@@ -107,14 +171,11 @@ export function SignupForm(): React.ReactElement {
           </svg>
           <div>
             <strong>Account registered successfully!</strong>
-            <p style={{ margin: '4px 0 0' }}>
-              Please check your corporate inbox to confirm your email before signing in.
-            </p>
+            <p>Please check your corporate inbox to confirm your email before signing in.</p>
           </div>
         </div>
       )}
 
-      {/* Error Alert */}
       {state?.error && !state.requiresEmailConfirmation && (
         <div id="signup-error" className={styles.alertBox} role="alert" aria-live="assertive">
           <svg
@@ -143,10 +204,14 @@ export function SignupForm(): React.ReactElement {
         </div>
       )}
 
-      <form action={formAction} className={styles.form} aria-describedby={state?.error ? 'signup-error' : undefined} suppressHydrationWarning>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className={styles.form}
+        aria-describedby={state?.error && !state.requiresEmailConfirmation ? 'signup-error' : undefined}
+        suppressHydrationWarning
+      >
         <input type="hidden" name="next" value={nextParam} />
-
-        {/* Anti-bot Honeypot */}
         <input
           type="text"
           name="website"
@@ -156,27 +221,11 @@ export function SignupForm(): React.ReactElement {
           aria-hidden="true"
         />
 
-        {/* Full Name Field with Leading Icon */}
         <div className={styles.fieldGroup}>
           <label htmlFor="fullName" className={styles.label}>
             Full Name
           </label>
           <div className={styles.inputWrapper}>
-            <svg
-              className={styles.leadingIcon}
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
             <input
               id="fullName"
               name="fullName"
@@ -184,37 +233,40 @@ export function SignupForm(): React.ReactElement {
               autoComplete="name"
               required
               disabled={isPending || isLocked}
-              placeholder="Enter your full name"
-              className={`${styles.input} ${styles.inputWithLeading}`}
+              className={`${styles.input} ${fullNameError ? styles.inputError : ''}`}
+              aria-invalid={fullNameError ? true : undefined}
+              aria-describedby={fullNameError ? 'signup-fullname-error' : undefined}
+              onChange={() => handleFieldEdit('fullName')}
               suppressHydrationWarning
             />
           </div>
-          {state?.validationErrors?.fullName && (
-            <span className={styles.fieldError}>{state.validationErrors.fullName}</span>
+          {fullNameError && (
+            <p id="signup-fullname-error" className={styles.fieldError}>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span>{fullNameError}</span>
+            </p>
           )}
         </div>
 
-        {/* Corporate Email Field with Leading Icon */}
         <div className={styles.fieldGroup}>
           <label htmlFor="email" className={styles.label}>
             Work Email
           </label>
           <div className={styles.inputWrapper}>
-            <svg
-              className={styles.leadingIcon}
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-            </svg>
             <input
               id="email"
               name="email"
@@ -222,37 +274,40 @@ export function SignupForm(): React.ReactElement {
               autoComplete="email"
               required
               disabled={isPending || isLocked}
-              placeholder="name@company.com"
-              className={`${styles.input} ${styles.inputWithLeading}`}
+              className={`${styles.input} ${emailError ? styles.inputError : ''}`}
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? 'signup-email-error' : undefined}
+              onChange={() => handleFieldEdit('email')}
               suppressHydrationWarning
             />
           </div>
-          {state?.validationErrors?.email && (
-            <span className={styles.fieldError}>{state.validationErrors.email}</span>
+          {emailError && (
+            <p id="signup-email-error" className={styles.fieldError}>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span>{emailError}</span>
+            </p>
           )}
         </div>
 
-        {/* Password Field with Leading Icon and Toggle */}
         <div className={styles.fieldGroup}>
           <label htmlFor="password" className={styles.label}>
             Password
           </label>
           <div className={styles.inputWrapper}>
-            <svg
-              className={styles.leadingIcon}
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
             <input
               id="password"
               name="password"
@@ -260,8 +315,12 @@ export function SignupForm(): React.ReactElement {
               autoComplete="new-password"
               required
               disabled={isPending || isLocked}
-              placeholder="Create a strong password (min 8 chars)"
-              className={`${styles.input} ${styles.inputWithLeading} ${styles.inputWithToggle}`}
+              className={`${styles.input} ${styles.inputWithToggle} ${
+                passwordError ? styles.inputError : ''
+              }`}
+              aria-invalid={passwordError ? true : undefined}
+              aria-describedby={passwordError ? 'signup-password-error' : undefined}
+              onChange={() => handleFieldEdit('password')}
               suppressHydrationWarning
             />
             <button
@@ -269,12 +328,14 @@ export function SignupForm(): React.ReactElement {
               className={styles.togglePasswordBtn}
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+              aria-controls="password"
               disabled={isPending || isLocked}
             >
               {showPassword ? (
                 <svg
-                  width="16"
-                  height="16"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -288,8 +349,8 @@ export function SignupForm(): React.ReactElement {
                 </svg>
               ) : (
                 <svg
-                  width="16"
-                  height="16"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -304,12 +365,28 @@ export function SignupForm(): React.ReactElement {
               )}
             </button>
           </div>
-          {state?.validationErrors?.password && (
-            <span className={styles.fieldError}>{state.validationErrors.password}</span>
+          {passwordError && (
+            <p id="signup-password-error" className={styles.fieldError}>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span>{passwordError}</span>
+            </p>
           )}
         </div>
 
-        {/* Terms and Conditions Agreement */}
         <div className={styles.termsRow}>
           <label className={styles.checkboxLabel}>
             <input
@@ -333,17 +410,17 @@ export function SignupForm(): React.ReactElement {
           </label>
         </div>
 
-        {/* Primary CTA (Solid Black Luxury Button) */}
         <button
           type="submit"
           disabled={isPending || isLocked || !agreedToTerms}
           className={styles.submitBtn}
+          aria-busy={isPending ? true : undefined}
           aria-live="polite"
         >
           {isPending ? (
             <>
               <span className={styles.btnSpinner} aria-hidden="true" />
-              <span>Creating account...</span>
+              <span>Creating account…</span>
             </>
           ) : isLocked ? (
             <span>Locked ({lockoutSeconds}s)</span>
@@ -353,13 +430,12 @@ export function SignupForm(): React.ReactElement {
         </button>
       </form>
 
-      {/* Cogie Switcher: Link to Login */}
-      <div className={styles.switchRow}>
+      <p className={styles.switchRow}>
         <span>Already have an account? </span>
         <Link href="/admin/login" className={styles.switchLink}>
           Sign In
         </Link>
-      </div>
+      </p>
     </div>
   );
 }

@@ -1,414 +1,381 @@
 /**
  * @file signup.module.scss
- * @description Luxury Styling for Marca Ubi Commercial Desk Account Registration Desk.
- *              Authentic Marca Ubi Brand Architecture:
- *              - Pure Swiss Grotesque typography (Circular XX & Graphik)
- *              - Zero Google OAuth bloat & zero floating icon badges
- *              - Soft-filled inputs (#f8fafc) with leading icon indicators and squircle radii
- *              - Terms of service agreement checkbox
- *              - Solid sleek black luxury primary CTA transitioning to signature crimson (#ea002a)
- *              - Accessible focus rings and WCAG AA compliance
- * @author Fenar7 <86710532+Fenar7@users.noreply.github.com>
+ * @description Styles for the administrative account registration form rendered inside the shared
+ *              auth shell. Consumes the shell's inherited auth tokens (--auth-*) with literal
+ *              fallbacks so the form stays legible even without the shell layer.
  */
 
-.cardContainer {
-  width: 100%;
-  max-width: 440px;
-  margin: 0 auto;
-}
+$font-text: var(--auth-font-text, var(--font-graphik), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+$control-height: 48px;
 
-/* Brand Lockup Header: Hidden on desktop (since Shell showcase displays the logo), visible on mobile/tablet viewports (< 1024px) */
-.brandLockup {
-  display: none;
-  margin-bottom: 24px;
-
-  @media (max-width: 1023px) {
-    display: flex;
-  }
-}
-
-.brandLogoLink {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 4px;
-  transition: opacity 0.15s ease;
+@mixin textLink {
+  color: var(--auth-ink, #111111);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 
   &:hover {
-    opacity: 0.85;
+    color: var(--auth-accent, #ea002a);
   }
 
   &:focus-visible {
-    outline: 2px solid #0f172a;
-    outline-offset: 3px;
+    outline: 2px solid var(--auth-accent-hover, #c40023);
+    outline-offset: 2px;
   }
 }
 
-.brandLogo {
-  display: block;
-  width: 132px;
-  height: auto;
-  aspect-ratio: 4.711 / 1;
-  object-fit: contain;
-}
-
-/* Header & Authentic Circular XX Typography */
-.brandHeader {
-  margin-bottom: 28px;
-}
-
-.brandTitle {
-  margin: 0;
-  color: #09090b;
-  font-family: var(--font-circular), var(--font-graphik), var(--font-admin-primary), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: clamp(26px, 2.4vw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-}
-
-.brandSubtitle {
-  margin: 8px 0 0;
-  color: #52525b;
-  font-family: var(--font-graphik), var(--font-admin-primary), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* Alert Notifications */
-.alertBox {
+.cardContainer {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 22px;
-  padding: 12px 14px;
-  color: #991b1b;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.successBox {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 22px;
-  padding: 14px 16px;
-  color: #065f46;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  border-radius: 10px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.alertBox svg,
-.successBox svg {
-  flex: 0 0 18px;
-  margin-top: 1px;
-}
-
-.lockoutCountdown {
-  display: block;
-  margin-top: 4px;
-  font-family: var(--font-admin-code, monospace);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-/* Form & Inputs */
-.form {
-  display: grid;
+  flex-direction: column;
   gap: 18px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
 }
 
 .fieldGroup {
-  display: grid;
-  gap: 7px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 .label {
-  color: #1e293b;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  display: block;
+  margin-bottom: 8px;
+  font-family: $font-text;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--auth-ink, #111111);
 }
 
 .inputWrapper {
   position: relative;
   display: flex;
   align-items: center;
-}
-
-.leadingIcon {
-  position: absolute;
-  left: 14px;
-  color: #94a3b8;
-  pointer-events: none;
-  transition: color 0.15s ease;
+  width: 100%;
 }
 
 .input {
   width: 100%;
-  height: 48px;
-  min-height: 48px;
+  height: $control-height;
   padding: 0 14px;
-  color: #0f172a;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  font: inherit;
-  font-size: 14px;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  font-family: $font-text;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--auth-ink, #111111);
+  background-color: #ffffff;
+  border: 1px solid var(--auth-line-strong, #cfcfca);
+  border-radius: var(--auth-radius-control, 8px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
-    color: #94a3b8;
+    color: var(--auth-ink-muted, #696965);
     opacity: 1;
   }
 
-  &:hover:not(:focus):not(:disabled) {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
+  &:hover:not(:disabled):not(:focus) {
+    border-color: #8c8c86;
   }
 
-  &:focus {
-    background: #ffffff;
-    border-color: #ea002a;
+  &:focus,
+  &:focus-visible {
+    border-color: #111111;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(234, 0, 42, 0.12);
+    box-shadow: 0 0 0 3px rgba(156, 0, 30, 0.22);
   }
 
   &:disabled {
-    color: #94a3b8;
-    background: #f1f5f9;
+    color: #696965;
+    background-color: #f5f5f3;
+    border-color: #e3e3df;
     cursor: not-allowed;
+  }
+
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--auth-ink, #111111);
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+    caret-color: var(--auth-ink, #111111);
+    transition: background-color 9999s ease-out;
+  }
+
+  &.inputError {
+    border-color: var(--auth-danger, #9c001e);
+
+    &:focus,
+    &:focus-visible {
+      border-color: var(--auth-danger, #9c001e);
+      box-shadow: 0 0 0 3px rgba(156, 0, 30, 0.22);
+    }
   }
 }
 
-.inputWrapper:focus-within .leadingIcon {
-  color: #0f172a;
-}
-
-.inputWithLeading {
-  padding-left: 42px;
-}
-
 .inputWithToggle {
-  padding-right: 46px;
-}
-
-.fieldError {
-  color: #dc2626;
-  font-size: 12px;
-  margin-top: 4px;
+  padding-right: 48px;
 }
 
 .togglePasswordBtn {
   position: absolute;
-  right: 4px;
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  color: #94a3b8;
-  background: transparent;
+  top: 50%;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $control-height;
+  height: $control-height;
+  padding: 0;
+  color: var(--auth-ink-secondary, #454542);
+  background-color: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--auth-radius-control, 8px);
+  transform: translateY(-50%);
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease;
 
-  &:hover {
-    color: #1e293b;
-    background-color: #f1f5f9;
+  &:hover:not(:disabled) {
+    color: var(--auth-ink, #111111);
   }
 
   &:focus-visible {
-    outline: 2px solid #0f172a;
-    outline-offset: 1px;
+    outline: 2px solid #111111;
+    outline-offset: -4px;
   }
 
   &:disabled {
+    color: #696965;
     cursor: not-allowed;
   }
 }
 
-/* Honeypot field (hidden from visual flow) */
-.honeypot {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-}
-
-/* Options Row: Terms & Conditions */
-.termsRow {
+.fieldError {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  margin-top: 2px;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-family: $font-text;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--auth-danger, #9c001e);
+
+  svg {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+}
+
+.alertBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  font-family: $font-text;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--auth-danger, #9c001e);
+  background-color: var(--auth-danger-bg, #fff0f2);
+  border: 1px solid var(--auth-danger-border, #f5b7c0);
+  border-radius: var(--auth-radius-control, 8px);
+
+  svg {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+}
+
+.successBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  font-family: $font-text;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--auth-ink, #111111);
+  background-color: #f5f5f3;
+  border: 1px solid #e3e3df;
+  border-radius: var(--auth-radius-control, 8px);
+
+  svg {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--auth-ink-secondary, #454542);
+  }
+}
+
+.lockoutCountdown {
+  font-variant-numeric: tabular-nums;
 }
 
 .checkboxLabel {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: #475569;
-  font-size: 13px;
-  line-height: 1.45;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: $font-text;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--auth-ink-secondary, #454542);
   cursor: pointer;
-  user-select: none;
 }
 
 .checkbox {
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  accent-color: #000000;
-  border-radius: 4px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--auth-accent, #ea002a);
   cursor: pointer;
-  flex-shrink: 0;
-}
-
-.termsLink {
-  color: #0f172a;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-
-  &:hover {
-    color: #ea002a;
-  }
 
   &:focus-visible {
-    outline: 2px solid #0f172a;
-    outline-offset: 2px;
-    border-radius: 2px;
-  }
-}
-
-/* Primary CTA: Solid Sleek Black Button transitioning to Signature Crimson */
-.submitBtn {
-  display: flex;
-  width: 100%;
-  height: 48px;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
-  padding: 0 20px;
-  color: #ffffff;
-  background: #000000;
-  border: 1px solid #000000;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s ease, box-shadow 0.2s ease;
-
-  &:hover:not(:disabled) {
-    background: #ea002a;
-    border-color: #ea002a;
-    box-shadow: 0 4px 16px rgba(234, 0, 42, 0.35);
-    transform: translateY(-1px);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(0);
-    box-shadow: 0 2px 6px rgba(234, 0, 42, 0.25);
-  }
-
-  &:focus-visible {
-    outline: 2px solid #ea002a;
+    outline: 2px solid #111111;
     outline-offset: 2px;
   }
 
   &:disabled {
-    opacity: 0.6;
     cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
+  }
+}
+
+.termsRow {
+  display: flex;
+  align-items: flex-start;
+
+  .checkboxLabel {
+    align-items: flex-start;
+    line-height: 20px;
+  }
+
+  .checkbox {
+    flex: 0 0 18px;
+    margin-top: 1px;
+  }
+}
+
+.termsLink {
+  @include textLink;
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: $control-height;
+  padding: 0 16px;
+  font-family: $font-text;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  color: #ffffff;
+  background-color: var(--auth-accent, #ea002a);
+  border: 1px solid var(--auth-accent, #ea002a);
+  border-radius: var(--auth-radius-control, 8px);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: var(--auth-accent-hover, #c40023);
+    border-color: var(--auth-accent-hover, #c40023);
+  }
+
+  &:active:not(:disabled) {
+    background-color: var(--auth-accent-active, #a8001d);
+    border-color: var(--auth-accent-active, #a8001d);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: #696965;
+    background-color: #f5f5f3;
+    border: 1px solid #e3e3df;
+    cursor: not-allowed;
   }
 }
 
 .btnSpinner {
+  display: inline-block;
+  flex: 0 0 16px;
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #ffffff;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: authSpin 0.7s linear infinite;
 }
 
-/* Switcher: Bottom Navigation */
-.switchRow {
-  margin-top: 24px;
-  text-align: center;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.switchLink {
-  color: #000000;
-  font-weight: 600;
-  text-decoration: none;
-  margin-left: 4px;
-  transition: color 0.15s ease;
-
-  &:hover {
-    color: #ea002a;
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid #0f172a;
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
-}
-
-/* Fallback loading panel for Suspense */
-.loadingPanel {
-  display: grid;
-  min-height: 160px;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.loadingPanel .btnSpinner {
-  border-color: #e2e8f0;
-  border-top-color: #000000;
-}
-
-@keyframes spin {
+@keyframes authSpin {
   to {
     transform: rotate(360deg);
   }
+}
+
+.switchRow {
+  margin: 0;
+  font-family: $font-text;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--auth-ink-secondary, #454542);
+}
+
+.switchLink {
+  @include textLink;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loadingPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 280px;
+  font-family: $font-text;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--auth-ink-muted, #696965);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btnSpinner {
     animation: none;
   }
-}
 
-@media (max-width: 860px) {
-  .brandTitle {
-    font-size: 26px;
-  }
-
-  .form {
-    gap: 16px;
+  .input,
+  .submitBtn,
+  .togglePasswordBtn {
+    transition: none;
   }
 }
