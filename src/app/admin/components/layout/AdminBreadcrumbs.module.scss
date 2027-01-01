@@ -34,6 +34,7 @@
 .breadcrumbLink,
 .currentSegment {
   display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -70,8 +71,10 @@
 }
 
 @media (max-width: 540px) {
-  .breadcrumbItem[data-parent],
-  .separator {
+  // Phone topbar: parent segments are already hidden and the leaf label has no
+  // room next to the 44px menu trigger + 168px launcher — drop the strip
+  // entirely; the page H1 below carries the location context.
+  .breadcrumbList {
     display: none;
   }
 }
